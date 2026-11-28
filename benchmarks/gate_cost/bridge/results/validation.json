@@ -1,0 +1,90 @@
+{
+  "1FKG-1FKH": {
+    "skipped": true
+  },
+  "1FKH-1FKG": {
+    "measurements": {
+      "official": {
+        "3000": {
+          "cpu_s": [
+            0.902771,
+            1.221017
+          ],
+          "ratio": 1.3525212927752444,
+          "identical": true
+        },
+        "120000": {
+          "cpu_s": [
+            4.046888,
+            5.172146
+          ],
+          "ratio": 1.27805513767616,
+          "identical": true
+        }
+      },
+      "parent": {
+        "3000": {
+          "cpu_s": [
+            0.292779,
+            0.27643
+          ],
+          "ratio": 1.0591433636001881,
+          "identical": true
+        },
+        "120000": {
+          "cpu_s": [
+            2.393077,
+            2.235331
+          ],
+          "ratio": 1.0705694145520284,
+          "identical": true
+        }
+      },
+      "predecessor": {
+        "3000": {
+          "cpu_s": [
+            0.140859,
+            0.135085
+          ],
+          "ratio": 1.0427434578228523,
+          "identical": true
+        },
+        "120000": {
+          "cpu_s": [
+            1.790812,
+            1.755136
+          ],
+          "ratio": 1.0203266299591598,
+          "identical": true
+        }
+      },
+      "production": {
+        "3000": {
+          "cpu_s": [
+            0.195729,
+            0.159213
+          ],
+          "ratio": 1.229353130711688,
+          "identical": true
+        },
+        "120000": {
+          "cpu_s": [
+            1.665107,
+            1.773005
+          ],
+          "ratio": 1.0647994393153113,
+          "identical": true
+        }
+      }
+    },
+    "intersection": [
+      1.221017,
+      1.665107
+    ],
+    "exclusions": [
+      "official/3000:repetition",
+      "official/120000:repetition"
+    ],
+    "target_cpu_s": 1.3424179596236039
+  }
+}

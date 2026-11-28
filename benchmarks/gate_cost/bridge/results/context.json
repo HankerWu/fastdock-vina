@@ -1,0 +1,37 @@
+{
+  "binaries": {
+    "official": {
+      "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e"
+    },
+    "parent": {
+      "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b"
+    },
+    "predecessor": {
+      "revision": "0449b1d0bc3adec768dd9a9f243f3ce5a29cef58",
+      "src_tree": "f22a5de502749b4743ab0ce7fc2c9cbcbfdf7948",
+      "sha256": "f6ff9e0d9d6f0bc6e77e65409f9c7f88fccd826eca064a49e9c91a9a73496f9f"
+    },
+    "production": {
+      "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615"
+    }
+  },
+  "preparation": {
+    "activity": "restore prepared inputs and evaluator references",
+    "cpu_s": 0.09905240200000004,
+    "wall_s": 0.09906216699994275,
+    "peak_python_rss_kib": 82552
+  },
+  "seeds": {
+    "discovery": 74319,
+    "validation": 74323,
+    "interpolation": 74323,
+    "confirmation": 93529
+  },
+  "cpu": 8
+}

@@ -1,0 +1,22 @@
+{
+  "1FKG-1FKH": {
+    "target_cpu_s": 2.478997593534532,
+    "probe_exclusions": [
+      "official/3000:repeat",
+      "official:nonmonotone",
+      "parent/12000:repeat",
+      "parent:unbracketed",
+      "stable:unbracketed"
+    ]
+  },
+  "1FKH-1FKG": {
+    "target_cpu_s": 2.939195755337249,
+    "probe_exclusions": [
+      "official/3000:repeat",
+      "official/12000:repeat",
+      "parent:unbracketed",
+      "stable/3000:repeat",
+      "stable:unbracketed"
+    ]
+  }
+}

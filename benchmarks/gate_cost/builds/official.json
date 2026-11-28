@@ -1,0 +1,28 @@
+{
+  "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+  "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/tmp/gate-build/official-source/tools/build.py",
+    "--cxx",
+    "/tmp/gate-build/official-cxx",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/tmp/gate-build/official",
+    "--jobs",
+    "2"
+  ],
+  "remap": "-ffile-prefix-map=/tmp/gate-build/official-source=/tmp/fd4-official-source",
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "wall_s": 30.388491233000025,
+  "cpu_s": 50.170441000000004,
+  "peak_rss_kib": 676672,
+  "returncode": 0,
+  "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+  "historical_hash_matches": true,
+  "version": "AutoDock Vina v1.2.7",
+  "help_sha256": "f1495ad10dc76a3b182470772512f827e10d45d9ad0a5c77fe5bbe387fe91c0b",
+  "help_advanced_sha256": "356ad1339edb8b784cc95fe6ab9a792037009391df783996d7caad77c23690cc",
+  "help_and_version_match": true
+}

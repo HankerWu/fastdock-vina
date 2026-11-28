@@ -1,0 +1,12 @@
+{
+  "fixture_restore": {
+    "activity": "extract and verify prepared input bytes and derive evaluator-only references",
+    "cpu_s": 0.09857712100000005,
+    "wall_s": 0.09859626999997317,
+    "peak_python_rss_kib": 82364
+  },
+  "execution_batch_wall_s": 44.392381752000006,
+  "child_cpu_s": 125.857071,
+  "sum_process_wall_s": 127.003102,
+  "peak_job_rss_kib": 63404
+}

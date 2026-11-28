@@ -1,0 +1,20 @@
+{
+  "roles": [
+    "official",
+    "parent",
+    "stable"
+  ],
+  "prep": {
+    "activity": "extract and verify immutable common prepared inputs and construct evaluator references",
+    "cpu_s": 0.09897475199999994,
+    "wall_s": 0.09897674299998016,
+    "peak_python_rss_kib": 82512
+  },
+  "core": 8,
+  "binaries": {
+    "official": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "parent": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "stable": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615"
+  },
+  "inputs": "benchmarks/geometry_comparison/upstream/four_versions/inputs.json"
+}
