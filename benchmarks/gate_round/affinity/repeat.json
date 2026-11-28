@@ -1,0 +1,103 @@
+{
+  "identical_pools": 140,
+  "published_modes": 1223,
+  "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "cpu_s": 42.12853299999999,
+  "job_wall_s": 42.27514593000001,
+  "peak_rss_kib": 34316,
+  "hunt_evals": 3145657,
+  "second_evals": 223200,
+  "explicit_evals": 30917,
+  "assays": [
+    {
+      "target": "ALK",
+      "assay": "Davis-ALK",
+      "receptor": "7BTT",
+      "ligands": 8,
+      "rho": 0.6190476190476191,
+      "tau_b": 0.4999999999999999,
+      "correct": 15,
+      "pairs": 19
+    },
+    {
+      "target": "BACE1",
+      "assay": "CHEMBL2015090",
+      "receptor": "4DJW",
+      "ligands": 6,
+      "rho": 0.08571428571428573,
+      "tau_b": 0.06666666666666665,
+      "correct": 7,
+      "pairs": 14
+    },
+    {
+      "target": "BACE1",
+      "assay": "CHEMBL2015090",
+      "receptor": "4GID",
+      "ligands": 6,
+      "rho": 0.48571428571428577,
+      "tau_b": 0.3333333333333333,
+      "correct": 9,
+      "pairs": 14
+    },
+    {
+      "target": "BACE1",
+      "assay": "CHEMBL2155063",
+      "receptor": "4DJW",
+      "ligands": 8,
+      "rho": -0.6428571428571429,
+      "tau_b": -0.42857142857142855,
+      "correct": 3,
+      "pairs": 22
+    },
+    {
+      "target": "BACE1",
+      "assay": "CHEMBL2155063",
+      "receptor": "4GID",
+      "ligands": 8,
+      "rho": 0.1666666666666667,
+      "tau_b": 0.14285714285714285,
+      "correct": 11,
+      "pairs": 22
+    },
+    {
+      "target": "MAPK14",
+      "assay": "Davis-p38-alpha",
+      "receptor": "1KV2",
+      "ligands": 9,
+      "rho": -0.2833333333333333,
+      "tau_b": -0.2222222222222222,
+      "correct": 13,
+      "pairs": 29
+    },
+    {
+      "target": "MAPK14",
+      "assay": "Davis-p38-alpha",
+      "receptor": "3GCP",
+      "ligands": 9,
+      "rho": -0.41666666666666663,
+      "tau_b": -0.16666666666666666,
+      "correct": 13,
+      "pairs": 29
+    },
+    {
+      "target": "RET",
+      "assay": "Davis-RET",
+      "receptor": "7DUA",
+      "ligands": 8,
+      "rho": 0.04761904761904763,
+      "tau_b": 0.0,
+      "correct": 11,
+      "pairs": 19
+    },
+    {
+      "target": "TNK2",
+      "assay": "Davis-TNK2",
+      "receptor": "7KP6",
+      "ligands": 8,
+      "rho": -0.09523809523809526,
+      "tau_b": -0.07142857142857142,
+      "correct": 8,
+      "pairs": 19
+    }
+  ]
+}

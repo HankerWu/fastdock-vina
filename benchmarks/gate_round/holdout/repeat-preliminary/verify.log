@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/1ee0c47417f2/repo/benchmarks/gate_round/holdout/repeat.py", line 70, in <module>
+    main(**vars(p.parse_args()))
+  File "/workspace/scratch/1ee0c47417f2/repo/benchmarks/gate_round/holdout/repeat.py", line 44, in main
+    assert sha256((dest/file).read_bytes()).hexdigest() == digest, (pdb,file)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('1UY7', 'prep.log')

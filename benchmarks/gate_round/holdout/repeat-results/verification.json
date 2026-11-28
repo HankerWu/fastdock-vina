@@ -1,0 +1,19 @@
+{
+  "cells": 32,
+  "published_poses": 288,
+  "max_difference_A": 8.881784197001252e-15,
+  "stereo_mappings": {
+    "1UY7": 2,
+    "1UYF": 1
+  },
+  "pocket_alignments": {
+    "1UY7-1UYF": {
+      "n": 64,
+      "fit_rmsd": 0.2292346716771553
+    },
+    "1UYF-1UY7": {
+      "n": 64,
+      "fit_rmsd": 0.229234671677156
+    }
+  }
+}

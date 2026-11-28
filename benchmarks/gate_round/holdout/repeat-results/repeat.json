@@ -1,0 +1,16 @@
+{
+  "preparation": [
+    {
+      "pdb": "1UY7",
+      "wall_s": 2.2407448519999207,
+      "cpu_s": 2.239666748
+    },
+    {
+      "pdb": "1UYF",
+      "wall_s": 2.1561834450000106,
+      "cpu_s": 2.1555950829999992
+    }
+  ],
+  "identical_cells": 32,
+  "unchanged_modes": 288
+}

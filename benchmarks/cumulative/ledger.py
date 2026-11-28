@@ -129,6 +129,7 @@ def main():
             fresh.extend(snapshot(build_file, [
                 (disclosed / "ESR1/summary.csv", "disclosed_ESR1_"),
                 (disclosed / "BRD4/summary.csv", "disclosed_BRD4_"),
+                (bench / "gate_round/holdout/results/summary.csv", "HSP90AA1_transfer_"),
             ], None))
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
