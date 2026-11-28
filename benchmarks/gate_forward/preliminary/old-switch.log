@@ -1,0 +1,56 @@
+AutoDock Vina v1.2.7-27-g3c65c0b
+#################################################################
+# If you used AutoDock Vina in your work, please cite:          #
+#                                                               #
+# J. Eberhardt, D. Santos-Martins, A. F. Tillack, and S. Forli  #
+# AutoDock Vina 1.2.0: New Docking Methods, Expanded Force      #
+# Field, and Python Bindings, J. Chem. Inf. Model. (2021)       #
+# DOI 10.1021/acs.jcim.1c00203                                  #
+#                                                               #
+# O. Trott, A. J. Olson,                                        #
+# AutoDock Vina: improving the speed and accuracy of docking    #
+# with a new scoring function, efficient optimization and       #
+# multithreading, J. Comp. Chem. (2010)                         #
+# DOI 10.1002/jcc.21334                                         #
+#                                                               #
+# Please see https://github.com/ccsb-scripps/AutoDock-Vina for  #
+# more information.                                             #
+#################################################################
+
+Scoring function : vina
+Rigid receptor: /tmp/tmpn24i4r4d/1X7R/receptor.pdbqt
+Ligand: /tmp/tmpn24i4r4d/1QKT/ligand.pdbqt
+Grid center: X 15.7072 Y 31.7629 Z 22.3558
+Grid size  : X 24 Y 24 Z 24
+Grid space : 0.375
+Exhaustiveness: 3
+CPU: 1
+Verbosity: 1
+
+Computing Vina grid ... done.
+Performing docking (random seed: 85231) ... 
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+**
+mode |   affinity | dist from best mode
+     | (kcal/mol) | rmsd l.b.| rmsd u.b.
+-----+------------+----------+----------
+   1       -1.421          0          0
+   2        2.036      21.61      23.99
+   3        20.62      18.85      21.27
+   4        32.71      17.23      19.66
+   5        37.76      19.31      21.19
+   6        40.74      19.48      21.54
+   7        44.04      25.09      26.89
+   8        47.31      20.61      22.67
+Native merge: rmsd=2 candidates=8
+Search trajectory: index=1 steps=621 hunt_calls=621 hunt_evals=8397 second_calls=319 second_evals=3605 rigid_reorientations=0
+Hunt chain: index=1 separate=0 accepted=339 mixed_accept_checks=581
+Pocket start: index=1 anchored=0 cx=9.860416787781 cy=35.810217030567 cz=21.588123181477
+Search trajectory: index=2 steps=504 hunt_calls=504 hunt_evals=8226 second_calls=268 second_evals=3787 rigid_reorientations=0
+Hunt chain: index=2 separate=0 accepted=324 mixed_accept_checks=405
+Pocket start: index=2 anchored=0 cx=25.419695688845 cy=31.833976387164 cz=31.281205323304
+Search trajectory: index=3 steps=407 hunt_calls=407 hunt_evals=7548 second_calls=337 second_evals=4472 rigid_reorientations=0
+Hunt chain: index=3 separate=0 accepted=337 mixed_accept_checks=406
+Pocket start: index=3 anchored=0 cx=15.431517001171 cy=29.798743872010 cz=13.032878514618
+Search counters: rigid_reorientation=native explicit_inputs=8 explicit_calls=8 explicit_evals=130 late_prescore=0

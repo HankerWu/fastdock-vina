@@ -1,0 +1,16 @@
+{
+  "cpu_s": null,
+  "identical_files_in_results": {
+    "bank-old-old.xz": "e495343f38f4d69551130277271450bc235776c32bbd87d2d50c62986028e1bd",
+    "current-switch.pdbqt": "0bbc31883334007fe559bac92dc9a7ee5585be4a391e711b0caeb35270d2d55b",
+    "current-switch.xz": "0aeeac69d34ceaa0974a12f234b87e27f6a6e5240dc8db9fdc294daa1a13485f",
+    "forks.json": "cc957e429f89a4b11e062889e9258943ecf51e17b5e0acef34a89139c363a5ba",
+    "old-switch.pdbqt": "3ab3d7bd95b62a226c55308b147a1f5119ee9fe2077646902a915f3ea88a5032",
+    "old-switch.xz": "86ba559330cbb82ab3767f6d9e934ab06045e724006834e217603317409a2b3b"
+  },
+  "peak_rss_kib": null,
+  "source_export_failure": "Before compiling, git archive was invoked relative to benchmarks/gate_forward; it could not find src. Corrected to use repository root. No solver process was launched for this failure.",
+  "stage": "preliminary replay; historical observer angle equality was overconstrained",
+  "two_readers": "Angles printed by different historical observers can differ in the last binary64 bits; endpoints, coordinates, energy, evaluation and failure counts must agree exactly. Predecessor-bank old-v-old max observer angle difference 7.450580596923828e-9 across large angular directions.",
+  "wall_s": null
+}

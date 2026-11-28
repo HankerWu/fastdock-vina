@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/tmp/gate-forward-src/tools/build.py",
+    "--boost-prefix",
+    "/tmp/gate-boost",
+    "--output-dir",
+    "/tmp/gate-forward-src/build",
+    "--jobs",
+    "2"
+  ],
+  "exit": 0,
+  "cpu_s": 59.28325,
+  "wall_s": 37.09561825000003,
+  "maxrss_KiB": 872928
+}

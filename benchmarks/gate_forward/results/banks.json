@@ -1,0 +1,38 @@
+[
+  {
+    "driver": "old",
+    "solver": "old",
+    "proposals": 1543,
+    "near": 314,
+    "min_A": 0.2796331358126695,
+    "calls": 25799,
+    "exhausted": 1234
+  },
+  {
+    "driver": "old",
+    "solver": "current",
+    "proposals": 1543,
+    "near": 313,
+    "min_A": 0.2796331358126695,
+    "calls": 41683,
+    "exhausted": 993
+  },
+  {
+    "driver": "current",
+    "solver": "old",
+    "proposals": 1050,
+    "near": 0,
+    "min_A": 10.271288806848982,
+    "calls": 18215,
+    "exhausted": 868
+  },
+  {
+    "driver": "current",
+    "solver": "current",
+    "proposals": 1050,
+    "near": 0,
+    "min_A": 8.86160741452294,
+    "calls": 29555,
+    "exhausted": 670
+  }
+]
