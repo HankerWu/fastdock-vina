@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/1ee0c47417f2/repo/benchmarks/gate_intervention/study.py", line 242, in <module>
+    study(work,raw,args.tables.resolve(),args.binary and args.binary.resolve())
+  File "/workspace/scratch/1ee0c47417f2/repo/benchmarks/gate_intervention/study.py", line 166, in study
+    assert basehash==sha(BANKS/f'{CASE}-{arm}.pdbqt'), arm
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: last_trial

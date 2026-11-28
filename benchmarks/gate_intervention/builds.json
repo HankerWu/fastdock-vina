@@ -1,0 +1,180 @@
+{
+  "study": {
+    "sha256": "f17869face4f45663c5cbf2194c3c446f7931f017270912074c78d63e03320af",
+    "recompiled_and_linked": [
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "-c",
+          "/tmp/reverse-src/src/lib/parallel_mc.cpp",
+          "-o",
+          "/tmp/reverse-obj/parallel_mc.o"
+        ],
+        "exit": 0,
+        "cpu_s": 5.17473,
+        "wall_s": 5.177903613000012,
+        "maxrss_kib": 393700
+      },
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "/tmp/gate-build/stable/obj/ad4cache.o",
+          "/tmp/gate-build/stable/obj/cache.o",
+          "/tmp/gate-build/stable/obj/conf_independent.o",
+          "/tmp/gate-build/stable/obj/coords.o",
+          "/tmp/gate-build/stable/obj/grid.o",
+          "/tmp/gate-build/stable/obj/main.o",
+          "/tmp/gate-build/stable/obj/model.o",
+          "/tmp/gate-build/stable/obj/monte_carlo.o",
+          "/tmp/gate-build/stable/obj/mutate.o",
+          "/tmp/gate-build/stable/obj/non_cache.o",
+          "/tmp/gate-build/stable/obj/parse_pdbqt.o",
+          "/tmp/gate-build/stable/obj/quasi_newton.o",
+          "/tmp/gate-build/stable/obj/quaternion.o",
+          "/tmp/gate-build/stable/obj/random.o",
+          "/tmp/gate-build/stable/obj/szv_grid.o",
+          "/tmp/gate-build/stable/obj/utils.o",
+          "/tmp/reverse-obj/parallel_mc.o",
+          "/tmp/reverse-obj/vina.o",
+          "/tmp/gate-boost/lib/libboost_system.a",
+          "/tmp/gate-boost/lib/libboost_thread.a",
+          "/tmp/gate-boost/lib/libboost_serialization.a",
+          "/tmp/gate-boost/lib/libboost_filesystem.a",
+          "/tmp/gate-boost/lib/libboost_program_options.a",
+          "-o",
+          "/tmp/reverse-obj/vina"
+        ],
+        "exit": 0,
+        "cpu_s": 0.08193299999999999,
+        "wall_s": 0.08221243700000969,
+        "maxrss_kib": 29640
+      },
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "-c",
+          "/tmp/reverse-src/src/lib/vina.cpp",
+          "-o",
+          "/tmp/reverse-obj/vina.o"
+        ],
+        "exit": 0,
+        "cpu_s": 13.985827,
+        "wall_s": 13.991690000000006,
+        "maxrss_kib": 880228
+      }
+    ]
+  },
+  "screen_and_repeat": {
+    "sha256": "3f919699bf64bd02b227eb716b0b433e9e21d221e008dda50802ac883123c869",
+    "recompiled_and_linked": [
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "-c",
+          "/tmp/reverse-src/src/lib/parallel_mc.cpp",
+          "-o",
+          "/tmp/reverse-obj/parallel_mc.o"
+        ],
+        "exit": 0,
+        "cpu_s": 5.642875,
+        "wall_s": 5.645051295999963,
+        "maxrss_kib": 393880
+      },
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "/tmp/gate-build/stable/obj/ad4cache.o",
+          "/tmp/gate-build/stable/obj/cache.o",
+          "/tmp/gate-build/stable/obj/conf_independent.o",
+          "/tmp/gate-build/stable/obj/coords.o",
+          "/tmp/gate-build/stable/obj/grid.o",
+          "/tmp/gate-build/stable/obj/main.o",
+          "/tmp/gate-build/stable/obj/model.o",
+          "/tmp/gate-build/stable/obj/monte_carlo.o",
+          "/tmp/gate-build/stable/obj/mutate.o",
+          "/tmp/gate-build/stable/obj/non_cache.o",
+          "/tmp/gate-build/stable/obj/parse_pdbqt.o",
+          "/tmp/gate-build/stable/obj/quasi_newton.o",
+          "/tmp/gate-build/stable/obj/quaternion.o",
+          "/tmp/gate-build/stable/obj/random.o",
+          "/tmp/gate-build/stable/obj/szv_grid.o",
+          "/tmp/gate-build/stable/obj/utils.o",
+          "/tmp/reverse-obj/parallel_mc.o",
+          "/tmp/reverse-obj/vina.o",
+          "/tmp/gate-boost/lib/libboost_system.a",
+          "/tmp/gate-boost/lib/libboost_thread.a",
+          "/tmp/gate-boost/lib/libboost_serialization.a",
+          "/tmp/gate-boost/lib/libboost_filesystem.a",
+          "/tmp/gate-boost/lib/libboost_program_options.a",
+          "-o",
+          "/tmp/reverse-obj/vina"
+        ],
+        "exit": 0,
+        "cpu_s": 0.083736,
+        "wall_s": 0.08389592699995774,
+        "maxrss_kib": 29708
+      },
+      {
+        "argv": [
+          "/usr/bin/c++",
+          "-O3",
+          "-DNDEBUG",
+          "-std=c++14",
+          "-pthread",
+          "-fvisibility=hidden",
+          "-DVERSION=\"v1.2.7-27-g3c65c0b\"",
+          "-I/tmp/reverse-src/src/lib",
+          "-I/tmp/gate-boost/include",
+          "-c",
+          "/tmp/reverse-src/src/lib/vina.cpp",
+          "-o",
+          "/tmp/reverse-obj/vina.o"
+        ],
+        "exit": 0,
+        "cpu_s": 14.220217000000002,
+        "wall_s": 14.268158175999986,
+        "maxrss_kib": 879672
+      }
+    ]
+  }
+}
