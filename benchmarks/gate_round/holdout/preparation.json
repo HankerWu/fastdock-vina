@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "benchmarks/gate_round/holdout/prepare.py",
+    "/tmp/gate-hsp-inputs"
+  ],
+  "exit": 0,
+  "wall_s": 15.29733765100002,
+  "cpu_s": 5.4177859999999995,
+  "maxrss_kib": 183032
+}
