@@ -76,29 +76,33 @@ def affinity(work):
             dest.mkdir(parents=True)
             with tarfile.open(archive) as tar:
                 tar.extractall(dest, filter="data")
-        tasks = {
-            t["task_id"]: t
-            for t in json.loads((panel / "freeze.json").read_text())["tasks"]
-        }
-        for path in sorted(jobs.glob("jobs/*/*/receipt.json")):
-            job = json.loads(path.read_text())
-            if job["engine"] not in ARMS:
-                continue
-            task = tasks[job["task_id"]]
-            pool = locked_files(task, data, job, jobs)
-            descriptor = dict(
-                type="affinity",
-                task=task["task_id"],
-                driver=job["engine"],
-                rank=1,
-                target=task["target"],
-                assay=task["assay"],
-                endpoint=task["endpoint"],
-                receptor=task["pdb"],
-                compound=task["molecule"],
-                value_nM=task["nM"],
-            )
-            yield data, task, job, pool.split("ENDMDL\n")[0] + "ENDMDL\n", descriptor
+        yield from affinity_inputs(panel, data, jobs)
+
+
+def affinity_inputs(panel, data, jobs):
+    tasks = {
+        t["task_id"]: t
+        for t in json.loads((panel / "freeze.json").read_text())["tasks"]
+    }
+    for path in sorted(jobs.glob("jobs/*/*/receipt.json")):
+        job = json.loads(path.read_text())
+        if job["engine"] not in ARMS:
+            continue
+        task = tasks[job["task_id"]]
+        pool = locked_files(task, data, job, jobs)
+        descriptor = dict(
+            type="affinity",
+            task=task["task_id"],
+            driver=job["engine"],
+            rank=1,
+            target=task["target"],
+            assay=task["assay"],
+            endpoint=task["endpoint"],
+            receptor=task["pdb"],
+            compound=task["molecule"],
+            value_nM=task["nM"],
+        )
+        yield data, task, job, pool.split("ENDMDL\n")[0] + "ENDMDL\n", descriptor
 
 
 def parse(log):
@@ -110,14 +114,16 @@ def parse(log):
     }
 
 
-def score(a, work):
+def score(a, work, *, panels=None, expected_affinity=140):
     engines = {e["engine"]: e for e in run.rows(BASE / "engine_lock.csv")}
     bins = json.loads(a.bins.read_text())
     for arm in ARMS:
         if run.sha(Path(bins[arm])) != engines[arm]["elf_sha256"]:
             raise ValueError(arm)
     raw, rows = [], []
-    for inputs in (structural(a.data, a.jobs), affinity(work)):
+    if panels is None:
+        panels = (structural(a.data, a.jobs), affinity(work))
+    for inputs in panels:
         for data, task, job, model, desc in inputs:
             if (
                 job["source_commit"] != engines[job["engine"]]["commit"]
@@ -200,7 +206,7 @@ def score(a, work):
         for r in rows
         if r["type"] == "affinity" and r["scorer"] == ARMS[0]
     ]
-    if len(assay) != 140:
+    if len(assay) != expected_affinity:
         raise ValueError(len(assay))
     strata, pairs = affinity_archive.analyze(assay)
     metrics.write(a.out / "affinity_strata.csv", strata)

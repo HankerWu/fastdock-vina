@@ -11,7 +11,7 @@ import tempfile
 from fixed_pools import ARMS, BASE, HERE, affinity_archive, metrics, parse, run
 
 
-def main(root):
+def main(root, expected=532):
     with gzip.open(root / "scores.csv.gz", "rt") as src:
         rows = list(csv.DictReader(src))
     with gzip.open(root / "fixed_logs.jsonl.gz", "rt") as src:
@@ -32,7 +32,7 @@ def main(root):
     for x, y in zip(rows[::2], rows[1::2], strict=True):
         if (x["scorer"], y["scorer"]) != ARMS or x["model_sha256"] != y["model_sha256"]:
             raise ValueError("Scorer pairing disagrees")
-    if len(rows) != 532:
+    if len(rows) != expected:
         raise ValueError(len(rows))
     assay = [
         dict(**r, engine=r["driver"], score=Decimal(r["static_score"]))

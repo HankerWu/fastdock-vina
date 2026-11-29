@@ -65,3 +65,21 @@ python "$D/search_paths.py" --bins /tmp/rebuild-search --jobs "$JOBS_DIR" --data
 ```
 
 The population builder first links the original object kit and checks the released ELF SHA-256. It replaces only monte_carlo.o for passive observation, keeping that ELF separately identified. Its build records include compile and link commands and source/compiler hashes. The BFGS observer additionally instruments the shared local solver and raw RNG. No production code was edited.
+
+## Subsequent assay-specific reversal under the same static evaluator
+
+After the original BRD4 BD2 / FOLH1 native comparison was known, [the additional control](ASSAY_FOLLOWUP.md) froze every included compound, both generators, both scorers and both seeds. Across 92 distinct driver–compound–seed cells, every pair of evaluators agreed on every printed energy component for the same rounded coordinates. All 184 native score-only runs completed. They used 5.005 CPU s and 50.137 summed wall s with peak RSS 85,636 KiB at low scheduling priority. Threefold pair directions for a given generator stayed unchanged in all 150 native-to-static comparisons, including both generators. No eligible comparison tied.
+
+| Series | Correct with old → repaired generator at fixed scoring | Pair directions gained / lost / unchanged | Spearman rho, old → repaired | Kendall tau-b, old → repaired | Empirical continuous gap MAE, old → repaired (kcal/mol) |
+|---|---:|---:|---:|---:|---:|
+| BRD4 BD2, 12 compounds, Ki | 29/37 → 16/37 | 5 / 18 / 14 | 0.301 → 0.119 | 0.242 → 0.121 | 0.876 → 1.240 |
+| FOLH1, 11 compounds, Ki | 16/38 → 13/38 | 4 / 7 / 27 | −0.045 → −0.427 | −0.018 → −0.273 | 3.868 → 1.666 |
+
+The largest absolute score-only deviation from original published score was 0.005 kcal/mol for BRD4 BD2 and 0.030 for FOLH1. The latter illustrates that the same coordinate change can worsen direction and reduce continuous pair-gap error. The original three assays' improvement and these two assays' declines were all recovered by retaining one evaluator and changing the generator supplying the coordinates. This post-outcome mechanism check uses the same molecules and endpoints as the native evidence.
+
+```bash
+D=benchmarks/diverse100/mechanism_round
+python "$D/assay_followup.py" verify
+python "$D/assay_followup.py" run --bins "$BIN_MAP" --out /tmp/rebuilt-two-assays
+python "$D/assay_followup.py" verify --out /tmp/rebuilt-two-assays
+```
