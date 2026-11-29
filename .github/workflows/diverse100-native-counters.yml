@@ -1,0 +1,38 @@
+name: Diverse100 native upstream counters
+on:
+  push:
+    branches: [fastdock-vina-pro]
+    paths: [benchmarks/diverse100/native_extension/hosted_counters/request.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: diverse100-native-counters-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  observe:
+    if: github.repository == 'HankerWu/fastdock-vina' && github.ref == 'refs/heads/fastdock-vina-pro' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            benchmarks/diverse100
+            benchmarks/transition_validation/counters
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y libboost-thread1.83.0 libboost-filesystem1.83.0 libboost-program-options1.83.0
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 benchmarks/diverse100/native_extension/hosted_counters/observe.py "$RUNNER_TEMP/observer" --shard "$SHARD"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diverse100-observer-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/observer/artifact
+          retention-days: 3

@@ -1,0 +1,15 @@
+{
+  "archive_sha256": "0666048c4a3476ba9a136bf7b8786f0ee688ca9a33c7179ec262cf0d2a92204c",
+  "parts": [
+    {
+      "file": "observers-00-d2f8c8ecfe7c.xz.part",
+      "sha256": "d2f8c8ecfe7c060e23407b2b597904d67780872c7056b2132f3a94ef0ffcc412",
+      "size": 230000
+    },
+    {
+      "file": "observers-01-d63db6a51449.xz.part",
+      "sha256": "d63db6a51449a8252cb8a5a243021fca8aed5bc33e2ee85bc51a69c41463b988",
+      "size": 143160
+    }
+  ]
+}
