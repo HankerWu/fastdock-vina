@@ -74,6 +74,7 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 	conf walk = tmp.c;
 	conf proposed_walk(s);
 	quasi_newton quasi_newton_par(s, local_steps);
+    exhausted_probe probe(s, temperature);
 	VINA_U_FOR(step, global_steps) {
 		if(increment_me)
 			++(*increment_me);
@@ -82,10 +83,16 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 		candidate.c = separate_hunt_chain ? tmp.c : walk;
 		const bool reoriented = mutate_conf(candidate.c, m, mutation_amplitude, generator,
 		                                    mixed_reorientation, true, centered_rotation, balanced_torsion);
+		// Replace one ordinary proposal, consuming its usual random draw.
+        const bool transferred = probe.available;
+        if (transferred)
+            std::swap(candidate.c, probe.point);
+        probe.available = false;
 		if (!separate_hunt_chain)
 			proposed_walk = candidate.c;
 		const int before_hunt = evalcount;
-		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing);
+		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing,
+		                 transferred ? nullptr : &probe);
 		if (counters) {
 			++counters->hunt_calls;
 			counters->hunt_evals += evalcount - before_hunt;

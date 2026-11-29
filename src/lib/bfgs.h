@@ -94,9 +94,24 @@ inline void bfgs_update(flmat& h, const flv& direction, const flv& y, fl alpha, 
 
 using bfgs_trial_limit = std::function<fl(const conf&, const flv&, fl)>;
 
+// An evaluated, rejected trial may be offered separately to the global search.
+// It never participates in a local secant pair or becomes a local return.
+struct exhausted_probe {
+    conf point;
+    fl window;
+    int trial = -1;
+    bool available = false;
+    explicit exhausted_probe(const conf_size& size, fl energy_window)
+        : point(size), window(energy_window) {}
+};
+
 template<bool StrictArmijo = false, typename F>
 fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, conf& x_new, flv& g_new, fl& f1, int& evalcount,
-               int max_evals = 0, const bfgs_trial_limit& last_trial = {}) {
+               int max_evals = 0, const bfgs_trial_limit& last_trial = {}, exhausted_probe* probe = nullptr) {
+    if (probe) {
+        probe->trial = -1;
+        probe->available = false;
+    }
 	if (!std::isfinite(pg) || pg >= 0)
 		return 0;
 	const fl c0 = 0.0001;
@@ -119,8 +134,14 @@ fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, conf& x_new, flv
 		} else if (f1 - f0 < c0 * alpha * pg) {
 			return alpha;
 		}
+        if (probe && probe->trial < 0 && std::isfinite(f1) && f1 <= f0 + probe->window) {
+            probe->point = x_new;
+            probe->trial = static_cast<int>(trial);
+        }
 		alpha *= multiplier;
 	}
+    if (probe)
+        probe->available = probe->trial >= 0;
 	return 0; // No trial passed the acceptance test.
 }
 
@@ -173,7 +194,9 @@ public:
 	template<bool StrictArmijo = false, typename F>
 	bfgs_result minimize(F& f, conf& x, unsigned max_steps, int& evalcount,
 	                     const flv* inverse_metric = nullptr, int max_evals = 0,
-	                     const bfgs_rigid_metric* rigid_metric = nullptr, const bfgs_trial_limit& last_trial = {}) {
+	                     const bfgs_rigid_metric* rigid_metric = nullptr, const bfgs_trial_limit& last_trial = {},
+	                     exhausted_probe* probe = nullptr) {
+		if (probe) probe->available = false;
 		h.clear();
 		if (inverse_metric) {
 			VINA_CHECK(StrictArmijo && inverse_metric->size() == h.dim());
@@ -202,7 +225,7 @@ public:
 			}
 			fl trial_energy = 0;
 			const fl alpha = line_search<StrictArmijo>(f, x, energy, *conformation_step, scalar_product(direction, gradient),
-			                                           trial, trial_gradient, trial_energy, evalcount, max_evals, last_trial);
+			                                           trial, trial_gradient, trial_energy, evalcount, max_evals, last_trial, probe);
 			if (alpha == 0) {
 				restore_coordinates = true; // The model may reflect the last rejected trial.
 				break;
