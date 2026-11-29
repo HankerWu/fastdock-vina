@@ -1,0 +1,29 @@
+# Native-default continuation
+
+This directory extends the completed low-budget experiment. The pinned 310-task schedule at native defaults and the 12-task second seed give 3,542 distinct jobs across 11 profiles. The baseline archive supplies 132 native receipts. This directory supplies only the added receipts; restore both archives into the same cache. See PROTOCOL.md for the frozen hypotheses and eligibility.
+
+Use commands below from benchmarks/diverse100. Set BINS to the JSON map of the verified engine executables. DATA, RUNS, OUT and SNAP are fresh writable paths. Use the build_versions.py and restore_panel.py commands in ../REPRODUCE.md. A fresh compilation with a different ELF hash defines a new experiment.
+
+~~~bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python restore_panel.py "$DATA"
+python archive_runs.py restore "$RUNS" structural/raw/native
+python archive_runs.py restore "$RUNS" native_extension/raw
+python native_extension/replay.py "$RUNS" "$DATA" "$OUT"
+python run.py export --out "$RUNS"
+python check_pose_geometry.py panel/tasks.csv "$DATA" "$RUNS/runs.jsonl" "$OUT/geometry"
+
+args=(--manifest panel/tasks.csv --lock panel/lock.json --versions engine_lock.csv
+      --data "$DATA" --bins "$BINS" --out "$RUNS"
+      --engine official,parent,stable,de,blind,scout,early,smooth,smooth_off,bfgs_pre,bfgs)
+python run.py run "${args[@]}" --regime native --full-native --jobs 4
+python run.py run "${args[@]}" --regime native --repeat --jobs 2
+
+python native_extension/checkpoint.py "$RUNS" "$DATA" "$SNAP"
+~~~
+
+An optional parallel worker can consume a subset of the registered schedule (e.g. `--engine de --regime native --repeat --jobs 1`). It uses the same locking and options as the full schedule. The two frozen plan hashes are validated on checkpoint. Each completed immutable receipt is linked once into a snapshot, verified against the frozen manifest and native artifacts, then archived. The checkpoint excludes the 132 unchanged historical receipts. Never merge a live directory containing nominal runs into this native-only replay.
+
+The inventory identifies all 3,542 registered cells, including pending jobs; filenames and E/G, clocks, status and raw coordinates are in the restored receipts. Unexecuted cells are distinct from failed process exits, empty pools and timeouts. Cases executed first may differ in difficulty or version membership from the full schedule. Source-stage counter fields record joint objective/gradient calls. Original upstream native subpanel counts use the stock-coordinate-matched historical observer certificates. Other absent counters are unavailable; detailed CPU/wall/RSS come from the measured native stock launches.
+
+Cell and rank tables retain every available RMSD and energy. The paired table uses same-task paired differences and a 2,000-draw target-cluster interval. Pairing is performed before calculating per-target means. Rows include native–nominal budget pairs, comparisons between native engines, and native second–primary seed comparisons. The common-K table truncates the two native/nominal mode lists to their shared length before finding the best pose in each. The summary describes observed support and the subset with receipts from all eleven native engines. Quantiles use inverse ECDFs with equal task, target, or category weight on valid poses. Failures remain misses for hit rates. Frontiers include both budgets for all eleven engines on precisely the same completed tasks and seed; processing times are observed, without equal-cost qualification. The geometry tables use the same graph, chirality and clash screens as the original study. Acceptance as an exclusive-core equal-cost comparison requires the separate cost protocol.

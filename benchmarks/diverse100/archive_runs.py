@@ -17,7 +17,7 @@ def add(archive, name, data):
     archive.addfile(member, io.BytesIO(data))
 
 
-def pack(root, archive, regime=None):
+def pack(root, archive, regime=None, shard_size=480000):
     archive.mkdir(parents=True, exist_ok=True)
     records = [
         json.loads(f.read_text()) for f in sorted(root.glob("jobs/*/*/receipt.json"))
@@ -46,7 +46,7 @@ def pack(root, archive, regime=None):
                 add(tf, h, path.read_bytes())
         shards = []
         with stream.open("rb") as f:
-            while buf := f.read(480000):
+            while buf := f.read(shard_size):
                 h = digest(buf)
                 name = f"raw-{len(shards):03}-{h[:12]}.xz.part"
                 (archive / name).write_bytes(buf)
