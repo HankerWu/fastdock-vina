@@ -58,13 +58,13 @@ def medians(rows, d, a, cap, seed):
     return [float(r["cpu_s"]) for r in sel]
 
 
-def confirmation(data, frozen):
+def confirmation(data, frozen, seeds=SEEDS):
     result = {}
     for d, v in frozen.items():
         result[d] = {}
         if not v["feasible"]:
             continue
-        for seed in SEEDS:
+        for seed in seeds:
             times = {a: medians(data, d, a, cap, seed) for a, cap in v["caps"].items()}
             ratios = {a: statistics.median(x) / v["target"] for a, x in times.items()}
             cross = {a: ratios["candidate"] / ratios[a] for a in ARMS[:-1]}
@@ -83,7 +83,7 @@ def confirmation(data, frozen):
     return result
 
 
-def run(work, out, bins, candidate):
+def run(work, out, bins, candidate, discovery_seed=101111, seeds=SEEDS):
     from time import monotonic, process_time
     import resource
 
@@ -122,14 +122,14 @@ def run(work, out, bins, candidate):
             ranks.extend(poses)
         return statistics.median(medians(cells, d, a, cap, seed))
 
-    frozen = calibrate(lambda d, a, cap: repeat(d, a, cap, 101111))
+    frozen = calibrate(lambda d, a, cap: repeat(d, a, cap, discovery_seed))
     write_json(out / "discovery.json", frozen)
-    for seed in SEEDS:
+    for seed in seeds:
         for d, v in frozen.items():
             if v["feasible"]:
                 for a, cap in v["caps"].items():
                     repeat(d, a, cap, seed)
-    write_json(out / "confirmation.json", confirmation(cells, frozen))
+    write_json(out / "confirmation.json", confirmation(cells, frozen, seeds))
     panel.engine.csvfile(out / "cells.csv", cells)
     panel.engine.csvfile(out / "ranks.csv", ranks)
     with tarfile.open(out / "raw.tar.xz", "w:xz") as arc:
@@ -138,13 +138,13 @@ def run(work, out, bins, candidate):
     write_json(out / "verification.json", panel.verify(out, len(cells)))
 
 
-def check(out):
+def check(out, discovery_seed=101111, seeds=SEEDS):
     rows = panel.read(out / "cells.csv")
     frozen = calibrate(
-        lambda d, a, cap: statistics.median(medians(rows, d, a, cap, 101111))
+        lambda d, a, cap: statistics.median(medians(rows, d, a, cap, discovery_seed))
     )
     assert frozen == json.loads((out / "discovery.json").read_text())
-    assert confirmation(rows, frozen) == json.loads(
+    assert confirmation(rows, frozen, seeds) == json.loads(
         (out / "confirmation.json").read_text()
     )
     assert panel.verify(out, len(rows)) == json.loads(
