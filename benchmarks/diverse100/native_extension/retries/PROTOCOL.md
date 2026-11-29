@@ -9,3 +9,5 @@ Frozen before any recovery launch. The formal cross-host matrix restored the 552
 | SMYD2_6CBY_6CBY | 410029 | --repeat --shards 12 --shard-index 10 | fd641044ac3cfeea4022768a77c7726e0ded9b4cf5480715c76c434b564e3e08 |
 
 One retry per listed first-attempt key, any terminal status counts. Preserve all retry receipts and original clocks/logs/coordinates in their own archive. Require identical signed job keys in both roots. Report both statuses, new poses and available RMSD, CPU, wall time and RSS. None of these retries changes the native-extension primary tables, full-DE comparison, failure denominators or parent-collection archive. Do not merge this archive into the first-attempt run directory.
+
+From benchmarks/diverse100, restore structural/raw/native and native_extension/raw into a first-attempt cache. Restore native_extension/retries/raw into a **separate empty** retry cache. Run `python native_extension/retries/replay.py "$FIRST" "$RETRIES" "$DATA" recovered.csv`. This verifies all three signed keys and original failed logs and recomputes native retry RMSDs against the frozen receptor-frame references.
