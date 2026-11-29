@@ -1,0 +1,22 @@
+{
+  "2NNQ-3FR2": {
+    "target": 1.366103,
+    "caps": {
+      "official": 12000,
+      "parent": 55822,
+      "stable": 69401,
+      "candidate": 77733
+    },
+    "feasible": true
+  },
+  "3FR2-2NNQ": {
+    "target": 0.946755,
+    "caps": {
+      "official": 12000,
+      "parent": 77026,
+      "stable": 129135,
+      "candidate": 118329
+    },
+    "feasible": true
+  }
+}

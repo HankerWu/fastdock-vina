@@ -28,7 +28,11 @@ def rebuild(work, boost, expected, jobs):
     subprocess.run(["git","-C",src,"fetch",str(HERE/"candidate.bundle"),"HEAD"],check=True)
     got=subprocess.check_output(["git","-C",src,"rev-parse","FETCH_HEAD","FETCH_HEAD:src"],text=True).splitlines()
     assert got==[SOURCE,SRC_TREE]
-    subprocess.run(["git","-C",src,"checkout","FETCH_HEAD","--","src","tools/build.py"],check=True)
+    # This is a fresh --no-checkout clone. Detach HEAD before populating just
+    # the candidate source, so later instrumentation sees its actual revision.
+    subprocess.run(["git","-C",src,"update-ref","--no-deref","HEAD",SOURCE],check=True)
+    subprocess.run(["git","-C",src,"restore","--source=HEAD","--staged","--worktree",
+                    "--","src","tools/build.py"],check=True)
     wrapper=work/"cxx"
     flags=[f"-ffile-prefix-map={src}={BUILD_SRC}"]
     # RUNPATH is recorded in ELF; map source paths and keep the original Boost path.

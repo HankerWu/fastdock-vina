@@ -1,0 +1,22 @@
+[
+  {
+    "arm": "official",
+    "query": "4N1U",
+    "reason": "omitted nonwater atom within 8 A: 3.729"
+  },
+  {
+    "arm": "parent",
+    "query": "4N1U",
+    "reason": "omitted nonwater atom within 8 A: 3.729"
+  },
+  {
+    "arm": "stable",
+    "query": "4N1U",
+    "reason": "omitted nonwater atom within 8 A: 3.729"
+  },
+  {
+    "arm": "candidate",
+    "query": "4N1U",
+    "reason": "omitted nonwater atom within 8 A: 3.729"
+  }
+]

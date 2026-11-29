@@ -72,3 +72,5 @@ W=$(mktemp -d)
 bash "$D/build.sh" "$STABLE_OBJECT_DIR" "$BOOST_PREFIX" "$W/probe"
 python "$D/reproduce.py" "$W/probe" "$STABLE_VINA" "$W/fresh" --candidate "$RESEARCH_VINA"
 ```
+
+在另一个空工作目录对研究候选和两套固定评分实际完成第二遍执行。140/140 个原生发布池与三类 E/G 计数全部相同，12 份运行结果科学 CSV 与原件逐字节一致，原生 CLI 的 68 项数值重新吻合。与首轮分别保存两遍实际时钟、进程收据和原始输出。[第二遍原始搜索](results/affinity/repeat_nominal.tar.xz) · [重放核对与成本](results/affinity/repeat.json)

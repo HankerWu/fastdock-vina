@@ -1,0 +1,22 @@
+[
+  {
+    "arm": "official",
+    "query": "3ZLR",
+    "reason": "omitted nonwater atom within 8 A: 3.915"
+  },
+  {
+    "arm": "parent",
+    "query": "3ZLR",
+    "reason": "omitted nonwater atom within 8 A: 3.915"
+  },
+  {
+    "arm": "stable",
+    "query": "3ZLR",
+    "reason": "omitted nonwater atom within 8 A: 3.915"
+  },
+  {
+    "arm": "candidate",
+    "query": "3ZLR",
+    "reason": "omitted nonwater atom within 8 A: 3.915"
+  }
+]

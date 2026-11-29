@@ -1,0 +1,12 @@
+{
+  "core": 8,
+  "prep_cpu_s": 0.098788245,
+  "prep_wall_s": 0.09879009499991298,
+  "peak_prep_kib": 82540,
+  "binary_sha256": {
+    "official": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "parent": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "stable": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+    "candidate": "786c4a41cd2a89c04500dc1d4116bac98720ee6fd5260b6053974379e8850e8f"
+  }
+}

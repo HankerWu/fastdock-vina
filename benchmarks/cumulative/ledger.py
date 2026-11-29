@@ -120,6 +120,18 @@ def main():
             bench / "fork_round/affinity/assays.csv",
         ),
     ]
+    validation = bench / "rebaseline_validation"
+    rebaseline = bench / "rebaseline_search"
+    series.append((
+        validation / "builds.json",
+        [
+            (rebaseline / "comparison/summary.csv", ""),
+            (rebaseline / "disclosed/pooled/summary.csv", "disclosed_nine_target_"),
+            (rebaseline / "seeds/comparison/summary.csv", "eight_new_seeds_"),
+        ] + [(validation / ("planned_" + target + ".csv"), target + "_transfer_")
+             for target in ("BCL2L1", "DPP4", "NUDT1")],
+        validation / "assays.csv",
+    ))
     old = read(LEDGER) if LEDGER.exists() else []
     additions = []
     for build_file, pose_tables, assay_file in series:
@@ -131,6 +143,8 @@ def main():
                 (disclosed / "BRD4/summary.csv", "disclosed_BRD4_"),
                 (bench / "gate_round/holdout/results/summary.csv", "HSP90AA1_transfer_"),
             ], None))
+        if build_file == validation / "builds.json":
+            fresh.extend(snapshot(build_file, [(validation / "matched_cost.csv", "")], None))
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
         if existing == fresh:

@@ -1,4 +1,5 @@
 """Run frozen target pairs through the existing docking and independent RMSD entries."""
+
 import argparse
 import hashlib
 import json
@@ -35,18 +36,35 @@ def structures(fixtures):
         info = json.loads((folder / "metadata.json").read_text())
         lines = (folder / (row["pdb"] + ".pdb")).read_text().splitlines()
         chain = info["chain"]
-        segs = [l for l in lines if l.startswith("DBREF ") and l[12] == chain
-                and l[33:39].strip() == ACCESSIONS[target]]
-        offsets = {(int(l[14:18]) - int(l[55:60]), int(l[20:24]) - int(l[62:67])) for l in segs}
-        if not segs or (paired and (len(offsets) != 1 or next(iter(offsets))[0] != next(iter(offsets))[1])):
-            raise ValueError(f"Ambiguous reference numbering for {row['pdb']}: {offsets}")
+        segs = [
+            l
+            for l in lines
+            if l.startswith("DBREF ")
+            and l[12] == chain
+            and l[33:39].strip() == ACCESSIONS[target]
+        ]
+        offsets = {
+            (int(l[14:18]) - int(l[55:60]), int(l[20:24]) - int(l[62:67])) for l in segs
+        }
+        if not segs or (
+            paired
+            and (len(offsets) != 1 or next(iter(offsets))[0] != next(iter(offsets))[1])
+        ):
+            raise ValueError(
+                f"Ambiguous reference numbering for {row['pdb']}: {offsets}"
+            )
         info["offset"] = next(iter(offsets))[0] if paired else None
         ca = {}
         for l in lines:
-            if l.startswith("ATOM  ") and l[21] == chain and l[16] in " A" and l[12:16].strip() == "CA":
+            if (
+                l.startswith("ATOM  ")
+                and l[21] == chain
+                and l[16] in " A"
+                and l[12:16].strip() == "CA"
+            ):
                 key = l[22:27].strip() + ":" + l[17:20]
                 assert key not in ca
-                ca[key] = [float(l[i:i+8]) for i in (30, 38, 46)]
+                ca[key] = [float(l[i : i + 8]) for i in (30, 38, 46)]
         cases.append(dict(info, ca=ca))
     assert len({c["offset"] for c in cases}) <= 1
     return cases, exclusions
@@ -60,7 +78,7 @@ def main():
     sub.add_parser("prepare")
     run = sub.add_parser("run")
     run.add_argument("work", type=Path)
-    run.add_argument("arm", choices=("official","parent","stable","candidate"))
+    run.add_argument("arm", choices=("official", "parent", "stable", "candidate"))
     run.add_argument("binary", type=Path)
     collect = sub.add_parser("collect")
     collect.add_argument("work", type=Path)
@@ -71,14 +89,18 @@ def main():
     if o.stage == "prepare":
         sys.path.insert(0, str(BENCH / "cumulative/external"))
         import prepare
+
         prepare.CASES = [(pdb, ligand, o.target) for pdb, ligand in PAIRS[o.target]]
         sys.argv = [sys.argv[0], str(o.fixtures)]
         prepare.main()
-        peak = max(resource.getrusage(kind).ru_maxrss for kind in
-                   (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
+        peak = max(
+            resource.getrusage(kind).ru_maxrss
+            for kind in (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN)
+        )
         (o.fixtures / "preparation_peak_kib.txt").write_text(str(peak) + "\n")
         return
     import external
+
     external.structures = structures
     external.run_panel.replay.SEEDS = SEEDS
     if o.stage == "run":

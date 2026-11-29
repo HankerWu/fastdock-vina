@@ -1,0 +1,10 @@
+{
+  "2NNQ-3FR2": {
+    "accepted": false,
+    "reason": "no common discovery interval"
+  },
+  "3FR2-2NNQ": {
+    "accepted": false,
+    "reason": "no common discovery interval"
+  }
+}

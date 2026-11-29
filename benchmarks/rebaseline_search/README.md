@@ -82,7 +82,6 @@ done
 如需重制观测器，从同一 bundle 检出完整候选（包含 source/.git），编译选项及全部对象必须与该候选对应。单独编换无预测输入的 monte_carlo.cpp，真实对接命令和原始 PDBQT 对照仍逐格验证。
 
 ```bash
-git -C "$WORK/clean/source" checkout --detach FETCH_HEAD
 python "$D/observe.py" "$WORK/clean/source" "$WORK/clean/build" "$WORK/observer" "$BOOST"
 python "$D/trajectories.py" run "$WORK/observer/vina" "$WORK/trace-work" "$WORK/trace-results" --jobs 2
 ```
