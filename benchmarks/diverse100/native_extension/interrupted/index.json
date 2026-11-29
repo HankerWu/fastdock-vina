@@ -28,5 +28,6 @@
       "bytes": 1686
     }
   ],
-  "description": "Partial working directories at the resource cutoff. The native process had no sealed receipt or observed terminal status. These artifacts are excluded from native successes and failures; corresponding pending jobs remain eligible for native execution."
+  "description": "Partial working directories at the resource cutoff. The native process had no sealed receipt or observed terminal status. These artifacts are excluded from native successes and failures; corresponding pending jobs remain eligible for native execution.",
+  "archive_sha256": "e3dd53b3ac0228ff068de31f7886928f7c28f45a65d192bc82ad0bedbf09a74d"
 }
