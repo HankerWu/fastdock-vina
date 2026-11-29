@@ -1,0 +1,23 @@
+{
+  "cells": [
+    {
+      "candidate_pool": "59a7178349752488923aef365ab7a4d4b7dc3873c87417297b1f1c3d7479e3ab",
+      "chain_sha256": "6108c80713051e65e82d32547b14abb224dde963b6df8be30fe8716beef4d15c",
+      "cpu_s": 244.281913439,
+      "ligand_atoms": 34,
+      "peak_rss_kib": 1501252,
+      "query": "7AKL",
+      "receiver": "3ANR",
+      "receptor_atoms": 5618,
+      "receptor_charge": 6,
+      "stable_pool": "4a511248a25d888fe2c3bcc7abc67cedfba2eefa00a3f9f807ff38069a6dd87c",
+      "unique_evaluations": 1,
+      "wall_s": 244.31219380600123
+    }
+  ],
+  "cpu_s": 245.29622841300002,
+  "meeko": "0.7.1",
+  "rdkit": "2025.09.3",
+  "rss_kib": 1501252,
+  "wall_s": 245.32654696400095
+}

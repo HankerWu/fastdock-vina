@@ -1,0 +1,5 @@
+pdb,input_sha256,smiles,murcko_no_stereo,matching_historical_ids,unique_historical_scaffolds,max_morgan_r2_tanimoto,nearest_historical_id,rdkit,receptor_eligible
+4IQK,457f655e80a53ffd4b7a7a1bc7e2777c396082570cf6b32430a809e819a83e23,COc1ccc(S(=O)(=O)Nc2ccc(NS(=O)(=O)c3ccc(OC)cc3)c3ccccc23)cc1,O=S(=O)(Nc1ccc(NS(=O)(=O)c2ccccc2)c2ccccc12)c1ccccc1,,66,0.23529411764705882,3ANR,2025.09.3,1
+4XMB,1d8d9df7f7a2701695fb92e22360b7ca5c9f96b8fbe21f4c6fbf69e5ac732879,COc1ccc(S(=O)(=O)N(CC(N)=O)c2ccc(N(CC(N)=O)S(=O)(=O)c3ccc(OC)cc3)c3ccccc23)cc1,O=S(=O)(Nc1ccc(NS(=O)(=O)c2ccccc2)c2ccccc12)c1ccccc1,,66,0.2,3ANR,2025.09.3,1
+5NGE,fac241178e252beaffbe66d6c5067d6c7039b2193c62317dfb7b9480d355691f,O=C(C[C@@H](C(F)F)n1ccc(F)n1)N1CCC(O)(Cn2cnc3c(cnn3-c3ccc(F)cc3)c2=O)CC1,O=C(CCn1cccn1)N1CCC(Cn2cnc3c(cnn3-c3ccccc3)c2=O)CC1,,66,0.1864406779661017,42642645,2025.09.3,0
+6F5H,0c329557b2d730eb352896ded55da248a79ffd5e30eafc842502dacdc84c97fc,C[C@H](CC(=O)N1CCC(O)(Cn2cnc(NCCN3CCCC3)cc2=O)CC1)c1ccccc1,O=C(CCc1ccccc1)N1CCC(Cn2cnc(NCCN3CCCC3)cc2=O)CC1,,66,0.1958762886597938,1FKG,2025.09.3,1

@@ -1,0 +1,9 @@
+{
+  "poses_csv_sha256": "b18058865cf1e70676097b827df9813332b74c06234f2e3480ef872f77444af2",
+  "identical_xyz_arrays": 652,
+  "wall_s": 27.78315231600027,
+  "cpu_s": 27.605992515,
+  "peak_rss_kib": 242492,
+  "numpy": "2.3.5",
+  "scipy": "1.17.0"
+}

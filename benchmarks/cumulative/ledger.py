@@ -144,6 +144,14 @@ def main():
     block = bench / "block_validation/comparison"
     series.append((block / "builds.json", [(block / "pose_ledger.csv", "")],
                    bench / "round_affinity_nov29/frozen/assays.csv"))
+    landscape = bench / "landscape_reconstruction/comparison"
+    controls = bench / "reconstruction_controls_round"
+    series.append((landscape / "builds.json", [
+        (landscape / "fixed.csv", ""),
+        (bench / "search_reconstruction_round/disclosed/comparison/planned.csv", "disclosed_"),
+        (landscape / "external.csv", "prospective_"),
+        (landscape / "matched.csv", ""),
+    ], controls / "fixed/assays.csv"))
     old = read(LEDGER) if LEDGER.exists() else []
     additions = []
     for build_file, pose_tables, assay_file in series:
@@ -160,6 +168,14 @@ def main():
         if build_file == block / "builds.json":
             extra = snapshot(build_file, [], bench / "round_affinity_nov29/extension/assays.csv")
             fresh.extend(dict(r, cohort="BACE1_within_series_extension") for r in extra)
+        if build_file == landscape / "builds.json":
+            for folder, cohort in (
+                ("extension", "BACE1_disclosed_extension"),
+                ("keap1/primary", "KEAP1_prospective_SPR_verified_identity"),
+                ("keap1", "KEAP1_SPR_database_graph_sensitivity"),
+                ("keap1/exact_csv", "KEAP1_SPR_exact_primary_csv_sensitivity"),
+            ):
+                fresh.extend(dict(r, cohort=cohort) for r in snapshot(build_file, [], controls / folder / "assays.csv"))
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
         if existing == fresh:

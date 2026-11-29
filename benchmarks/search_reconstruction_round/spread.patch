@@ -1,0 +1,67 @@
+diff --git a/src/lib/monte_carlo.cpp b/src/lib/monte_carlo.cpp
+index c70d16d..5c0ddb7 100755
+--- a/src/lib/monte_carlo.cpp
++++ b/src/lib/monte_carlo.cpp
+@@ -22,6 +22,8 @@
+ 
+ // FastDock: reuse the trial conformation across Monte Carlo steps.
+ 
++#include <iomanip>
++#include <sstream>
+ #include "monte_carlo.h"
+ #include "coords.h"
+ #include "mutate.h"
+@@ -82,6 +84,32 @@ void differential_proposal(conf& trial, const std::vector<output_type>& populati
+     }
+ }
+ 
++// Diagnostics only. Keep search state and both RNG streams untouched.
++void report_spread(const model& m, const std::vector<output_type>& population, unsigned n, int evaluations) {
++    model observing(m);
++    std::vector<vecv> clouds;
++    for (const auto& member : population) {
++        observing.set(member.c);
++        clouds.push_back(observing.get_chemical_heavy_atom_movable_coords());
++    }
++    fl diameter = 0, sum = 0;
++    unsigned pairs = 0;
++    for (unsigned i = 0; i < clouds.size(); ++i)
++        for (unsigned j = i + 1; j < clouds.size(); ++j) {
++            fl sq = 0;
++            for (sz a = 0; a < clouds[i].size(); ++a)
++                sq += vec_distance_sqr(clouds[i][a], clouds[j][a]);
++            const fl distance = std::sqrt(sq / clouds[i].size());
++            diameter = std::max(diameter, distance);
++            sum += distance;
++            ++pairs;
++        }
++    std::ostringstream row;
++    row << std::setprecision(12) << "Population spread: proposals=" << n << " eg=" << evaluations
++        << " mean=" << sum / pairs << " diameter=" << diameter << '\n';
++    std::cerr << row.str();
++}
++
+ void search_population(const monte_carlo& settings, model& m, output_container& out,
+                        const precalculate_byatom& pairs, const igrid& grid, const vec& lower,
+                        const vec& upper, incrementable* progress, rng& generator,
+@@ -93,8 +121,12 @@ void search_population(const monte_carlo& settings, model& m, output_container&
+     std::vector<output_type> population(population_size, output_type(size, max_fl));
+     fl best_hunt = max_fl;
+     int evaluations = 0;
++    unsigned completed = 0;
+     for (unsigned step = 0; step < settings.global_steps; ++step) {
+         if (settings.max_evals && static_cast<unsigned>(evaluations) > settings.max_evals) break;
++        if (step >= population_size && (step & (step - 1)) == 0)
++            report_spread(m, population, step, evaluations);
++        ++completed;
+         if (progress) ++(*progress);
+         const unsigned target = step % population_size;
+         if (step < population_size) {
+@@ -129,6 +161,7 @@ void search_population(const monte_carlo& settings, model& m, output_container&
+             best_hunt = std::min(best_hunt, member.e);
+         }
+     }
++    if (completed >= population_size) report_spread(m, population, completed, evaluations);
+     if (archive) archive->native_evaluations = evaluations;
+     VINA_CHECK(!out.empty());
+     VINA_CHECK(out.front().e <= out.back().e);

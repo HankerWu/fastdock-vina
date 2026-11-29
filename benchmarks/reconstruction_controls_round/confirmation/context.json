@@ -1,0 +1,17 @@
+{
+  "core": 8,
+  "binary_sha256": {
+    "official": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "parent": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "stable": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+    "candidate": "456baf10ee08b43898ac8ba7a68a4560dc6820ac5d5b6e06af0e6d2444a6892c"
+  },
+  "load": [
+    2.1796875,
+    2.51708984375,
+    1.65234375
+  ],
+  "prep_wall_s": 0.10148269000001164,
+  "prep_cpu_s": 0.09971567400000003,
+  "peak_prep_kib": 82304
+}

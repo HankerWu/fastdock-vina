@@ -1,0 +1,8 @@
+compound,author_number,author_CSV_SPR_uM,measured_nM,author_CSV_inchikey,deposited_graph_inchikey,identity_evidence
+CHEMBL2381968,3,2.4 ± 1.0,2400.0,LNENLABLFGGAFF-BHIFYINESA-N,LNENLABLFGGAFF-BHIFYINESA-N,exact author CSV graph and stereochemistry
+CHEMBL3237245,5,0.32 ± 0.07,320.00,PFYCMFOYVNITSN-UHFFFAOYSA-N,KWSIQJUNYMMCTB-UHFFFAOYSA-N,CSV connectivity differs; author SI S24 two carboxylic acids match the submitted ChEMBL graph
+CHEMBL3632711,6,0.19± 0.03,190.00,ZUIXHSIMKQZYPV-UHFFFAOYSA-N,ZUIXHSIMKQZYPV-UHFFFAOYSA-N,exact author CSV graph and stereochemistry
+CHEMBL3899754,7,0.47 ± 0.04,470.00,BVYWIQHJXAEJOD-IBGZPJMESA-N,BVYWIQHJXAEJOD-IBGZPJMESA-N,exact author CSV graph and stereochemistry
+CHEMBL4077198,8,0.026,26.000,KBWJOQJHXVYEPI-UHFFFAOYSA-N,KBWJOQJHXVYEPI-UHFFFAOYSA-N,exact author CSV graph and stereochemistry
+CHEMBL3819587,9,0.0014,1.4000,ZDNGJXBUEQNFBQ-ZZWBGTBQSA-N,ZDNGJXBUEQNFBQ-GCJKJVERSA-N,author SI S3 explicitly reports inseparable two-diastereomer material
+CHEMBL2402206,11,51 ± 20,51000,XHKKCXMZBGDTIT-UHFFFAOYSA-N,XHKKCXMZBGDTIT-UHFFFAOYSA-N,exact author CSV graph and stereochemistry

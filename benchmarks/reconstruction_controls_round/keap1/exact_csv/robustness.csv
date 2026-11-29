@@ -1,0 +1,5 @@
+stage,arm,planned,median_credit,both_seeds_correct,both_seeds_wrong,mixed_or_tied,incomplete
+nominal,official,9,4.0,2,2,5,0
+nominal,parent,9,4.0,2,2,5,0
+nominal,stable,9,3.0,1,5,3,0
+nominal,candidate,9,3.0,2,4,3,0

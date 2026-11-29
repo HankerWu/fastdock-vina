@@ -1,0 +1,28 @@
+{
+  "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+  "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/db9f62946d58/controls-work/build/stable-source/tools/build.py",
+    "--cxx",
+    "/workspace/scratch/db9f62946d58/controls-work/build/stable-cxx",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/workspace/scratch/db9f62946d58/controls-work/build/stable",
+    "--jobs",
+    "1"
+  ],
+  "remap": "-ffile-prefix-map=/workspace/scratch/db9f62946d58/controls-work/build/stable-source=/workspace/scratch/b9702cdc7d18/candidate-src",
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "wall_s": 51.37186570999984,
+  "cpu_s": 51.268496999999996,
+  "peak_rss_kib": 872028,
+  "returncode": 0,
+  "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "historical_hash_matches": true,
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+  "help_sha256": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+  "help_advanced_sha256": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd",
+  "help_and_version_match": true
+}

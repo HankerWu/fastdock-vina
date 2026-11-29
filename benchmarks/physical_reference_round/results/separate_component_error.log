@@ -1,0 +1,14 @@
+4GHI 5TBM
+5TBM 4GHI
+1FKG 1FKH
+1FKH 1FKG
+1RBP 3FMZ
+Traceback (most recent call last):
+  File "/workspace/scratch/db9f62946d58/repo/benchmarks/physical_reference_round/run.py", line 132, in <module>
+    evaluate(p.parse_args())
+  File "/workspace/scratch/db9f62946d58/repo/benchmarks/physical_reference_round/run.py", line 106, in evaluate
+    **direct_check(prot,mol,calculated)))
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/db9f62946d58/repo/benchmarks/physical_reference_round/score.py", line 108, in direct_check
+    raise ValueError(f"MMFF reference error {diff} kcal/mol")
+ValueError: MMFF reference error 4.61467255532574 kcal/mol

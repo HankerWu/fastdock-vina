@@ -1,0 +1,47 @@
+{
+  "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+  "direction": "1RBP->3FMZ",
+  "inventory": {
+    "receptor": {
+      "capped": 1000,
+      "uncapped": 1200,
+      "max_charge_error": 0.0,
+      "capped_ligand_central_bonds": null
+    },
+    "ligand": {
+      "capped": 21,
+      "uncapped": 21,
+      "max_charge_error": 0.0,
+      "capped_ligand_central_bonds": null
+    },
+    "joint": {
+      "capped": 1000,
+      "uncapped": 1221,
+      "max_charge_error": 0.0,
+      "capped_ligand_central_bonds": 0
+    }
+  },
+  "energies": {
+    "bonded": {
+      "ligand": 11.808752275024986,
+      "receptor": 14087.865242306365,
+      "joint": 14104.288667136469,
+      "residual": 4.614672555078627
+    },
+    "vdw": {
+      "ligand": 58.02822978858373,
+      "receptor": 3365.4187146174177,
+      "joint": 3526.216811588262,
+      "residual": 102.76986718226047
+    },
+    "elec": {
+      "ligand": -9.276345592487067,
+      "receptor": -5686.901561328313,
+      "joint": -5696.61725022752,
+      "residual": -0.4393433067205681
+    }
+  },
+  "ligand_torsion_only": -4.614672555084328,
+  "wall_s": 60.52424242300003,
+  "cpu_s": 60.434115453000004
+}

@@ -1,0 +1,66 @@
+diff --git a/src/lib/monte_carlo.cpp b/src/lib/monte_carlo.cpp
+index c70d16d..553341a 100755
+--- a/src/lib/monte_carlo.cpp
++++ b/src/lib/monte_carlo.cpp
+@@ -43,44 +43,7 @@ bool metropolis_accept(fl old_f, fl new_f, fl temperature, rng& generator) {
+ 
+ namespace {
+ 
+-// Return a point reflected into [lo, hi], including moves crossing several walls.
+-fl reflect_position(fl x, fl lo, fl hi) {
+-    const fl width = hi - lo;
+-    if (width <= 0) return lo;
+-    fl residue = std::fmod(x - lo, 2 * width);
+-    if (residue < 0) residue += 2 * width;
+-    return lo + std::min(residue, 2 * width - residue);
+-}
+-
+ constexpr unsigned population_size = 8;
+-constexpr fl difference_scale = 0.5;
+-
+-void differential_proposal(conf& trial, const std::vector<output_type>& population, unsigned target,
+-                           const vec& lower, const vec& upper, rng& generator) {
+-    std::array<unsigned, population_size - 1> donors;
+-    unsigned count = 0;
+-    for (unsigned i = 0; i < population_size; ++i)
+-        if (i != target) donors[count++] = i;
+-    for (unsigned i = 0; i < 3; ++i)
+-        std::swap(donors[i], donors[random_int(i, count - 1, generator)]);
+-    trial = population[donors[0]].c;
+-    auto& child = trial.ligands.front();
+-    const auto& left = population[donors[1]].c.ligands.front();
+-    const auto& right = population[donors[2]].c.ligands.front();
+-    for (unsigned j = 0; j < 3; ++j) {
+-        const fl position = child.rigid.position[j] +
+-                            difference_scale * (left.rigid.position[j] - right.rigid.position[j]);
+-        child.rigid.position[j] = reflect_position(position, lower[j], upper[j]);
+-    }
+-    qt relative = left.rigid.orientation / right.rigid.orientation;
+-    quaternion_normalize(relative);
+-    if (relative.R_component_1() < 0) relative = -relative;
+-    quaternion_increment(child.rigid.orientation, difference_scale * quaternion_to_angle(relative));
+-    for (sz j = 0; j < child.torsions.size(); ++j) {
+-        child.torsions[j] += difference_scale * normalized_angle(left.torsions[j] - right.torsions[j]);
+-        normalize_angle(child.torsions[j]);
+-    }
+-}
+ 
+ void search_population(const monte_carlo& settings, model& m, output_container& out,
+                        const precalculate_byatom& pairs, const igrid& grid, const vec& lower,
+@@ -97,13 +60,9 @@ void search_population(const monte_carlo& settings, model& m, output_container&
+         if (settings.max_evals && static_cast<unsigned>(evaluations) > settings.max_evals) break;
+         if (progress) ++(*progress);
+         const unsigned target = step % population_size;
+-        if (step < population_size) {
+-            trial.c.randomize(lower, upper, generator);
+-            if (step == 0 && counters)
+-                counters->initial_centroid = m.ligand_heavy_centroid(trial.c.ligands.front());
+-        } else {
+-            differential_proposal(trial.c, population, target, lower, upper, generator);
+-        }
++        trial.c.randomize(lower, upper, generator);
++        if (step == 0 && counters)
++            counters->initial_centroid = m.ligand_heavy_centroid(trial.c.ligands.front());
+         const int before = evaluations;
+         minimize(m, pairs, grid, trial, settings.hunt_cap, evaluations, nullptr, 0, settings.hunt_grid_spacing);
+         if (counters) {

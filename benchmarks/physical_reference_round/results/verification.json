@@ -1,0 +1,8 @@
+{
+  "rows": 721,
+  "unique_coordinates": 642,
+  "directions": 10,
+  "native_full_complex_checks": 20,
+  "max_energy_error_kcal_mol": 2.573088409008051e-10,
+  "max_coordinate_rms_error_A": 4.6826321753457023e-07
+}

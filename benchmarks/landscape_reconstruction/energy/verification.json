@@ -1,0 +1,8 @@
+{
+  "common_inputs": 2160,
+  "inside_heavy": 1660,
+  "outside_heavy": 500,
+  "max_input_energy_difference": 0.0,
+  "max_abs_gradient_component_difference": 0.0,
+  "max_independent_RMSD_difference_A": 3.552713678800501e-15
+}

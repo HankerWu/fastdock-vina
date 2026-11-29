@@ -1,0 +1,16 @@
+{
+  "clean_revision": "06676e6",
+  "identical_poses_csv": true,
+  "identical_xyz_arrays": 652,
+  "score": {
+    "rss_kib": 246176,
+    "cpu_s": 25.917065229,
+    "wall_s": 25.918191622999075
+  },
+  "identical_contacts_csv": true,
+  "contacts": {
+    "cpu_s": 17.825764,
+    "wall_s": 17.827022396000757,
+    "peak_rss_kib": 251088
+  }
+}

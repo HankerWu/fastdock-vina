@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/db9f62946d58/repo/benchmarks/landscape_reconstruction/common_energy.py", line 164, in <module>
+    (build if operation=='build' else run)(**args)
+  File "/workspace/scratch/db9f62946d58/repo/benchmarks/landscape_reconstruction/common_energy.py", line 106, in run
+    assert all(str(row[k])==frozen[row['key']][k] for k in ('pool_sha256','hunt_evals','second_evals','explicit_evals')), cell
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4GHI-5TBM-85231
