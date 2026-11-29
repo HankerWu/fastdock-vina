@@ -1,0 +1,35 @@
+{
+  "versions": {
+    "official": {
+      "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "receipt": "benchmarks/transition_round/builds/official.json"
+    },
+    "parent": {
+      "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "receipt": "benchmarks/transition_round/builds/parent.json"
+    },
+    "stable": {
+      "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "receipt": "benchmarks/transition_round/builds/stable.json"
+    },
+    "preimage": {
+      "revision": "66e616972d30057f82f773d4ccdb98c4b088a784",
+      "src_tree": "651fa120e1a7a406210df832d7f5c6817c3fe15e",
+      "binary_sha256": "786c4a41cd2a89c04500dc1d4116bac98720ee6fd5260b6053974379e8850e8f",
+      "receipt": "benchmarks/transition_round/builds/preimage.json",
+      "published_source_commit": "b31e1cab796d955aec828ca4bd8b877b9029ea3a"
+    },
+    "candidate": {
+      "revision": "f34157c7e63e9fbf84770ca83ddf762b4853446a",
+      "src_tree": "78ff44e97e67dace75b79ed91cc4e4e8f0b311af",
+      "binary_sha256": "4ccb52108bf9036d8bd448e8ba2982090d16061a162ece8c7366a9d2f09a6189",
+      "receipt": "benchmarks/transition_round/builds/candidate.json"
+    }
+  }
+}

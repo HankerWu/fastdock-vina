@@ -132,6 +132,15 @@ def main():
              for target in ("BCL2L1", "DPP4", "NUDT1")],
         validation / "assays.csv",
     ))
+    transition = bench / "transition_round"
+    series.append((
+        transition / "builds.json",
+        [
+            (transition / "pose_ledger.csv", ""),
+            (transition / "disclosed/summary/planned.csv", "disclosed_"),
+        ],
+        transition / "affinity/assays.csv",
+    ))
     old = read(LEDGER) if LEDGER.exists() else []
     additions = []
     for build_file, pose_tables, assay_file in series:

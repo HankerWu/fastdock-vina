@@ -1,0 +1,4 @@
+pdb,input_sha256,smiles,murcko_no_stereo,matching_historical_ids,unique_historical_scaffolds,max_morgan_r2_tanimoto,nearest_historical_id,rdkit
+2RH1,6a7e5c86cb62d5e03bee9c5ec9f77cb0bdd4566114a50f63478cf7b890ff13ea,CC(C)NC[C@H](O)COc1cccc2[nH]c3ccccc3c12,c1ccc2c(c1)[nH]c1ccccc12,,61,0.17391304347826086,7MRH,2025.09.3
+3D4S,69af81c560d53e58dcd199777e49d624daee33aaf814cf17329c23c7205543cf,CC(C)(C)NC[C@H](O)COc1nsnc1N1CCOCC1,c1nsnc1N1CCOCC1,,61,0.2125,5U2E,2025.09.3
+3HL5,ef5001fd9020177b41532cee02baa9e741d63e9ba1166bdb28dfd103c330f03b,CN[C@@H](C)C(=O)N[C@H](C(=O)N1CC[C@H](C)[C@H]1C(=O)Nc1ccccc1-c1ncccn1)C1CCCCC1,O=C(Nc1ccccc1-c1ncccn1)C1CCCN1C(=O)CC1CCCCC1,,61,0.22105263157894736,1FKH,2025.09.3
