@@ -1,0 +1,26 @@
+{
+  "fixed": {
+    "scheduled": 65,
+    "verified_valid": 65,
+    "verified_ranks": 577,
+    "maximum_RMSD_difference_A": 7.993605777301127e-15
+  },
+  "eight": {
+    "scheduled": 80,
+    "verified_valid": 80,
+    "verified_ranks": 688,
+    "maximum_RMSD_difference_A": 7.993605777301127e-15
+  },
+  "converse": {
+    "scheduled": 100,
+    "verified_valid": 100,
+    "verified_ranks": 891,
+    "maximum_RMSD_difference_A": 9.769962616701378e-15
+  },
+  "quenched_eight": {
+    "scheduled": 80,
+    "verified_valid": 80,
+    "verified_ranks": 717,
+    "maximum_RMSD_difference_A": 8.881784197001252e-15
+  }
+}

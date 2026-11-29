@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/a20e8dd103c6/converse-source/tools/build.py",
+    "--jobs",
+    "2",
+    "--cxx",
+    "/workspace/scratch/a20e8dd103c6/converse-build/compiler",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/workspace/scratch/a20e8dd103c6/converse-build"
+  ],
+  "revision": "d3faa45bdf14c2264903f4a9047727b65f6ba4a8",
+  "src_tree": "2c6a60fcdc5c1f552c9e50c26babe8c253b244de",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "cpu_s": 54.422962999999996,
+  "wall_s": 33.052650024000286,
+  "peak_rss_kib": 871972,
+  "binary_sha256": "becfc997cdbb716e19f7ba4ca52a56350b4e468b53ca9b3cbdd9de85bfded83d",
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b"
+}

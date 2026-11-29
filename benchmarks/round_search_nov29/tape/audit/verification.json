@@ -1,0 +1,7 @@
+{
+  "matched_cells": 80,
+  "absolute_worker_paths": 120,
+  "matched_schedule_worker_paths": 120,
+  "ranks_checked": 716,
+  "max_rmsd_error_A": 9.769962616701378e-15
+}
