@@ -347,6 +347,28 @@ def main():
             cells.append(cell)
             ranks.extend(modes)
     write(inventory, a.output / "inventory.csv.gz")
+    failure_fields = [
+        "task_id",
+        "engine",
+        "seed",
+        "key",
+        "status",
+        "exit_code",
+        "timed_out",
+        "timeout_s",
+        "cpu_s",
+        "wall_s",
+        "peak_rss_kib",
+        "published_n",
+        "log",
+        "log_sha256",
+        "pose",
+        "pose_sha256",
+    ]
+    failures = pd.DataFrame(
+        [r for r in records if r["status"] != "ok"], columns=failure_fields
+    )
+    write(failures, a.output / "failures.csv.gz")
     write(cells, a.output / "cells.csv.gz")
     write(ranks, a.output / "ranks.csv.gz")
     frame = pd.DataFrame(cells)
@@ -420,13 +442,18 @@ def main():
                             **row,
                         )
                     )
-        if len(common) and support.status.eq("ok").all():
-            matched = nominal[(nominal.seed == seed) & nominal.task_id.isin(common)]
-            if len(matched) != len(support) or not matched.status.eq("ok").all():
+        failed_tasks = set(support.loc[support.status != "ok", "task_id"])
+        valid_common = common - failed_tasks
+        if valid_common:
+            valid_support = support.loc[support.task_id.isin(valid_common)]
+            matched = nominal[
+                (nominal.seed == seed) & nominal.task_id.isin(valid_common)
+            ]
+            if len(matched) != len(valid_support) or not matched.status.eq("ok").all():
                 raise ValueError(
                     "Missing nominal counterpart on paired frontier support"
                 )
-            both = pd.concat([matched, support])
+            both = pd.concat([matched, valid_support])
             m = (
                 both.groupby(["regime", "engine", "target"])[["top1_A", "cpu_s"]]
                 .mean()
@@ -440,8 +467,10 @@ def main():
                         seed=seed,
                         regime=budget,
                         engine=e,
-                        tasks=len(common),
-                        targets=support.target.nunique(),
+                        tasks=len(valid_common),
+                        all_11_attempted_tasks=len(common),
+                        excluded_failed_tasks=len(failed_tasks),
+                        targets=valid_support.target.nunique(),
                         top1_A=row.top1_A,
                         cpu_s=row.cpu_s,
                         nondominated=int(dominates.empty),
