@@ -1,0 +1,9 @@
+{
+  "attempts": 3542,
+  "frontier_rows": 11,
+  "max_abs_coordinate_replay_error_A": 7.105427357601002e-15,
+  "ok": 3542,
+  "overview_rows": 1452,
+  "paired_comparisons": 7480,
+  "ranks": 31489
+}

@@ -1,0 +1,73 @@
+{
+  "compression": "xz",
+  "archive_sha256": "07581f47f0b1e59ef7ffd9f5f1025c99652ac0528f528c4b4fa04be2c197d2e5",
+  "records": 3542,
+  "distinct_payloads": 5682,
+  "shards": [
+    {
+      "file": "raw-000-ccdc88d6c984.xz.part",
+      "sha256": "ccdc88d6c98464a8a259624d5dae838df6ce5a5d9b6dea5397ddee94cadfbf7b",
+      "size": 480000
+    },
+    {
+      "file": "raw-001-81085846c1af.xz.part",
+      "sha256": "81085846c1afcc569adbb7ab14362a5f4c4abd2dd4591e9f999659ae65a9e6fc",
+      "size": 480000
+    },
+    {
+      "file": "raw-002-5199d0f31627.xz.part",
+      "sha256": "5199d0f3162750a971ffa308da5474eb77dc94723a58bda9a0e49be6365f838b",
+      "size": 480000
+    },
+    {
+      "file": "raw-003-a5f34f1d3fe0.xz.part",
+      "sha256": "a5f34f1d3fe02bb8e15d4844cc4ced7270caa908924ee4a62bc236943ed0e4cd",
+      "size": 480000
+    },
+    {
+      "file": "raw-004-4bb6bf840c03.xz.part",
+      "sha256": "4bb6bf840c03ade4d49a564a06dce2e5d9834c778a97f53c20227a63d9268ed8",
+      "size": 480000
+    },
+    {
+      "file": "raw-005-238425f5f66e.xz.part",
+      "sha256": "238425f5f66e72e9fe80713ca54445528cdf0e43804f10cb44dfbdd596ca1db2",
+      "size": 480000
+    },
+    {
+      "file": "raw-006-f62b97259cde.xz.part",
+      "sha256": "f62b97259cdefaa72213ec8ae1e10d5f7ac5c9363a2f12d58c9e75b7ed2dc1d9",
+      "size": 480000
+    },
+    {
+      "file": "raw-007-bb52a90cd229.xz.part",
+      "sha256": "bb52a90cd2294cdfbbcaa9576655dad098859755dadad68832cc7e651d2f822a",
+      "size": 480000
+    },
+    {
+      "file": "raw-008-5641aaf83203.xz.part",
+      "sha256": "5641aaf8320378332b8e96a02609610bdedb7d1f6eebc2d8debef2e1752733f7",
+      "size": 480000
+    },
+    {
+      "file": "raw-009-77c5178885da.xz.part",
+      "sha256": "77c5178885da9fae3df444065b12c383a5698d9901c58ed95fc607535bc08329",
+      "size": 480000
+    },
+    {
+      "file": "raw-010-1d8c2755faa8.xz.part",
+      "sha256": "1d8c2755faa888c9b2c1251419b1e65580c90d85874d8bce4a459cd1d11b76c2",
+      "size": 480000
+    },
+    {
+      "file": "raw-011-3d49431dc8ef.xz.part",
+      "sha256": "3d49431dc8ef034fad6aba6cb8446226c70d94b33bd073f157bd07b227f3cd04",
+      "size": 480000
+    },
+    {
+      "file": "raw-012-c62b87c1799e.xz.part",
+      "sha256": "c62b87c1799e0815b0bf349984b4cd79903e9dbb01339c7279ce3601e2e8bd9e",
+      "size": 385088
+    }
+  ]
+}

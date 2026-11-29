@@ -17,11 +17,14 @@ def add(archive, name, data):
     archive.addfile(member, io.BytesIO(data))
 
 
-def pack(root, archive):
+def pack(root, archive, regime=None):
     archive.mkdir(parents=True, exist_ok=True)
     records = [
         json.loads(f.read_text()) for f in sorted(root.glob("jobs/*/*/receipt.json"))
     ]
+    if regime:
+        records = [r for r in records if r["regime"] == regime]
+    records.sort(key=lambda r: (r["task_id"], r["seed"], r["engine"]))
     if not records or len({r["key"] for r in records}) != len(records):
         raise ValueError("No records or duplicated receipts")
     if not all(verify_cache(root, r) for r in records):
@@ -35,7 +38,10 @@ def pack(root, archive):
         with tarfile.open(stream, "w:xz", preset=6) as tf:
             add(tf, "receipts.jsonl", b"".join(encode(r) + b"\n" for r in records))
             for path in sorted(root.glob("plan-*.json")):
-                add(tf, path.name, path.read_bytes())
+                if regime is None or all(
+                    r[3] == regime for r in json.loads(path.read_text())
+                ):
+                    add(tf, path.name, path.read_bytes())
             for h, path in paths.items():
                 add(tf, h, path.read_bytes())
         shards = []
@@ -114,5 +120,9 @@ if __name__ == "__main__":
     p.add_argument("action", choices=["pack", "restore"])
     p.add_argument("root", type=Path)
     p.add_argument("archive", type=Path)
+    p.add_argument("--regime", choices=["nominal", "native", "transfer"])
     a = p.parse_args()
-    {"pack": pack, "restore": restore}[a.action](a.root, a.archive)
+    if a.action == "pack":
+        pack(a.root, a.archive, a.regime)
+    else:
+        restore(a.root, a.archive)

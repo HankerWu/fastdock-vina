@@ -1,0 +1,72 @@
+{
+  "manifest_sha256": "a4feb8640973a3f0eb307f75898afcbb298143ce624f50a50084e17f594e4b3f",
+  "lock_sha256": "0224a1aeb73e41889731f8e31047f06e2a54ba67ac264c2eb5295a79866ab2a7",
+  "engines": {
+    "official": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "parent": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "stable": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+    "de": "456baf10ee08b43898ac8ba7a68a4560dc6820ac5d5b6e06af0e6d2444a6892c"
+  },
+  "tasks": [
+    {
+      "task_id": "CTSK_3KX1_3KX1",
+      "target": "CTSK",
+      "uniprot": "P43235",
+      "family": "protease",
+      "split": "new_development",
+      "task_type": "cognate",
+      "receptor": "complexes/CTSK/3KX1/receptor.pdbqt",
+      "ligand": "complexes/CTSK/3KX1/ligand.pdbqt",
+      "reference": "complexes/CTSK/3KX1/reference.json",
+      "center_x": "-17.002708",
+      "center_y": "13.645792",
+      "center_z": "-1.9045",
+      "size_x": "26",
+      "size_y": "26",
+      "size_z": "26",
+      "ligand_pdb": "3KX1",
+      "receiver_pdb": "3KX1",
+      "_core": 0
+    },
+    {
+      "task_id": "HTR2A_9LL8_9LL8",
+      "target": "HTR2A",
+      "uniprot": "P28223",
+      "family": "GPCR",
+      "split": "new_development",
+      "task_type": "cognate",
+      "receptor": "complexes/HTR2A/9LL8/receptor.pdbqt",
+      "ligand": "complexes/HTR2A/9LL8/ligand.pdbqt",
+      "reference": "complexes/HTR2A/9LL8/reference.json",
+      "center_x": "108.599067",
+      "center_y": "111.587",
+      "center_z": "142.526533",
+      "size_x": "26",
+      "size_y": "26",
+      "size_z": "26",
+      "ligand_pdb": "9LL8",
+      "receiver_pdb": "9LL8",
+      "_core": 1
+    },
+    {
+      "task_id": "THRB_1N46_1N46",
+      "target": "THRB",
+      "uniprot": "P10828",
+      "family": "nuclear_receptor",
+      "split": "historical_exposure",
+      "task_type": "cognate",
+      "receptor": "complexes/THRB/1N46/receptor.pdbqt",
+      "ligand": "complexes/THRB/1N46/ligand.pdbqt",
+      "reference": "complexes/THRB/1N46/reference.json",
+      "center_x": "20.783741",
+      "center_y": "6.680259",
+      "center_z": "2.904407",
+      "size_x": "26",
+      "size_y": "26",
+      "size_z": "26",
+      "ligand_pdb": "1N46",
+      "receiver_pdb": "1N46",
+      "_core": 2
+    }
+  ]
+}

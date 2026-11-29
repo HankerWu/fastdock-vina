@@ -1,0 +1,29 @@
+{
+  "derived_input_files": 660,
+  "differing_members": [],
+  "gemmi": "0.7.4",
+  "input_rebuild_command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python restore_inputs.py --freeze release --cache RAW --out EMPTY --workers 3",
+  "inventory_sha256": "17c124253a1f633f816383b59092cef65c3eb9fdd95f0bba6dad3a562728387c",
+  "meeko": "0.7.1",
+  "numpy": "2.3.5",
+  "python": "3.12.14",
+  "rdkit": "2025.09.3",
+  "reselection_command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python release.py --out WORK --cache RAW --freeze EMPTY_RELEASE",
+  "scipy": "1.17.0",
+  "selected_complexes_reprepared": 178,
+  "source_rebuild_method": "Empty derived directory; reused only byte-verified original PDB and CCD files. Rebuilt true receptor, graph-derived ligand and reference files; matched every individual hash.",
+  "verified_against_clean_reselection": {
+    "alignments.json": "24c4553a349fc9e0d925fa303d7891934f2302230978fc94f2f7bd175be7674d",
+    "annotation_inventory.csv": "a6f67e6c486bf30b9b7a021ebabff0ae619503b5c3386582e44f35afc9616e22",
+    "candidate_pool.csv": "74363b7edfc11d1a43969e28613bfb9810d1ca6b4b243f4df4c1c9e7aaac1a1f",
+    "complexes.csv": "c3af17d41cdd4a53b14f217484d4383d9bb49e8fa132241553fd7918c0f490c4",
+    "exclusions.json": "12092997b77fd4d33f7323000969c34bef8507c93ad17bb2ffc1189996e6adc5",
+    "history.json": "6c2970d4f2668327b8e340da99c231ac253aded10e011d779b9abb980b9a11b1",
+    "inventory.json": "17c124253a1f633f816383b59092cef65c3eb9fdd95f0bba6dad3a562728387c",
+    "similarity.csv": "5d9a1cd36cc1a925d819377ba9b04fbd468f190be9f9a65f38b2baca05924e19",
+    "sources.csv": "73565314ffc2003d92b25ee59d0a30032fc8072ed3a7a68d2eacd3abdaaba08b",
+    "split_components.json": "b50bc3e3bee8531caabe0d488cf1627c49e5bdc86cda9732cc6954277a1ac121",
+    "targets.csv": "c7591043b9ce6e876899a5e415b6f8f36f261954709c548e19473e18f6120015",
+    "tasks.csv": "a78f50486ad06bcb54ae7573868e1d9677511b501294e40a0b8ef2f42ee0796f"
+  }
+}

@@ -290,6 +290,18 @@ def main():
         help="JSON engine → confirmed cap, single historical calibration",
     )
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument(
+        "--reverse",
+        action="store_true",
+        help="Consume the same immutable schedule from its other end",
+    )
+    p.add_argument(
+        "--shards",
+        type=int,
+        default=1,
+        help="Distribute a single registered schedule across workers",
+    )
+    p.add_argument("--shard-index", type=int, default=0, help="Zero-based worker shard")
     p.add_argument("--timeout", type=int, default=900)
     a = p.parse_args()
     if a.action == "freeze":
@@ -349,6 +361,11 @@ def main():
             ]
     plan = [(t["task_id"], e, s, reg, flags) for t, e, s, reg, flags, *_ in work]
     (a.out / ("plan-" + digest(encode(plan))[:16] + ".json")).write_bytes(encode(plan))
+    if not 0 <= a.shard_index < a.shards or a.jobs < 1:
+        p.error("Invalid worker count or shard index")
+    work = work[a.shard_index :: a.shards]
+    if a.reverse:
+        work.reverse()
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as pool:
         statuses = {}
         for r in pool.map(lambda job: run_one(*job), work):

@@ -1,0 +1,12 @@
+regime,engine,attempts,valid,hunt_evals_measured,hunt_evals_sum,second_evals_measured,second_evals_sum,explicit_evals_measured,explicit_evals_sum
+nominal,bfgs,322,322,322,10119797,322,1488415,322,71011
+nominal,bfgs_pre,322,322,322,8931921,322,2701740,322,169459
+nominal,blind,322,322,322,11082800,322,545428,322,77925
+nominal,de,322,322,322,10938456,322,672125,322,77668
+nominal,early,322,322,322,8971544,322,2662523,322,175082
+nominal,official,322,322,0,,0,,0,
+nominal,parent,322,322,0,,0,,0,
+nominal,scout,322,322,322,11248644,322,376083,322,78796
+nominal,smooth,322,322,322,9003116,322,2630059,322,121076
+nominal,smooth_off,322,322,322,8971544,322,2662523,322,167312
+nominal,stable,322,322,322,10621195,322,997607,322,73520
