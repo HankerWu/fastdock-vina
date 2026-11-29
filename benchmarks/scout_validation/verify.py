@@ -23,6 +23,8 @@ if __name__ == "__main__":
         run("allocation_transfer/verify.py", "--all")
     run("persistent_scout/analyze.py", "--deep")
     run("persistent_scout/rerank.py")
+    run("persistent_scout/donors/census.py")
+    run("persistent_scout/donors/collapse.py")
     run("scout_transfer/verify.py")
     run("retinol_response/verify.py", *(["--native"] if a.native else []))
     if a.native:
