@@ -1,0 +1,2 @@
+arm,ALK,BACE1,MAPK14,RET,TNK2,target_mean,candidate_minus_arm,min_leave_one_target,max_leave_one_target
+candidate,0.7368421052631579,0.375,0.3275862068965517,0.8421052631578947,0.5526315789473685,0.5668330308529945,0.0,0.0,0.0

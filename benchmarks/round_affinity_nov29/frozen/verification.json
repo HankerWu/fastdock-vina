@@ -1,0 +1,13 @@
+{
+  "source_hashes": 10,
+  "primary_assay_labels": 47,
+  "unique_raw_top_scores": 584,
+  "planned_runs": 584,
+  "rank_summaries": 40,
+  "verified_pair_rows": 1028,
+  "prior_identical_native_pools": {
+    "official": 140,
+    "parent": 140,
+    "stable": 140
+  }
+}

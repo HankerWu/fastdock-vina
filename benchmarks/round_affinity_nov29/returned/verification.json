@@ -1,0 +1,9 @@
+{
+  "source_hashes": 10,
+  "primary_assay_labels": 47,
+  "unique_raw_top_scores": 140,
+  "planned_runs": 140,
+  "rank_summaries": 9,
+  "verified_pair_rows": 242,
+  "role": "returned control, executed in the native runner's candidate slot"
+}

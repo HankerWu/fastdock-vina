@@ -1,0 +1,11 @@
+{
+  "source_hashes": 10,
+  "primary_assay_labels": 6,
+  "unique_raw_top_scores": 96,
+  "planned_runs": 96,
+  "rank_summaries": 8,
+  "verified_pair_rows": 120,
+  "extension_scaffolds": 4,
+  "exact_shared_scaffolds": 0,
+  "historical_scaffolds": 27
+}

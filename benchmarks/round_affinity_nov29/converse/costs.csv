@@ -1,0 +1,2 @@
+stage,engine,expected,launches,valid,cpu_s,sum_wall_s,peak_rss_kib,hunt_evals,second_evals,explicit_evals,late_prescore
+nominal,candidate,140,140,140,43.094474,61.25886875099786,34068,3214824,155701,31520,0
