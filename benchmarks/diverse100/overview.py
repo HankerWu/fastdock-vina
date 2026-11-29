@@ -69,13 +69,25 @@ def main():
     tasks = pd.read_csv(a.tasks).set_index("task_id")
     prop = pd.read_csv(a.complexes).set_index(["target", "pdb"])
 
+    density = (
+        pd.read_csv(Path(__file__).with_name("deposit_validation.csv"))
+        .set_index(["target", "pdb"])
+        .rscc
+    )
+
     def props(r):
         task = tasks.loc[r.task_id]
         lig = prop.loc[r.target, task.ligand_pdb]
+        rscc = density.loc[r.target, task.ligand_pdb]
         apo = task.task_type == "apo_holo"
         rec = None if apo else prop.loc[r.target, task.receiver_pdb]
         return pd.Series(
             dict(
+                source_density="not reported"
+                if pd.isna(rscc)
+                else "<0.80"
+                if rscc < 0.80
+                else ">=0.80",
                 ligand_flex="0-4"
                 if lig.rotors < 5
                 else "5-9"

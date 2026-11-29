@@ -7,7 +7,7 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from run import rows, sha, verify_cache
+from run import digest, encode, rows, sha, verify_cache
 
 
 def verify(root, data, bins, lock, manifest):
@@ -35,7 +35,34 @@ def verify(root, data, bins, lock, manifest):
     success = Counter()
     missing = Counter()
     valid = []
+    here = Path(__file__).resolve().parent
+    engines = {r["engine"]: r for r in rows(here / "engine_lock.csv")}
+    signed = (
+        "task_id",
+        "engine",
+        "seed",
+        "regime",
+        "elf_sha256",
+        "source_commit",
+        "receptor_sha256",
+        "ligand_sha256",
+        "reference_sha256",
+        "protocol_sha256",
+        "options",
+        "timeout_s",
+    )
+    protocol = digest(encode([sha(here / "METRICS.md"), sha(here / "PROTOCOL.md")]))
     for r in recs:
+        ident = engines[r["engine"]]
+        if (
+            r["elf_sha256"] != ident["elf_sha256"]
+            or r["source_commit"] != ident["commit"]
+            or r["protocol_sha256"] != protocol
+            or digest(encode({k: r[k] for k in signed})) != r["key"]
+        ):
+            raise ValueError(
+                f"Invalid source, options or protocol identity: {r['key']}"
+            )
         t = by_id.get(r["task_id"])
         if not t or any(
             r[k + "_sha256"] != spec["inputs"][t[k]]

@@ -71,6 +71,92 @@ def pair_diagnostics(rows, pairs, out):
     )
 
 
+def plot_assays(grades, dst):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    order = [
+        "official",
+        "parent",
+        "early",
+        "smooth_off",
+        "smooth",
+        "bfgs_pre",
+        "bfgs",
+        "stable",
+        "de",
+        "blind",
+        "scout",
+    ]
+    roles = {
+        "official": "Official Vina",
+        "parent": "Original FastDock",
+        "early": "Early Pro",
+        "smooth_off": "Smooth cutoff off",
+        "smooth": "Smooth cutoff on",
+        "bfgs_pre": "Before BFGS correction",
+        "bfgs": "With BFGS correction",
+        "stable": "Production Pro",
+        "de": "Differential evolution",
+        "blind": "Timed blind restart",
+        "scout": "Persistent local",
+    }
+    mapping = {(r["engine"], r["target"]): r for r in grades}
+    es = [e for e in order if e in {r["engine"] for r in grades}]
+    ts = sorted({r["target"] for r in grades})
+    if not es or "official" not in es or not ts:
+        return
+    matrix = np.array(
+        [
+            [
+                100
+                * (
+                    mapping[e, t]["ge3_accuracy"]
+                    - mapping["official", t]["ge3_accuracy"]
+                )
+                for t in ts
+            ]
+            for e in es
+        ]
+    )
+    m = max(1, float(np.max(np.abs(matrix))))
+    fig, ax = plt.subplots(figsize=(6.8, 5.8))
+    im = ax.imshow(matrix, cmap="RdBu", vmin=-m, vmax=m, aspect="auto")
+    for i, e in enumerate(es):
+        for j, t in enumerate(ts):
+            r = mapping[e, t]
+            ax.text(
+                j,
+                i,
+                f"{r['ge3_credit']:g}/{r['ge3_pairs']}",
+                ha="center",
+                va="center",
+                color="white" if abs(matrix[i, j]) > 0.64 * m else "black",
+                fontsize=9,
+            )
+    ax.set_yticks(range(len(es)), [roles[e] for e in es], fontsize=9)
+    ax.set_xticks(
+        range(len(ts)),
+        [t + " " + mapping["official", t]["endpoint"] for t in ts],
+        fontsize=10,
+    )
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0)
+    ax.set_title(
+        "Ranking compound pairs separated at least threefold", fontsize=13, pad=21
+    )
+    for side in ax.spines.values():
+        side.set_visible(False)
+    cbar = fig.colorbar(im, ax=ax, orientation="horizontal", fraction=0.05, pad=0.06)
+    cbar.set_label("Accuracy change from official Vina (percentage points)", fontsize=9)
+    fig.tight_layout()
+    fig.savefig(dst, dpi=155)
+    plt.close(fig)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("out", type=Path)
@@ -116,6 +202,7 @@ def main():
     pair_diagnostics(rows, pairs, a.out)
     write(a.out / "strata.csv", grades)
     write(a.out / "summary.csv", summaries)
+    plot_assays(grades, a.out / "assay_directions.png")
     write(a.out / "paired.csv", paired_targets(summaries, targets))
 
 

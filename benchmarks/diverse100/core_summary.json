@@ -1,0 +1,207 @@
+{
+  "aligned_CA_count": {
+    "maximum": 78.0,
+    "median": 54.0,
+    "minimum": 25.0,
+    "p10": 35.0,
+    "p90": 74.0
+  },
+  "candidate_disposition": {
+    "eligible_not_selected": 23,
+    "excluded_during_independent_QC": 8,
+    "failed_prep": 930,
+    "selected": 178,
+    "unattempted_after_two_passes": 712
+  },
+  "contact_shell_metal_structures": 31,
+  "cross_fit_rmsd_A": {
+    "maximum": 1.78553,
+    "median": 0.3322,
+    "minimum": 0.03282,
+    "p10": 0.11063,
+    "p90": 1.05656
+  },
+  "cross_shell_Jaccard": {
+    "maximum": 1.0,
+    "median": 0.76923,
+    "minimum": 0.45714,
+    "p10": 0.57143,
+    "p90": 1.0
+  },
+  "distinct_downloaded_PDB": 1538,
+  "method": {
+    "ELECTRON MICROSCOPY": 18,
+    "X-RAY DIFFRACTION": 160
+  },
+  "nonzero_CCD_formal_charge_structures": 6,
+  "proximal_water_observed_structures": 142,
+  "receptor_ligand_descriptors": {
+    "charge": {
+      "maximum": 1.0,
+      "median": 0.0,
+      "minimum": 0.0,
+      "p10": 0.0,
+      "p90": 0.0
+    },
+    "charged_contact_count": {
+      "maximum": 8.0,
+      "median": 3.0,
+      "minimum": 0.0,
+      "p10": 1.0,
+      "p90": 6.0
+    },
+    "contact_ca_diameter_A": {
+      "maximum": 30.758,
+      "median": 22.273,
+      "minimum": 11.131,
+      "p10": 18.2202,
+      "p90": 26.1036
+    },
+    "contact_residues_target": {
+      "maximum": 34.0,
+      "median": 19.0,
+      "minimum": 8.0,
+      "p10": 13.0,
+      "p90": 26.0
+    },
+    "heavy_atoms": {
+      "maximum": 48.0,
+      "median": 27.0,
+      "minimum": 12.0,
+      "p10": 17.7,
+      "p90": 39.3
+    },
+    "hydrophobic_contact_fraction": {
+      "maximum": 0.875,
+      "median": 0.5371,
+      "minimum": 0.1176,
+      "p10": 0.3333,
+      "p90": 0.74106
+    },
+    "logP": {
+      "maximum": 9.8162,
+      "median": 3.1817,
+      "minimum": -3.5309,
+      "p10": -1.55137,
+      "p90": 5.40657
+    },
+    "min_protein_heavy_contact_A": {
+      "maximum": 3.45797,
+      "median": 2.72213,
+      "minimum": 2.32389,
+      "p10": 2.51897,
+      "p90": 3.03707
+    },
+    "open_rays_fraction": {
+      "maximum": 0.5469,
+      "median": 0.1562,
+      "minimum": 0.0,
+      "p10": 0.0469,
+      "p90": 0.39999
+    },
+    "resolution": {
+      "maximum": 3.18,
+      "median": 1.6,
+      "minimum": 0.85,
+      "p10": 1.127,
+      "p90": 2.606
+    },
+    "rotors": {
+      "maximum": 15.0,
+      "median": 5.0,
+      "minimum": 0.0,
+      "p10": 2.0,
+      "p90": 9.3
+    }
+  },
+  "relation": {
+    "global_sequence_identity": {
+      "maximum": 0.85792,
+      "median": 0.14662,
+      "minimum": 0.02237,
+      "p10": 0.08775,
+      "p90": 0.18367
+    },
+    "max_pocket_histogram_jaccard": {
+      "maximum": 0.84091,
+      "median": 0.26027,
+      "minimum": 0.00952,
+      "p10": 0.11929,
+      "p90": 0.41014
+    }
+  },
+  "selected_target_pairs": 4950,
+  "selection_candidates": 1851,
+  "structures": 178,
+  "target_split": {
+    "historical_exposure": 39,
+    "new_development": 43,
+    "new_validation": 5,
+    "prior_screening": 4,
+    "provisional_holdout": 9
+  },
+  "targets_per_category": {
+    "GPCR": 9,
+    "PPI": 9,
+    "binding_protein": 8,
+    "channel_transporter": 6,
+    "epigenetic": 9,
+    "hydrolase": 9,
+    "kinase": 9,
+    "nuclear_receptor": 9,
+    "other_enzyme": 8,
+    "oxidoreductase": 6,
+    "protease": 9,
+    "proteostasis": 9
+  },
+  "task_type": {
+    "cognate": 178,
+    "cross": 126
+  },
+  "tasks": 304,
+  "tasks_per_target": {
+    "1": 22,
+    "2": 15,
+    "4": 63
+  },
+  "unique_accessions": 100,
+  "unique_inchikey": 170,
+  "unique_murcko": 146,
+  "unique_pdb_ids": 178,
+  "unique_pfam_accessions": 152,
+  "wwPDB_ligand_validation": {
+    "rscc_below_0p80": [
+      [
+        "SLC2A1",
+        "5EQG",
+        "0.748"
+      ],
+      [
+        "CTSK",
+        "3KX1",
+        "0.740"
+      ],
+      [
+        "LGALS1",
+        "5MWX",
+        "0.667"
+      ],
+      [
+        "EPHX2",
+        "5AI0",
+        "0.742"
+      ]
+    ],
+    "rscc_distribution": {
+      "maximum": 0.995,
+      "median": 0.956,
+      "minimum": 0.667,
+      "p10": 0.8876,
+      "p90": 0.9878
+    },
+    "status": {
+      "mapped_without_RSCC": 21,
+      "with_RSCC": 157
+    }
+  }
+}
