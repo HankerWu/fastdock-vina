@@ -1,0 +1,10 @@
+{
+  "workflow_run": 46240912727,
+  "job_id": 141277266720,
+  "commit": "ae4d3633b7b53bf2df50e42e295c830cded3ffdb",
+  "artifact_id": 15301439939,
+  "artifact_zip_sha256": "1ebb4ddf884119ee0be23f81c884be215c8af4f727fcd84821bfce1b2163d04d",
+  "image": "Ubuntu 24.04 20261122.23.1",
+  "fixture": "CYP3A4_8SO1_8SO1",
+  "cpu_cost_cohort": "standard GitHub-hosted x64"
+}
