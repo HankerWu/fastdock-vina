@@ -94,8 +94,14 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 		if(step == 0 || metropolis_accept(tmp.e, candidate.e, temperature, generator)) {
 			std::swap(tmp.c, candidate.c);
 			tmp.e = candidate.e;
-			if (!separate_hunt_chain)
+			if (!separate_hunt_chain) {
+				// Preserve the proposal's rigid placement, but carry the relaxed
+				// internal coordinates into the next global mutation.
 				std::swap(walk, proposed_walk);
+				for (sz i = 0; i < walk.ligands.size(); ++i)
+					walk.ligands[i].torsions = tmp.c.ligands[i].torsions;
+				walk.flex = tmp.c.flex;
+			}
 			if (counters)
 				++counters->accepted_steps;
 
