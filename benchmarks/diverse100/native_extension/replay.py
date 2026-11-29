@@ -320,12 +320,15 @@ def main():
                 target=t["target"],
                 family=t["family"],
                 task_type=t["task_type"],
+                original_split=t["split"],
+                current_exposure="revealed_diverse100",
                 status=rec["status"] if rec else "pending",
                 job_key=rec["key"] if rec else None,
             )
         )
         if rec:
             cell, modes = evaluate_row(rec, t, a.data, a.jobs, mapped_rmsd)
+            cell["current_exposure"] = "revealed_diverse100"
             cell["counter_source"] = (
                 "native" if cell["hunt_evals"] is not None else "unavailable"
             )
