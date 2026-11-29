@@ -65,3 +65,9 @@ for t in BCL2L1 NUDT1 DPP4; do
   python "$D/external_panel.py" "$t" "$W/inputs/$t" collect "$W/run/$t" "$W/results/$t"
 done
 ```
+
+The [clean-checkout verification](clean_verification.json) records rebuilt binary identities and a second native execution of all 128 eligible DPP4 cells across four engines. To compare every non-timing field with the archive, including coordinates by output digest, stage counts, and scores, run in a fresh work directory.
+
+```sh
+python benchmarks/rebaseline_validation/repeat_external.py "$W/fresh-dpp4" "$BINS" "$CAND"
+```

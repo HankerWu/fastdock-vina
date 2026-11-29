@@ -1,0 +1,69 @@
+{
+  "tested_remote_commit": "65fccbe2f001c8436a3f3c3daefa8eda8afb658e",
+  "root_tree": "36d5e750feec4336a39737181eb42f3ab642b207",
+  "production_source_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+  "clean_worktree_before_and_after": true,
+  "git_fsck_connectivity_only": true,
+  "candidate_published_source_commit": "b31e1cab796d955aec828ca4bd8b877b9029ea3a",
+  "rebuilt_versions": {
+    "official": {
+      "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "version": "AutoDock Vina v1.2.7",
+      "help_and_version_match": true,
+      "historical_hash_matches": true,
+      "peak_rss_kib": 676688,
+      "build_cpu_s": 41.178305,
+      "build_wall_s": 23.95869996900001
+    },
+    "parent": {
+      "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+      "help_and_version_match": true,
+      "historical_hash_matches": true,
+      "peak_rss_kib": 677320,
+      "build_cpu_s": 40.139708,
+      "build_wall_s": 23.110197553000035
+    },
+    "stable": {
+      "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+      "help_and_version_match": true,
+      "historical_hash_matches": true,
+      "peak_rss_kib": 871844,
+      "build_cpu_s": 53.155471999999996,
+      "build_wall_s": 33.25689433899993
+    },
+    "candidate": {
+      "revision": "66e616972d30057f82f773d4ccdb98c4b088a784",
+      "src_tree": "651fa120e1a7a406210df832d7f5c6817c3fe15e",
+      "binary_sha256": "786c4a41cd2a89c04500dc1d4116bac98720ee6fd5260b6053974379e8850e8f",
+      "checked_help": {
+        "--version": "d358fc40339fe62bb7f63cd33ecbe91b9e1df844da845e79b425e61a032f86c4",
+        "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+        "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+      },
+      "peak_rss_kib": 872176,
+      "build_cpu_s": 53.364780999999994,
+      "build_wall_s": 21.696353025999997
+    }
+  },
+  "coordinate_and_ledger_check": {
+    "command": "python benchmarks/rebaseline_validation/verify.py",
+    "exit_code": 0,
+    "last_line": "Verified historical optimizer interventions, four-source search, fixed-coordinate scores, external deposits, runtime matching and ledger."
+  },
+  "fresh_DPP4_replay": {
+    "cells": 128,
+    "modes": 1148,
+    "all_pdbqt_hashes_and_stage_counts_identical": true,
+    "cpu_s": 79.672096,
+    "sum_job_wall_s": 81.581171,
+    "peak_rss_kib": 493616
+  }
+}
