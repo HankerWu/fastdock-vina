@@ -1,0 +1,75 @@
+{
+  "checkout": "1d7eee0e43d4c6f93f4de71cd2bb2bffae52704f",
+  "production_src": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+  "native_default": "3ANR->7AKL 85231",
+  "roles": {
+    "official": {
+      "source": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "binary": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "pool": "16294445c6a4a792b1bfe251cbeeb76d1e4834285936f5286cbe928504a24f5e",
+      "modes": 9,
+      "top1_A": 0.5043465174529869,
+      "oracle_A": 0.5043465174529869,
+      "native_counts": {
+        "hunt_evals": null,
+        "second_evals": null,
+        "explicit_evals": null
+      },
+      "cpu_s": 5.525013,
+      "wall_s": 5.546993,
+      "peak_rss_kib": 389956
+    },
+    "parent": {
+      "source": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "binary": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "pool": "16294445c6a4a792b1bfe251cbeeb76d1e4834285936f5286cbe928504a24f5e",
+      "modes": 9,
+      "top1_A": 0.5043465174529869,
+      "oracle_A": 0.5043465174529869,
+      "native_counts": {
+        "hunt_evals": null,
+        "second_evals": null,
+        "explicit_evals": null
+      },
+      "cpu_s": 3.95071,
+      "wall_s": 4.053826,
+      "peak_rss_kib": 50084
+    },
+    "stable": {
+      "source": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "binary": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "pool": "fa931c8ec6f5f5f113cc3b2649c51ff237396219a70d517d41aaeeaaaf854626",
+      "modes": 9,
+      "top1_A": 0.4735729397061514,
+      "oracle_A": 0.4735729397061514,
+      "native_counts": {
+        "hunt_evals": 3290049,
+        "second_evals": 10000,
+        "explicit_evals": 334
+      },
+      "cpu_s": 3.032829,
+      "wall_s": 3.108037,
+      "peak_rss_kib": 40868
+    },
+    "candidate": {
+      "source": "ceb7f9107c9851093098f4f4cd7285e9d3f78eed",
+      "tree": "40720aadcaf59da40a130553a0f6cbe7ca0dce17",
+      "binary": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+      "pool": "c150545275099ed3b5584e3bfc9ee3e91856db02d7d09c849cc5befb3982d4a2",
+      "modes": 9,
+      "top1_A": 0.4421704055242673,
+      "oracle_A": 0.4421704055242673,
+      "native_counts": {
+        "hunt_evals": 2350139,
+        "second_evals": 28660,
+        "explicit_evals": 228
+      },
+      "cpu_s": 2.130322,
+      "wall_s": 2.160733,
+      "peak_rss_kib": 40876
+    }
+  }
+}
