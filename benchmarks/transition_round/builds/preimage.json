@@ -1,0 +1,30 @@
+{
+  "revision": "66e616972d30057f82f773d4ccdb98c4b088a784",
+  "src_tree": "651fa120e1a7a406210df832d7f5c6817c3fe15e",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/17bd7e5f81c1/preimage-build/source/tools/build.py",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--cxx",
+    "/workspace/scratch/17bd7e5f81c1/preimage-build/cxx",
+    "--jobs",
+    "2",
+    "--output-dir",
+    "/workspace/scratch/17bd7e5f81c1/preimage-build/build"
+  ],
+  "returncode": 0,
+  "boost_header_version": "#define BOOST_VERSION 108300",
+  "compiler_version": "c++ (Debian 14.2.0-19) 14.2.0",
+  "binary_sha256": "786c4a41cd2a89c04500dc1d4116bac98720ee6fd5260b6053974379e8850e8f",
+  "first_build_sha256": "786c4a41cd2a89c04500dc1d4116bac98720ee6fd5260b6053974379e8850e8f",
+  "build_cpu_s": 50.882705,
+  "build_wall_s": 31.58134215200016,
+  "peak_rss_kib": 872172,
+  "patch_sha256": "f5319305f5dd175189ed2e50d8830f5d6a86cc58afc42fa61b05b3c88e0d1023",
+  "checked_help": {
+    "--version": "d358fc40339fe62bb7f63cd33ecbe91b9e1df844da845e79b425e61a032f86c4",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  }
+}

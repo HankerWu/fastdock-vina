@@ -1,0 +1,522 @@
+results {"scheduled": 260, "verified_valid": 259, "verified_ranks": 2276, "maximum_RMSD_difference_A": 8.881784197001252e-15}
+intermediate {"scheduled": 65, "verified_valid": 65, "verified_ranks": 572, "maximum_RMSD_difference_A": 8.881784197001252e-15}
+bfgs_results {"scheduled": 80, "verified_valid": 80, "verified_ranks": 714, "maximum_RMSD_difference_A": 1.0658141036401503e-14}
+default_completion {"scheduled": 1, "verified_valid": 1, "verified_ranks": 9, "maximum_RMSD_difference_A": 2.6645352591003757e-15}
+Verified 20 stock-identical counter replays, all primary summaries and five complete official defaults.
+fixed {'scheduled': 65, 'verified_valid': 65, 'verified_ranks': 572, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+pilot {'scheduled': 80, 'verified_valid': 80, 'verified_ranks': 711, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+matched {'scheduled': 20, 'verified_valid': 20, 'verified_ranks': 180, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+Verified source-locked controls, frozen CPU allocation, scores and aggregate tables.
+{
+  "method": "Independent SVD pocket fit and raw event parser; log/coordinate/energy checks",
+  "historical_driver_paths": 18,
+  "matched_native_controls": 7130,
+  "stable_candidate_pairs": 7130,
+  "first_divergences": 9,
+  "verified_published_ranks": 51,
+  "max_abs_numeric_discrepancy": 4.440892098500626e-15
+}
+{
+  "published": 108,
+  "paths": 36,
+  "same_solver": 5613,
+  "locked_returns": 11226,
+  "corners": 6,
+  "max_abs_geometry_discrepancy_A": 7.993605777301127e-15
+}
+Verified 7130 paired inputs against both controls
+Verified 12 published pools and all stage summaries
+fixed {'scheduled': 65, 'verified_valid': 65, 'verified_ranks': 572, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+pilot {'scheduled': 80, 'verified_valid': 80, 'verified_ranks': 704, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+matched {'scheduled': 12, 'verified_valid': 12, 'verified_ranks': 107, 'maximum_RMSD_difference_A': 5.329070518200751e-15}
+Verified 65 restored production pools and all recorded stage counts
+{
+  "cells": 32,
+  "published_poses": 245,
+  "max_difference_A": 5.329070518200751e-15,
+  "stereo_mappings": {
+    "1QKT": 1,
+    "1X7R": 2
+  },
+  "pocket_alignments": {
+    "1QKT-1X7R": {
+      "n": 65,
+      "fit_rmsd": 0.529272446214629
+    },
+    "1X7R-1QKT": {
+      "n": 65,
+      "fit_rmsd": 0.52927244621463
+    }
+  }
+}
+{"source_hashes": 10, "primary_assay_labels": 47, "unique_raw_top_scores": 728, "planned_runs": 752, "rank_summaries": 68, "verified_pair_rows": 1448, "new_search_receipts": 182}
+{"binary_sha256": "181963d595b77eb7822e874a669882952765f685bef965f4090ef85951882aaa", "reference_binary_sha256": "f6ff9e0d9d6f0bc6e77e65409f9c7f88fccd826eca064a49e9c91a9a73496f9f", "identical_pools": 140, "total_modes": 1205, "counters": {"hunt_evals": 3064849, "second_evals": 300631, "explicit_evals": 29085, "late_prescore": 0}, "cpu_s": 57.13020699999998, "sum_job_wall_s": 57.334571166004025, "max_rss_kib": 34316}
+Verified four immutable source trees, upstream original commit and license, and true pre-Pro parent
+Verified 56 records for 5847b1bc061b27d64bba5a9d38a03a26d2bf5068
+Verified 68 records for 0bb827ebfe69a32504b74488730f80a21495eccf
+Verified 64 records for 0bcae6ef09857f97656291bb4821d20b3b619bf5
+Verified 84 records for 1c672a8e2ce12c7a16e20172a3315ea5a19c23d8
+Verified 88 records for 66e616972d30057f82f773d4ccdb98c4b088a784
+Verified historical and current four-source evidence, locked and free paths, transfer, assays and ledger.
+{'case': '2NNQ-3FR2-85237', 'driver': 'e7031e9', 'solver': 'stable', 'proposals': 606, 'calls': 16630, 'exhausted': 242, 'selected': 7, 'near': 0, 'best_A': 2.767883315919165, 'near_on_driver_accepted': 0}
+{'case': '2NNQ-3FR2-85237', 'driver': 'e7031e9', 'solver': 'candidate', 'proposals': 606, 'calls': 19103, 'exhausted': 109, 'selected': 7, 'near': 0, 'best_A': 2.7654787097232454, 'near_on_driver_accepted': 0}
+{'case': '2NNQ-3FR2-85237', 'driver': '2326430', 'solver': 'stable', 'proposals': 2691, 'calls': 32653, 'exhausted': 2691, 'selected': 28, 'near': 0, 'best_A': 6.823524187722367, 'near_on_driver_accepted': 0}
+{'case': '2NNQ-3FR2-85237', 'driver': '2326430', 'solver': 'candidate', 'proposals': 2691, 'calls': 37721, 'exhausted': 2690, 'selected': 28, 'near': 0, 'best_A': 5.558703927682247, 'near_on_driver_accepted': 0}
+{'case': '1QKT-1X7R-85231', 'driver': 'stable', 'solver': 'stable', 'proposals': 1543, 'calls': 25799, 'exhausted': 1234, 'selected': 18, 'near': 314, 'best_A': 0.2796331358126695, 'near_on_driver_accepted': 298}
+{'case': '1QKT-1X7R-85231', 'driver': 'stable', 'solver': 'candidate', 'proposals': 1543, 'calls': 26574, 'exhausted': 1204, 'selected': 18, 'near': 313, 'best_A': 0.30250471908563964, 'near_on_driver_accepted': 297}
+{'case': '1QKT-1X7R-85231', 'driver': 'candidate', 'solver': 'stable', 'proposals': 1417, 'calls': 25407, 'exhausted': 1238, 'selected': 17, 'near': 0, 'best_A': 6.265452345581557, 'near_on_driver_accepted': 0}
+{'case': '1QKT-1X7R-85231', 'driver': 'candidate', 'solver': 'candidate', 'proposals': 1417, 'calls': 24971, 'exhausted': 1231, 'selected': 17, 'near': 0, 'best_A': 6.268031753127352, 'near_on_driver_accepted': 0}
+{'case': '1X7R-1QKT-85231', 'driver': 'stable', 'solver': 'stable', 'proposals': 1352, 'calls': 31599, 'exhausted': 755, 'selected': 16, 'near': 379, 'best_A': 0.7327049251779789, 'near_on_driver_accepted': 354}
+{'case': '1X7R-1QKT-85231', 'driver': 'stable', 'solver': 'candidate', 'proposals': 1352, 'calls': 31317, 'exhausted': 723, 'selected': 16, 'near': 385, 'best_A': 0.7272389502275248, 'near_on_driver_accepted': 355}
+{'case': '1X7R-1QKT-85231', 'driver': 'candidate', 'solver': 'stable', 'proposals': 1429, 'calls': 30333, 'exhausted': 967, 'selected': 17, 'near': 0, 'best_A': 3.42770764530066, 'near_on_driver_accepted': 0}
+{'case': '1X7R-1QKT-85231', 'driver': 'candidate', 'solver': 'candidate', 'proposals': 1429, 'calls': 29133, 'exhausted': 969, 'selected': 17, 'near': 0, 'best_A': 5.268289436176986, 'near_on_driver_accepted': 0}
+Verified archived same-solver outcomes, paired first forks and all selected directions.
+{'key': '2NNQ-3FR2-85237-e7031e9', 'proposals': 606, 'isolated_tenths': 406, 'alpha_changed': 194, 'old_exhaustions': 242, 'rescued': 54, 'old_passed_tenths': 164, 'old_pass_lost': 0, 'no_tenth_both_identical': 203, 'stable_calls': 16630, 'new_calls': 19696, 'new_exhaustions': 191, 'returned_E_lower': 100, 'returned_E_higher': 63, 'new_near': 0, 'new_best_A': 2.767883315919165}
+{'key': '2NNQ-3FR2-85237-2326430', 'proposals': 2691, 'isolated_tenths': 2758, 'alpha_changed': 2136, 'old_exhaustions': 2691, 'rescued': 1719, 'old_passed_tenths': 67, 'old_pass_lost': 0, 'no_tenth_both_identical': 0, 'stable_calls': 32653, 'new_calls': 120691, 'new_exhaustions': 2051, 'returned_E_lower': 1729, 'returned_E_higher': 6, 'new_near': 0, 'new_best_A': 4.396216322507724}
+{'key': '1QKT-1X7R-85231-stable', 'proposals': 1543, 'isolated_tenths': 1321, 'alpha_changed': 526, 'old_exhaustions': 1234, 'rescued': 423, 'old_passed_tenths': 87, 'old_pass_lost': 0, 'no_tenth_both_identical': 266, 'stable_calls': 25799, 'new_calls': 41683, 'new_exhaustions': 993, 'returned_E_lower': 435, 'returned_E_higher': 19, 'new_near': 313, 'new_best_A': 0.2796331358126695}
+{'key': '1QKT-1X7R-85231-candidate', 'proposals': 1417, 'isolated_tenths': 1385, 'alpha_changed': 694, 'old_exhaustions': 1238, 'rescued': 375, 'old_passed_tenths': 147, 'old_pass_lost': 0, 'no_tenth_both_identical': 172, 'stable_calls': 25407, 'new_calls': 42055, 'new_exhaustions': 1039, 'returned_E_lower': 405, 'returned_E_higher': 28, 'new_near': 0, 'new_best_A': 4.688046146016121}
+{'key': '1X7R-1QKT-85231-stable', 'proposals': 1352, 'isolated_tenths': 866, 'alpha_changed': 108, 'old_exhaustions': 755, 'rescued': 94, 'old_passed_tenths': 111, 'old_pass_lost': 0, 'no_tenth_both_identical': 534, 'stable_calls': 31599, 'new_calls': 35736, 'new_exhaustions': 688, 'returned_E_lower': 97, 'returned_E_higher': 4, 'new_near': 379, 'new_best_A': 0.7327049251779789}
+{'key': '1X7R-1QKT-85231-candidate', 'proposals': 1429, 'isolated_tenths': 1081, 'alpha_changed': 166, 'old_exhaustions': 967, 'rescued': 153, 'old_passed_tenths': 114, 'old_pass_lost': 0, 'no_tenth_both_identical': 395, 'stable_calls': 30333, 'new_calls': 37029, 'new_exhaustions': 855, 'returned_E_lower': 156, 'returned_E_higher': 2, 'new_near': 0, 'new_best_A': 3.42770764530066}
+{'case': '2NNQ-3FR2-85237', 'arm': 'stable', 'Top1_A': 7.276225543142646, 'Best5_A': 5.301463626405781, 'Oracle_A': 5.301463626405781, 'Regret_A': 1.974761916736865, 'hunt_n': 2248, 'hunt_near': 0, 'hunt_min_A': 3.4233221268205254, 'accepted_n': 947, 'accepted_near': 0, 'accepted_min_A': 5.268734804172639, 'post_save_n': 228, 'post_save_near': 0, 'post_save_min_A': 5.268734804172639, 'retained_n': 27, 'retained_near': 0, 'retained_min_A': 5.300975201739284, 'published_n': 9, 'published_near': 0, 'published_min_A': 5.301463626405781, 'accepted_near_triggered_save': 0, 'accepted_near_saved_near': 0}
+{'case': '2NNQ-3FR2-85237', 'arm': 'last_trial', 'Top1_A': 5.436475251236181, 'Best5_A': 5.3535291662813105, 'Oracle_A': 5.349516432813453, 'Regret_A': 0.0869588184227279, 'hunt_n': 909, 'hunt_near': 0, 'hunt_min_A': 3.319465980236684, 'accepted_n': 590, 'accepted_near': 0, 'accepted_min_A': 4.0537012067156075, 'post_save_n': 266, 'post_save_near': 0, 'post_save_min_A': 5.23530928674478, 'retained_n': 27, 'retained_near': 0, 'retained_min_A': 5.294929061007678, 'published_n': 9, 'published_near': 0, 'published_min_A': 5.349516432813453, 'accepted_near_triggered_save': 0, 'accepted_near_saved_near': 0}
+{'case': '1QKT-1X7R-85231', 'arm': 'stable', 'Top1_A': 0.5605831394573799, 'Best5_A': 0.5605831394573799, 'Oracle_A': 0.5605831394573799, 'Regret_A': 0.0, 'hunt_n': 1543, 'hunt_near': 314, 'hunt_min_A': 0.2796331358126695, 'accepted_n': 1083, 'accepted_near': 298, 'accepted_min_A': 0.30250471908563964, 'post_save_n': 789, 'post_save_near': 4, 'post_save_min_A': 0.37039584766248046, 'retained_n': 18, 'retained_near': 1, 'retained_min_A': 0.5605831394573799, 'published_n': 9, 'published_near': 1, 'published_min_A': 0.5605831394573799, 'accepted_near_triggered_save': 4, 'accepted_near_saved_near': 4}
+{'case': '1QKT-1X7R-85231', 'arm': 'last_trial', 'Top1_A': 14.111486398531921, 'Best5_A': 13.58179481930102, 'Oracle_A': 13.58179481930102, 'Regret_A': 0.5296915792309012, 'hunt_n': 1050, 'hunt_near': 0, 'hunt_min_A': 8.86160741452294, 'accepted_n': 789, 'accepted_near': 0, 'accepted_min_A': 9.951696689402016, 'post_save_n': 507, 'post_save_near': 0, 'post_save_min_A': 12.317667133252696, 'retained_n': 20, 'retained_near': 0, 'retained_min_A': 12.317667133252696, 'published_n': 8, 'published_near': 0, 'published_min_A': 13.58179481930102, 'accepted_near_triggered_save': 0, 'accepted_near_saved_near': 0}
+{'case': '1X7R-1QKT-85231', 'arm': 'stable', 'Top1_A': 2.4462855855677366, 'Best5_A': 0.8880217099438099, 'Oracle_A': 0.8880217099438099, 'Regret_A': 1.5582638756239267, 'hunt_n': 1352, 'hunt_near': 379, 'hunt_min_A': 0.7327049251779789, 'accepted_n': 1180, 'accepted_near': 354, 'accepted_min_A': 0.7483841469768224, 'post_save_n': 283, 'post_save_near': 25, 'post_save_min_A': 0.869754860073754, 'retained_n': 27, 'retained_near': 2, 'retained_min_A': 0.8880217099438098, 'published_n': 9, 'published_near': 1, 'published_min_A': 0.8880217099438099, 'accepted_near_triggered_save': 25, 'accepted_near_saved_near': 25}
+{'case': '1X7R-1QKT-85231', 'arm': 'last_trial', 'Top1_A': 7.097516457442414, 'Best5_A': 6.1196406633943035, 'Oracle_A': 6.1196406633943035, 'Regret_A': 0.9778757940481109, 'hunt_n': 1236, 'hunt_near': 48, 'hunt_min_A': 1.2672224528134033, 'accepted_n': 1123, 'accepted_near': 47, 'accepted_min_A': 1.2672224528134033, 'post_save_n': 272, 'post_save_near': 0, 'post_save_min_A': 5.66974229760365, 'retained_n': 27, 'retained_near': 0, 'retained_min_A': 6.112426708185476, 'published_n': 9, 'published_near': 0, 'published_min_A': 6.1196406633943035, 'accepted_near_triggered_save': 0, 'accepted_near_saved_near': 0}
+Validated passed/exhausted directional controls.
+{'stable': {'all_accepted_checked': 1180, 'all_save_calls': 283, 'near_blocked': 329, 'blocked_energy_gap_min': 0.0011992221636081268, 'blocked_energy_gap_median': 0.2644335800696549, 'blocked_energy_gap_max': 2.3468173964198202}, 'last_trial': {'all_accepted_checked': 1123, 'all_save_calls': 272, 'near_blocked': 47, 'blocked_energy_gap_min': 0.8115314553283, 'blocked_energy_gap_median': 0.9372663850721192, 'blocked_energy_gap_max': 1.6407938928204882}}
+128 outputs, 32 unique recipient/query/seed cells per arm and eight equally weighted target strata verified.
+external {'cells': 32, 'published_poses': 288, 'max_difference_A': 1.865174681370263e-14, 'stereo_mappings': {'1BL7': 4, '1DI9': 1}, 'pocket_alignments': {'1BL7-1DI9': {'n': 50, 'fit_rmsd': 0.6611022727263156}, '1DI9-1BL7': {'n': 50, 'fit_rmsd': 0.6611022727263148}}}
+external/repeat {'cells': 32, 'published_poses': 288, 'max_difference_A': 1.865174681370263e-14, 'stereo_mappings': {'1BL7': 4, '1DI9': 1}, 'pocket_alignments': {'1BL7-1DI9': {'n': 50, 'fit_rmsd': 0.6611022727263156}, '1DI9-1BL7': {'n': 50, 'fit_rmsd': 0.6611022727263148}}}
+probes {'scheduled': 240, 'verified_valid': 240, 'verified_ranks': 2130, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+All archived four-source structural results reproduced.
+{"source_hashes": 10, "primary_assay_labels": 47, "unique_raw_top_scores": 728, "planned_runs": 752, "rank_summaries": 68, "verified_pair_rows": 1448, "new_search_receipts": 182}
+{
+  "binary_sha256": "f6ff9e0d9d6f0bc6e77e65409f9c7f88fccd826eca064a49e9c91a9a73496f9f",
+  "identical_pools": 140,
+  "modes": 1205,
+  "hunt_evals": 3064849,
+  "second_evals": 300631,
+  "explicit_evals": 29085,
+  "late_prescore": 0,
+  "cpu_s": 72.95549400000003,
+  "sum_job_wall_s": 73.34323521801525,
+  "maxrss_kib": 34340
+}
+
+Verified four immutable source trees, upstream original commit and license, and true pre-Pro parent
+{
+  "round_start": "0449b1d0bc3adec768dd9a9f243f3ce5a29cef58",
+  "candidate": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+  "gates": {
+    "fixed/reciprocal/mean_first": {
+      "start": 6.015867521248448,
+      "candidate": 5.404822775006049,
+      "pass_gate": true
+    },
+    "fixed/reciprocal/mean_best": {
+      "start": 4.925286826065226,
+      "candidate": 3.959121397968031,
+      "pass_gate": true
+    },
+    "fixed/reciprocal/p95": {
+      "start": 14.504358608803468,
+      "candidate": 13.811372676613818,
+      "pass_gate": true
+    },
+    "external/cognate/mean_first": {
+      "start": 6.151470874765781,
+      "candidate": 4.8357110060831925,
+      "pass_gate": true
+    },
+    "external/reciprocal/mean_first": {
+      "start": 5.758616162706933,
+      "candidate": 4.5082960145688284,
+      "pass_gate": true
+    },
+    "external/reciprocal/mean_best": {
+      "start": 3.319414900411003,
+      "candidate": 3.143152029851837,
+      "pass_gate": true
+    },
+    "nominal_assay_3x_credit": {
+      "start": 90.0,
+      "candidate": 90.0,
+      "pass_gate": true
+    }
+  },
+  "nominal_assay_credit": {
+    "official": 93.0,
+    "parent": 93.0,
+    "stable": 90.0,
+    "candidate": 90.0
+  },
+  "passed": true
+}
+Verified 56 records for 5847b1bc061b27d64bba5a9d38a03a26d2bf5068
+Verified 68 records for 0bb827ebfe69a32504b74488730f80a21495eccf
+Verified 64 records for 0bcae6ef09857f97656291bb4821d20b3b619bf5
+Verified 84 records for 1c672a8e2ce12c7a16e20172a3315ea5a19c23d8
+Verified 88 records for 66e616972d30057f82f773d4ccdb98c4b088a784
+Verified locked and free paths, native merge, fixed and external poses, resource receipts, assay pairs and promotion.
+{
+  "ca_atoms": 65,
+  "chemical_maps": 2,
+  "matched_runs": 78,
+  "table_modes_checked": 684,
+  "max_abs_rmsd_error_A": 2.6645352591003757e-15,
+  "blocked_near": 47,
+  "different_heavy_xyz": 26,
+  "largest_pairwise_ordered_heavy_rmsd_A": 1.792241543431019
+}
+{
+  "source_sha256": {
+    "1X7R-1QKT-85231-last_trial.xz": "ce0e767560dfd73e3f9b2ace15b297ca8ae08d6115cf0be4a6b93a215c71d81e",
+    "1X7R-1QKT-85231-stable.xz": "2bfe243e938a0a9221d52a47d61e86d843e130fdc7035923d38f5a064e873121",
+    "raw.tar.xz": "62faddae8da86d356e09bbbc2387bdd23106a653a18e78071f60e8547aaa6fd7",
+    "inputs.tar.xz": "82abcca9376ea2b1f9d1983cbb16f9db9e0d9b55f0b5c1ab97dc3271a8f1374f"
+  },
+  "pocket_Ca": 65,
+  "symmetry_maps": 2,
+  "near_hunts": 48,
+  "accepted_ids": [
+    20364,
+    20365,
+    20366,
+    20367,
+    20368,
+    20369,
+    20370,
+    20371,
+    20372,
+    20373,
+    20374,
+    20376,
+    20377,
+    20378,
+    20379,
+    20380,
+    20381,
+    20382,
+    20383,
+    20384,
+    20385,
+    20386,
+    20387,
+    20388,
+    20389,
+    20390,
+    20391,
+    20392,
+    20393,
+    20394,
+    20395,
+    20396,
+    20397,
+    20399,
+    20400,
+    20401,
+    20402,
+    20403,
+    20404,
+    20405,
+    20406,
+    20407,
+    20408,
+    20409,
+    20410,
+    20411,
+    20412
+  ],
+  "full_pool": 47,
+  "native_save": 0,
+  "beat_auth_best": 0,
+  "beat_auth_tail": 47,
+  "exact_auth_minus_hunt": [
+    0.0,
+    0.0,
+    0.0034807286819749095
+  ],
+  "auth_minus_best": [
+    0.8115314553283,
+    0.9372663850721192,
+    1.644274621502463
+  ],
+  "auth_minus_tail": [
+    -1.3394531694762106,
+    -1.2137182397323913,
+    -0.5067100033020475
+  ],
+  "saved_A": [
+    1.267210562328835,
+    1.3887927076684774,
+    1.7958211780559088
+  ],
+  "publication_A": [
+    1.2800875644349254,
+    1.3752933172722976,
+    1.7117175034512493
+  ],
+  "top1_A": [
+    7.097516457442415,
+    7.097516457442415,
+    7.097516457442415
+  ],
+  "common_score_gap": [
+    0.6261186604818807,
+    0.8029706381419945,
+    1.175118165313938
+  ],
+  "common_published_ranks": {
+    "3": 47
+  },
+  "displaced_worker_insertion_ids": {
+    "(20089,)": 47
+  },
+  "displaced_publication_ids": {
+    "(30081,)": 47
+  },
+  "old_positive_saves_identical_published": 25
+}
+857 accepted full-pool events
+{
+  "forks": [
+    1,
+    0,
+    0
+  ],
+  "runs": [
+    {
+      "run": "old-native",
+      "proposals": 1543,
+      "near_hunt": 314,
+      "min_hunt_A": 0.2796331358126695,
+      "Top1_A": 0.5605831394573799,
+      "Best5_A": 0.5605831394573799,
+      "Oracle_A": 0.5605831394573799,
+      "Regret_A": 0.0,
+      "rank_rmsd_A": [
+        0.5605831394573799,
+        2.6471941722483336,
+        3.1424022722271627,
+        13.567846844062037,
+        17.244215752888977,
+        14.295978852452606,
+        12.885695156840022,
+        14.207417945676351,
+        15.633228966880091
+      ],
+      "hunt_evals": 25799,
+      "second_evals": 10269,
+      "explicit_evals": 145
+    },
+    {
+      "run": "old-switch",
+      "proposals": 1532,
+      "near_hunt": 0,
+      "min_hunt_A": 9.951696689402016,
+      "Top1_A": 13.591875135776286,
+      "Best5_A": 12.885695156840022,
+      "Oracle_A": 12.885695156840022,
+      "Regret_A": 0.7061799789362642,
+      "rank_rmsd_A": [
+        13.591875135776286,
+        16.908521617247946,
+        14.090609096936348,
+        12.885695156840022,
+        14.037537430487477,
+        14.45490600025092,
+        15.921237453886764,
+        15.32271302414577
+      ],
+      "hunt_evals": 24171,
+      "second_evals": 11864,
+      "explicit_evals": 130
+    },
+    {
+      "run": "current-native",
+      "proposals": 1050,
+      "near_hunt": 0,
+      "min_hunt_A": 8.86160741452294,
+      "Top1_A": 14.111486398531921,
+      "Best5_A": 13.58179481930102,
+      "Oracle_A": 13.58179481930102,
+      "Regret_A": 0.5296915792309012,
+      "rank_rmsd_A": [
+        14.111486398531921,
+        14.883656233098613,
+        13.58179481930102,
+        15.780664818602355,
+        16.13379969924717,
+        15.967038373659689,
+        14.691372492135763,
+        16.204226989792968
+      ],
+      "hunt_evals": 29555,
+      "second_evals": 6632,
+      "explicit_evals": 128
+    },
+    {
+      "run": "current-switch",
+      "proposals": 939,
+      "near_hunt": 0,
+      "min_hunt_A": 9.025573706068664,
+      "Top1_A": 15.619935996055625,
+      "Best5_A": 12.61665814862503,
+      "Oracle_A": 12.61665814862503,
+      "Regret_A": 3.0032778474305957,
+      "rank_rmsd_A": [
+        15.619935996055625,
+        15.854438530074987,
+        17.333672469251358,
+        12.61665814862503,
+        14.295978852452606,
+        12.885695156840022,
+        14.996461236647741,
+        14.355905908268504,
+        13.405005622745321
+      ],
+      "hunt_evals": 27528,
+      "second_evals": 8561,
+      "explicit_evals": 153
+    }
+  ],
+  "banks": [
+    {
+      "driver": "old",
+      "solver": "old",
+      "proposals": 1543,
+      "near": 314,
+      "min_A": 0.2796331358126695,
+      "calls": 25799,
+      "exhausted": 1234
+    },
+    {
+      "driver": "old",
+      "solver": "current",
+      "proposals": 1543,
+      "near": 313,
+      "min_A": 0.2796331358126695,
+      "calls": 41683,
+      "exhausted": 993
+    },
+    {
+      "driver": "current",
+      "solver": "old",
+      "proposals": 1050,
+      "near": 0,
+      "min_A": 10.271288806848982,
+      "calls": 18215,
+      "exhausted": 868
+    },
+    {
+      "driver": "current",
+      "solver": "current",
+      "proposals": 1050,
+      "near": 0,
+      "min_A": 8.86160741452294,
+      "calls": 29555,
+      "exhausted": 670
+    }
+  ]
+}
+
+Verified 65 identical release pools, 569 modes and all stage counters.
+Verified 36 timings, 18 paired repeats and 324 raw poses.
+{"geometry": {"scheduled": 48, "verified_valid": 48, "verified_ranks": 426, "maximum_RMSD_difference_A": 7.105427357601002e-15}, "discovered": 1, "caps_frozen": 0, "interpolated_matches": 0, "independent_matches": 0}
+Verified 36 reciprocal cells per source and all nine target strata.
+140 identical pools; 90 / 187
+Verified 56 records for 5847b1bc061b27d64bba5a9d38a03a26d2bf5068
+Verified 68 records for 0bb827ebfe69a32504b74488730f80a21495eccf
+Verified 64 records for 0bcae6ef09857f97656291bb4821d20b3b619bf5
+Verified 84 records for 1c672a8e2ce12c7a16e20172a3315ea5a19c23d8
+Verified 88 records for 66e616972d30057f82f773d4ccdb98c4b088a784
+HSP90AA1 deposited references and two runs of 32 pools / 288 modes verified.
+Verified causal interventions, native controls, cost exclusions, fixed assays, HSP90AA1 and the ledger.
+{
+  "independent_svd_checked_ranks": 1417,
+  "max_abs_angstrom": 8.881784197001252e-15,
+  "runs": 160,
+  "exact_historical_native_or_self_pools": 80,
+  "complete_historical_inputs": 20,
+  "distinct_targets": 5,
+  "process_cpu_s": 43.161469,
+  "summed_job_wall_s": 45.137048,
+  "peak_rss_kib": 43184,
+  "total_eg": 6590276
+}
+{
+  "runs": 100,
+  "source_endpoint_pools_and_counts": 40,
+  "independent_svd_checked_ranks": 881,
+  "max_abs_angstrom": 8.881784197001252e-15,
+  "cpu_s": 23.347007,
+  "summed_job_wall_s": 24.721658,
+  "peak_rss_kib": 43516,
+  "total_eg": 3641416
+}
+{
+  "runs": 400,
+  "source_endpoint_pools_and_counts": 0,
+  "independent_svd_checked_ranks": 3559,
+  "max_abs_angstrom": 8.881784197001252e-15,
+  "cpu_s": 103.90985,
+  "summed_job_wall_s": 112.659781,
+  "peak_rss_kib": 43804,
+  "total_eg": 14569414
+}
+{
+  "cells": 200,
+  "fixed": 40,
+  "new_streams": 160,
+  "matched_pools_and_all_three_stage_counts": 200,
+  "modes": 1779,
+  "cpu_s": 50.373985,
+  "summed_job_wall_s": 53.165350000000004,
+  "peak_rss_kib": 43500
+}
+{'coordinate_score_records': 1300, 'extended_coordinate_score_records': 1656, 'affinity_coordinate_score_records': 1120, 'native_candidate_receipts': 140, 'reference_controls': 20, 'affinity_strata_including_methods': 135, 'candidate_cost': {'user_s': 37.367267999999996, 'sys_s': 1.5770359999999999, 'wall_s': 39.217026151000255, 'hunt_evals': 3272209, 'second_evals': 104377, 'explicit_evals': 31744, 'maxrss_kib': 34080}}
+{
+  "cells": 32,
+  "published_poses": 274,
+  "max_difference_A": 1.7763568394002505e-15,
+  "stereo_mappings": {
+    "4QVX": 2
+  },
+  "pocket_alignments": {}
+}
+{
+  "cells": 32,
+  "published_poses": 286,
+  "max_difference_A": 3.552713678800501e-15,
+  "stereo_mappings": {
+    "4N1T": 1
+  },
+  "pocket_alignments": {}
+}
+{
+  "cells": 128,
+  "published_poses": 1148,
+  "max_difference_A": 3.552713678800501e-15,
+  "stereo_mappings": {
+    "1X70": 6,
+    "2ONC": 1
+  },
+  "pocket_alignments": {
+    "1X70-2ONC": {
+      "n": 40,
+      "fit_rmsd": 0.22478351427320947
+    },
+    "2ONC-1X70": {
+      "n": 40,
+      "fit_rmsd": 0.22478351427320842
+    }
+  }
+}
+40 bare, 40 instrumented outputs, 280 stages, original clocks and hashes verified.
+Verified 56 records for 5847b1bc061b27d64bba5a9d38a03a26d2bf5068
+Verified 68 records for 0bb827ebfe69a32504b74488730f80a21495eccf
+Verified 64 records for 0bcae6ef09857f97656291bb4821d20b3b619bf5
+Verified 84 records for 1c672a8e2ce12c7a16e20172a3315ea5a19c23d8
+Verified 88 records for 66e616972d30057f82f773d4ccdb98c4b088a784
+Verified historical optimizer interventions, four-source search, fixed-coordinate scores, external deposits, runtime matching and ledger.

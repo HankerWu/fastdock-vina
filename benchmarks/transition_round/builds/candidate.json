@@ -1,0 +1,26 @@
+{
+  "revision": "f34157c7e63e9fbf84770ca83ddf762b4853446a",
+  "src_tree": "78ff44e97e67dace75b79ed91cc4e4e8f0b311af",
+  "binary_sha256": "4ccb52108bf9036d8bd448e8ba2982090d16061a162ece8c7366a9d2f09a6189",
+  "flags": {
+    "--version": "d358fc40339fe62bb7f63cd33ecbe91b9e1df844da845e79b425e61a032f86c4",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  },
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/17bd7e5f81c1/native-rebuild/source/tools/build.py",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--cxx",
+    "/workspace/scratch/17bd7e5f81c1/native-rebuild/cxx",
+    "--jobs",
+    "2",
+    "--output-dir",
+    "/workspace/scratch/17bd7e5f81c1/native-rebuild/build"
+  ],
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "build_wall_s": 32.58684715299978,
+  "build_cpu_s": 53.005254,
+  "peak_rss_kib": 871936
+}

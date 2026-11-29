@@ -1,0 +1,70 @@
+results {"scheduled": 260, "verified_valid": 259, "verified_ranks": 2276, "maximum_RMSD_difference_A": 8.881784197001252e-15}
+intermediate {"scheduled": 65, "verified_valid": 65, "verified_ranks": 572, "maximum_RMSD_difference_A": 8.881784197001252e-15}
+bfgs_results {"scheduled": 80, "verified_valid": 80, "verified_ranks": 714, "maximum_RMSD_difference_A": 1.0658141036401503e-14}
+default_completion {"scheduled": 1, "verified_valid": 1, "verified_ranks": 9, "maximum_RMSD_difference_A": 2.6645352591003757e-15}
+Verified 20 stock-identical counter replays, all primary summaries and five complete official defaults.
+fixed {'scheduled': 65, 'verified_valid': 65, 'verified_ranks': 572, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+pilot {'scheduled': 80, 'verified_valid': 80, 'verified_ranks': 711, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+matched {'scheduled': 20, 'verified_valid': 20, 'verified_ranks': 180, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+Verified source-locked controls, frozen CPU allocation, scores and aggregate tables.
+{
+  "method": "Independent SVD pocket fit and raw event parser; log/coordinate/energy checks",
+  "historical_driver_paths": 18,
+  "matched_native_controls": 7130,
+  "stable_candidate_pairs": 7130,
+  "first_divergences": 9,
+  "verified_published_ranks": 51,
+  "max_abs_numeric_discrepancy": 4.440892098500626e-15
+}
+{
+  "published": 108,
+  "paths": 36,
+  "same_solver": 5613,
+  "locked_returns": 11226,
+  "corners": 6,
+  "max_abs_geometry_discrepancy_A": 7.993605777301127e-15
+}
+Verified 7130 paired inputs against both controls
+Verified 12 published pools and all stage summaries
+fixed {'scheduled': 65, 'verified_valid': 65, 'verified_ranks': 572, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+pilot {'scheduled': 80, 'verified_valid': 80, 'verified_ranks': 704, 'maximum_RMSD_difference_A': 7.993605777301127e-15}
+matched {'scheduled': 12, 'verified_valid': 12, 'verified_ranks': 107, 'maximum_RMSD_difference_A': 5.329070518200751e-15}
+Verified 65 restored production pools and all recorded stage counts
+Traceback (most recent call last):
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/search_trial_nov28/verify_external.py", line 15, in <module>
+    from audit import independent_pose, reference
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/cumulative/external/audit.py", line 12, in <module>
+    from rdkit import Chem
+ModuleNotFoundError: No module named 'rdkit'
+Traceback (most recent call last):
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_structure/external.py", line 216, in <module>
+    print(json.dumps(verify(**args), indent=2))
+                     ^^^^^^^^^^^^^^
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_structure/external.py", line 196, in verify
+    subprocess.check_output([sys.executable, program, fixtures, tmp], text=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', PosixPath('/workspace/scratch/17bd7e5f81c1/repo/benchmarks/search_trial_nov28/verify_external.py'), PosixPath('/tmp/tmp0q76j0p8/esr1'), PosixPath('/tmp/tmpvqz0ejmi')]' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_hunt/verify_round.py", line 132, in <module>
+    verify(Path(directory))
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_hunt/verify_round.py", line 106, in verify
+    run(structure / "external.py", "check", work / "esr1", structure / "external")
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_hunt/verify_round.py", line 19, in run
+    subprocess.run(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', PosixPath('/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_structure/external.py'), 'check', PosixPath('/tmp/tmp0q76j0p8/esr1'), PosixPath('/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_structure/external')]' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/rebaseline_validation/verify.py", line 83, in <module>
+    main()
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/rebaseline_validation/verify.py", line 32, in main
+    check(name)
+  File "/workspace/scratch/17bd7e5f81c1/repo/benchmarks/rebaseline_validation/verify.py", line 20, in check
+    subprocess.run(
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', PosixPath('/workspace/scratch/17bd7e5f81c1/repo/benchmarks/stage_local_hunt/verify_round.py')]' returned non-zero exit status 1.
