@@ -264,16 +264,14 @@ def native_frontiers(science, attempts, out):
         )
         if count == 0:
             zero_lines.append(
-                f"{provider} · {identifier[:6]} · {cpu}:  0 successful / {attempted} all-profile attempts"
+                f"{provider} · {identifier[:6]} · {cpu}:  0 of {attempted} all-profile tasks successful"
             )
             continue
         row, col = divmod(position, cols)
         slot = gs[row, :] if position == n - 1 and cols == 2 and n % 2 else gs[row, col]
         ax = fig.add_subplot(slot)
         position += 1
-        title = (
-            f"{provider} · {identifier[:6]}  |  {count} tasks, {targets} targets\n{cpu}"
-        )
+        title = f"{provider} · {identifier[:6]}  |  {count}/{attempted} tasks valid, {targets} targets\n{cpu}"
         ax.set_title(title, loc="left", fontsize=9.2)
         if set(g.engine) != set(PROFILES) or g.engine.duplicated().any():
             raise ValueError("Incomplete per-cohort frontier")
@@ -373,6 +371,12 @@ def main():
         ],
     ]
     provenance = dict(
+        software={
+            "matplotlib": matplotlib.__version__,
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+        },
+        plotter_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         seed=SEED,
         bootstrap_seed=BOOTSTRAP_SEED,
         resamples=RESAMPLES,
