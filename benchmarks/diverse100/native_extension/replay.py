@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import os
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +18,7 @@ sys.path.insert(0, str(BENCH.parent / "receptor_linkage/aurora"))
 from evaluate_poses import evaluate_row
 from overview import MEASURES, intervals, weighted
 from pose_probe import mapped_rmsd
-from run import rows
+from run import THREAD_ENV, rows, sha
 from verify_panel import verify
 
 
@@ -171,11 +174,54 @@ def budget_effects(native, nominal, old_tasks):
                     yield row
 
 
+def replay_native(rec, task, data, bins):
+    if rec["status"] != "ok":
+        raise ValueError(
+            "Selected verification key has no original successful native pose"
+        )
+    binary = Path(json.loads(bins.read_text())[rec["engine"]]).resolve()
+    if sha(binary) != rec["elf_sha256"]:
+        raise ValueError("Executable differs from selected receipt")
+    with tempfile.TemporaryDirectory() as tmp:
+        pose = Path(tmp) / "pose.pdbqt"
+        cmd = [
+            str(binary),
+            "--receptor",
+            str((data / task["receptor"]).resolve()),
+            "--ligand",
+            str((data / task["ligand"]).resolve()),
+            "--out",
+            str(pose),
+            *rec["options"],
+        ]
+        subprocess.run(
+            cmd,
+            cwd=tmp,
+            stdout=subprocess.DEVNULL,
+            check=True,
+            timeout=rec["timeout_s"],
+            env=dict(os.environ, **THREAD_ENV),
+        )
+        if sha(pose) != rec["pose_sha256"]:
+            raise ValueError("Re-executed native pose differs")
+        print(
+            f"Native replay {rec['key']} reproduced {rec['published_n']} modes: {sha(pose)}",
+            flush=True,
+        )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("jobs", "data", "output"):
         p.add_argument(name, type=Path)
+    p.add_argument(
+        "--native-key",
+        help="Re-execute the exact native receipt and compare its pool SHA-256",
+    )
+    p.add_argument("--bins", type=Path, help="JSON executable map for --native-key")
     a = p.parse_args()
+    if bool(a.native_key) != bool(a.bins):
+        p.error("Use --native-key and --bins together")
     a.output.mkdir(parents=True, exist_ok=True)
     verified = verify(
         a.jobs, a.data, None, BENCH / "panel/lock.json", BENCH / "panel/tasks.csv"
@@ -184,6 +230,12 @@ def main():
     records = [
         json.loads(p.read_bytes()) for p in sorted(a.jobs.glob("jobs/*/*/receipt.json"))
     ]
+    if a.native_key:
+        requested = [r for r in records if r["key"] == a.native_key]
+        if len(requested) != 1:
+            raise ValueError("Requested native receipt is absent or duplicated")
+        rec = requested[0]
+        replay_native(rec, tasks[rec["task_id"]], a.data, a.bins)
     by_key = {(r["engine"], r["task_id"], r["seed"]): r for r in records}
     if len(records) != len(by_key) or any(r["regime"] != "native" for r in records):
         raise ValueError("Supply the native-only cache")
