@@ -1,0 +1,17 @@
+{
+  "affinity_coordinate_score_records": 1120,
+  "affinity_strata_including_methods": 135,
+  "candidate_cost": {
+    "explicit_evals": 31744,
+    "hunt_evals": 3272209,
+    "maxrss_kib": 34080,
+    "second_evals": 104377,
+    "sys_s": 1.5770359999999999,
+    "user_s": 37.367267999999996,
+    "wall_s": 39.217026151000255
+  },
+  "coordinate_score_records": 1300,
+  "extended_coordinate_score_records": 1656,
+  "native_candidate_receipts": 140,
+  "reference_controls": 20
+}

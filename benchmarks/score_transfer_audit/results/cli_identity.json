@@ -1,0 +1,6 @@
+{
+  "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "cases": 34,
+  "max_abs_difference": 0.0004859279589615184,
+  "scorer_runs": 68
+}

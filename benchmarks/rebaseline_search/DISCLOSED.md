@@ -1,0 +1,3 @@
+# Completion of the previously disclosed nine-target panel
+
+After viewing the fixed five targets and before running any of these four predictions, add the other four historical receptor pairs from gate_round/pooled, without changing the candidate or search controls. Run 66e6169 from a clean, byte-identical rebuild on every eligible cognate and reciprocal combination, seeds 85231/85237, the original 12k setting. Retain the original BRD4 preparation exclusion. Recalculate every new pose directly, and pool all 36 reciprocal cells with the three actual longitudinal baselines. All nine targets here are disclosed regression data. The independent receptor experiment has its own locked protocol.

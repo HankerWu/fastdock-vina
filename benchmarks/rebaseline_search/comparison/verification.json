@@ -1,0 +1,14 @@
+{
+  "preimage": {
+    "scheduled": 65,
+    "verified_valid": 65,
+    "verified_ranks": 575,
+    "maximum_RMSD_difference_A": 7.993605777301127e-15
+  },
+  "quenched": {
+    "scheduled": 40,
+    "verified_valid": 40,
+    "verified_ranks": 360,
+    "maximum_RMSD_difference_A": 7.105427357601002e-15
+  }
+}
