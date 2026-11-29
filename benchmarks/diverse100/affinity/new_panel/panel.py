@@ -214,10 +214,65 @@ def freeze(a, root):
     )
 
 
-def run(a, root):
-    native = load_module("d100runner", root / "benchmarks/diverse100/run.py")
+def plan_history(a, root):
+    import subprocess
+
+    frozen = a.panel / "freeze.json"
+    panel = json.loads(frozen.read_text())
+    paths = json.loads(a.bins.read_text())
+    base = root / "benchmarks/diverse100"
+    specs = json.loads((base / "versions.json").read_text())["sources"]
+    engines = {}
+    for row in csvrows(base / "engine_lock.csv"):
+        name = row["engine"]
+        if name in panel["engines"]:
+            continue
+        flags = row["flags"].split()
+        exe = Path(paths[name])
+        if digest(exe) != row["elf_sha256"]:
+            raise ValueError("ELF mismatch " + name)
+        if "--search_counters" in subprocess.check_output(
+            [exe, "--help_advanced"], text=True
+        ):
+            flags.append("--search_counters")
+        spec = next(v for v in specs.values() if v["commit"] == row["commit"])
+        engines[name] = dict(
+            commit=row["commit"],
+            tree=spec["src_tree"],
+            hash=row["elf_sha256"],
+            flags=flags,
+        )
+    out = a.panel / "history_plan.json"
+    obj = dict(
+        input_freeze=digest(frozen),
+        engines=engines,
+        seeds=panel["seeds"],
+        planned_additional_runs=len(engines)
+        * len(panel["tasks"])
+        * len(panel["seeds"]),
+        selection="Every remaining configuration of the frozen structural engine registry. All prepared assay compounds, measured Ki/Kd, receptors, seeds, search flags and endpoints inherited from the parent freeze.",
+    )
+    if out.exists() and json.loads(out.read_text()) != obj:
+        raise ValueError("Refusing to replace historical source plan")
+    save(out, obj)
+
+
+def effective_lock(a):
     frozen = a.panel / "freeze.json"
     lock = json.loads(frozen.read_text())
+    if a.history:
+        history = a.panel / "history_plan.json"
+        plan = json.loads(history.read_text())
+        if plan["input_freeze"] != digest(frozen) or plan["seeds"] != lock["seeds"]:
+            raise ValueError("Assay history plan refers to different inputs")
+        lock["engines"] = plan["engines"]
+        frozen = history
+    return frozen, lock
+
+
+def run(a, root):
+    native = load_module("d100runner", root / "benchmarks/diverse100/run.py")
+    frozen, lock = effective_lock(a)
     if digest(a.panel / "PROTOCOL.md") != lock["rules_sha256"]:
         raise ValueError("protocol hash mismatch")
     a.data.mkdir(exist_ok=True, parents=True)
@@ -233,9 +288,16 @@ def run(a, root):
         e: dict(path=Path(paths[e]).resolve(), **b) for e, b in lock["engines"].items()
     }
     import platform
+
     a.protocol_id = lock["rules_sha256"]
-    cpu = next((v.partition(":")[2].strip() for v in Path("/proc/cpuinfo").read_text().splitlines()
-                if v.startswith("model name")), "unknown")
+    cpu = next(
+        (
+            v.partition(":")[2].strip()
+            for v in Path("/proc/cpuinfo").read_text().splitlines()
+            if v.startswith("model name")
+        ),
+        "unknown",
+    )
     a.host = dict(arch=platform.machine(), cpu=cpu, kernel=platform.release())
     a.data = a.data.resolve()
     a.out.mkdir(exist_ok=True, parents=True)
@@ -259,7 +321,7 @@ def analyze(a, root):
     import affinity_archive
     from evaluate_poses import write
 
-    lock = json.loads((a.panel / "freeze.json").read_text())
+    frozen, lock = effective_lock(a)
     tasks = {t["task_id"]: t for t in lock["tasks"]}
     runs = []
     audit = []
@@ -270,7 +332,7 @@ def analyze(a, root):
         key = r["task_id"], r["engine"], r["seed"]
         if (
             key in seen
-            or r["original_freeze"] != digest(a.panel / "freeze.json")
+            or r["original_freeze"] != digest(frozen)
             or r["elf_sha256"] != lock["engines"][r["engine"]]["hash"]
         ):
             raise ValueError("Unexpected or duplicate run")
@@ -342,9 +404,10 @@ def analyze(a, root):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("freeze", "run", "analyze"))
+    p.add_argument("action", choices=("freeze", "plan-history", "run", "analyze"))
     p.add_argument("--root", type=Path, default=HERE.parents[3])
     p.add_argument("--panel", type=Path, default=HERE)
+    p.add_argument("--history", action="store_true")
     p.add_argument("--labels", type=Path, default=HERE.parent / "labels.csv")
     p.add_argument("--structures", type=Path)
     p.add_argument("--bins", type=Path)
@@ -354,4 +417,6 @@ if __name__ == "__main__":
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--timeout", type=int, default=240)
     a = p.parse_args()
-    dict(freeze=freeze, run=run, analyze=analyze)[a.action](a, a.root.resolve())
+    {"freeze": freeze, "plan-history": plan_history, "run": run, "analyze": analyze}[
+        a.action
+    ](a, a.root.resolve())
