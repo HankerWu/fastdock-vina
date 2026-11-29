@@ -30,3 +30,10 @@ The tool reconstructs all 3,542 keys from the frozen manifest, source/ELF regist
 An explicit `--allow-local-diagnostic` can verify a locally generated smoke/zero-minute shard from the same checkpoint in the absence of new hosted matrix jobs. Its provenance remains `local_smoke`. The two actual Actions control archives from ae4d3633 and 451bd498 were separately replayed against their original Git stock; all 22 checks agreed. They are controls for one CYP3A4 fixture.
 
 The integration check used a sealed 552-cell local snapshot, with 549 successes, three failed original attempts and 2,990 pending cells. The merged local per-cell errors, costs and all 22 per-engine/seed geometry rows agreed with the original replay (4,257 evaluable published poses). Both real hosted smoke VMs passed 11/11 on the same control. A genuine local zero-minute shard exercise checked 111 assigned cells that had 17 pre-existing keys, zero new jobs and 94 pending. This check did not yet include a returned hosted scientific delta or a discordant raw pool.
+
+The exact downloaded Actions ZIPs and their public artifact IDs, producing commits, byte sizes, original SHA-256 digests, and bounded Git fragments are recorded under downloads/. Pass downloads/*/archive.json directly to merge.py. To recover all original payloads into one directory per artifact, run the following from the repository root.
+
+~~~sh
+H=benchmarks/diverse100/native_extension/hosted
+python "$H/archive_download.py" extract --index "$H/downloads/index.json" --out /tmp/native-actions
+~~~

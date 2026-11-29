@@ -1,0 +1,15 @@
+{
+  "archive_sha256": "1ebb4ddf884119ee0be23f81c884be215c8af4f727fcd84821bfce1b2163d04d",
+  "bytes": 17597,
+  "id": 15301439939,
+  "name": "diverse100-smoke-46240912727-1",
+  "parts": [
+    {
+      "file": "zip.part000",
+      "sha256": "1ebb4ddf884119ee0be23f81c884be215c8af4f727fcd84821bfce1b2163d04d",
+      "size": 17597
+    }
+  ],
+  "producing_sha": "ae4d3633b7b53bf2df50e42e295c830cded3ffdb",
+  "run_id": 46240912727
+}
