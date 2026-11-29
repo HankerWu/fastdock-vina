@@ -50,6 +50,8 @@ def main():
     require([(x["task_id"],x["split"]) for x in observed]==[(x["task_id"],x["split"]) for x in selection["tasks"]],"selection differs")
     allocations=json.loads((args.work/"allocations.json").read_text())
     confirms=json.loads((args.work/"confirmation.json").read_text())
+    timing_col = "timing_pose_matched" if args.independent else "paired_matched"
+    joint_col = "three_timing_pose_matched" if args.independent else "three_baselines_matched"
     cells={(r["task_id"],r["role"],r["seed"]):r for r in read_csv(args.work/"cells.csv")}
     with tempfile.TemporaryDirectory() as tmp:
         base=Path(tmp)
@@ -96,7 +98,7 @@ def main():
                     result=confirms[q][str(seed)][role]
                     cell=cells[(q,role,str(seed))]
                     if n is None or anchor is None:
-                        require(result["matched"] is False and cell["paired_matched"]=="0","unallocated role")
+                        require(result["matched"] is False and cell[timing_col]=="0","unallocated role")
                         gates[role]=False
                         continue
                     line=triple(q,"verify",role,seed,n)
@@ -104,13 +106,13 @@ def main():
                     accepted=all(x["identical"] and x["spread"]<=1.25 for x in (line,anchor)) and 0.8<=ratio<=1.25
                     gates[role]=accepted
                     require(ratio==result["ratio_to_official"] and line["cpu_s"]==result["cpu_s"]
-                            and result["matched"]==accepted and int(cell["paired_matched"])==accepted,"verification mismatch")
+                            and result["matched"]==accepted and int(cell[timing_col])==accepted,"verification mismatch")
                     pool=base/result["pose"]
                     values=[float(mapped_rmsd(coords,xyz)) for _,_,coords in models(pool,serials)] if pool.exists() else []
                     require(len(values)==int(cell["modes"]),"mode count differs")
                     if values:
                         require(abs(values[0]-float(cell["top1_A"]))<1e-6 and abs(min(values)-float(cell["oracle_A"]))<1e-6,"RMSD differs")
-                require(all(int(cells[(q,r,str(seed))]["three_baselines_matched"])==all(gates[z] for z in ROLES[:3]) for r in ROLES),"joint gate differs")
+                require(all(int(cells[(q,r,str(seed))][joint_col])==all(gates[z] for z in ROLES[:3]) for r in ROLES),"joint gate differs")
         require(seen==set(runs),"unaccounted native receipts")
         if args.independent:
             import importlib.util
@@ -119,6 +121,10 @@ def main():
             spec.loader.exec_module(check)
             exclusive=json.loads((args.work/"host.json").read_text())["exclusive_physical_core"]
             for path, name, old in [(args.work/"confirmation.json","gates.csv",False), (HERE/"trajectory/confirmation.json","historical_gates.csv",True)]:
+                if not old:
+                    require(all((r["strict_matched"]=="1")==(exclusive and r[timing_col]=="1") and
+                                (r["three_strict_matched"]=="1")==(exclusive and r[joint_col]=="1")
+                                for r in cells.values()),"exclusive eligibility differs")
                 check.decisions(path,base/name,exclusive,old)
                 require((base/name).read_bytes()==(args.work/name).read_bytes(),"pair gate report differs")
     print(f"Verified {len(runs)} native attempts and {len(cells)} arm/case/seed decisions.")

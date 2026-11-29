@@ -74,6 +74,20 @@ def decisions(path, output, exclusive, old=False):
         w.writerows(rows)
 
 
+def label_cells(path, exclusive):
+    rows = trial.read_csv(path)
+    for row in rows:
+        timing = row.pop("paired_matched")
+        joint = row.pop("three_baselines_matched")
+        row.update(timing_pose_matched=timing, three_timing_pose_matched=joint,
+                   strict_matched=int(exclusive and timing == "1"),
+                   three_strict_matched=int(exclusive and joint == "1"))
+    with path.open("w") as stream:
+        w = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=("fit", "confirm", "report"))
@@ -127,6 +141,7 @@ def main():
         results = dict(trial.confirm(t, ctx) for t in tasks)
         trial.save(ctx.work / "confirmation.json", results)
         trial.score(ctx, tasks, results)
+        label_cells(ctx.work / "cells.csv", host["exclusive_physical_core"])
 
 
 if __name__ == "__main__":
