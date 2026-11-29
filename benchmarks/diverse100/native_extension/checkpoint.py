@@ -50,6 +50,9 @@ def main():
         seen = set()
         for path in sorted(args.live.resolve().glob("jobs/*/*/receipt.json")):
             key = path.parent.name
+            # run_one writes its receipt in a temporary sibling before the atomic rename.
+            if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+                continue
             seen.add(key)
             link_receipt(path, snapshot)
             if key in old:
