@@ -1,0 +1,7 @@
+{
+  "elf_sha256": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+  "structural_pools_reproduced": 8,
+  "affinity_pools_reproduced": 8,
+  "independently_reprepared_ligands": 4,
+  "all_three_stage_counts_reproduced": true
+}

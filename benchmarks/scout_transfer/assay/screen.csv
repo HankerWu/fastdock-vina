@@ -1,0 +1,10 @@
+row,batch,name,IC50_nM,apparent_KD_nM,eligible,reason
+2,NCP-12-187,S-LEN-d3,24.63,17.270325907803034,True,nominal single d3 enantiomer
+3,NCP-12-187,R-LEN-d3,1352.0,948.009769685331,True,nominal single d3 enantiomer
+4,NCP-12-187,rac-LEN-d3,52.15,36.56709281737427,False,racemic sample
+5,NCP-12-187,rac-LEN,47.86,33.55898489433427,False,racemic sample
+6,NCP-13-69,Me-LEN,15310.0,10735.228974765103,False,"methyl control, outside paired d3 set"
+11,NCP-13-69,S-CC-885-d3,4.411,3.0929519926641973,True,nominal single d3 enantiomer
+12,NCP-13-69,R-CC-885-d3,571.6999999999999,400.87069920791697,True,nominal single d3 enantiomer
+13,NCP-13-69,rac-CC-885-d3,6.188,4.3389677920213225,False,racemic sample
+14,NCP-13-69,rac-CC-885,5.169,3.624454511467068,False,racemic sample

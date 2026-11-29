@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/scout_transfer/assay.py", line 173, in <module>
+    prepare(fixtures,work)
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/scout_transfer/assay.py", line 57, in prepare
+    ligand = runpy.run_path(str(BENCH/"kinase_state_affinity/source/prepare.py"))["ligand"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/kinase_state_affinity/source/prepare.py", line 18, in <module>
+    from freeze import RECEPTORS
+ModuleNotFoundError: No module named 'freeze'

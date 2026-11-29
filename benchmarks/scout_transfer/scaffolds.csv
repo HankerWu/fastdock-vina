@@ -1,0 +1,3 @@
+pdb,input_sha256,smiles,murcko_no_stereo,matching_historical_ids,unique_historical_scaffolds,max_morgan_r2_tanimoto,nearest_historical_id,rdkit
+4TZ4,3a0e36f36f3c4a626ba62ff558e1dad8fb89828160a5c8e572b96b041db3b9ae,Nc1cccc2c1CN([C@H]1CCC(=O)NC1=O)C2=O,O=C1CCC(N2Cc3ccccc3C2=O)C(=O)N1,,74,0.17105263157894737,CHEMBL2011965,2025.09.3
+8D7V,5c3bba580145657430f37b86b3bf675034260c00e13e780edd59ed0c12fb3129,N#Cc1ccc(N2CCN(Cc3ccc(COc4cccc5c4CN([C@H]4CCC(=O)NC4=O)C5=O)cc3)CC2)c(F)c1,O=C1CCC(N2Cc3c(OCc4ccc(CN5CCN(c6ccccc6)CC5)cc4)cccc3C2=O)C(=O)N1,,74,0.20512820512820512,4QL1,2025.09.3

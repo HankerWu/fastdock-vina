@@ -1,0 +1,19 @@
+{
+  "cells": 56,
+  "published_poses": 502,
+  "max_difference_A": 4.440892098500626e-14,
+  "stereo_mappings": {
+    "4TZ4": 1,
+    "8D7V": 4
+  },
+  "pocket_alignments": {
+    "4TZ4-8D7V": {
+      "n": 21,
+      "fit_rmsd": 0.4235860758974014
+    },
+    "8D7V-4TZ4": {
+      "n": 21,
+      "fit_rmsd": 0.42358607589740105
+    }
+  }
+}
