@@ -1,0 +1,201 @@
+{
+  "env": {
+    "rdkit": "2025.9.3",
+    "meeko": "0.7.1",
+    "gemmi": "0.7.4",
+    "openmm": "8.6.1",
+    "pdbfixer": "1.12.0"
+  },
+  "records": [
+    {
+      "pdb": "1FKG",
+      "exit": 0,
+      "wall_s": 2.163401654000154,
+      "cpu_s": 2.156168,
+      "peak_rss_kib": 163860,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "f6430ca01f9e426ef8e2ee54c765a8f9c7be5a364e8b7d35e5d82d7b8b73b20f",
+        "frozen": "246340fcb4c787a0833e9a051c11486b65d6304246745073f1de5b442cdcc668",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "a3e31eabb376a8eba57f4216b19445c9d88bb7f99f6d4f99fd8ffb2097459002",
+        "frozen": "ef0541c08f637fbc0d50337057e7e75978e4cd5ed302a8f038bda11e94da70bc",
+        "same": false
+      }
+    },
+    {
+      "pdb": "1FKH",
+      "exit": 0,
+      "wall_s": 2.1774872260002667,
+      "cpu_s": 2.168885,
+      "peak_rss_kib": 163948,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "0c6ef0a295527cc58b1be8fcd86f8d20b54bc1e5fe6afb1b09d29f90ba2e986b",
+        "frozen": "be09564e6bebc00138de0e3ebd8ae9487d51f8eb631363962d94649fd9c642a6",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "0d447f5d61dabe21721de669872cda6f1dd9c556d0580714774a520c45bf460a",
+        "frozen": "35dc3af79db72c297eaf408327761ca0e226f4364e6a9fb634033a7999584e08",
+        "same": false
+      }
+    },
+    {
+      "pdb": "1RBP",
+      "exit": 0,
+      "wall_s": 2.602039565999803,
+      "cpu_s": 2.595237,
+      "peak_rss_kib": 173928,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "9df39ca3924056c0e08592952f2dd8404a10711587bd05783e4c212bd3b0c0f8",
+        "frozen": "a1724211c6c87e80fb1b0c4106a0bcb7627856b70fbdef69f58a8bdd49e15ed9",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "60b815d94073ad66f529a9f770d2d9c162e352744fb53ad8b45684d8fad84a05",
+        "frozen": "d487ea4d9a20a6fd137a5ed3e8d34214d728c38ee02f10d6152fea23fc81288c",
+        "same": false
+      }
+    },
+    {
+      "pdb": "2NNQ",
+      "exit": 0,
+      "wall_s": 2.301422150000235,
+      "cpu_s": 2.2947300000000004,
+      "peak_rss_kib": 172768,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "f129c2629832ed560fe7013176f6bc466649068263b5c9b45665d6004439f5f0",
+        "frozen": "648a9e73483a1b129251641004c82296059528536c7046c94d914299fd279414",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "c0bc296fa2751d2ad4431425793cdb53fc030804adc686b7d08d821b373a5e7b",
+        "frozen": "16965a9e18e9ae25c0a163dd9b5a1181292a63d912d5b2e6a1fdbde75aebf2bb",
+        "same": false
+      }
+    },
+    {
+      "pdb": "3ANR",
+      "exit": 0,
+      "wall_s": 3.8913570400000026,
+      "cpu_s": 3.8816740000000003,
+      "peak_rss_kib": 182904,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "93128ddd612b5c5457f6af4d24422f37a069cb8e14fbf7d422da01b96541ddf1",
+        "frozen": "5425cc554cdf958046612377306eaed2b081a03f2339a6b182f4e7866e96c6e3",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "5db62025fb5244a6d7e97093f1446f4d684a7813d669b91fe2aabf822e9228bb",
+        "frozen": "0f9c5f6b0185d1dafd11783911b55d19d9f84fff981e2b75989349a3f9c02777",
+        "same": false
+      }
+    },
+    {
+      "pdb": "3FMZ",
+      "exit": 0,
+      "wall_s": 2.7380947830001787,
+      "cpu_s": 2.73012,
+      "peak_rss_kib": 173096,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "bf2c6f6fb1262fcdbf4d01a8bb50e742ba7e864c0820b719609509bc6341a8cf",
+        "frozen": "c774fbcb3a6a1ed5c42042d2e876d4bd35c49c71e7038dc8b9c8b704262f22a9",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "fdfbe88cdf3cc50d43896979b25a31ae5d61ea51e06a6c2182f619b7dfce597e",
+        "frozen": "77fc1f68f94c0f1025f401625eaf533fb73fcbbbff44283d98931994258d7902",
+        "same": false
+      }
+    },
+    {
+      "pdb": "3FR2",
+      "exit": 0,
+      "wall_s": 2.7522687420000693,
+      "cpu_s": 2.749658,
+      "peak_rss_kib": 171924,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "c533cf1e3ed07238b98fb8b25b20544dddd6984c02272b82711de2829d98d3e9",
+        "frozen": "407cef9292ce492a7d49edaea66170d2f4da906cd5fda03cdfa83a38d4123f43",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "4ee01621e44c07c7262c0babd2987b651b65b0c4b5dd07f4bbb7231804235b1c",
+        "frozen": "ebd6f737a60fa26ac36e7e999601205f938826f3e91f8217e1a877c4632e2efa",
+        "same": false
+      }
+    },
+    {
+      "pdb": "4GHI",
+      "exit": 0,
+      "wall_s": 2.684768872999939,
+      "cpu_s": 2.673261,
+      "peak_rss_kib": 172508,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "7d04df6876837e87f5ca30ac85c1fa4b3588287efa53de07e903a28e361735d8",
+        "frozen": "7ba473194c6119c08a56f271e4c2c4d5067ac4d942c7e7cc09e1461cff88f83c",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "7e51bf32b35895665e74be131d9530ad045c93fd83dc8001af9f9fadd0d2aa76",
+        "frozen": "a68ced6044a6dba332c1b89d040cc58563b002690005b96cecb823f102d923ca",
+        "same": false
+      }
+    },
+    {
+      "pdb": "5TBM",
+      "exit": 0,
+      "wall_s": 2.408834040000329,
+      "cpu_s": 2.3759620000000004,
+      "peak_rss_kib": 170868,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "1b263f2cb58a6616c80a99e18d2b1283528252f721583bc1c5e59f9d74c4f2ca",
+        "frozen": "43929a770d76f66c8ed0956fd7ede2f72af70dd72d5bbb206396afe0de171828",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "4dd0dd6fdce3e6a512b6149fea4a38a32abc96ac33b284f5cd2f0dfb2a391351",
+        "frozen": "b4d7fe0b1e61102c432f5d1c90f4c844150dc1680141adc17ab9b8d0251bbc2f",
+        "same": false
+      }
+    },
+    {
+      "pdb": "7AKL",
+      "exit": 0,
+      "wall_s": 3.855795166000007,
+      "cpu_s": 3.8343670000000003,
+      "peak_rss_kib": 180624,
+      "status": "ready",
+      "error": null,
+      "ligand.pdbqt": {
+        "output": "aa3b323922d159c572e412313c692226907eac239fe3531ea3afbbe2bbeb592b",
+        "frozen": "97a25347ba90d5a8940d2874c94092619f58b2680ba53b7a02c3763053396c7a",
+        "same": false
+      },
+      "receptor.pdbqt": {
+        "output": "aaace72a02d6fe4490bf8510936ddecf3226d190b411e2eb75d6b3e3fc399e23",
+        "frozen": "dbe3a356d5322f6220418ea1f98bb5dcaf1dee9173693a2fef299e18669ab6ce",
+        "same": false
+      }
+    }
+  ]
+}

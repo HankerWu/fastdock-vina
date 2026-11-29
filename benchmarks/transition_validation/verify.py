@@ -8,7 +8,6 @@ import tempfile
 
 from analyze import FOUR, HERE, HISTORY, BENCH
 from evaluate import verify
-from run_panel import digest
 
 
 def main():
@@ -39,7 +38,8 @@ def main():
             assert result == json.loads((folder/"verification.json").read_text())
     run(HERE/"cost.py","check",HERE/"cost")
     run(HERE/"analyze.py")
-    print("Fixed 65, disclosed 80, prospective 80, timed 132 and source hashes verified.")
+    run(HERE/"counters/replay.py", "check", HERE/"counters")
+    print("Fixed 65, disclosed 80, prospective 80, timed 132, 338 native counter replays and source hashes verified.")
 
 
 if __name__ == "__main__":

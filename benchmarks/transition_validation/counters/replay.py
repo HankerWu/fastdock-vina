@@ -1,6 +1,5 @@
 """Certify passive upstream E/G telemetry against each original CLI pose-pool hash."""
 import argparse
-import collections
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path

@@ -1,0 +1,5 @@
+arm,workers,workers_exhausting,directions,eligible,first_exhausted_eligible,workers_with_eligible
+prior-parent-absolute,60,60,3277,2602,29,60
+prior-prior-native,60,58,2829,95,1,34
+transition-parent-absolute,60,60,2713,2077,29,60
+transition-transition-native,60,58,3058,124,1,34
