@@ -254,33 +254,7 @@ def report(grades, runs):
     return summary, targets
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("output", type=Path)
-    p.add_argument(
-        "--benchmarks", type=Path, default=Path(__file__).resolve().parent.parent
-    )
-    a = p.parse_args()
-    bench = a.benchmarks.resolve()
-    src = bench / "geometry_comparison/affinity"
-    sys.path.insert(0, str(bench / "cumulative/affinity"))
-    from verify import original_labels
-
-    labels = load(src / "panel.csv")
-    with tempfile.TemporaryDirectory() as d, tarfile.open(src / "inputs.tar.xz") as t:
-        t.extractall(d, filter="data")
-        raw = Path(d) / "raw"
-        for name, receipt in json.loads((src / "sources.json").read_text()).items():
-            if sha((raw / name).read_bytes()) != receipt["sha256"]:
-                raise ValueError(f"Primary source differs: {name}")
-        original_labels(raw, labels)
-    runs, identities = [], []
-    for registry in engines():
-        values, ident = archive_rows(bench, registry, labels)
-        runs += values
-        identities.append(ident)
-    grades, pairs = analyze(runs)
-    summaries, targets = report(grades, runs)
+def paired_targets(summaries, targets):
     paired = []
     for row in summaries:
         for ref in ("official", "parent", "stable"):
@@ -311,6 +285,37 @@ def main():
                         hi95=hi,
                     )
                 )
+    return paired
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("output", type=Path)
+    p.add_argument(
+        "--benchmarks", type=Path, default=Path(__file__).resolve().parent.parent
+    )
+    a = p.parse_args()
+    bench = a.benchmarks.resolve()
+    src = bench / "geometry_comparison/affinity"
+    sys.path.insert(0, str(bench / "cumulative/affinity"))
+    from verify import original_labels
+
+    labels = load(src / "panel.csv")
+    with tempfile.TemporaryDirectory() as d, tarfile.open(src / "inputs.tar.xz") as t:
+        t.extractall(d, filter="data")
+        raw = Path(d) / "raw"
+        for name, receipt in json.loads((src / "sources.json").read_text()).items():
+            if sha((raw / name).read_bytes()) != receipt["sha256"]:
+                raise ValueError(f"Primary source differs: {name}")
+        original_labels(raw, labels)
+    runs, identities = [], []
+    for registry in engines():
+        values, ident = archive_rows(bench, registry, labels)
+        runs += values
+        identities.append(ident)
+    grades, pairs = analyze(runs)
+    summaries, targets = report(grades, runs)
+    paired = paired_targets(summaries, targets)
     dest = a.output
     dest.mkdir(exist_ok=True, parents=True)
     write(dest / "sources.csv", identities)

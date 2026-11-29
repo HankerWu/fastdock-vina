@@ -1,0 +1,1085 @@
+{
+ "ABCB1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ABL1": {
+  "evidence": "benchmarks/check_cutoff_1iep.py",
+  "pdb": [],
+  "reason": "Baseline example 1IEP chains A and B map to mouse ABL1 P00520. Preserve family exposure across species.",
+  "status": "nonhuman_homolog"
+ },
+ "ACHE": {
+  "evidence": "benchmarks/ache_receptor_state/blind/results/cells.csv",
+  "pdb": [
+   "4EY5",
+   "4EY6",
+   "4EY7"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "ADORA2A": {
+  "evidence": "benchmarks/pair_gradient/pose/results/cells.csv",
+  "pdb": [
+   "3EML",
+   "3UZA"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "ADRB1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ADRB2": {
+  "evidence": "benchmarks/block_validation/comparison/cells.csv",
+  "pdb": [
+   "2RH1",
+   "3D4S"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "AKR1B1": {
+  "evidence": "benchmarks/assembly_halogen/results/cells.csv",
+  "pdb": [
+   "2R24",
+   "6XUM"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "AKR1C3": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "AKT1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ALB": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ALDOA": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "AR": {
+  "evidence": "benchmarks/pair_gradient/holdout/cells.csv",
+  "pdb": [
+   "1E3G",
+   "1XQ3",
+   "2AM9",
+   "2AMA"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "ATIC": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "BACE1": {
+  "evidence": "benchmarks/frozen_core/native/cells.csv",
+  "pdb": [
+   "2B8L",
+   "2ZJM",
+   "4DJW",
+   "4GID",
+   "5QCT"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "BAZ2B": {
+  "evidence": "benchmarks/receptor_amide_states/transfer/README.md",
+  "pdb": [
+   "4RVR"
+  ],
+  "reason": "4RVR excluded for ethylene glycol near its ligand.",
+  "status": "screened_before_docking"
+ },
+ "BCHE": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "BCL2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "BCL2L1": {
+  "evidence": "benchmarks/gate_cost/fixed/cells.csv",
+  "pdb": [
+   "2YXJ",
+   "3ZLR",
+   "4QVX",
+   "7JGW"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "BIRC2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "BRAF": {
+  "evidence": "benchmarks/geometry_comparison/affinity/README.md",
+  "pdb": [
+   "7K0V"
+  ],
+  "reason": "7K0V was excluded for omitted-chain contacts.",
+  "status": "screened_before_docking"
+ },
+ "BRD2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "BRD4": {
+  "evidence": "benchmarks/gate_round/pooled/cells.csv",
+  "pdb": [
+   "2OSS",
+   "3MXF",
+   "3P5O",
+   "3ZYU",
+   "4BJX",
+   "4GPJ",
+   "4J0S",
+   "4MR4",
+   "4O76",
+   "4O77",
+   "4OGI",
+   "4OGJ",
+   "4QB3",
+   "4WIV",
+   "5DLZ",
+   "5I88",
+   "5U2E",
+   "6MH1"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "BTK": {
+  "evidence": "benchmarks/bond_distance/pose/cells.csv",
+  "pdb": [
+   "3K54",
+   "3OCS"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CA12": {
+  "evidence": "benchmarks/anchor_search/holdout_cells.csv",
+  "pdb": [
+   "1JCZ",
+   "1JD0",
+   "4QJ0",
+   "4WW8",
+   "5MSA"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CA2": {
+  "evidence": "benchmarks/amide_search/results/cells.csv",
+  "pdb": [
+   "1CA2",
+   "2CBA",
+   "2ILI",
+   "3KKX",
+   "3KS3",
+   "3TMJ",
+   "4G0C",
+   "6WQ4",
+   "6WQ5",
+   "6WQ7",
+   "6WQ8",
+   "6WQ9"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CASP3": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CDK2": {
+  "evidence": "benchmarks/frozen_core/transfer/cells.csv",
+  "pdb": [
+   "1AQ1",
+   "1G5S",
+   "1HCK",
+   "2A4L",
+   "2BTS",
+   "2J9M",
+   "8H6P"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CFTR": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CHEK1": {
+  "evidence": "benchmarks/torsion_kinase_affinity/cells.csv",
+  "pdb": [
+   "10HY",
+   "10HZ",
+   "2E9P",
+   "2YWP",
+   "7BJJ"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CHRM2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CHRM3": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CLK1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CRABP2": {
+  "evidence": "benchmarks/bond_distance/pose/cells.csv",
+  "pdb": [
+   "1CBS"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CRBN": {
+  "evidence": "benchmarks/scout_transfer/rerank/cells.csv",
+  "pdb": [
+   "4TZ4",
+   "5HXB",
+   "8D7V"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CREBBP": {
+  "evidence": "benchmarks/receptor_amide_states/transfer/results/cells.csv",
+  "pdb": [
+   "4NYX"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "CTSK": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CTSL": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CTSS": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CXCR4": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "CYP3A4": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "DHFR": {
+  "evidence": "benchmarks/geometry_comparison/pose/README.md",
+  "pdb": [],
+  "reason": "Historical candidate 5SD5 is from M. tuberculosis. No positive evidence for use of human DHFR in this scan.",
+  "status": "nonhuman_homolog"
+ },
+ "DHODH": {
+  "evidence": "benchmarks/geometry_comparison/pose/README.md",
+  "pdb": [
+   "6M2B"
+  ],
+  "reason": "6M2B excluded because omitted FMN is 4.181 \u00c5 from the query.",
+  "status": "screened_before_docking"
+ },
+ "DOT1L": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "DPP4": {
+  "evidence": "benchmarks/ring_ensemble/results/poses.csv",
+  "pdb": [
+   "1X70",
+   "2ONC",
+   "2RGU",
+   "3VJK",
+   "4A5S"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "DRD2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "DRD3": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "EGFR": {
+  "evidence": "benchmarks/search_backtracking/assay/egfr_geometry/cells.csv",
+  "pdb": [
+   "1M17"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "EHMT2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ELANE": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "EP300": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "EPHX2": {
+  "evidence": "benchmarks/rigid_lookahead/results/cells.csv",
+  "pdb": [
+   "1VJ5",
+   "3ANS",
+   "3ANT",
+   "3WKE",
+   "4OCZ",
+   "4OD0",
+   "4X6Y",
+   "6AUM"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "ESR1": {
+  "evidence": "benchmarks/gate_round/pooled/cells.csv",
+  "pdb": [
+   "1A52",
+   "1QKT",
+   "1SJ0",
+   "1X7R",
+   "3ERD",
+   "3ERT"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "ESR2": {
+  "evidence": "benchmarks/ligand_hydroxyl/results/cells.csv",
+  "pdb": [
+   "1QKM",
+   "5TOA"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "F10": {
+  "evidence": "benchmarks/amide_search/results/cells.csv",
+  "pdb": [
+   "1FAX",
+   "1FJS",
+   "2P16"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "F2": {
+  "evidence": "benchmarks/mobile_water/results/cells.csv",
+  "pdb": [
+   "2ZC9",
+   "2ZDA",
+   "2ZDV",
+   "2ZF0",
+   "2ZFF",
+   "3D49"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "FAAH": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "FABP4": {
+  "evidence": "benchmarks/gate_cost/fixed/cells.csv",
+  "pdb": [
+   "2NNQ",
+   "3FR2",
+   "3P6D",
+   "3P6E",
+   "3P6F",
+   "3P6G",
+   "3P6H"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "FABP5": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "FABP7": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "FBP1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "FKBP1A": {
+  "evidence": "benchmarks/gate_cost/fixed/cells.csv",
+  "pdb": [
+   "1FKB",
+   "1FKF",
+   "1FKG",
+   "1FKH",
+   "1FKJ",
+   "6VCU"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "FKBP5": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "GART": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "GCK": {
+  "evidence": "benchmarks/ch_pi_transfer/results/cells.csv",
+  "pdb": [
+   "1V4S",
+   "3IDH"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "GLUL": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "GRIA2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "GRIN1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "GRIN2A": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HDAC2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HDAC8": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HMGCR": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HSD11B1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HSP90AA1": {
+  "evidence": "benchmarks/gate_cost/fixed/cells.csv",
+  "pdb": [
+   "1UY6",
+   "1UY7",
+   "1UYF",
+   "1YET",
+   "2VCI",
+   "2XAB",
+   "2XJG",
+   "2XJJ",
+   "2XJX",
+   "3TUH",
+   "3VHA",
+   "4EGK",
+   "7LT0",
+   "7S9H"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "HSP90AB1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HSPA8": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HTR2A": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "HTR2B": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "IDH1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "IMPDH2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "ITK": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "KCNH2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "KDM4A": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "KDR": {
+  "evidence": "benchmarks/cyclopropane_topology/results/modes.csv",
+  "pdb": [
+   "3CPC",
+   "3WZD"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "KEAP1": {
+  "evidence": "benchmarks/persistent_scout/scout/KEAP1/cells.csv",
+  "pdb": [
+   "4IQK",
+   "4L7B",
+   "4XMB"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "LDHA": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "LGALS1": {
+  "evidence": "benchmarks/ch_pi_transfer/results/cells.csv",
+  "pdb": [
+   "1GZW",
+   "4Q26",
+   "7NML"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "LGALS3": {
+  "evidence": "benchmarks/shape_flip/gal3/ranks.csv",
+  "pdb": [
+   "1KJL",
+   "3T1L",
+   "6EXY",
+   "6EYM"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "LTA4H": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "MAOB": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "MCL1": {
+  "evidence": "benchmarks/macrocycle_proposal/external/sources.json",
+  "pdb": [
+   "6FS0"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "MDM2": {
+  "evidence": "benchmarks/assembly_halogen/results/cells.csv",
+  "pdb": [
+   "1T4E",
+   "4HG7",
+   "7BJ6",
+   "7NA4"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "MDM4": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "MEN1": {
+  "evidence": "benchmarks/archive_overlap/transfer/EXTENSION.md",
+  "pdb": [
+   "4GQ3",
+   "4GQ4"
+  ],
+  "reason": "4GQ3 and 4GQ4 excluded for omitted atoms near the ligand.",
+  "status": "screened_before_docking"
+ },
+ "MMP12": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "MMP13": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "NAMPT": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "NQO1": {
+  "evidence": "benchmarks/reconstruction_controls_round/keap1/document.json",
+  "pdb": [
+   "8RFM"
+  ],
+  "reason": "NQO1 induction is a downstream cellular assay in a KEAP1 source paper.",
+  "status": "incidental_term"
+ },
+ "NR3C1": {
+  "evidence": "benchmarks/ring_ensemble/results/poses.csv",
+  "pdb": [
+   "1M2Z"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "NR3C2": {
+  "evidence": "benchmarks/frozen_core/directional_polar_validation/README.md",
+  "pdb": [
+   "2AA2"
+  ],
+  "reason": "2AA2 excluded for glycerol near the ligand.",
+  "status": "screened_before_docking"
+ },
+ "NUDT1": {
+  "evidence": "benchmarks/block_validation/comparison/cells.csv",
+  "pdb": [
+   "4C9X",
+   "4N1T",
+   "4N1U"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "OPRK1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "OPRM1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "PDE4B": {
+  "evidence": "benchmarks/cyclopropane_topology/results/modes.csv",
+  "pdb": [
+   "1XMU"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PDE5A": {
+  "evidence": "benchmarks/ring_ensemble/results/poses.csv",
+  "pdb": [
+   "1UDT",
+   "2H42"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PGR": {
+  "evidence": "benchmarks/ring_ensemble/results/poses.csv",
+  "pdb": [
+   "1A28",
+   "1SQN"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PIM1": {
+  "evidence": "benchmarks/concerted_ring/README.md",
+  "pdb": [
+   "5EOL"
+  ],
+  "reason": "5EOL failed the crystal-versus-generated stereochemistry check.",
+  "status": "screened_before_docking"
+ },
+ "PNP": {
+  "evidence": "benchmarks/pnp_kinetics/README.md",
+  "pdb": [
+   "1RR6"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PPARA": {
+  "evidence": "benchmarks/rigid_lookahead/results/cells.csv",
+  "pdb": [
+   "1K7L",
+   "2P54"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PPARD": {
+  "evidence": "benchmarks/frozen_core/directional_polar_validation/ppar/cells.csv",
+  "pdb": [
+   "3TKM",
+   "7VWF"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PPARG": {
+  "evidence": "benchmarks/frozen_core/contacts/cells.csv",
+  "pdb": [
+   "2PRG",
+   "5Y2O"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PPIA": {
+  "evidence": "benchmarks/shape_flip/README.md",
+  "pdb": [
+   "1NMK",
+   "1YND",
+   "5T9W"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "PRMT5": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "PSMB5": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "PTGS2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "PTPN1": {
+  "evidence": "benchmarks/rigid_flip/primary/cells.csv",
+  "pdb": [
+   "1T48",
+   "1T49",
+   "2QBP",
+   "2QBR",
+   "2QBS"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "RARG": {
+  "evidence": "benchmarks/silent_torsion/transfer/cells.csv",
+  "pdb": [
+   "2LBD"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "RBP4": {
+  "evidence": "benchmarks/gate_cost/fixed/cells.csv",
+  "pdb": [
+   "1RBP",
+   "3FMZ"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "REN": {
+  "evidence": "benchmarks/pair_gradient/pose/results/cells.csv",
+  "pdb": [
+   "1RNE",
+   "2V0Z",
+   "3G6Z",
+   "3OWN",
+   "3SFC"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "RXRA": {
+  "evidence": "benchmarks/silent_torsion/transfer/cells.csv",
+  "pdb": [
+   "1FBY"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "SEC14L2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "SLC15A2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "SLC2A1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "SLC2A3": {
+  "evidence": "benchmarks/ch_pi_transfer/results/cells.csv",
+  "pdb": [
+   "4ZW9"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "SLC6A4": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "SMYD2": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "SRC": {
+  "evidence": "benchmarks/kinase_state_affinity/results/cells.csv",
+  "pdb": [
+   "1Y57",
+   "2SRC"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "THRB": {
+  "evidence": "benchmarks/hunt_overlap/pose/tangent/cells.csv",
+  "pdb": [
+   "1NAX",
+   "3IMY"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "TRPM8": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "TRPV1": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "TTR": {
+  "evidence": "benchmarks/assembly_halogen/results/cells.csv",
+  "pdb": [
+   "2ROX",
+   "8DW5"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "TYMS": {
+  "evidence": "",
+  "pdb": [],
+  "reason": "No exact accession, mapped PDB, symbol, or curated alias in covered material.",
+  "status": "no_positive_evidence"
+ },
+ "VCP": {
+  "evidence": "benchmarks/assembly_halogen/README.md",
+  "pdb": [],
+  "reason": "VCP-6 is a TTR ligand code, not the VCP target.",
+  "status": "incidental_term"
+ },
+ "VHL": {
+  "evidence": "benchmarks/accepted_bfgs/curvature/transfer/results/cells.csv",
+  "pdb": [
+   "4W9H",
+   "5LLI",
+   "9GIO"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "WDR5": {
+  "evidence": "benchmarks/allocation_transfer/WDR5/cells.csv",
+  "pdb": [
+   "3SMR",
+   "4QL1",
+   "6DY7",
+   "6DYA",
+   "6E1Y",
+   "6E1Z"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ },
+ "XIAP": {
+  "evidence": "benchmarks/block_validation/comparison/cells.csv",
+  "pdb": [
+   "3HL5"
+  ],
+  "reason": "PDBe maps human accession to a named historical experimental structure. See contextual evidence.",
+  "status": "human_historical_exposure"
+ }
+}

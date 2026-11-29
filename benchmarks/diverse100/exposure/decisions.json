@@ -1,0 +1,12 @@
+{
+ "BRAF":["screened_before_docking","7K0V was excluded for omitted-chain contacts.","benchmarks/geometry_comparison/affinity/README.md"],
+ "DHODH":["screened_before_docking","6M2B excluded because omitted FMN is 4.181 Å from the query.","benchmarks/geometry_comparison/pose/README.md"],
+ "NR3C2":["screened_before_docking","2AA2 excluded for glycerol near the ligand.","benchmarks/frozen_core/directional_polar_validation/README.md"],
+ "BAZ2B":["screened_before_docking","4RVR excluded for ethylene glycol near its ligand.","benchmarks/receptor_amide_states/transfer/README.md"],
+ "PIM1":["screened_before_docking","5EOL failed the crystal-versus-generated stereochemistry check.","benchmarks/concerted_ring/README.md"],
+ "MEN1":["screened_before_docking","4GQ3 and 4GQ4 excluded for omitted atoms near the ligand.","benchmarks/archive_overlap/transfer/EXTENSION.md"],
+ "VCP":["incidental_term","VCP-6 is a TTR ligand code, not the VCP target.","benchmarks/assembly_halogen/README.md"],
+ "NQO1":["incidental_term","NQO1 induction is a downstream cellular assay in a KEAP1 source paper.","benchmarks/reconstruction_controls_round/keap1/document.json"],
+ "DHFR":["nonhuman_homolog","Historical candidate 5SD5 is from M. tuberculosis. No positive evidence for use of human DHFR in this scan.","benchmarks/geometry_comparison/pose/README.md"],
+ "ABL1":["nonhuman_homolog","Baseline example 1IEP chains A and B map to mouse ABL1 P00520. Preserve family exposure across species.","benchmarks/check_cutoff_1iep.py"]
+}

@@ -1,0 +1,189 @@
+{
+ "ABL1": [
+  "c-abl",
+  "BCR-ABL"
+ ],
+ "ACHE": [
+  "acetylcholinesterase"
+ ],
+ "ADORA2A": [
+  "A2A receptor",
+  "adenosine A2A"
+ ],
+ "ADRB2": [
+  "beta2 adrenergic",
+  "beta-2 adrenergic"
+ ],
+ "ALB": [
+  "human serum albumin"
+ ],
+ "AR": [
+  "androgen receptor"
+ ],
+ "BACE1": [
+  "beta-secretase"
+ ],
+ "BCHE": [
+  "butyrylcholinesterase"
+ ],
+ "BCL2": [
+  "BCL-2"
+ ],
+ "BCL2L1": [
+  "BCL-xL",
+  "BCLXL"
+ ],
+ "BRD4": [
+  "bromodomain-containing protein 4"
+ ],
+ "CA2": [
+  "hCAII",
+  "carbonic anhydrase II",
+  "carbonic anhydrase 2"
+ ],
+ "CHEK1": [
+  "Chk1"
+ ],
+ "CRBN": [
+  "cereblon"
+ ],
+ "CTSK": [
+  "cathepsin K"
+ ],
+ "CTSL": [
+  "cathepsin L"
+ ],
+ "CTSS": [
+  "cathepsin S"
+ ],
+ "DHFR": [
+  "dihydrofolate reductase"
+ ],
+ "DPP4": [
+  "DPP-IV",
+  "dipeptidyl peptidase 4"
+ ],
+ "ELANE": [
+  "neutrophil elastase"
+ ],
+ "EPHX2": [
+  "soluble epoxide hydrolase"
+ ],
+ "ESR1": [
+  "estrogen receptor alpha",
+  "ER alpha",
+  "ER\u03b1"
+ ],
+ "ESR2": [
+  "estrogen receptor beta",
+  "ER beta",
+  "ER\u03b2"
+ ],
+ "F10": [
+  "factor Xa",
+  "factor X",
+  "fXa"
+ ],
+ "F2": [
+  "thrombin",
+  "prothrombin"
+ ],
+ "FABP4": [
+  "adipocyte fatty acid-binding protein"
+ ],
+ "FKBP1A": [
+  "FKBP12",
+  "FKBP-12"
+ ],
+ "FKBP5": [
+  "FKBP51"
+ ],
+ "GRIA2": [
+  "GluA2"
+ ],
+ "HSP90AA1": [
+  "HSP90 alpha",
+  "HSP90-alpha",
+  "HSP90\u03b1"
+ ],
+ "HSP90AB1": [
+  "HSP90 beta",
+  "HSP90-beta",
+  "HSP90\u03b2"
+ ],
+ "HSPA8": [
+  "HSC70"
+ ],
+ "KCNH2": [
+  "hERG"
+ ],
+ "KDR": [
+  "VEGFR2",
+  "VEGFR-2"
+ ],
+ "LGALS1": [
+  "galectin-1",
+  "galectin 1"
+ ],
+ "LGALS3": [
+  "galectin-3",
+  "galectin 3",
+  "galectin3"
+ ],
+ "MAOB": [
+  "MAO-B"
+ ],
+ "MDM4": [
+  "MDMX"
+ ],
+ "NR3C1": [
+  "glucocorticoid receptor"
+ ],
+ "NR3C2": [
+  "mineralocorticoid receptor"
+ ],
+ "PGR": [
+  "progesterone receptor"
+ ],
+ "PNP": [
+  "purine nucleoside phosphorylase"
+ ],
+ "PPIA": [
+  "cyclophilin A"
+ ],
+ "PTGS2": [
+  "COX-2",
+  "cyclooxygenase-2"
+ ],
+ "PTPN1": [
+  "PTP1B",
+  "PTP-1B"
+ ],
+ "RBP4": [
+  "retinol-binding protein"
+ ],
+ "REN": [
+  "renin"
+ ],
+ "SLC2A1": [
+  "GLUT1"
+ ],
+ "SLC2A3": [
+  "GLUT3"
+ ],
+ "SLC6A4": [
+  "serotonin transporter"
+ ],
+ "SRC": [
+  "c-src"
+ ],
+ "TTR": [
+  "transthyretin"
+ ],
+ "VHL": [
+  "von Hippel-Lindau"
+ ],
+ "XIAP": [
+  "X-linked inhibitor of apoptosis"
+ ]
+}

@@ -1,0 +1,846 @@
+target	kind	token	files	document	snippet
+ACHE	pdb	4EY5	25	benchmarks/ache_receptor_state/README.md	EY6 与加兰他敏、4EY7 与多奈哌齐共晶；只有离线评价及单列的投影对照使用石杉碱甲的 4EY5 晶体位置。[原始结构研究](https://doi.org/10.1021/jm300871x) · [实验登记](P
+ACHE	pdb	4EY5	25	benchmarks/water_rank_envelope/README.md	对七靶点面板外的人 AChE，以 4EY5 的 HUP 配体对接另一受体 4EY6，检查了三次真实搜索。普通 Pro 24k 的首姿和 Oracle 都是 3.6
+ACHE	pdb	4EY5	25	benchmarks/ache_receptor_state/blind/README.md	). The separate evaluator matches HUP to its 4EY5 structure via the full chemical graph and performs a direct
+ACHE	pdb	4EY6	174	benchmarks/ache_receptor_state/README.md	，成功放入后，固定干受体打分仍偏好另一姿势。复算用到同一研究的三份人 AChE 实测结构。4EY6 与加兰他敏、4EY7 与多奈哌齐共晶；只有离线评价及单列的投影对照使用石杉碱甲的 4EY5 晶体位置。[原始结构研究]
+ACHE	pdb	4EY6	174	benchmarks/water_rank_envelope/README.md	对七靶点面板外的人 AChE，以 4EY5 的 HUP 配体对接另一受体 4EY6，检查了三次真实搜索。普通 Pro 24k 的首姿和 Oracle 都是 3.623 Å，48k 后首姿 4.562 Å
+ACHE	pdb	4EY6	174	benchmarks/ache_receptor_state/blind/README.md	The original 4EY6 result depended on the seed. With seed 1103503, the officia
+ACHE	pdb	4EY7	185	benchmarks/ache_receptor_state/README.md	在与多奈哌齐共晶的人 AChE 受体 4EY7 上，从另一份受体的盲搜结果生成了一个 **0.550 Å** 的石杉碱甲姿势。该姿势通过原生局优和去重，进入九个发布名
+ACHE	pdb	4EY7	185	benchmarks/ache_receptor_state/blind/README.md	only Pro 48k did so. None of the 12 pools on 4EY7 published HUP within 2 Å. One target and ligand supply all
+ACHE	pdb	4EY7	185	benchmarks/ache_receptor_state/trace/README.md	| 4EY6 records ≤2 Å / all | Best RMSD (Å) | 4EY7 records ≤2 Å / all | Best RMSD (Å) |
+ACHE	symbol	ACHE	438	benchmarks/gate_cost/README.md	.83.0-4.2 头文件和共享库。复现历史 ELF 要求 `/tmp/fastdock-ache-tools/boost/include` 和 `lib`，其中 lib 放置上述 Boost 的共享库及无版本名符号链
+ACHE	symbol	ACHE	438	benchmarks/gate_cost/bridge/README.md	".py"" predecessor ""$WORK/build"" /tmp/fastdock-ache-tools/boost ""$WORK/build-receipts"" --jobs 2"
+ACHE	symbol	ACHE	438	benchmarks/rebaseline_search/README.md	库匹配的 1.83 头和库。若要逐字节重现历史 ELF，请在 /tmp/fastdock-ache-tools/boost 提供这个 prefix。BINS 中的 official、parent、stable 来自 g
+ADORA2A	pdb	3EML	36	benchmarks/pair_gradient/README.md	- ADORA2A 3EML→3UZA 的同一枚种子贡献了两种实现的全部首姿新增命中。父版本 7.393 Å，精确线性 1.790 Å，平移势 1.
+ADORA2A	pdb	3EML	36	benchmarks/pair_gradient/pose/README.md	| Human ADORA2A | [3EML](https://www.rcsb.org/structure/3EML), A, 2.60 Å and [3UZA]
+ADORA2A	pdb	3EML	36	benchmarks/pair_gradient/stages/README.md	# Where the 3EML cross-dock succeeds or fails
+ADORA2A	pdb	3UZA	35	benchmarks/pair_gradient/README.md	- ADORA2A 3EML→3UZA 的同一枚种子贡献了两种实现的全部首姿新增命中。父版本 7.393 Å，精确线性 1.790 Å，平移势 1.813 Å
+ADORA2A	pdb	3UZA	35	benchmarks/pair_gradient/pose/README.md	www.rcsb.org/structure/3EML), A, 2.60 Å and [3UZA](https://www.rcsb.org/structure/3UZA), A, 3.27 Å | Two quer
+ADORA2A	pdb	3UZA	35	benchmarks/pair_gradient/stages/README.md	ospective diagnostic replays 3EML ZMA in the 3UZA ADORA2A receptor using the two original seeds and the 12,00
+ADORA2A	symbol	ADORA2A	18	benchmarks/pair_gradient/README.md	一个线程，最多九个输出姿势。预算为 3,000 和 12,000 次名义搜索评估。下表为 ADORA2A 与 REN 的 48 个配对运行条件，包含 12 个查询–受体方向。ADORA2A/REN 主对照依次固定在 AMD
+ADORA2A	symbol	ADORA2A	18	benchmarks/accepted_retention/README.md	直接竞争末端精修名额。原生合并还会再次去重，随后显式受体局优及最终计分。上轮 2 Å 的 ADORA2A 接受态是诊断线索。[原生循环](../../src/lib/monte_carlo.cpp) · [上轮逐阶段观察](
+ADORA2A	symbol	ADORA2A	18	benchmarks/pair_gradient/pose/README.md	| Human ADORA2A | [3EML](https://www.rcsb.org/structure/3EML), A, 2.60 Å an
+ADRB2	accession	P07550	2	benchmarks/transition_validation/holdout.py	"registered.ACCESSIONS = {""ADRB2"": ""P07550"", ""XIAP"": ""P98170""}"
+ADRB2	accession	P07550	2	benchmarks/transition_validation/PROTOCOL.md	y are the class A adrenergic receptor ADRB2 (P07550, 2RH1/CAU carazolol and 3D4S/TIM timolol) and the BIR domai
+ADRB2	pdb	2RH1	38	benchmarks/transition_validation/README.md	三份事前指定的人药物靶点晶体均通过了沿用的省略原子和补原子距离门槛。ADRB2 的 2RH1/CAU（卡唑洛尔）与 3D4S/TIM（噻吗洛尔）提供同受体两种骨架。此次新测的是肾上腺素能受体亚家族，项目历史含其他
+ADRB2	pdb	2RH1	38	benchmarks/transition_round/scaffolds.csv	2RH1,6a7e5c86cb62d5e03bee9c5ec9f77cb0bdd4566114a50f63478cf7b890f
+ADRB2	pdb	2RH1	38	benchmarks/block_validation/comparison/cells.csv	ADRB2_cognate,ADRB2,2RH1,2RH1,190081,candidate,12000,ok,0,0.325146,0.312476,0.01267,
+ADRB2	pdb	3D4S	38	benchmarks/transition_validation/README.md	体均通过了沿用的省略原子和补原子距离门槛。ADRB2 的 2RH1/CAU（卡唑洛尔）与 3D4S/TIM（噻吗洛尔）提供同受体两种骨架。此次新测的是肾上腺素能受体亚家族，项目历史含其他 A 类 GPCR。XIAP 3
+ADRB2	pdb	3D4S	38	benchmarks/transition_round/scaffolds.csv	3D4S,69af81c560d53e58dcd199777e49d624daee33aaf814cf17329c23c7205
+ADRB2	pdb	3D4S	38	benchmarks/block_validation/comparison/cells.csv	ADRB2_cognate,ADRB2,3D4S,3D4S,190081,candidate,12000,ok,0,0.286215,0.274229,0.011986
+ADRB2	symbol	ADRB2	83	benchmarks/cumulative/README.md	游各 +0.992 Å，相对生产 −1.163 Å，相对上轮候选 −0.322 Å。前瞻 ADRB2 交叉均值改善，P95 升高；XIAP 四格均超过 5 Å。五源各自 140 次亲和力盲搜给出 93/93/90/103
+ADRB2	symbol	ADRB2	83	benchmarks/transition_round/README.md	和首个 Pro 的父版，各增加 0.992 Å。前瞻 XIAP 的四个首姿均超过 5 Å，ADRB2 交叉的 P95 同时高于两个上游与生产版。决定保留生产源码树 `eda07a749c7ddee37142e57976f
+ADRB2	symbol	ADRB2	83	benchmarks/transition_validation/README.md	上游。将种子扩展到此前已揭盲的八枚，它相对上游仍差 0.992 Å。新测的肾上腺素能受体 ADRB2 交叉首姿均值有改善，但第 95 百分位恶化。XIAP 的四个自对接格都出现 >5 Å 的首姿。保留生产版本。四源报名与
+AKR1B1	pdb	2R24	12	benchmarks/receptor_amide_states/README.md	|2R24，人醛糖还原酶|28 / 28|22|0.678 / 0.675|
+AKR1B1	pdb	2R24	12	benchmarks/frozen_core/hydroxyl_evidence/README.md	598 Å。中子模型把 Thr 的 D 放在朝向蛋白 Glu106 的方向。人醛糖还原酶 2R24 的 Tyr48 则直接向抑制剂 IDD594 的羧酸氧供氢。本目录复算这两种物理情形，并检验同一种受体取向模型能否改善
+AKR1B1	pdb	2R24	12	benchmarks/receptor_amide_states/neutron/results/sites.csv	2R24,ASN A 7,eligible,2,1.00 1.00,0.7712738844447398,0.7861312
+AKR1B1	pdb	6XUM	9	benchmarks/assembly_halogen/panel.csv	6XUM_30L,null,,Aldo-keto reductase family 1 member B1,AKR1B1;ALD
+AKR1B1	pdb	6XUM	9	benchmarks/assembly_halogen/results/cells.csv	6XUM_30L,161803,9,3.3678683644109375,1,3.3678683644109375,1,3.36
+AKR1B1	pdb	6XUM	9	benchmarks/assembly_halogen/results/poses.csv	0,0.0,-8.485,-8.485,1,1,1,3.3678683644109375,6XUM_30L,161803
+AKR1B1	symbol	AKR1B1	2	benchmarks/assembly_halogen/README.md	alectin-1 pocket omitted nearby DMSO and the AKR1B1 control omitted NADP within 3 Å. NOTUM was excluded before
+AKR1B1	symbol	AKR1B1	2	benchmarks/assembly_halogen/panel.csv	null,,Aldo-keto reductase family 1 member B1,AKR1B1;ALDR1;ALR2,L300/301A,25,PoseBusters v1,https://www.ebi.ac.u
+AR	alias	ANDROGEN RECEPTOR	5	benchmarks/pair_gradient/holdout/README.md	# Unseen androgen receptor transfer and explicit-refinement stage audit
+AR	alias	ANDROGEN RECEPTOR	5	benchmarks/accepted_retention/core/README.md	an A2A (3EML, 3UZA), renin (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cognate/cross combinations per family, t
+AR	alias	ANDROGEN RECEPTOR	5	benchmarks/pair_gradient/PROTOCOL.md	frozen androgen receptor panel in holdout/ tests transfer to a new family.
+AR	pdb	1E3G	14	benchmarks/pair_gradient/holdout/README.md	R18 (metribolone) was prepared from human AR 1E3G chain A, TES (testosterone) from 2AM9 chain A. Receptor sit
+AR	pdb	1E3G	14	benchmarks/accepted_retention/core/README.md	, renin (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cognate/cross combinations per family, two see
+AR	pdb	1E3G	14	benchmarks/pair_gradient/holdout/cells.csv	1E3G_2AM9_75467_12000_upstream,AR,1E3G,2AM9,75467,12000,upstream
+AR	pdb	1XQ3	2	benchmarks/pair_gradient/holdout/PROTOCOL.md	efore docking, inspect alternate depositions 1XQ3 (R18) and 2AMA (DHT) with the same rules, documenting all f
+AR	pdb	1XQ3	2	benchmarks/pair_gradient/holdout/prepare_holdout.py	"ALTERNATES = {""1XQ3"": (""AR"", ""R18"", ""A""), ""2AMA"": (""AR"", ""DHT"", ""A"")}"
+AR	pdb	2AM9	13	benchmarks/pair_gradient/holdout/README.md	man AR 1E3G chain A, TES (testosterone) from 2AM9 chain A. Receptor sites use ligand centroids, and the indep
+AR	pdb	2AM9	13	benchmarks/accepted_retention/core/README.md	n (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cognate/cross combinations per family, two seeds and
+AR	pdb	2AM9	13	benchmarks/pair_gradient/holdout/cells.csv	1E3G_2AM9_75467_12000_upstream,AR,1E3G,2AM9,75467,12000,upstream,cros
+AR	pdb	2AMA	2	benchmarks/pair_gradient/holdout/PROTOCOL.md	inspect alternate depositions 1XQ3 (R18) and 2AMA (DHT) with the same rules, documenting all failures. No rep
+AR	pdb	2AMA	2	benchmarks/pair_gradient/holdout/prepare_holdout.py	"ALTERNATES = {""1XQ3"": (""AR"", ""R18"", ""A""), ""2AMA"": (""AR"", ""DHT"", ""A"")}"
+AR	symbol	AR	16	benchmarks/pair_gradient/README.md	独立冻结的 AR 面板增加两个同源重对接和两个交叉方向。两个预算各八个条件，五个实现的 Top-1、Top-5、Oracle 都是 1/
+AR	symbol	AR	16	benchmarks/archive_overlap/README.md	致。两臂 4 / 5 / 5 个命中完全相同。全新受体试验中，人 BCL-XL 和黑猩猩 AR 各两个条件，全部 16 条轨迹均未触发，三个 Pro 版本产生逐字节相同的结果。另一个登记的 JNK3 未通过受体制备
+AR	symbol	AR	16	benchmarks/accepted_retention/README.md	| ADORA2A、REN、AR，48 条轨迹 | 2 / 2 / 2 | 2 / 2 / 2 | 无能量门槛 2 / 2 / 2 |
+BACE1	alias	BETA-SECRETASE	1	benchmarks/geometry_comparison/affinity/prepare_affinity.py	"assert rec[""target_pref_name""] == ""Beta-secretase 1"" and rec[""target_organism""] == ""Homo sapiens"""
+BACE1	pdb	2B8L	48	benchmarks/torsion_proposals/README.md	| BACE1 | [2B8L / 5HA](https://www.rcsb.org/structure/2B8L), [2ZJM / F1M](h
+BACE1	pdb	2B8L	48	benchmarks/water_rank_envelope/README.md	同一组 BACE1 输入和 seed 43117 就有两种结局。配体 2ZJM 对受体 2B8L，软搜索 12k 池从干首 13.131 Å 切换到池最佳 3.885 Å。相同软搜索的 3k 池含6.857 Å候选，
+BACE1	pdb	2B8L	48	benchmarks/soft_water_interaction/README.md	为 −1.281、+0.622、+0.041、0.000 Å。BACE1 一例 2ZJM→2B8L、43117、12,000 档的四臂结果依次为 3.885、13.131、11.748、3.885 Å。联合机制恢复了起
+BACE1	pdb	2ZJM	48	benchmarks/torsion_proposals/README.md	5HA](https://www.rcsb.org/structure/2B8L), [2ZJM / F1M](https://www.rcsb.org/structure/2ZJM) | 47, 0.717 Å |
+BACE1	pdb	2ZJM	48	benchmarks/water_rank_envelope/README.md	同一组 BACE1 输入和 seed 43117 就有两种结局。配体 2ZJM 对受体 2B8L，软搜索 12k 池从干首 13.131 Å 切换到池最佳 3.885 Å。相同软搜索的 3k 池含6
+BACE1	pdb	2ZJM	48	benchmarks/soft_water_interaction/README.md	对应 I 为 −1.281、+0.622、+0.041、0.000 Å。BACE1 一例 2ZJM→2B8L、43117、12,000 档的四臂结果依次为 3.885、13.131、11.748、3.885 Å。联合机
+BACE1	pdb	4DJW	198	benchmarks/fork_round/README.md	| BACE1，CHEMBL2015090，4DJW | −.829 / −.600 / 2/14 | −.886 / −.733 / 1/14 | .086 / .067
+BACE1	pdb	4DJW	198	benchmarks/gate_round/README.md	受体分层共判对 90/187，官方和父版各 93/187。六配体 BACE1 同一测定在 4DJW、4GID 各为 7/14、9/14。逐分子对分差、方向、每个骨架的秩相关及描述符偏差可从链接复算。亲和力重跑为 42.
+BACE1	pdb	4DJW	198	benchmarks/round_evaluation/README.md	/ 更新为 93 / 93 / 90 / 103 / 102。BACE1 同六个配体在 4DJW 的名义预算得到 3/14，ρ = −0.771，τ-b = −0.600；在 4GID 得到 11/14，ρ = 0.
+BACE1	pdb	4GID	185	benchmarks/fork_round/README.md	| BACE1，CHEMBL2015090，4GID | −.486 / −.333 / 4/14 | .771 / .600 / 11/14 | .486 / .333
+BACE1	pdb	4GID	185	benchmarks/gate_round/README.md	判对 90/187，官方和父版各 93/187。六配体 BACE1 同一测定在 4DJW、4GID 各为 7/14、9/14。逐分子对分差、方向、每个骨架的秩相关及描述符偏差可从链接复算。亲和力重跑为 42.129 C
+BACE1	pdb	4GID	185	benchmarks/round_evaluation/README.md	4DJW 的名义预算得到 3/14，ρ = −0.771，τ-b = −0.600；在 4GID 得到 11/14，ρ = 0.771，τ-b = 0.600。4DJW 的六个原生默认作业得到 1/14，ρ = −0
+BACE1	pdb	5QCT	66	benchmarks/bond_distance/README.md	实际化学键仍决定两个原子是否属于 1–4 邻居。分别对 Vina 普通单环标签 G0 的 5QCT、1YET、1FKF 和 1FKB 检验。前两者是历史病例；1FKF/FK506 与 1FKB/rapamycin 是另
+BACE1	pdb	5QCT	66	benchmarks/macrocycle_labels/README.md	| 5QCT BACE1，G0 | 4.723 / 4.723 | 4.723 / 4.723 | 4.723 / 4.723 |
+BACE1	pdb	5QCT	66	benchmarks/macrocycle_proposal/README.md	- **BACE1–5QCT。** 教程输入环重原子单独最佳对齐 RMSD 为 0.000515 Å。种子 458921、12000 档，父版 4.
+BACE1	symbol	BACE1	252	benchmarks/cumulative/README.md	台账 matched 只记录按标定执行的确认格，不能用于同实际 CPU 的精度结论。六个 BACE1 配体的独立配时实验四臂均达到目标，官方/父版/稳定/候选正确数是 2/3/3/1（各 14 对）。
+BACE1	symbol	BACE1	252	benchmarks/fork_round/README.md	| BACE1，CHEMBL2015090，4DJW | −.829 / −.600 / 2/14 | −.886 / −.733 /
+BACE1	symbol	BACE1	252	benchmarks/gate_round/README.md	式也全部重现。九个测定–受体分层共判对 90/187，官方和父版各 93/187。六配体 BACE1 同一测定在 4DJW、4GID 各为 7/14、9/14。逐分子对分差、方向、每个骨架的秩相关及描述符偏差可从链接复算
+BAZ2B	pdb	4RVR	4	benchmarks/receptor_amide_states/transfer/README.md	可对接，14/14 次返回合法坐标。3SMR WDR5 的未知位点距配体 3.939 Å，4RVR BAZ2B 的乙二醇距配体 7.878 Å，4J0S BRD4 的乙二醇距配体 4.081 Å，均触发既有的受体准备排
+BAZ2B	pdb	4RVR	4	benchmarks/receptor_amide_states/transfer/results/receptor_coverage.csv	4RVR,BAZ2B,3WQ,A,1.98,0,https://www.rcsb.org/structure/4RVR,http
+BAZ2B	pdb	4RVR	4	benchmarks/receptor_amide_states/transfer/run.py	"""4RVR"": (""BAZ2B"", ""3WQ"", ""A""),"
+BAZ2B	symbol	BAZ2B	4	benchmarks/receptor_amide_states/transfer/README.md	R1H2、BRD9 和 THRB，另从 PDB 下载人 ACHE、BRD4、CREBBP、BAZ2B、WDR5 的 7 个结构。候选池已经固定，评分前登记的端点、两个种子和受体准入条件见 [PROTOCOL.md](PR
+BAZ2B	symbol	BAZ2B	4	benchmarks/receptor_amide_states/transfer/results/receptor_coverage.csv	4RVR,BAZ2B,3WQ,A,1.98,0,https://www.rcsb.org/structure/4RVR,https://fi
+BAZ2B	symbol	BAZ2B	4	benchmarks/receptor_amide_states/transfer/run.py	"""4RVR"": (""BAZ2B"", ""3WQ"", ""A""),"
+BCL2L1	accession	Q07817	1	benchmarks/rebaseline_validation/external_panel.py	"ACCESSIONS = {""BCL2L1"": ""Q07817"", ""NUDT1"": ""P36639"", ""DPP4"": ""P27487""}"
+BCL2L1	alias	BCL-XL	6	benchmarks/archive_overlap/README.md	的完整输出与几何修复版一致。两臂 4 / 5 / 5 个命中完全相同。全新受体试验中，人 BCL-XL 和黑猩猩 AR 各两个条件，全部 16 条轨迹均未触发，三个 Pro 版本产生逐字节相同的结果。另一个登记的 JNK3
+BCL2L1	alias	BCL-XL	6	benchmarks/archive_overlap/transfer/refill/README.md	| 人 BCL-XL，2YXJ / ABT-737 | 2 | 0 / 0 / 0 | 0 |
+BCL2L1	alias	BCL-XL	6	benchmarks/archive_overlap/transfer/refill/cells.csv	2YXJ_2YXJ_438013_upstream,BCL-XL,2YXJ,2YXJ,438013,upstream,2.7568306290013425,2.755929999999
+BCL2L1	pdb	2YXJ	9	benchmarks/archive_overlap/transfer/refill/README.md	| 人 BCL-XL，2YXJ / ABT-737 | 2 | 0 / 0 / 0 | 0 |
+BCL2L1	pdb	2YXJ	9	benchmarks/archive_overlap/transfer/refill/cells.csv	2YXJ_2YXJ_438013_upstream,BCL-XL,2YXJ,2YXJ,438013,upstream,2.756
+BCL2L1	pdb	2YXJ	9	benchmarks/archive_overlap/transfer/refill/modes.csv	2YXJ_2YXJ_438013_upstream,1,10.29031961186268,2,2.40875756355843
+BCL2L1	pdb	3ZLR	10	benchmarks/transition_round/README.md	保留上轮校验首次启动的依赖错误及补齐 RDKit 后的成功日志。已披露的 3ZLR、4N1U 制备排除，BRD4 历史 4WIV 制备失败和官方历史默认超时继续保留。独立面板 80 次运行全部完成。未测
+BCL2L1	pdb	3ZLR	10	benchmarks/rebaseline_validation/README.md	the existing dry-receptor preparation rule: 3ZLR has an omitted nonwater atom 3.915 Å away; 4N1U has one 3.7
+BCL2L1	pdb	3ZLR	10	benchmarks/rebaseline_validation/PROTOCOL.md	| BCL2L1 | 4QVX / 3CQ | 3ZLR / X0B | New structural pair for this study |
+BCL2L1	pdb	4QVX	40	benchmarks/block_validation/comparison/cells.csv	BCL2L1_cognate,BCL2L1,4QVX,4QVX,85231,official,12000,ok,0,3.230669,1.434668,1.796001,3
+BCL2L1	pdb	4QVX	40	benchmarks/block_validation/comparison/paired.csv	BCL2L1_cognate,BCL2L1,4QVX,4QVX,85231,official,ok,ok,0.12379510250044186,False,-3.5441
+BCL2L1	pdb	4QVX	40	benchmarks/persistent_scout/comparison/paired.csv	regression,BCL2L1_cognate,BCL2L1,4QVX,4QVX,85231,de,ok,ok,0.457375,0.443277,-0.9616270908784248,-
+BCL2L1	pdb	7JGW	112	benchmarks/geometry_comparison/pose/README.md	| BCL2L1 7JGW | 3.466 | 7 | 0 |
+BCL2L1	pdb	7JGW	112	benchmarks/geometry_comparison/basins/README.md	| BCL2L1 7JGW | 0.665 | −20.167 | −18.302, −16.488 |
+BCL2L1	pdb	7JGW	112	benchmarks/gate_cost/fixed/cells.csv	cognate,BCL2L1,7JGW,7JGW,85231,stable,12000,ok,0,0.346452,0.342322,0.00413,0.36
+BCL2L1	symbol	BCL2L1	185	benchmarks/accepted_bfgs/README.md	错误首姿 7.608 → 7.607 Å；两版本同为 9/16 次干分选择近晶体盆地 | BCL2L1 的几何改善来自更早停在已知答案附近。错误起点无一进入 2 Å。梯度求值总数 1186 → 543，完整墙钟 2.555
+BCL2L1	symbol	BCL2L1	185	benchmarks/rebaseline_validation/README.md	| BCL2L1 cognate | 8/16 | 11.720 | 10.739 | 11.643 | 14.620 | 10.702
+BCL2L1	symbol	BCL2L1	185	benchmarks/geometry_comparison/pose/README.md	| BCL2L1 7JGW | 3.466 | 7 | 0 |
+BRAF	pdb	7K0V	1	benchmarks/geometry_comparison/affinity/README.md	in A had only its own ligand and water. BRAF 7K0V was excluded before docking because an omitted chain contac
+BRAF	symbol	BRAF	1	benchmarks/geometry_comparison/affinity/README.md	K chain A had only its own ligand and water. BRAF 7K0V was excluded before docking because an omitted chain c
+BRD4	accession	O60885	2	benchmarks/search_trial_nov28/README.md	两受体晶体号均映射至 UniProt O60885，实验残基编号与 UniProt 编号相符。跨受体参考经 36 个匹配口袋 Cα 配准，拟合误差为 0.673 Å。这些
+BRD4	accession	O60885	2	benchmarks/search_trial_nov28/external.py	"""DBREF "") and l[12:13] == meta[""chain""] and ""O60885"" in l"
+BRD4	pdb	2OSS	12	benchmarks/crystal_environment/README.md	y. A truly unliganded map (hCA II 3KS3, BRD4 2OSS) gives an independent negative control for density. The two
+BRD4	pdb	2OSS	12	benchmarks/water_occupancy/results/cells.csv	brd4,3MXF,4O76,271828,native,2OSS,joint,1,6.91431,0,0,-6.953636742996254,-8.338,0.123,
+BRD4	pdb	2OSS	12	benchmarks/water_occupancy/results/pairs.csv	brd4,native,2OSS,joint,3MXF,271828,4OGI,4O76,-0.5657458723273283,-1.22099999
+BRD4	pdb	3MXF	99	benchmarks/rigid_window/README.md	| BRD4 | 3MXF / 4O76 | 1.080 | 0.484 | 2.24× |
+BRD4	pdb	3MXF	99	benchmarks/ad4_atom_field/README.md	2–U32（2BTS，1.99 Å）与 PPARγ–BRL（2PRG，2.30 Å）通过。3MXF 的省略 DMS 距 JQ1 5.36 Å，4HG7 的硫酸根距 Nutlin 3.54 Å，未通过既有的 8 Å 准备
+BRD4	pdb	3MXF	99	benchmarks/water_occupancy/README.md	igand overlaps among 30 observations. In the 3MXF frame both TG compounds displace site 32 (TG-101348 OAM at
+BRD4	pdb	3P5O	14	benchmarks/flex_covalent_transfer/README.md	[1F5L](https://doi.org/10.2210/pdb1F5L/pdb)、[3P5O](https://doi.org/10.2210/pdb3P5O/pdb)、[5EHR](https://doi.or
+BRD4	pdb	3P5O	14	benchmarks/flex_covalent_transfer/results/sidechain.csv	crystal_additive,BRD4,3P5O,3P5O,62483,baseline,0,7.5038414428877696,ASN A 140,3,CG/ND2
+BRD4	pdb	3P5O	14	benchmarks/flex_covalent_transfer/results/additive/cases.csv	crystal_additive,BRD4,3P5O,3P5O,62483,baseline,0.15196226699845283,0.151168,56068,0,10
+BRD4	pdb	3ZYU	8	benchmarks/water_occupancy/results/cells.csv	brd4,3MXF,4O76,271828,native,3ZYU,joint,3,7.27978,0,0,-6.701889536007699,-8.087,0.123,
+BRD4	pdb	3ZYU	8	benchmarks/water_occupancy/results/pairs.csv	brd4,native,3ZYU,joint,3MXF,271828,4OGI,4O76,-0.38543542788611784,-0.8529999
+BRD4	pdb	3ZYU	8	benchmarks/water_occupancy/results/summary.csv	brd4,native,3ZYU,joint,24,1,1,2,6.631047499999999,30,14,5,2
+BRD4	pdb	4BJX	64	benchmarks/search_trial_nov28/README.md	两个合格的 BRD4 第一溴结构域受体来自 4BJX 和 5U2E。候选在两组外检中都降低了平均池内最优 RMSD，同时提高了实际首姿误差。八格中，候选相对轮前首姿两格改善
+BRD4	pdb	4BJX	64	benchmarks/gate_round/pooled/cells.csv	reciprocal,BRD4,4BJX,5U2E,85231,candidate,12000,ok,0,0.301527,0.284961,0.016566,
+BRD4	pdb	4BJX	64	benchmarks/gate_round/pooled/paired.csv	reciprocal,BRD4,4BJX,5U2E,85231,official,ok,ok,0.18854723451299762,False,1.16081
+BRD4	pdb	4GPJ	4	benchmarks/water_occupancy/README.md	rs, and reports absence of a site-5 water in 4GPJ and 5DLZ. Our rule requires actual heavy-atom overlap in al
+BRD4	pdb	4GPJ	4	docs/CORRESPONDENCE_AND_AFFINITY.md	/24；再按已发表的 101 个 BRD4 结构分析，从四个外部结构 6MH1、5I88、4GPJ、5DLZ 推断可置换水位点，也恢复到 6/24。外部规则的四例都是从错到对，没有丢失原先命中，但 Kd 判向从 13/
+BRD4	pdb	4GPJ	4	benchmarks/water_occupancy/displacement_witness.py	"WITNESSES = {""6MH1"": ""JQP"", ""5I88"": ""69G"", ""4GPJ"": ""0Q1"", ""5DLZ"": ""5D1""}"
+BRD4	pdb	4J0S	16	benchmarks/receptor_amide_states/transfer/README.md	的未知位点距配体 3.939 Å，4RVR BAZ2B 的乙二醇距配体 7.878 Å，4J0S BRD4 的乙二醇距配体 4.081 Å，均触发既有的受体准备排除条件。4J0S 的配体仍用于 4QB3 的交叉对接。
+BRD4	pdb	4J0S	16	benchmarks/water_occupancy/results/cells.csv	brd4,3MXF,4O76,271828,native,4J0S,joint,5,7.652434,0,0,-6.75457455670163,-7.579,0.123,
+BRD4	pdb	4J0S	16	benchmarks/water_occupancy/results/pairs.csv	brd4,native,4J0S,joint,3MXF,271828,4OGI,4O76,-0.4278393811870913,-0.46199999
+BRD4	pdb	4MR4	8	benchmarks/water_occupancy/results/cells.csv	brd4,3MXF,4O76,271828,native,4MR4,joint,5,7.652434,0,0,-6.621937833210526,-7.579,0.123,
+BRD4	pdb	4MR4	8	benchmarks/water_occupancy/results/pairs.csv	brd4,native,4MR4,joint,3MXF,271828,4OGI,4O76,-0.012541199566418193,-0.461999
+BRD4	pdb	4MR4	8	benchmarks/water_occupancy/results/summary.csv	brd4,native,4MR4,joint,24,1,1,2,7.2045390000000005,30,13,5,1
+BRD4	pdb	4O76	93	benchmarks/rigid_window/README.md	| BRD4 | 3MXF / 4O76 | 1.080 | 0.484 | 2.24× |
+BRD4	pdb	4O76	93	benchmarks/water_occupancy/README.md	| 4OGJ | 4O76 | 271828 | 0.938 | 2.214 | 0.938 | 0.938 |
+BRD4	pdb	4O76	93	benchmarks/receptor_contact/README.md	ets contain 10, 6, 10 and 12 assignments for 4O76, 4O77, 4OGI and 4OGJ respectively. These hydrogen positions
+BRD4	pdb	4O77	89	benchmarks/receptor_contact/README.md	er graph-based transfer failed on SB-202190 (4O77) and BI-2536 (4OGI). The test and its 2.90 Å donor–acceptor
+BRD4	pdb	4O77	89	benchmarks/cutoff_switch/brd4/README.md	the original authors' co-crystals. 4O76 and 4O77 are independent BRD4(1) experimental structures from Ember
+BRD4	pdb	4O77	89	benchmarks/crystal_environment/README.md	e 12/12 for 4O76 and 11/12 for 4OGJ. Neither 4O77 nor 4OGI has a good candidate among the 24 corresponding ce
+BRD4	pdb	4OGI	110	benchmarks/amide_search/README.md	BRD4 4OGI is a structural control with a secondary amide that was alr
+BRD4	pdb	4OGI	110	benchmarks/water_occupancy/README.md	| 4OGI | 4OGJ | 314159 | 1.705 | 6.607 | 1.705 | 1.705 |
+BRD4	pdb	4OGI	110	benchmarks/receptor_contact/README.md	sfer failed on SB-202190 (4O77) and BI-2536 (4OGI). The test and its 2.90 Å donor–acceptor separation were sp
+BRD4	pdb	4OGJ	108	benchmarks/water_occupancy/README.md	tal. The BRD4 target receptor is chain B for 4OGJ and chain A elsewhere. All external sources use chain A. So
+BRD4	pdb	4OGJ	108	benchmarks/receptor_contact/README.md	For each prepared receptor (3MXF, 4OGI, 4OGJ), we placed a point 2.90 Å from Asn140 ND2 along each prepa
+BRD4	pdb	4OGJ	108	benchmarks/cutoff_switch/brd4/README.md	0 mM NaCl, using a single-site fit. 4OGI and 4OGJ are the original authors' co-crystals. 4O76 and 4O77 are in
+BRD4	pdb	4QB3	8	benchmarks/receptor_amide_states/transfer/README.md	4 的乙二醇距配体 4.081 Å，均触发既有的受体准备排除条件。4J0S 的配体仍用于 4QB3 的交叉对接。4QB3 和 4NYX 分别有距配体 3.441 和 4.419 Å 的晶体对称伴侣原子，未加入预测受体。
+BRD4	pdb	4QB3	8	benchmarks/receptor_amide_states/transfer/results/cost.csv	novel,4QB3,,receptor,0.013300326001626672,1
+BRD4	pdb	4QB3	8	benchmarks/receptor_amide_states/transfer/results/cells.csv	4J0S_4QB3_71993_12000_baseline,BRD4,4J0S,4QB3,71993,12000,cross,novel
+BRD4	pdb	4WIV	18	benchmarks/fork_structure/README.md	对照。它们在固定面板、MAPK14 及亲和力揭盲后登记，未参与事前晋级。原 BRD4 的 4WIV 制备失败继续计入。[事后计划](disclosed/PLAN.md) · [重编收据](candidate_rebui
+BRD4	pdb	4WIV	18	benchmarks/transition_round/README.md	及补齐 RDKit 后的成功日志。已披露的 3ZLR、4N1U 制备排除，BRD4 历史 4WIV 制备失败和官方历史默认超时继续保留。独立面板 80 次运行全部完成。未测定配体在转移受体中的真实共晶姿势、水或微态占比
+BRD4	pdb	4WIV	18	benchmarks/search_trial_nov28/README.md	差。八格中，候选相对轮前首姿两格改善、六格退化，八个首姿都超过 5 Å。三种结构预先登记，4WIV 在制备时因 Meeko 无法建立 GLN A:59 失败，已保留原始记录。两结构和骨架对本轮研发外留，溴结构域家族已被
+BRD4	pdb	5DLZ	5	benchmarks/water_occupancy/README.md	eports absence of a site-5 water in 4GPJ and 5DLZ. Our rule requires actual heavy-atom overlap in aligned coo
+BRD4	pdb	5DLZ	5	benchmarks/water_occupancy/results/witness_sites.csv	3MXF,32,4,5DLZ
+BRD4	pdb	5DLZ	5	docs/CORRESPONDENCE_AND_AFFINITY.md	按已发表的 101 个 BRD4 结构分析，从四个外部结构 6MH1、5I88、4GPJ、5DLZ 推断可置换水位点，也恢复到 6/24。外部规则的四例都是从错到对，没有丢失原先命中，但 Kd 判向从 13/30 降到
+BRD4	pdb	5I88	5	benchmarks/water_occupancy/README.md	The 101-structure study identifies 6MH1 and 5I88 as displacers, and reports absence of a site-5 water in 4GP
+BRD4	pdb	5I88	5	benchmarks/water_occupancy/results/witness_sites.csv	3MXF,0,4,5I88
+BRD4	pdb	5I88	5	docs/CORRESPONDENCE_AND_AFFINITY.md	恢复到 6/24；再按已发表的 101 个 BRD4 结构分析，从四个外部结构 6MH1、5I88、4GPJ、5DLZ 推断可置换水位点，也恢复到 6/24。外部规则的四例都是从错到对，没有丢失原先命中，但 Kd 判向
+BRD4	pdb	5U2E	85	benchmarks/search_trial_nov28/README.md	两个合格的 BRD4 第一溴结构域受体来自 4BJX 和 5U2E。候选在两组外检中都降低了平均池内最优 RMSD，同时提高了实际首姿误差。八格中，候选相对轮前首姿两格改善、六格退化，八
+BRD4	pdb	5U2E	85	benchmarks/stage_local_affinity/README.md	5U2E 已揭盲同图控制沿用[前轮定义的两个固定坐标和评分参考](../search_trial_nov28/POSTHOC_5
+BRD4	pdb	5U2E	85	benchmarks/gate_round/pooled/cells.csv	reciprocal,BRD4,4BJX,5U2E,85231,candidate,12000,ok,0,0.301527,0.284961,0.016566,0.308
+BRD4	pdb	6MH1	5	benchmarks/water_occupancy/README.md	tly observed water-network reorganization in 6MH1. The 101-structure study identifies 6MH1 and 5I88 as displa
+BRD4	pdb	6MH1	5	benchmarks/water_occupancy/results/witness_sites.csv	3MXF,10,4,6MH1
+BRD4	pdb	6MH1	5	docs/CORRESPONDENCE_AND_AFFINITY.md	的水位点，恢复到 6/24；再按已发表的 101 个 BRD4 结构分析，从四个外部结构 6MH1、5I88、4GPJ、5DLZ 推断可置换水位点，也恢复到 6/24。外部规则的四例都是从错到对，没有丢失原先命中，但
+BRD4	symbol	BRD4	288	benchmarks/cumulative/README.md	候选增量。固定面板、新 MAPK14 接收体与亲和力的事前晋级条件全部满足。旧 ESR1、BRD4 回归另行标识，归档时保留全部重新执行的结果。四源码固定结构及前瞻外检的 24 行、固定亲和力 36 行、已揭盲结构 1
+BRD4	symbol	BRD4	288	benchmarks/fork_round/README.md	3 Å，交叉 4.961→9.260 Å，交叉 Oracle 3.716→8.233 Å。BRD4 同晶 6.373→7.460 Å，交叉 6.579→6.155 Å，交叉 P95 7.787→8.315 Å。这些结果
+BRD4	symbol	BRD4	288	benchmarks/amide_search/README.md	BRD4 4OGI is a structural control with a secondary amide that wa
+BTK	pdb	3K54	6	benchmarks/bond_distance/pose/cells.csv	3K54_3K54_817139_3000_upstream,BTK,3K54,3K54,817139,3000,upstrea
+BTK	pdb	3K54	6	benchmarks/bond_distance/pose/modes.csv	3K54_3K54_817139_3000_upstream,1,11.862674771200327,0,3.17410664
+BTK	pdb	3K54	6	benchmarks/bond_distance/pose/production.csv	3K54_3K54_817139_3000_production,db9ee7933000d9df8f1afff09611664
+BTK	pdb	3OCS	5	benchmarks/flex_covalent_transfer/README.md	加剂。补充分析把这些成分以 CCD 拓扑、同一组晶体坐标纳入两臂，恢复了五个结构。BTK 3OCS 中 β-巯基乙醇与 Cys481 有 2.04 Å 的共价连接，独立小分子模板不适用，保留该排除。干燥组、添加剂组及历
+BTK	pdb	3OCS	5	benchmarks/flex_covalent_transfer/prepare.py	"""3OCS"": (""746"", ""BTK""),"
+BTK	pdb	3OCS	5	benchmarks/flex_covalent_transfer/EXTENSION.md	P099（野生型 5EHR 与 E76K 6CMS，同一配体）与 BTK–CGI1746（3OCS）。这些 PDB 分别引入阅读器、磷酸酶及激酶口袋。沿用相同输入检查、柔性残基选择、参考映射、三个种子和预算。对 SHP
+BTK	symbol	BTK	10	benchmarks/bond_distance/pose/README.md	广度优先遍历，配对时间只反映该项改动。另七组输入包括 CSF1R 的另一种氮杂环丁烷配体、BTK、CRABP2、FXR、另一种 BMP2K 配体及 JAK2–ruxolitinib 的原位与交叉对照。这七组在两个上限
+BTK	symbol	BTK	10	benchmarks/flex_covalent_transfer/README.md	有结晶添加剂。补充分析把这些成分以 CCD 拓扑、同一组晶体坐标纳入两臂，恢复了五个结构。BTK 3OCS 中 β-巯基乙醇与 Cys481 有 2.04 Å 的共价连接，独立小分子模板不适用，保留该排除。干燥组、添
+BTK	symbol	BTK	10	benchmarks/bond_distance/pose/cells.csv	3K54_3K54_817139_3000_upstream,BTK,3K54,3K54,817139,3000,upstream,cognate,1.3236218009988079,i
+CA12	pdb	1JCZ	4	benchmarks/water_occupancy/holdout.py	"""CAXII"": (""1JCZ"", ""4WW8"", ""5MSA"", ""4QJ0""),"
+CA12	pdb	1JCZ	4	benchmarks/water_occupancy/holdout_results/donors.json	"""1JCZ"": ""f67b57f4cedfe402f0763aee2ab6bfa0879748bbcd8d057e01150d32"
+CA12	pdb	1JCZ	4	benchmarks/water_occupancy/holdout_results/CAXII_1JD0_20_sites.json	"""id"": ""1JCZ"","
+CA12	pdb	1JD0	21	benchmarks/anchor_search/holdout_cells.csv	1JD0,1JD0,AZM,314159,native,-6.062,5.704168,1.956896,9,194416,57
+CA12	pdb	1JD0	21	benchmarks/anchor_search/holdout_modes.csv	1JD0,AZM,1JD0,314159,native,1,-6.062,5.704168,6.753201,6.761111
+CA12	pdb	1JD0	21	benchmarks/anchor_search/holdout_rerank.csv	1JD0,1JD0,AZM,314159,native,hard,abstain,,
+CA12	pdb	4QJ0	4	benchmarks/water_occupancy/holdout.py	"""CAXII"": (""1JCZ"", ""4WW8"", ""5MSA"", ""4QJ0""),"
+CA12	pdb	4QJ0	4	benchmarks/water_occupancy/holdout_results/donors.json	"""4QJ0"": ""9557db675fcf374de14c126c62ed08d7a91f927732cddc29a017aada"
+CA12	pdb	4QJ0	4	benchmarks/water_occupancy/holdout_results/CAXII_1JD0_20_sites.json	"""id"": ""4QJ0"","
+CA12	pdb	4WW8	4	benchmarks/water_occupancy/holdout.py	"""CAXII"": (""1JCZ"", ""4WW8"", ""5MSA"", ""4QJ0""),"
+CA12	pdb	4WW8	4	benchmarks/water_occupancy/holdout_results/donors.json	"""4WW8"": ""0186049e1d3a131727634e0b2ed31041cdc7043143f0f79434063b51"
+CA12	pdb	4WW8	4	benchmarks/water_occupancy/holdout_results/CAXII_1JD0_20_sites.json	"""id"": ""4WW8"","
+CA12	pdb	5MSA	4	benchmarks/water_occupancy/holdout.py	"""CAXII"": (""1JCZ"", ""4WW8"", ""5MSA"", ""4QJ0""),"
+CA12	pdb	5MSA	4	benchmarks/water_occupancy/holdout_results/donors.json	"""5MSA"": ""7ff801ba85447cdbd2c7f69ed72e43248fca816fdd313520df7dfb96"
+CA12	pdb	5MSA	4	benchmarks/water_occupancy/holdout_results/CAXII_1JD0_20_sites.json	"""id"": ""5MSA"","
+CA2	alias	CARBONIC ANHYDRASE II	3	benchmarks/cutoff_switch/hcaii/README.md	# Human carbonic anhydrase II paired docking study
+CA2	alias	CARBONIC ANHYDRASE II	3	benchmarks/accepted_retention/affinity/README.md	involves compound 32 on receptor 1KJL. Human carbonic anhydrase II (hCA II) showed no change in any compound's first score, an
+CA2	alias	CARBONIC ANHYDRASE II	3	benchmarks/amide_search/fixtures.md	- **Human carbonic anhydrase II.** Five deposited structures (6WQ4, 6WQ5, 6WQ7, 6WQ8 and 6W
+CA2	alias	HCAII	161	benchmarks/rigid_window/README.md	for panel in hcaii brd4 t4l alkyl fxa fxa_pair bovine_ca trypsin; do
+CA2	alias	HCAII	161	benchmarks/polar_endpoint/README.md	"python benchmarks/polar_endpoint/run.py hcaii ""$state_runs"" ""$ca2_inputs/prepared"" build/vina ""$results/h"
+CA2	alias	HCAII	161	benchmarks/strain_transfer/README.md	and 314159. Keep all shared-receptor T4L and hCAII cells and all BRD4 cells. BRD4 includes extra cognate recep
+CA2	pdb	1CA2	7	benchmarks/water_occupancy/results/cells.csv	ca2,6WQ4,6WQ4,271828,native,1CA2,joint,3,5.59102328,0,0,-3.0079955992800826,-6.907,368.5,
+CA2	pdb	1CA2	7	benchmarks/water_occupancy/results/pairs.csv	ca2,native,1CA2,joint,6WQ4,271828,6WQ8,6WQ7,0.15698526181063022,-0.55000000
+CA2	pdb	1CA2	7	benchmarks/water_occupancy/results/summary.csv	ca2,native,1CA2,joint,20,0,0,0,7.34227274,28,12,7,3
+CA2	pdb	2CBA	7	benchmarks/water_occupancy/results/cells.csv	ca2,6WQ4,6WQ4,271828,native,2CBA,joint,3,5.59102328,0,0,-5.03449878490435,-6.907,368.5,
+CA2	pdb	2CBA	7	benchmarks/water_occupancy/results/pairs.csv	ca2,native,2CBA,joint,6WQ4,271828,6WQ8,6WQ7,0.6293644358351571,-0.550000000
+CA2	pdb	2CBA	7	benchmarks/water_occupancy/results/summary.csv	ca2,native,2CBA,joint,20,0,0,0,7.372281559999999,28,14,7,3
+CA2	pdb	2ILI	7	benchmarks/water_occupancy/results/cells.csv	ca2,6WQ4,6WQ4,271828,native,2ILI,joint,3,5.59102328,0,0,-4.499990535552833,-6.907,368.5,
+CA2	pdb	2ILI	7	benchmarks/water_occupancy/results/pairs.csv	ca2,native,2ILI,joint,6WQ4,271828,6WQ8,6WQ7,0.6492415603713497,-0.550000000
+CA2	pdb	2ILI	7	benchmarks/water_occupancy/results/summary.csv	ca2,native,2ILI,joint,20,0,0,0,7.372281559999999,28,14,7,3
+CA2	pdb	3KKX	8	benchmarks/water_occupancy/results/cells.csv	ca2,6WQ4,6WQ4,271828,native,3KKX,joint,3,5.59102328,0,0,-4.453143213785187,-6.907,368.5,
+CA2	pdb	3KKX	8	benchmarks/water_occupancy/results/pairs.csv	ca2,native,3KKX,joint,6WQ4,271828,6WQ8,6WQ7,0.8522328390072271,-0.550000000
+CA2	pdb	3KKX	8	benchmarks/water_occupancy/results/summary.csv	ca2,native,3KKX,joint,20,0,0,0,7.372281559999999,28,17,7,5
+CA2	pdb	3KS3	4	benchmarks/crystal_environment/README.md	ed chemistry. A truly unliganded map (hCA II 3KS3, BRD4 2OSS) gives an independent negative control for densi
+CA2	pdb	3KS3	4	benchmarks/crystal_environment/density.py	"apo = ""3KS3"" if target == ""hcaii"" else ""2OSS"""
+CA2	pdb	3KS3	4	benchmarks/crystal_environment/results/sources.sha256	4502cb8c4f737b4cd9ad237c74087788f9654b maps/3ks3_validation_2fo-fc_map_coef.cif.gz
+CA2	pdb	3TMJ	6	benchmarks/receptor_amide_states/README.md	|3TMJ，人 CA II|5 / 21|4|0.699 / 0.695|
+CA2	pdb	3TMJ	6	benchmarks/receptor_amide_states/neutron/results/sites.csv	3TMJ,ASN A 11,eligible,2,0.95 0.64,1.7654540168314035,0.9516506
+CA2	pdb	3TMJ	6	benchmarks/receptor_amide_states/neutron/results/summary.csv	3TMJ,21,5,ff3599153a1e5889a04d959dadd9f915aa81a7274bd799b1e23732
+CA2	pdb	4G0C	12	benchmarks/receptor_amide_states/README.md	|4G0C，人 CA II，原结构有乙酰唑胺|4 / 21|3|0.705 / 0.697|
+CA2	pdb	4G0C	12	benchmarks/frozen_core/hydroxyl_evidence/README.md	人碳酸酐酶 II 的 Thr199 在 4G0C 中离乙酰唑胺的 N1 仅 2.598 Å。中子模型把 Thr 的 D 放在朝向蛋白 Glu106 的方向。人醛糖还原酶
+CA2	pdb	4G0C	12	benchmarks/receptor_amide_states/neutron/results/sites.csv	4G0C,ASN A 11,low_D_occupancy,2,0.87 0.41,1.6038661258874165,0.
+CA2	pdb	6WQ4	167	benchmarks/amide_search/README.md	es for the same distinguished substituent in 6WQ4/5/7/8/9 are +2.01°, −179.85°, +1.83°, −179.44° and −179.52°
+CA2	pdb	6WQ4	167	benchmarks/rigid_window/README.md	| Human CA II | 6WQ4 / 6WQ4 | 1.366 | 0.686 | 2.16× |
+CA2	pdb	6WQ4	167	benchmarks/strain_transfer/README.md	avored the crystal-like pose for compound 34/6WQ4 in seed 42 alone. Other seed/compound combinations retained
+CA2	pdb	6WQ5	139	benchmarks/amide_search/README.md	8 contributes four additional hits; 6WQ4 and 6WQ5 each contribute one. In the continuous pools 6WQ7 and 6WQ9
+CA2	pdb	6WQ5	139	benchmarks/polar_endpoint/README.md	polar-transfer median +9.16. For ligand 41 (6WQ5, +1), the corresponding values are −12.24, +21.19, +8.36. T
+CA2	pdb	6WQ5	139	benchmarks/cutoff_switch/hcaii/README.md	| 6WQ5 | 41 | U7G | 57.0 |
+CA2	pdb	6WQ7	141	benchmarks/amide_search/README.md	each contribute one. In the continuous pools 6WQ7 and 6WQ9 still contain zero joint hits. The new and histori
+CA2	pdb	6WQ7	141	benchmarks/crystal_environment/README.md	are separate from the paper's omit maps. In 6WQ7 (compound 42) N15 samples −0.00025σ at B=48.47 Å². Its thre
+CA2	pdb	6WQ7	141	benchmarks/cutoff_switch/hcaii/README.md	| 6WQ7 | 42 | U6V | 30.4 |
+CA2	pdb	6WQ8	165	benchmarks/amide_search/README.md	. With the 15-unit penalty in the new panel, 6WQ8 contributes four additional hits; 6WQ4 and 6WQ5 each contri
+CA2	pdb	6WQ8	165	benchmarks/polar_endpoint/README.md	ds 2/28. For the strongest hCA II ligand 46 (6WQ8, charge −1), median Coulomb and polarization are +24.96 and
+CA2	pdb	6WQ8	165	benchmarks/crystal_environment/README.md	Å. The neighboring residues are Glu236/238. 6WQ8 A304 is a second ligand at a separate location. Its nearest
+CA2	pdb	6WQ9	143	benchmarks/amide_search/README.md	ribute one. In the continuous pools 6WQ7 and 6WQ9 still contain zero joint hits. The new and historical candi
+CA2	pdb	6WQ9	143	benchmarks/crystal_environment/README.md	24 corresponding cells. In hCA II, 6WQ7 and 6WQ9 are the missing ligands; each has 0/4 oracle cells. A chang
+CA2	pdb	6WQ9	143	benchmarks/cutoff_switch/hcaii/README.md	| 6WQ9 | 48 | U7J | 72.5 |
+CA2	symbol	CA2	11	benchmarks/polar_endpoint/README.md	"/polar_endpoint/run.py hcaii ""$state_runs"" ""$ca2_inputs/prepared"" build/vina ""$results/hcaii.csv"""
+CA2	symbol	CA2	11	benchmarks/water_occupancy/results/cells.csv	ca2,6WQ4,6WQ4,271828,native,all,native,1,9.29832016,0,0,-7.059,
+CA2	symbol	CA2	11	benchmarks/water_occupancy/results/pairs.csv	ca2,native,1CA2,joint,6WQ4,271828,6WQ8,6WQ7,0.15698526181063022
+CDK2	pdb	1AQ1	15	benchmarks/frozen_core/transfer/README.md	b.org/structure/2A4L) · [CDK2–staurosporine, 1AQ1](https://www.rcsb.org/structure/1AQ1)
+CDK2	pdb	1AQ1	15	benchmarks/frozen_core/transfer/cells.csv	CDK2,1AQ1,2A4L,98207,51,0.5699155783089258,0,9,f2eba63179a36620812741
+CDK2	pdb	1AQ1	15	benchmarks/frozen_core/transfer/modes.csv	CDK2,1AQ1,2A4L,98207,1,1.11692,-9.928,-12.645764259662698,-12.6267960
+CDK2	pdb	1G5S	19	benchmarks/kinase_state_affinity/README.md	| Human CDK2 | 1HCK, 1G5S | 7 / 17 | 8, 8, 10 | 6, 5, 8 |
+CDK2	pdb	1G5S	19	benchmarks/kinase_state_affinity/results/cells.csv	CDK2,11338033,1G5S,271828,-8.288,-11.471,-1.245,-0.528,0.81048,-8.86908264,6fd
+CDK2	pdb	1G5S	19	benchmarks/kinase_state_affinity/results/pairs.csv	lavopiridol,11338033,5287969,30.0,550.0,1HCK,1G5S,-1.8064999999999998,-0.5019999999999989,-1.5378817874083914
+CDK2	pdb	1HCK	20	benchmarks/kinase_state_affinity/README.md	| Human CDK2 | 1HCK, 1G5S | 7 / 17 | 8, 8, 10 | 6, 5, 8 |
+CDK2	pdb	1HCK	20	benchmarks/kinase_state_affinity/results/cells.csv	CDK2,11338033,1HCK,271828,-8.178,-10.975,-0.885,-0.528,0.81048,-8.46708456,b57
+CDK2	pdb	1HCK	20	benchmarks/kinase_state_affinity/results/pairs.csv	519,Flavopiridol,11338033,5287969,30.0,550.0,1HCK,1G5S,-1.8064999999999998,-0.5019999999999989,-1.53788178740
+CDK2	pdb	2A4L	15	benchmarks/frozen_core/transfer/README.md	csb.org/structure/4UND) · [CDK2–roscovitine, 2A4L](https://www.rcsb.org/structure/2A4L) · [CDK2–staurosporine
+CDK2	pdb	2A4L	15	benchmarks/frozen_core/transfer/cells.csv	CDK2,1AQ1,2A4L,98207,51,0.5699155783089258,0,9,f2eba63179a36620812741c835c
+CDK2	pdb	2A4L	15	benchmarks/frozen_core/transfer/modes.csv	CDK2,1AQ1,2A4L,98207,1,1.11692,-9.928,-12.645764259662698,-12.626796053220
+CDK2	pdb	2BTS	14	benchmarks/ad4_atom_field/README.md	nate/cross 组合，两种种子和两档预算。迁移集在运行前审查，人 CDK2–U32（2BTS，1.99 Å）与 PPARγ–BRL（2PRG，2.30 Å）通过。3MXF 的省略 DMS 距 JQ1 5.36 Å
+CDK2	pdb	2BTS	14	benchmarks/ad4_atom_field/release.csv	"2BTS,2BTS,104729,12000,4,4,""1,2,3,4"",1,0,12027,1,0.3839644510007"
+CDK2	pdb	2BTS	14	benchmarks/ad4_atom_field/fixed_pool.csv	2BTS,2BTS,104729,12000,joint,1,4.90545538955838,-5.126,0.0003664
+CDK2	pdb	2J9M	22	benchmarks/macrocycle_pose_distance/README.md	| 2J9M 人 CDK2–PY8 | 本轮新增，2.50 Å，22 个重原子，两种化学映射；无需重建受体重原子 | 7.280、1
+CDK2	pdb	2J9M	22	benchmarks/macrocycle_pose_distance/higher/runs.csv	2J9M_458921_48000_upstream,2J9M,458921,48000,upstream,,,,,,,2.26
+CDK2	pdb	2J9M	22	benchmarks/prediction_metrics/results/pose_runs.csv	macrocycle,self,12000,12000,CDK2,2J9M,2J9M,191009,fixed,native,parent,native,2,7.4205439999999996
+CDK2	pdb	8H6P	48	benchmarks/concerted_ring/README.md	| CDK2 / 8H6P | 1.043 / 0.914 | 0 / 0 | 0 | 0 | 0 |
+CDK2	pdb	8H6P	48	benchmarks/macrocycle_domain/README.md	| CDK2，8H6P | 无符合选取标准的归档姿势 | — | — | — |
+CDK2	pdb	8H6P	48	benchmarks/mechanism_interactions/macrocycle_selection/README.md	对人 HSP90α（3VHA）、组织蛋白酶 D（6QBH）和 CDK2（8H6P）使用既有独立制备的配体和同一 26 Å 盒。主诊断为 Vina/Vinardo 各两枚种子、每种子 4 条轨迹，每轨迹
+CDK2	symbol	CDK2	63	benchmarks/frozen_core/README.md	| 独立共晶配体的受体接触相似度 | 事前固定的新靶点 CDK2、PARP1 双向交叉中，原生和原有元素模板均为 0/8，新接触项为 2/8，候选池上限 2/8。两次命中来自同一 CD
+CDK2	symbol	CDK2	63	benchmarks/ad4_atom_field/README.md	配体的四种 cognate/cross 组合，两种种子和两档预算。迁移集在运行前审查，人 CDK2–U32（2BTS，1.99 Å）与 PPARγ–BRL（2PRG，2.30 Å）通过。3MXF 的省略 DMS 距 J
+CDK2	symbol	CDK2	63	benchmarks/concerted_ring/README.md	| CDK2 / 8H6P | 1.043 / 0.914 | 0 / 0 | 0 | 0 | 0 |
+CHEK1	pdb	10HY	1	benchmarks/macrocycle_proposal/LOCK_PROTOCOL.md	研究臂，并用相同较低预算复核固定环。只有此批新体系可作为固定环方案完全未看过的新结构验证。10HY/10HZ 的传统 PDB 下载端点返回 404，未进入筛选。
+CHEK1	pdb	10HZ	1	benchmarks/macrocycle_proposal/LOCK_PROTOCOL.md	用相同较低预算复核固定环。只有此批新体系可作为固定环方案完全未看过的新结构验证。10HY/10HZ 的传统 PDB 下载端点返回 404，未进入筛选。
+CHEK1	pdb	2E9P	63	benchmarks/torsion_proposals/README.md	| CHEK1 | [2E9P / 77A](https://www.rcsb.org/structure/2E9P), [2YWP / A42](h
+CHEK1	pdb	2E9P	63	benchmarks/water_rank_envelope/README.md	部21个位点任意占据分布，能选中的最佳误差仍是12.940 Å。CHEK1 的 2YWP→2E9P、3k 软搜索、seed 43133，池最佳1.861 Å，单一对手界限只能推到2.584 Å，而共同分布的精确界限升为
+CHEK1	pdb	2E9P	63	benchmarks/torsion_kinase_affinity/README.md	urora A states are 2X6E and 2J4Z; CHEK1 uses 2E9P and 2YWP. The prospective structure screen discarded 7BJJ,
+CHEK1	pdb	2YWP	67	benchmarks/pair_gradient/README.md	ac0a2f6` 的真实对接调用链中，原子对能量和传给 BFGS 的导数采用两套独立插值。2YWP 共晶起点的一项旋转导数甚至改变了符号。三个无拟合权重的 C++ 对照修正了不同层次的数值误差。新结构和同实验 Kd 面
+CHEK1	pdb	2YWP	67	benchmarks/torsion_proposals/README.md	77A](https://www.rcsb.org/structure/2E9P), [2YWP / A42](https://www.rcsb.org/structure/2YWP) | 54, 0.584 Å |
+CHEK1	pdb	2YWP	67	benchmarks/water_rank_envelope/README.md	，即使给全部21个位点任意占据分布，能选中的最佳误差仍是12.940 Å。CHEK1 的 2YWP→2E9P、3k 软搜索、seed 43133，池最佳1.861 Å，单一对手界限只能推到2.584 Å，而共同分布的精
+CHEK1	pdb	7BJJ	2	benchmarks/torsion_proposals/README.md	ains. Before docking we removed the proposed 7BJJ receiver because its ten mutations reproduce properties of
+CHEK1	pdb	7BJJ	2	benchmarks/torsion_kinase_affinity/README.md	. The prospective structure screen discarded 7BJJ, a ten-point mutant. AURKA 2X6E required six incompletely o
+CHEK1	symbol	CHEK1	100	benchmarks/torsion_search/README.md	| BACE1、EPHX2、CHEK1、BRD9 | 8 座晶体、7 种骨架、608 次对接、6,080 个姿势。3,000 次评价上限下平衡扭转和原生都是
+CHEK1	symbol	CHEK1	100	benchmarks/affinity_exchange/README.md	| AURKA / CHEK1 | 9 / 36 | 1.867 → 1.802 | 2.250 → 2.195 | 13 → 15 / 29 | 1
+CHEK1	symbol	CHEK1	100	benchmarks/torsion_proposals/README.md	ven distinct Bemis–Murcko scaffolds. The two CHEK1 ligands share a scaffold. The experiment measures known-sit
+CRABP2	pdb	1CBS	6	benchmarks/bond_distance/pose/cells.csv	1CBS_1CBS_817139_3000_parent,CRABP2,1CBS,1CBS,817139,3000,parent
+CRABP2	pdb	1CBS	6	benchmarks/bond_distance/pose/modes.csv	1CBS_1CBS_817139_3000_parent,1,10.700569347639235,0,2.8858371402
+CRABP2	pdb	1CBS	6	benchmarks/bond_distance/pose/production.csv	1CBS_1CBS_817139_3000_production,e092526be0d38d83cef81189294b93e
+CRABP2	symbol	CRABP2	5	benchmarks/bond_distance/pose/README.md	遍历，配对时间只反映该项改动。另七组输入包括 CSF1R 的另一种氮杂环丁烷配体、BTK、CRABP2、FXR、另一种 BMP2K 配体及 JAK2–ruxolitinib 的原位与交叉对照。这七组在两个上限下的父版和修复
+CRABP2	symbol	CRABP2	5	benchmarks/bond_distance/pose/cells.csv	1CBS_1CBS_817139_3000_parent,CRABP2,1CBS,1CBS,817139,3000,parent,cognate,0.1038714060014172,,48
+CRABP2	symbol	CRABP2	5	benchmarks/bond_distance/pose/panel.py	"""1CBS"": (""CRABP2"", ""REA"", ""A""),"
+CRBN	accession	Q96SW2	8	benchmarks/scout_transfer/README.md	identity in both chains was checked against Q96SW2; fitting the 21 matching pocket Cα atoms gave 0.424 Å in bo
+CRBN	accession	Q96SW2	8	benchmarks/scout_transfer/panel.py	"sequence = """".join((HERE / ""numbering/Q96SW2.fasta"").read_text().splitlines()[1:])"
+CRBN	accession	Q96SW2	8	benchmarks/scout_transfer/prepare.py	"external_panel.ACCESSIONS[""CRBN""] = ""Q96SW2"""
+CRBN	alias	CEREBLON	4	benchmarks/scout_transfer/README.md	# Human cereblon reciprocal and within-assay transfer
+CRBN	alias	CEREBLON	4	benchmarks/scout_transfer/ASSAY.md	ontribution of cyclic imide stereoisomers on cereblon-dependent activity (DOI 10.1039/D5SC01371B), same paper Tab
+CRBN	alias	CEREBLON	4	benchmarks/scout_transfer/PROTOCOL.md	ospective persistent-scout transfer to human cereblon
+CRBN	pdb	4TZ4	24	benchmarks/scout_transfer/README.md	ocket centers use the receiving complex. The 4TZ4 reference is an X-ray model; 8D7V is a 3.20 Å cryo-EM model
+CRBN	pdb	4TZ4	24	benchmarks/cumulative/ledger.csv	ity,CRBN_nominal_enriched_d3,CRBN,NCP-12-187,4TZ4,2,2,,,,,,,0.9999999999999999,1.0,1.0,1,,,benchmarks/scout_t
+CRBN	pdb	4TZ4	24	benchmarks/scout_transfer/scaffolds.csv	4TZ4,3a0e36f36f3c4a626ba62ff558e1dad8fb89828160a5c8e572b96b041db
+CRBN	pdb	5HXB	2	benchmarks/scout_transfer/README.md	MC12117711.2/SC-016-D5SC01371B-s004.xlsx) · [5HXB deposited CC-885 graph, CCD 85C](https://doi.org/10.2210/pd
+CRBN	pdb	5HXB	2	benchmarks/scout_transfer/assay/85C.cif	m_comp.pdbx_model_coordinates_db_code 5HXB
+CRBN	pdb	8D7V	20	benchmarks/scout_transfer/README.md	mplex. The 4TZ4 reference is an X-ray model; 8D7V is a 3.20 Å cryo-EM model. On these static coordinates the
+CRBN	pdb	8D7V	20	benchmarks/scout_transfer/scaffolds.csv	8D7V,5c3bba580145657430f37b86b3bf675034260c00e13e780edd59ed0c12f
+CRBN	pdb	8D7V	20	benchmarks/scout_transfer/preparation.csv	"primary,8D7V,QFC,excluded,""Command '['/opt/codex/runtimes/codex-primary-"
+CRBN	symbol	CRBN	23	benchmarks/cumulative/README.md	3.026 Å，相对两上游各恶化 0.654 Å，相对稳定生产恶化 0.325 Å。新 CRBN 拓扑修正敏感性的四个交叉格，候选首姿 11.179 Å，两上游为 8.175 Å，生产为 7.167 Å。原制备 0/
+CRBN	symbol	CRBN	23	benchmarks/scout_transfer/README.md	pendent-family criterion. In four reciprocal CRBN cases its mean published Top-1 was 11.179 Å, its mean Oracl
+CRBN	symbol	CRBN	23	benchmarks/scout_validation/README.md	应 2.978、2.929 Å。80 格中定时盲重启也为 2.768 Å。原生默认和独立 CRBN 违反事前晋级条件。打散提议起点的对照 cc85dafd 与研究候选均从原差分源码 45b31ce 构建。两份本地原始提
+CREBBP	pdb	4NYX	8	benchmarks/receptor_amide_states/transfer/README.md	.015、−0.081 至 +0.173 个打分单位之间。新面板唯一的深层名次互换出现在 4NYX 第二枚种子的第 4 / 5 位。二者修正后只差约 0.0004，低于存档原生分数的 0.001 输出分辨率，无法确认该
+CREBBP	pdb	4NYX	8	benchmarks/receptor_amide_states/transfer/results/cost.csv	novel,4NYX,,receptor,0.010204731002886547,1
+CREBBP	pdb	4NYX	8	benchmarks/receptor_amide_states/transfer/results/cells.csv	4NYX_4NYX_71993_12000_baseline,CREBBP,4NYX,4NYX,71993,12000,cogn
+CREBBP	symbol	CREBBP	8	benchmarks/receptor_amide_states/transfer/README.md	DPP4、NR1H2、BRD9 和 THRB，另从 PDB 下载人 ACHE、BRD4、CREBBP、BAZ2B、WDR5 的 7 个结构。候选池已经固定，评分前登记的端点、两个种子和受体准入条件见 [PROTOCOL.
+CREBBP	symbol	CREBBP	8	benchmarks/receptor_amide_states/transfer/results/cells.csv	4NYX_4NYX_71993_12000_baseline,CREBBP,4NYX,4NYX,71993,12000,cognate,novel,native,8,1,2.7821487319
+CREBBP	symbol	CREBBP	8	benchmarks/receptor_amide_states/transfer/results/modes.csv	4NYX_4NYX_71993_12000_baseline,CREBBP,4NYX,4NYX,71993,12000,cognate,novel,1,2.782148731945629,0,-
+DHFR	symbol	DHFR	2	benchmarks/geometry_comparison/pose/README.md	DHODH 6M2B. Entry 5SD5 is *M. tuberculosis* DHFR. The original multispecies panel was not completed here. Th
+DHFR	symbol	DHFR	2	benchmarks/geometry_metric/panel.py	"(""5SD5"", ""HWI"", ""DHFR_5SD5""),"
+DHODH	pdb	6M2B	4	benchmarks/geometry_comparison/pose/README.md	Å in PDE10A 5SIS and FMN at 4.181 Å in DHODH 6M2B. Entry 5SD5 is *M. tuberculosis* DHFR. The original multisp
+DHODH	pdb	6M2B	4	benchmarks/geometry_comparison/pose_cases.csv	6M2B,EZO,DHODH,original_human
+DHODH	pdb	6M2B	4	benchmarks/geometry_metric/panel.py	"(""6M2B"", ""EZO"", ""6M2B""),"
+DHODH	symbol	DHODH	3	benchmarks/geometry_comparison/pose/README.md	5.691 Å in PDE10A 5SIS and FMN at 4.181 Å in DHODH 6M2B. Entry 5SD5 is *M. tuberculosis* DHFR. The original mu
+DHODH	symbol	DHODH	3	benchmarks/geometry_comparison/pose_cases.csv	6M2B,EZO,DHODH,original_human
+DHODH	symbol	DHODH	3	benchmarks/geometry_comparison/pose/manifest.json	"""target"": ""DHODH"","
+DPP4	accession	P27487	1	benchmarks/rebaseline_validation/external_panel.py	"L2L1"": ""Q07817"", ""NUDT1"": ""P36639"", ""DPP4"": ""P27487""}"
+DPP4	pdb	1X70	49	benchmarks/ring_ensemble/README.md	| DPP4 | [1X70](https://www.rcsb.org/structure/1X70), sitagliptin | [2RGU]
+DPP4	pdb	1X70	49	benchmarks/rebaseline_validation/README.md	pair was new to this four-source experiment; 1X70 has historical use, 4N1U also has historical use, and BCL2L
+DPP4	pdb	1X70	49	benchmarks/ring_ensemble/results/cases.csv	DPP4,1X70,cognate,3141593,repeat,True,base,10.196939073284968,11.7338
+DPP4	pdb	2ONC	40	benchmarks/block_validation/comparison/cells.csv	DPP4_cognate,DPP4,2ONC,2ONC,85231,official,12000,ok,0,1.185575,0.971626,0.213949,1
+DPP4	pdb	2ONC	40	benchmarks/block_validation/comparison/paired.csv	DPP4_cognate,DPP4,2ONC,2ONC,85231,official,ok,ok,0.2484895514834574,False,-2.45450
+DPP4	pdb	2ONC	40	benchmarks/persistent_scout/comparison/paired.csv	regression,DPP4_cognate,DPP4,2ONC,2ONC,85231,de,ok,ok,0.309767,0.31188,-3.1367627586226092,-0
+DPP4	pdb	2RGU	8	benchmarks/ring_ensemble/README.md	www.rcsb.org/structure/1X70), sitagliptin | [2RGU](https://www.rcsb.org/structure/2RGU), different ligand | 8
+DPP4	pdb	2RGU	8	benchmarks/ring_ensemble/results/cases.csv	DPP4,2RGU,cross_ligand,3141593,repeat,True,base,11.251169551463748,10
+DPP4	pdb	2RGU	8	benchmarks/ring_ensemble/results/poses.csv	DPP4,2RGU,3141593,0,1,base,-11.202,-7.595,10.207801258095063
+DPP4	pdb	3VJK	22	benchmarks/hunt_overlap/pose/README.md	。DPP4 的两种输入配体比较刚性结构差异较大，两个原配体中心在对齐后相距 6.85 Å。3VJK → 4A5S 的参考姿势有一个重原子超出原盒 0.35 Å，因此保留其盲对接结果，省略无法在原盒运行的晶体起始局优。晶
+DPP4	pdb	3VJK	22	benchmarks/hunt_overlap/pose/placement-confirm/cells.csv	3VJK_3VJK_704521_12000_parent,DPP4,3VJK,3VJK,704521,12000,parent
+DPP4	pdb	3VJK	22	benchmarks/hunt_overlap/pose/placement-confirm/modes.csv	3VJK_3VJK_704521_12000_parent,1,9.799229735035302,0,2.8741965833
+DPP4	pdb	4A5S	22	benchmarks/hunt_overlap/pose/README.md	两种输入配体比较刚性结构差异较大，两个原配体中心在对齐后相距 6.85 Å。3VJK → 4A5S 的参考姿势有一个重原子超出原盒 0.35 Å，因此保留其盲对接结果，省略无法在原盒运行的晶体起始局优。晶体诊断中，3V
+DPP4	pdb	4A5S	22	benchmarks/hunt_overlap/pose/placement-confirm/cells.csv	4A5S_3VJK_704521_3000_fit,DPP4,4A5S,3VJK,704521,3000,fit,cross,0
+DPP4	pdb	4A5S	22	benchmarks/hunt_overlap/pose/placement-confirm/modes.csv	4A5S_3VJK_704521_3000_fit,1,5.992078492352512,0,3.35890547649081
+DPP4	symbol	DPP4	126	benchmarks/hunt_overlap/README.md	降。第二条改善了第一步的效率，但新增首姿命中集中在个别配体和种子。在额外的 LXRβ 与 DPP4 对照中未重复出可推广的增益。两种实验实现保存在可编译的历史提交中。本轮合入默认核心的是另外验证过的[大环编号修复](.
+DPP4	symbol	DPP4	126	benchmarks/ring_ensemble/README.md	| DPP4 | [1X70](https://www.rcsb.org/structure/1X70), sitagliptin
+DPP4	symbol	DPP4	126	benchmarks/block_validation/README.md	| 已揭盲 DPP4 交叉，16 格 | 6.928 | 6.928 | 8.873 | 8.846 |
+EGFR	pdb	1M17	23	benchmarks/search_backtracking/assay/README.md	EGFR 用 1M17，p38α 用 1A9U。每个刚性受体保留蛋白 A 链的空白/A 替代位置，以各自沉积配体的重原子质心定义 26 Å 盒
+EGFR	pdb	1M17	23	benchmarks/search_backtracking/assay/egfr_geometry/README.md	厄洛替尼在 Davis 的 EGFR 测定中 Kd 为 0.67 nM，也是 1M17 共晶配体。对该次亲和力研究已保存的全部 14 个返回池、55 个 MODEL 重算实验坐标系内的重原子 RMSD。所有
+EGFR	pdb	1M17	23	benchmarks/bond_distance/kd/runs.csv	1M17_44259_740317_12000_upstream,1M17,44259,740317,12000,upstrea
+EGFR	symbol	EGFR	29	benchmarks/bond_distance/README.md	- EGFR 和 p38α 使用 Davis 同测定精确 Kd。在固定种子 740317 下，18 个受体–配体输入的父版与修复版输
+EGFR	symbol	EGFR	29	benchmarks/search_backtracking/README.md	。第二枚种子改为净损失 15 对。降低 10% 名义预算并检查实耗的对照仍不支持更换默认。EGFR 的准确率、大小控制、碰撞与预测差值也有单独记录。[两种子四档对照及成本](assay/README.md)
+EGFR	symbol	EGFR	29	benchmarks/search_backtracking/assay/README.md	6/37 提高到 24/37；用同样输入和上限，第二枚种子从 24/37 降到 9/37。EGFR 的相应变化是 8→2/24 和 3→3/24。第一枚种子上仅保护失败末态、继续用二分法，在 p38α 得到的 29/3
+EPHX2	pdb	1VJ5	40	benchmarks/torsion_proposals/README.md	S38](https://www.rcsb.org/structure/3ANS), [1VJ5 / CIU](https://www.rcsb.org/structure/1VJ5) | 58, 0.495 Å |
+EPHX2	pdb	1VJ5	40	benchmarks/torsion_proposals/results/cells.csv	12000,EPHX2,1VJ5,1VJ5,cognate,51913,balanced,1.4141471551682958,1.4141471551
+EPHX2	pdb	1VJ5	40	benchmarks/torsion_search/geometry/results.csv	3ANS_1VJ5_62347_native,cross,3ANS,native,9.032828963265365,1,0,0.0,,,
+EPHX2	pdb	3ANS	40	benchmarks/torsion_proposals/README.md	| EPHX2 | [3ANS / S38](https://www.rcsb.org/structure/3ANS), [1VJ5 / CIU](h
+EPHX2	pdb	3ANS	40	benchmarks/torsion_proposals/results/cells.csv	12000,EPHX2,1VJ5,3ANS,cross,51913,balanced,7.401556517460314,7.401556517460314,10
+EPHX2	pdb	3ANS	40	benchmarks/torsion_search/geometry/results.csv	3ANS_1VJ5_62347_native,cross,3ANS,native,9.032828963265365,1,0,0
+EPHX2	pdb	3ANT	24	benchmarks/hydration_transfer/README.md	| 3ANT | 1.472 | +6.47 至 +7.37 |
+EPHX2	pdb	3ANT	24	benchmarks/rigid_lookahead/results/cost.csv	dev,9,raw,4OD0,3ANT,,ligand_types,,,,,0.0033282500007771887,0.00337244499999966
+EPHX2	pdb	3ANT	24	benchmarks/rigid_lookahead/results/cells.csv	9,4OD0,3ANT,development,43103,raw,9,10.0421906523808,2.023108467408204,
+EPHX2	pdb	3WKE	47	benchmarks/rigid_lookahead/README.md	步的同一坐标人为放入显式精修，结果为 1.236 Å，表明该算法在此提供了进入精修的机会。3WKE 种子 43117 的原始近姿势本来是粗能量全局第一；旋转和平移后它的分数也降低，但另一远姿势从 37.605 降至 7
+EPHX2	pdb	3WKE	47	benchmarks/torsion_proposals/README.md	the LRRK2 pocket. The proposed EPHX2 backup 3WKE was unnecessary because 1VJ5 passed the preparation checks.
+EPHX2	pdb	3WKE	47	benchmarks/hydration_transfer/README.md	、无交替构象的供体配体定义盒中心。每个查询从 CCD 化学图准备。质子化态沿用该图，例如 3WKE 的 AUB 在这里以中性羧酸输入；实际 pH 下的羧酸盐比例需要另行确定。受体固定，输入保留 4OD0 的 Mg。跨体
+EPHX2	pdb	4OCZ	36	benchmarks/cumulative/README.md	| 已揭盲 4OCZ，2 格 | 5.185 | 5.185 | 6.036 | 1.242 | −3.943 | −4.794 |
+EPHX2	pdb	4OCZ	36	benchmarks/cumulative/external/README.md	| 4OCZ | EPHX2 ligand 2RU | Eligible. Closest omitted nonwater ato
+EPHX2	pdb	4OCZ	36	benchmarks/search_trial_affinity/README.md	## 固定几何回归与 4OCZ
+EPHX2	pdb	4OD0	40	benchmarks/hydration_transfer/README.md	例子。验证使用 5C7N 链 A 的 1.75 Å 结构作为接收体。EPHX2 的接收体 4OD0 分辨率为 2.92 Å，解析出的水较少。每个接收体各有一个满占有率、无交替构象的供体配体定义盒中心。每个查询从 CCD
+EPHX2	pdb	4OD0	40	benchmarks/rigid_translation_scan/README.md	- **3WKE→4OD0。** 第一个种子的两个搜索臂各有 18,816 个位置，两个池的最佳初始 RMSD 均大于 3.46 Å。第二个种子有
+EPHX2	pdb	4OD0	40	benchmarks/rigid_lookahead/diagnostics/README.md	| 3WKE→4OD0 | 43103 | 18,816 | 0→0 | 0 | 6.003 Å，第 2 | 11.811 Å |
+EPHX2	pdb	4X6Y	24	benchmarks/hydration_transfer/README.md	| 4X6Y | 1.115 | +3.77 至 +3.95 |
+EPHX2	pdb	4X6Y	24	benchmarks/rigid_lookahead/results/cost.csv	dev,9,raw,4OD0,4X6Y,,ligand_types,,,,,0.0029967180016683415,0.00304830600000016
+EPHX2	pdb	4X6Y	24	benchmarks/rigid_lookahead/results/cells.csv	9,4OD0,4X6Y,development,43103,raw,9,2.5601981440560198,2.56019814405601
+EPHX2	pdb	6AUM	9	benchmarks/cumulative/README.md	| 外部结构 | 新登记 4OCZ、6AUM、4R6E。两份结构不满足原定干受体制备条件，保留在分母。4OCZ 两枚种子的对接在观察评分误差前已运行；其后用于修复验
+EPHX2	pdb	6AUM	9	benchmarks/cumulative/external/README.md	| 6AUM | EPHX2 ligand BXV | Excluded. Ligand O25 was 4.129 Å from
+EPHX2	pdb	6AUM	9	benchmarks/cumulative/external/audit.py	for p, ligand in [('4OCZ', '2RU'), ('6AUM', 'BXV'), ('4R6E', '3JD')]:
+EPHX2	symbol	EPHX2	79	benchmarks/torsion_search/README.md	| BACE1、EPHX2、CHEK1、BRD9 | 8 座晶体、7 种骨架、608 次对接、6,080 个姿势。3,000 次评价上限下平衡扭转
+EPHX2	symbol	EPHX2	79	benchmarks/rigid_lookahead/README.md	| 方法 | BRPF1、EPHX2 开发，12 次 | RBP4 新结构，8 次 | PGR、PPARα 二级验证，8 次 |
+EPHX2	symbol	EPHX2	79	benchmarks/torsion_proposals/README.md	| EPHX2 | [3ANS / S38](https://www.rcsb.org/structure/3ANS), [1VJ5
+ESR1	accession	P03372	2	benchmarks/stage_local_structure/README.md	e/1X7R) 为染料木素（GEN）复合物，链 A 使用人 ESR1 的 UniProt P03372 编号，链 B 共激活肽最近被省略的非水重原子距配体 15.855 Å。两份链 A 的 DBREF 均与 UniProt
+ESR1	accession	P03372	2	benchmarks/stage_local_structure/external.py	"line[33:39].strip() == ""P03372"""
+ESR1	pdb	1A52	22	benchmarks/paired_crossdocking/README.md	| ESR1 | 1A52 雌二醇、3ERD 己烯雌酚 |
+ESR1	pdb	1A52	22	benchmarks/frozen_core/contacts/cells.csv	paired_3000,ESR1,1A52,3ERD,43103,77b83f07f73c92e74b01e03758de8b92b88f7863800482a4
+ESR1	pdb	1A52	22	benchmarks/frozen_core/contacts/modes.csv	paired_3000,ESR1,1A52,3ERD,43103,1,0.5216302082644835,1.05846,-10.189,-14.5482166
+ESR1	pdb	1QKT	241	benchmarks/gate_round/README.md	逆向 1X7R→1QKT 的 47 个接受态来自一条轨迹的同一个有序池。每次仅向该时点的原池补一次第二局优，随后重放所有原有到达；所有近姿存活至
+ESR1	pdb	1QKT	241	benchmarks/gate_forward/README.md	1QKT 雌二醇对接到 1X7R 受体，冻结种子 85231，三个工作轨迹。生产版的 1,050 个提议，无论由采用缩短第十试的
+ESR1	pdb	1QKT	241	benchmarks/merge_replay/README.md	汰及全部远离晶体的候选均保留。按能量全局排序后，11/12 格有序身份相同；ESR1 的 1QKT→1X7R、85237 稳定臂多留一项（ID12），其余 8 项相对次序相同。所有 12 格的精修前 Oracle 均未
+ESR1	pdb	1SJ0	42	benchmarks/rigid_flip/README.md	* **ESR1。** OHT 从 3ERT 转移至 1SJ0，主面板 Pro 的 1/4 增至无条件 3/4、自适应 2/4。低、高预算的一部分新增命中来自同一个种子 202711
+ESR1	pdb	1SJ0	42	benchmarks/terminal_rotor_score/README.md	普通 Vina 的显式氢决定供受体分型，受体–配体势只作用于重原子。对 ESR1–1SJ0 首姿的两个末端酚羟基，仅依次去掉控制氢转动的 PDBQT 分支标记。所有原子（包括氢）的坐标和类型保持相同。原实现给出
+ESR1	pdb	1SJ0	42	benchmarks/rigid_flip/primary/cells.csv	1SJ0_1SJ0_202711_12000_adaptive,ESR1,1SJ0,1SJ0,202711,12000,adap
+ESR1	pdb	1X7R	240	benchmarks/gate_round/README.md	逆向 1X7R→1QKT 的 47 个接受态来自一条轨迹的同一个有序池。每次仅向该时点的原池补一次第二局优，随后重放所有原有到达；所有
+ESR1	pdb	1X7R	240	benchmarks/gate_forward/README.md	1QKT 雌二醇对接到 1X7R 受体，冻结种子 85231，三个工作轨迹。生产版的 1,050 个提议，无论由采用缩短第十试的生产求解器还是此前的求解
+ESR1	pdb	1X7R	240	benchmarks/merge_replay/README.md	离晶体的候选均保留。按能量全局排序后，11/12 格有序身份相同；ESR1 的 1QKT→1X7R、85237 稳定臂多留一项（ID12），其余 8 项相对次序相同。所有 12 格的精修前 Oracle 均未改变。[逐
+ESR1	pdb	3ERD	22	benchmarks/paired_crossdocking/README.md	| ESR1 | 1A52 雌二醇、3ERD 己烯雌酚 |
+ESR1	pdb	3ERD	22	benchmarks/frozen_core/contacts/cells.csv	paired_3000,ESR1,1A52,3ERD,43103,77b83f07f73c92e74b01e03758de8b92b88f7863800482a4a3350
+ESR1	pdb	3ERD	22	benchmarks/frozen_core/contacts/modes.csv	paired_3000,ESR1,1A52,3ERD,43103,1,0.5216302082644835,1.05846,-10.189,-14.548216600186
+ESR1	pdb	3ERT	40	benchmarks/rigid_flip/README.md	* **ESR1。** OHT 从 3ERT 转移至 1SJ0，主面板 Pro 的 1/4 增至无条件 3/4、自适应 2/4。低、高预算的一部分新增命中来自同一个
+ESR1	pdb	3ERT	40	benchmarks/rigid_flip/primary/cells.csv	3ERT_1SJ0_202711_12000_adaptive,ESR1,3ERT,1SJ0,202711,12000,adap
+ESR1	pdb	3ERT	40	benchmarks/rigid_flip/primary/modes.csv	3ERT_1SJ0_202711_12000_adaptive,1,1.538938069380383,0,2.82016027
+ESR1	symbol	ESR1	200	benchmarks/cumulative/README.md	## ESR1 同态保存反事实与 HSP90AA1 新结构
+ESR1	symbol	ESR1	200	benchmarks/fork_round/README.md	事后用经正式远端源码重建的相同 ELF 在既已揭盲的两家族重新运行全部 16 个候选格。ESR1 同晶 3.721→5.353 Å，交叉 4.961→9.260 Å，交叉 Oracle 3.716→8.233 Å。B
+ESR1	symbol	ESR1	200	benchmarks/gate_round/README.md	# ESR1 保存门槛、搜索分叉与生产版独立复算
+ESR2	pdb	1QKM	24	benchmarks/frozen_core/hydroxyl_partition/README.md	新 ESR2 的 genistein 和 estradiol 取自人蛋白 1QKM、5TOA 的 A 链，分辨率分别为 1.8、2.5 Å。配体从 CCD 化学图经 ETKDGv3 与 MMFF 单独制
+ESR2	pdb	1QKM	24	benchmarks/ligand_hydroxyl/results/cost.csv	esr2,12000,ESR2,1QKM,1QKM,52711,12000,receptor,1,0.013612318998639239
+ESR2	pdb	1QKM	24	benchmarks/ligand_hydroxyl/results/cells.csv	esr2,12000,ESR2,1QKM,1QKM,52711,12000,7,0.3008692407010055,1,0.3008692407010055,
+ESR2	pdb	5TOA	24	benchmarks/frozen_core/hydroxyl_partition/README.md	新 ESR2 的 genistein 和 estradiol 取自人蛋白 1QKM、5TOA 的 A 链，分辨率分别为 1.8、2.5 Å。配体从 CCD 化学图经 ETKDGv3 与 MMFF 单独制备，共晶配
+ESR2	pdb	5TOA	24	benchmarks/ligand_hydroxyl/results/cost.csv	esr2,12000,ESR2,5TOA,5TOA,52711,12000,receptor,1,0.014470354999502888
+ESR2	pdb	5TOA	24	benchmarks/ligand_hydroxyl/results/cells.csv	esr2,12000,ESR2,5TOA,5TOA,52711,12000,9,0.3810941484725274,1,0.3810941484725274,
+ESR2	symbol	ESR2	32	benchmarks/ligand_hydroxyl/README.md	以人雌激素受体 ESR2 的雌二醇姿势为例，保持蛋白、配体重原子、羟基键长和键角，只将两个配体羟基氢各绕 C–O 轴转半圈，原生 Vina 的分
+ESR2	symbol	ESR2	32	benchmarks/frozen_core/hydroxyl_partition/README.md	乘以产生该池的 Vina 分母的倒数，再加到原始输出分。历史候选用旧版本逐配体的分母，新 ESR2 用分支修订后的双侧转轴计数。不同配体、二进制或阶段的参考分不混用。
+ESR2	symbol	ESR2	32	benchmarks/ligand_hydroxyl/results/cost.csv	esr2,12000,ESR2,1QKM,1QKM,52711,12000,receptor,1,0.0136123189986
+F10	alias	FACTOR X	1	benchmarks/affinity_partition/README.md	tion explicitly identifies human coagulation factor X and the paper identifies activated FXa. ChEMBL assigns conf
+F10	alias	FACTOR XA	15	benchmarks/affinity_partition/README.md	ty ranks, the torsion divisor and a held-out Factor Xa series
+F10	alias	FACTOR XA	15	benchmarks/frozen_core/native/README.md	re new seeds on previously tested chemicals. Factor Xa in the [external series](../affinity/) is a separate transf
+F10	alias	FACTOR XA	15	benchmarks/frozen_core/strain/README.md	etrospective external transfer uses 28 human Factor Xa inhibitors in a common Ki assay, two structures and two see
+F10	alias	FXA	158	benchmarks/amide_search/README.md	didate in the original or alternative pools. FXa tests all 28 members of the existing same-assay Ki series o
+F10	alias	FXA	158	benchmarks/rigid_window/README.md	for panel in hcaii brd4 t4l alkyl fxa fxa_pair bovine_ca trypsin; do
+F10	alias	FXA	158	benchmarks/mixed_anchors/README.md	Each assignment contains 224 human FXa Ki dockings, 40 bovine trypsin Kd dockings and eight cross-
+F10	pdb	1FAX	8	benchmarks/mixed_anchors/README.md	[FXa crystal](https://www.rcsb.org/structure/1FAX) · [FXa experimental series](https://doi.org/10.1016/S0960-
+F10	pdb	1FAX	8	benchmarks/directional_ion_pair/README.md	tructure 5MO0 (benzamidine), 1FJS (Z34), and 1FAX (DX9). The best assignment to the two ideal points has 2.05
+F10	pdb	1FAX	8	benchmarks/directional_ion_pair/results/crystals.csv	"1FAX,DX9,C2,""N2,N1"",3.2392284708887935,2.7957830745606875,4.1670"
+F10	pdb	1FJS	137	benchmarks/amide_search/README.md	of the existing same-assay Ki series on both 1FJS and 2P16, including the previously repaired CHEMBL369480 ge
+F10	pdb	1FJS	137	benchmarks/rigid_window/README.md	| Human FXa | 1FJS / CHEMBL369583 | 0.993 | 0.483 | 2.04× |
+F10	pdb	1FJS	137	benchmarks/mixed_anchors/README.md	The per-receptor FXa Ki credits at 1FJS were 244.5/234/240/237, in the column order above; at 2P16
+F10	pdb	2P16	134	benchmarks/amide_search/README.md	isting same-assay Ki series on both 1FJS and 2P16, including the previously repaired CHEMBL369480 geometry. T
+F10	pdb	2P16	134	benchmarks/mixed_anchors/README.md	5/234/240/237, in the column order above; at 2P16 they were 187/228/231/231. On the reported median sign the
+F10	pdb	2P16	134	benchmarks/pair_gradient/README.md	增 31 个配对积分中的 25 个。因子 Xa 的 1FJS 用完整 MMFF 退化，而 2P16 改善。气相参考和电荷类别影响评分，但静电删除实验不能测得溶液构象自由能。该诊断使用额外构象计算，只支持机制分析。[分解
+F10	symbol	F10	2	benchmarks/flex_covalent_ki/README.md	的预测均无并列。三倍是复用的诊断口径，原实验没有给出支持逐对判别显著性的误差。原记录以人 F10 为靶点，ChEMBL 靶点置信等级 8，温度、pH、变体及重复测量不确定度缺失。这些预测没有该系列的共晶参考姿势。[赵
+F10	symbol	F10	2	benchmarks/affinity_partition/README.md	. PubChem's deposited assay identifies human F10. The reported within-assay ratio requires no temperature co
+F2	accession	P00734	1	benchmarks/thrombin_water/README.md	othesis on human alpha-thrombin (F2, UniProt P00734). If the main omitted effect were steric competition with a
+F2	alias	THROMBIN	57	benchmarks/mobile_water/README.md	0.1016/j.jmb.2009.04.051) · [历史单点对照及数据来源](../thrombin_water/README.md)
+F2	alias	THROMBIN	57	benchmarks/thrombin_water/README.md	# Human thrombin S1 hydration and affinity panel
+F2	alias	THROMBIN	57	benchmarks/thrombin_water/README.md	benchmarks/thrombin_water/README.md
+F2	pdb	2ZC9	28	benchmarks/thrombin_water/README.md	FF; 1a, m-F, 2ZDV; 3a, m-Me, 2ZF0; 1b, m-Cl, 2ZC9; 4, p-amidinium, 2ZDA). Three receiving structures are 3D49
+F2	pdb	2ZC9	28	benchmarks/thrombin_water/soft_search/README.md	for 3D49, 21→13/37 for 2ZFF and 10→23/37 for 2ZC9. The 17/37 pooled score applies to the signs of medians of
+F2	pdb	2ZC9	28	benchmarks/mobile_water/results/cells.csv	thrombin,50000,2ZC9,1a,83519,dry,1,0.4285013415477473,1,1,1
+F2	pdb	2ZDA	8	benchmarks/thrombin_water/README.md	m-Me, 2ZF0; 1b, m-Cl, 2ZC9; 4, p-amidinium, 2ZDA). Three receiving structures are 3D49, 2ZFF and 2ZC9. The 3
+F2	pdb	2ZDA	8	benchmarks/thrombin_water/expected/series.csv	c(C(=[NH2+])N)cc1,-46.1,0.008387439931925231,2ZDA,32U
+F2	pdb	2ZDA	8	benchmarks/thrombin_water/expected/geometry.csv	4,2ZDA,HOH H2006,0.15170023023937337,2.6893328242363586,N46,1.0135
+F2	pdb	2ZDV	8	benchmarks/thrombin_water/README.md	tallographic reference (5, H, 2ZFF; 1a, m-F, 2ZDV; 3a, m-Me, 2ZF0; 1b, m-Cl, 2ZC9; 4, p-amidinium, 2ZDA). Thr
+F2	pdb	2ZDV	8	benchmarks/thrombin_water/expected/series.csv	]1C(=O)NCc1cccc(F)c1,-31.3,3.284560333523106,2ZDV,37U
+F2	pdb	2ZDV	8	benchmarks/thrombin_water/expected/geometry.csv	1a,2ZDV,HOH H2006,0.13418503530176215,0.6301251444477625,F7,5.17126
+F2	pdb	2ZF0	8	benchmarks/thrombin_water/README.md	erence (5, H, 2ZFF; 1a, m-F, 2ZDV; 3a, m-Me, 2ZF0; 1b, m-Cl, 2ZC9; 4, p-amidinium, 2ZDA). Three receiving str
+F2	pdb	2ZF0	8	benchmarks/thrombin_water/expected/series.csv	1C(=O)NCc1cccc(C)c1,-34.8,0.8003939046096826,2ZF0,51U
+F2	pdb	2ZF0	8	benchmarks/thrombin_water/expected/geometry.csv	3a,2ZF0,HOH H2006,0.1874203295099316,0.6518699401565013,C13,4.94654
+F2	pdb	2ZFF	30	benchmarks/mobile_water/README.md	两次丢失命中都发生在 2ZFF 接收受体的最终排名。改分前后，模型 1 与 2 的坐标、候选数量和搜索状态完全相同。
+F2	pdb	2ZFF	30	benchmarks/thrombin_water/README.md	nds have a crystallographic reference (5, H, 2ZFF; 1a, m-F, 2ZDV; 3a, m-Me, 2ZF0; 1b, m-Cl, 2ZC9; 4, p-amidin
+F2	pdb	2ZFF	30	benchmarks/thrombin_water/soft_search/README.md	receiver are 15→17/37 for 3D49, 21→13/37 for 2ZFF and 10→23/37 for 2ZC9. The 17/37 pooled score applies to th
+F2	pdb	3D49	30	benchmarks/mobile_water/README.md	体、两个种子，每池 12 个姿势。五个化合物具有实验姿势，其余七个仍用于亲和力评价。转移 3D49 的 H:2006 水时使用既有 11 个 Cα，不读取查询配体晶体位置。ITC 为 25 °C、pH 7.8 的同一批
+F2	pdb	3D49	30	benchmarks/thrombin_water/README.md	inium, 2ZDA). Three receiving structures are 3D49, 2ZFF and 2ZC9. The 3D49 model has another benzamidine mole
+F2	pdb	3D49	30	benchmarks/thrombin_water/soft_search/README.md	Kd scores on each receiver are 15→17/37 for 3D49, 21→13/37 for 2ZFF and 10→23/37 for 2ZC9. The 17/37 pooled
+F2	symbol	F2	3	benchmarks/mobile_water/README.md	人 α-凝血酶（F2）沿用历史样本的 12 个同系列 ITC 化合物、三个受体、两个种子，每池 12 个姿势。五个化合物具有实验姿势，其余七
+F2	symbol	F2	3	benchmarks/thrombin_water/README.md	transfer hypothesis on human alpha-thrombin (F2, UniProt P00734). If the main omitted effect were steric co
+F2	symbol	F2	3	benchmarks/flex_covalent_ki/1FJS_box_atoms.pdb	HETATM 2245 F2 Z34 A 500 5.109 7.418 19.716 1.00 34.74
+FABP4	pdb	2NNQ	554	benchmarks/proposal_fork/README.md	| FABP4 2NNQ→3FR2 | 2248→909 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 7.276 / 5.3
+FABP4	pdb	2NNQ	554	benchmarks/cavity_triplet/README.md	| 2NNQ→3FR2 | HA | 4.454 / 2.810 | 4.454 / 2.810 | 4.454 / 2.810 |
+FABP4	pdb	2NNQ	554	benchmarks/ad4_flex_anchors/README.md	以 FABP4 的 2NNQ、3FR2 及其 Thr60 为机制组，以 RBP4 的 1RBP、3FMZ 及其 Gln98 为预指定转移组。四种查询
+FABP4	pdb	3FR2	561	benchmarks/proposal_fork/README.md	| FABP4 2NNQ→3FR2 | 2248→909 | 0→0 | 0→0 | 0→0 | 0→0 | 0→0 | 7.276 / 5.301 →
+FABP4	pdb	3FR2	561	benchmarks/cavity_triplet/README.md	| 2NNQ→3FR2 | HA | 4.454 / 2.810 | 4.454 / 2.810 | 4.454 / 2.810 |
+FABP4	pdb	3FR2	561	benchmarks/ad4_flex_anchors/README.md	以 FABP4 的 2NNQ、3FR2 及其 Thr60 为机制组，以 RBP4 的 1RBP、3FMZ 及其 Gln98 为预指定转移组。四种查询各向同靶两
+FABP4	pdb	3P6D	36	benchmarks/archive_overlap/README.md	四个实验结构为 FABP4 的 3P6D/3P6E 与 HIF2α 的 3H82/3F1O。共晶、互换受体、两枚种子合计 16 格。每格单线程、四条轨迹、每条
+FABP4	pdb	3P6D	36	benchmarks/archive_overlap/transfer/fabp4/assay/README.md	| L2 | 3P6D / ZGB | 0.737 ± 0.046 | 14 | −6.542 | −6.542 |
+FABP4	pdb	3P6D	36	benchmarks/archive_overlap/transfer/cells.csv	3P6D_3P6D_961751_parent,FABP4,3P6D,3P6D,961751,parent,0.19588241
+FABP4	pdb	3P6E	44	benchmarks/archive_overlap/README.md	四个实验结构为 FABP4 的 3P6D/3P6E 与 HIF2α 的 3H82/3F1O。共晶、互换受体、两枚种子合计 16 格。每格单线程、四条轨迹、每条 12,00
+FABP4	pdb	3P6E	44	benchmarks/mechanism_interactions/README.md	在 FABP4 的 3P6E 上，两臂的 36 个合并输入相同。种子 684173 中，合并修复保住第 34 个输入，精修后 1.800 Å，排第九
+FABP4	pdb	3P6E	44	benchmarks/archive_overlap/transfer/README.md	两次成功指标变化都来自 3P6E 配体在自身受体中的对接。种子 961751 的同一正确姿势从第 6 名移至第 5 名，分数 −5.151 kcal/m
+FABP4	pdb	3P6F	9	benchmarks/archive_overlap/transfer/fabp4/assay/README.md	| L4 | 3P6F / FBZ | 148 ± 7.5 | 12 | −6.16325 | −6.16325 |
+FABP4	pdb	3P6F	9	benchmarks/archive_overlap/transfer/fabp4/assay/ligands.csv	upstream,both,L4,3P6F,148,-5.222080451489648,-6.16325,12,0
+FABP4	pdb	3P6F	9	benchmarks/archive_overlap/transfer/fabp4/assay/measured.csv	L4,FBZ,3P6F,(S)-3-phenylbutanoic acid,148,7.5
+FABP4	pdb	3P6G	9	benchmarks/archive_overlap/transfer/fabp4/assay/README.md	| L5，R-布洛芬 | 3P6G / IZP | 0.133 ± 0.0066 | 15 | −7.202 | −7.202 |
+FABP4	pdb	3P6G	9	benchmarks/archive_overlap/transfer/fabp4/assay/ligands.csv	upstream,both,L5,3P6G,0.133,-9.376045374064391,-7.202,15,0
+FABP4	pdb	3P6G	9	benchmarks/archive_overlap/transfer/fabp4/assay/measured.csv	L5,IZP,3P6G,(R)-ibuprofen,0.133,0.0066
+FABP4	pdb	3P6H	9	benchmarks/archive_overlap/transfer/fabp4/assay/README.md	| L6，S-布洛芬 | 3P6H / IBP | 0.0949 ± 0.0059 | 15 | −6.847 | −6.80275 |
+FABP4	pdb	3P6H	9	benchmarks/archive_overlap/transfer/fabp4/assay/ligands.csv	upstream,both,L6,3P6H,0.0949,-9.575923497310567,-6.8469999999999995,15,0
+FABP4	pdb	3P6H	9	benchmarks/archive_overlap/transfer/fabp4/assay/measured.csv	L6,IBP,3P6H,(S)-ibuprofen,0.0949,0.0059
+FABP4	symbol	FABP4	407	benchmarks/cubic_grid/README.md	主姿势面板为 EPAS1、FKBP12、RBP4、FABP4、DYRK1A 和 JAK2，12 个配体与 11 个可用受体，3 个种子得到 66 个配对格。晶体坐标只用于定义已知口
+FABP4	symbol	FABP4	407	benchmarks/cumulative/README.md	3/93/90/103/103 个正确方向（187 对），本轮与上轮有 26 对身份变化。FABP4 独立配时确认 1/4 格。生产仍为 1c672a8 的源码树。126 条新台账保留五源固定/已披露回归、四源前瞻、九个
+FABP4	symbol	FABP4	407	benchmarks/proposal_fork/README.md	# ESR1 首次分叉、FABP4 有限试步与同方向第十试重放
+FKBP1A	alias	FKBP12	61	benchmarks/cubic_grid/README.md	主姿势面板为 EPAS1、FKBP12、RBP4、FABP4、DYRK1A 和 JAK2，12 个配体与 11 个可用受体，3 个种子得到 66 个配对格。晶
+FKBP1A	alias	FKBP12	61	benchmarks/accepted_bfgs/README.md	| FKBP12 同测定 AD4 从头对接，八个化合物的地图对照 | 两受体等权后，15 个三倍对 9 → 8，七个精确点的 Spear
+FKBP1A	alias	FKBP12	61	benchmarks/bond_distance/README.md	前两者是历史病例；1FKF/FK506 与 1FKB/rapamycin 是另登记的两个 FKBP12 配体。5QCT 教程的准备构象接近晶体，其余三个查询从 CCD 化学图生成。晶体口袋中心按所有方法共享。FK506 和
+FKBP1A	pdb	1FKB	57	benchmarks/bond_distance/README.md	1–4 邻居。分别对 Vina 普通单环标签 G0 的 5QCT、1YET、1FKF 和 1FKB 检验。前两者是历史病例；1FKF/FK506 与 1FKB/rapamycin 是另登记的两个 FKBP12 配体。5
+FKBP1A	pdb	1FKB	57	benchmarks/macrocycle_proposal/README.md	历史病例 1FKB 的种子 740317 提供了直接定位。父版第一次随机提议的最大伪原子误差为 25.6 Å。一次几何调整将它降到 2.2
+FKBP1A	pdb	1FKB	57	benchmarks/bond_distance/preparation/README.md	| 1FKB | 460.63 | 451.88 | 201.61 |
+FKBP1A	pdb	1FKF	66	benchmarks/bond_distance/README.md	原子是否属于 1–4 邻居。分别对 Vina 普通单环标签 G0 的 5QCT、1YET、1FKF 和 1FKB 检验。前两者是历史病例；1FKF/FK506 与 1FKB/rapamycin 是另登记的两个 FKBP
+FKBP1A	pdb	1FKF	66	benchmarks/macrocycle_proposal/README.md	1FKB 的四个条件首姿 RMSD 中位数从 11.85 降至 8.24 Å，FK506 1FKF 从 11.49 降至 10.47 Å。HSP90α–格尔德霉素 1YET 从 5.28 升至 8.76 Å。三者的正确
+FKBP1A	pdb	1FKF	66	benchmarks/bond_distance/preparation/README.md	| 1FKF | 347.05 | 356.70 | 169.39 |
+FKBP1A	pdb	1FKG	579	benchmarks/gate_cost/README.md	| 1FKG → 1FKH | 官方 | 1.591 | 1.226 | 4.108 | 2.479 |
+FKBP1A	pdb	1FKG	579	benchmarks/ad4_atom_field/README.md	人 FKBP12（1FKG）的一个真实搜索起点完全在盒内。冻结全部坐标，旧 AD4 图能为 284.372 kcal/mol，只修几何壁仍为 28
+FKBP1A	pdb	1FKG	579	benchmarks/cavity_triplet/README.md	Table II 含七个 Ki 点值及一个区间，三倍以上可判方向的配体对有 15 个。对 1FKG、1FKH 的首位 AD4 分数等权平均，Pro、匹配、打乱分别判对 7、7、6 对，七点 Spearman ρ 为 0
+FKBP1A	pdb	1FKH	573	benchmarks/gate_cost/README.md	| 1FKG → 1FKH | 官方 | 1.591 | 1.226 | 4.108 | 2.479 |
+FKBP1A	pdb	1FKH	573	benchmarks/ad4_atom_field/README.md	| 1FKH | 9 → 11 / 15 | 4 → 9 / 15 |
+FKBP1A	pdb	1FKH	573	benchmarks/cavity_triplet/README.md	II 含七个 Ki 点值及一个区间，三倍以上可判方向的配体对有 15 个。对 1FKG、1FKH 的首位 AD4 分数等权平均，Pro、匹配、打乱分别判对 7、7、6 对，七点 Spearman ρ 为 0.107、
+FKBP1A	pdb	1FKJ	23	benchmarks/macrocycle_proposal/README.md	。相同温度、pH 与缓冲条件，注射方向和浓度因溶解度而异。两个查询都从独立化学图制备，在 1FKJ、1FKF 上做共同受体比较，同时保留重对接和交叉对接。按两枚种子的分差中位数判断方向，父版在 1FKJ 的两档都对，在
+FKBP1A	pdb	1FKJ	23	benchmarks/macrocycle_proposal/fkbp_affinity/README.md	两个查询分别来自 [1FKJ/FK5](https://www.rcsb.org/structure/1FKJ) 与 [6VCU/R27](http
+FKBP1A	pdb	1FKJ	23	benchmarks/macrocycle_proposal/valid_first.csv	ITC,1FKF_1FKJ,1FKF_1FKJ_191009_3000_parent,parent,3,0,1,9.344475362855723
+FKBP1A	pdb	6VCU	21	benchmarks/macrocycle_proposal/fkbp_affinity/README.md	FK5](https://www.rcsb.org/structure/1FKJ) 与 [6VCU/R27](https://www.rcsb.org/structure/6VCU) 的 CCD 化学图，以同一随机种子
+FKBP1A	pdb	6VCU	21	benchmarks/macrocycle_proposal/valid_first.csv	ITC,1FKF_6VCU,1FKF_6VCU_191009_3000_upstream,upstream,5,0,1,9.66296905099
+FKBP1A	pdb	6VCU	21	benchmarks/macrocycle_proposal/target_summary.csv	ITC,1FKF_6VCU,ccd,4,0,0,0,8.997993,8.162636,0,0,12,32127
+FKBP1A	symbol	FKBP1A	278	benchmarks/cumulative/README.md	方的 CPU 比值中位数 0.923，范围 0.299–1.836。官方五格默认设置中的 FKBP1A 首次触发 180 秒限制，单独补跑获得结果，原始失败仍计入主要运行收据。姿势长尾、各靶点、各模式、三个基线的逐格差异、
+FKBP1A	symbol	FKBP1A	278	benchmarks/fork_structure/README.md	11→1.838、EPAS1 5.338→4.124、FABP4 5.544→4.535、FKBP1A 6.043→6.228、RBP4 8.143→10.299 Å。池内近姿覆盖改善大于首姿改善，几何排序损失增加 0.3
+FKBP1A	symbol	FKBP1A	278	benchmarks/archive_overlap/README.md	不确定范围。按靶点为 DYRK1A 3/12、EPAS1 6/12、FABP4 6/12、FKBP1A 1/12、JAK2 0/6、RBP4 5/12。后续默认 2 Å 合并消除了这批历史样本的违规。[原始轨迹复算](de
+GCK	pdb	1V4S	28	benchmarks/accepted_bfgs/curvature/README.md	归档涵盖人葡萄糖激酶的 1V4S/3IDH 和人 GLUT3 的 4ZW9 两种结合异头体。使用同一组原有输入、每条件四轨迹和最多九个输出。检测范围为晶
+GCK	pdb	1V4S	28	benchmarks/ligand_hydroxyl/glucose/README.md	(https://www.rcsb.org/structure/3IDH) · [激活态 1V4S](https://www.rcsb.org/structure/1V4S) · [双异头体 GLUT3 的原始实验](
+GCK	pdb	1V4S	28	benchmarks/ad4_atom_field/metal_types/README.md	人源蛋白、同一对应位点的两种输入。沉积指认无法单独确定生理金属特异性或离子的结合自由能。[1V4S 原始坐标](https://www.rcsb.org/structure/1V4S) · [3IDH 原始坐标](ht
+GCK	pdb	3IDH	29	benchmarks/accepted_bfgs/curvature/README.md	在人葡萄糖激酶 3IDH、种子 43103、每条轨迹 12000 档，首次受影响的调用从 41.2555 降至 3.6180，首步 $s^Ty=
+GCK	pdb	3IDH	29	benchmarks/ligand_hydroxyl/glucose/README.md	≤2 Å 计为命中。[事前协议](PROTOCOL.md) · [Glucokinase 3IDH](https://www.rcsb.org/structure/3IDH) · [激活态 1V4S](https://
+GCK	pdb	3IDH	29	benchmarks/ad4_atom_field/metal_types/README.md	始坐标](https://www.rcsb.org/structure/1V4S) · [3IDH 原始坐标](https://www.rcsb.org/structure/3IDH) · [来源和受体制备](../.
+GCK	symbol	GCK	27	benchmarks/ch_pi_search/README.md	数。重排只改变已返回池内的次序。GBA1、GAA 使用 Late 选姿、40 个精修名额；GCK 和 GLUT3 沿用原实验的 native 选姿。所有池最多返回九个模式。GCK 与 GLUT3 的跨蛋白差异还包含选
+GCK	symbol	GCK	27	benchmarks/ch_pi_transfer/README.md	| GCK，葡萄糖全重原子 | 8 | 5.371 → 5.371 | 5.724 → 5.724 | 9.693 → 9.693
+GCK	symbol	GCK	27	benchmarks/mechanism_interactions/attainability/README.md	| GBA1、GCK、GLUT3，CH–π | 140／1,257 | 56 | 53／3 | 2.773 | 3.318 | 3.708
+HSP90AA1	accession	P07900	2	benchmarks/gate_round/holdout/run.py	"(""DBREF "") and l[12] == ""A"" and l[33:39] == ""P07900""]"
+HSP90AA1	accession	P07900	2	benchmarks/gate_round/holdout/PLAN.md	d 1c672a8. Both receptor chains use the same P07900 numbering offset (+1 in deposited chains). Register cognate
+HSP90AA1	alias	HSP90-ALPHA	1	benchmarks/macrocycle_labels/holdout.py	"endent, graph-derived ligand start for human HSP90-alpha, PDB 1YET."""""""
+HSP90AA1	alias	HSP90Α	25	benchmarks/gate_round/README.md	人 HSP90α 的两份新受体分别为 1UY7（PU4）与 1UYF（PU1），同属一个蛋白和同一嘌呤化学系列。两者均通过既有干受体制备
+HSP90AA1	alias	HSP90Α	25	benchmarks/ring_ensemble/README.md	| HSP90α | [2VCI](https://www.rcsb.org/structure/2VCI), 2GJ | [2XAB]
+HSP90AA1	alias	HSP90Α	25	benchmarks/concerted_ring/README.md	新提议能改变环形，也确实能改变一次局优进入的盆地。现有数据不足以默认启用。在独立准备的 HSP90α–3VHA，上一轮固定输入环并把搜索机会分给其余自由度，可以从化学图生成的起点找到晶体姿势。新提议损失了首轮的这项收益。
+HSP90AA1	pdb	1UY6	4	benchmarks/archive_overlap/transfer/README.md	始登记包含五个受体。三项未通过已登记的 8 Å 输入审查。读取对接结果前又登记了三个受体，1UY6 在 Meeko 残基模板匹配时失败。两批各有两个可用受体，分别来自 FABP4 和 HIF2α。原始失败样本、结构与制
+HSP90AA1	pdb	1UY6	4	benchmarks/archive_overlap/transfer/EXTENSION.md	在读取对接结果前另登记 HSP90 人源 1UY6（共晶）及 HIF2α 人源 3H82、3F1O（共晶与双向交叉），统一按主配体所在的 HSP90 或 HIF2α 链制
+HSP90AA1	pdb	1UY6	4	benchmarks/archive_overlap/transfer/sources.json	"""pdb"": ""1UY6"","
+HSP90AA1	pdb	1UY7	60	benchmarks/gate_round/README.md	人 HSP90α 的两份新受体分别为 1UY7（PU4）与 1UYF（PU1），同属一个蛋白和同一嘌呤化学系列。两者均通过既有干受体制备；冻结原生口袋，配体从化学图独
+HSP90AA1	pdb	1UY7	60	benchmarks/gate_round/pooled/cells.csv	reciprocal,HSP90AA1,1UY7,1UYF,85231,candidate,12000,ok,0,0.278833,0.2498,0.029033,0.
+HSP90AA1	pdb	1UY7	60	benchmarks/gate_round/pooled/paired.csv	reciprocal,HSP90AA1,1UY7,1UYF,85231,official,ok,ok,0.29001300119611,False,-2.2335537
+HSP90AA1	pdb	1UYF	58	benchmarks/gate_round/README.md	人 HSP90α 的两份新受体分别为 1UY7（PU4）与 1UYF（PU1），同属一个蛋白和同一嘌呤化学系列。两者均通过既有干受体制备；冻结原生口袋，配体从化学图独立起始。在 64 个共
+HSP90AA1	pdb	1UYF	58	benchmarks/gate_round/pooled/cells.csv	reciprocal,HSP90AA1,1UY7,1UYF,85231,candidate,12000,ok,0,0.278833,0.2498,0.029033,0.28827
+HSP90AA1	pdb	1UYF	58	benchmarks/gate_round/pooled/paired.csv	reciprocal,HSP90AA1,1UY7,1UYF,85231,official,ok,ok,0.29001300119611,False,-2.233553745037
+HSP90AA1	pdb	1YET	53	benchmarks/bond_distance/README.md	仍决定两个原子是否属于 1–4 邻居。分别对 Vina 普通单环标签 G0 的 5QCT、1YET、1FKF 和 1FKB 检验。前两者是历史病例；1FKF/FK506 与 1FKB/rapamycin 是另登记的两个
+HSP90AA1	pdb	1YET	53	benchmarks/macrocycle_labels/README.md	| 1YET HSP90α，G0 | 4.566 / 4.566 | 4.567 / 4.567 | 4.567 / 4.567 |
+HSP90AA1	pdb	1YET	53	benchmarks/macrocycle_proposal/README.md	Å，FK506 1FKF 从 11.49 降至 10.47 Å。HSP90α–格尔德霉素 1YET 从 5.28 升至 8.76 Å。三者的正确候选均缺席，改善和退化都发生在较远的结合姿势上。[逐结构分布](targe
+HSP90AA1	pdb	2VCI	8	benchmarks/ring_ensemble/README.md	| HSP90α | [2VCI](https://www.rcsb.org/structure/2VCI), 2GJ | [2XAB](https:/
+HSP90AA1	pdb	2VCI	8	benchmarks/ring_ensemble/results/cases.csv	HSP90a,2VCI,cognate,3141593,repeat,True,base,8.543933501407334,8.543933
+HSP90AA1	pdb	2VCI	8	benchmarks/ring_ensemble/results/poses.csv	HSP90a,2VCI,3141593,0,1,base,-9.902,-5.388,8.543933501407334
+HSP90AA1	pdb	2XAB	8	benchmarks/ring_ensemble/README.md	https://www.rcsb.org/structure/2VCI), 2GJ | [2XAB](https://www.rcsb.org/structure/2XAB), different ligand | 7
+HSP90AA1	pdb	2XAB	8	benchmarks/ring_ensemble/results/cases.csv	HSP90a,2XAB,cross_ligand,3141593,repeat,True,base,5.9595646664146145,5.
+HSP90AA1	pdb	2XAB	8	benchmarks/ring_ensemble/results/poses.csv	HSP90a,2XAB,3141593,0,1,base,-14.462,-8.701,5.9595646664146145
+HSP90AA1	pdb	2XJG	20	benchmarks/receptor_amide_states/development/README.md	80 个池中有 79 个满足该判据。唯一不能排除换首姿的是 2XJJ 对 2XJG，3000 档、种子 43103，仅有一个竞争者的下界为 −0.02852。即使它能胜出，RMSD 也只可能从 3.11
+HSP90AA1	pdb	2XJG	20	benchmarks/prediction_metrics/results/pose_runs.csv	transfer,cross,12000,12000,HSP90a,2XJJ,2XJG,43103,pro,bonded,pro,native,9,0.36733985744960002,0.3673398
+HSP90AA1	pdb	2XJG	20	benchmarks/ligand_hydroxyl/transfer/results/cost.csv	2XJG,2XJG,3000,43103,upstream,0.806767549001961,0.805679,433728,
+HSP90AA1	pdb	2XJJ	19	benchmarks/ligand_hydroxyl/transfer/README.md	参考坐标和映射的 metadata.json 逐字节一致。本次没有保留结晶水或有机添加剂。2XJJ 的甘油距配体 3.89 Å，HSP90α 的部分配体有可质子化胺；这些都是模型适用边界。所有配体交替构象和受体拟合均另
+HSP90AA1	pdb	2XJJ	19	benchmarks/receptor_amide_states/development/README.md	80 个池中有 79 个满足该判据。唯一不能排除换首姿的是 2XJJ 对 2XJG，3000 档、种子 43103，仅有一个竞争者的下界为 −0.02852。即使它能胜出，RMSD 也只可
+HSP90AA1	pdb	2XJJ	19	benchmarks/prediction_metrics/results/pose_runs.csv	transfer,cross,12000,12000,HSP90a,2XJJ,2XJG,43103,pro,bonded,pro,native,9,0.36733985744960002,0.36
+HSP90AA1	pdb	2XJX	17	benchmarks/prediction_metrics/results/pose_runs.csv	transfer,cross,12000,12000,HSP90a,2XJX,2XJG,43103,pro,bonded,pro,native,9,5.9588114162555721,5.860
+HSP90AA1	pdb	2XJX	17	benchmarks/ligand_hydroxyl/transfer/results/cost.csv	2XJX,2XJG,3000,43103,upstream,1.1978659220003465,1.14575,506572,
+HSP90AA1	pdb	2XJX	17	benchmarks/ligand_hydroxyl/transfer/results/cells.csv	HSP90a,2XJX,2XJG,cross,3000,43103,pro,native,-5.619,1,7.552558155267516
+HSP90AA1	pdb	3TUH	21	benchmarks/ligand_hydroxyl/transfer/README.md	3TUH 链 A 的 Thr176 在 PDB 缺少主链羰基 O，常规 PDBFixer 补出的 O 与 CA 碰撞，导致 Me
+HSP90AA1	pdb	3TUH	21	benchmarks/receptor_amide_states/development/README.md	score_only --pose_coordinates` 分别计算固定配体的分子间能。3TUH 的 Asn106 预测翻转代价 +0.55741，原生两次评分之差 +0.55897。6I62 的 Gln426 预测
+HSP90AA1	pdb	3TUH	21	benchmarks/prediction_metrics/results/pose_runs.csv	transfer,cross,12000,12000,HSP90a,3TUH,2XJG,43103,pro,bonded,pro,native,9,7.6848203216547049,4.600
+HSP90AA1	pdb	3VHA	71	benchmarks/concerted_ring/README.md	环形，也确实能改变一次局优进入的盆地。现有数据不足以默认启用。在独立准备的 HSP90α–3VHA，上一轮固定输入环并把搜索机会分给其余自由度，可以从化学图生成的起点找到晶体姿势。新提议损失了首轮的这项收益。新种子上两
+HSP90AA1	pdb	3VHA	71	benchmarks/macrocycle_domain/README.md	| HSP90α，3VHA | 0.616 Å | −1.942 | 错拒 → −1.942 | 均拒绝 |
+HSP90AA1	pdb	3VHA	71	benchmarks/macrocycle_pose_distance/README.md	- HSP90α 3VHA，种子 458921，第 11 与 12 步的候选在旧距离相差 1.086914 Å，在新距离相差 0.857520 Å
+HSP90AA1	pdb	4EGK	22	benchmarks/macrocycle_pose_distance/README.md	- 新结构 HSP90α 4EGK，种子 191009、12000 档，第 49 和 90 步候选在原生合并时由 2.000188 Å 变为 1.9900
+HSP90AA1	pdb	4EGK	22	benchmarks/macrocycle_pose_distance/higher/runs.csv	4EGK_191009_48000_fixed,4EGK,191009,48000,fixed,430,39867,61,818
+HSP90AA1	pdb	4EGK	22	benchmarks/prediction_metrics/results/pose_runs.csv	macrocycle,self,12000,12000,HSP90a,4EGK,4EGK,191009,fixed,native,parent,native,3,12.671438,12.67143
+HSP90AA1	pdb	7LT0	110	benchmarks/geometry_comparison/pose/README.md	| HSP90AA1 7LT0 | 6.132 | 0 | 0 |
+HSP90AA1	pdb	7LT0	110	benchmarks/geometry_comparison/basins/README.md	| HSP90AA1 7LT0 | 0.698 | −11.435 | −11.760, −13.706 |
+HSP90AA1	pdb	7LT0	110	benchmarks/gate_cost/fixed/cells.csv	cognate,HSP90AA1,7LT0,7LT0,85231,stable,12000,ok,0,0.246016,0.237775,0.008241,0.2
+HSP90AA1	pdb	7S9H	2	benchmarks/geometry_comparison/pose_cases.csv	7S9H,7PP,HSP90AA1,reciprocal_candidate
+HSP90AA1	pdb	7S9H	2	benchmarks/geometry_comparison/pose/manifest.json	"""pdb"": ""7S9H"","
+HSP90AA1	symbol	HSP90AA1	193	benchmarks/cumulative/README.md	## ESR1 同态保存反事实与 HSP90AA1 新结构
+HSP90AA1	symbol	HSP90AA1	193	benchmarks/gate_round/README.md	项，满足两项的为 0 个。因此同势面历史最好门槛未进入盲候选构建。本轮部署增量为零。新增 HSP90AA1 数据评价上一轮已经固定的第十试算法。[事前协议](PROTOCOL.md) · [外检锁定](holdout/PLAN
+HSP90AA1	symbol	HSP90AA1	193	benchmarks/gate_round/pooled/README.md	在已披露的八靶点 32 格之外，加入 HSP90AA1 两个受体方向的四个格。九靶点各含两个方向、两个固定种子，每个源码版本共 36 格，均成功发布。每个靶点在首姿平均误差中
+KDR	alias	VEGFR2	4	benchmarks/bond_distance/ligands/README.md	Meeko 树准备三个不同于巴瑞替尼的上市药物骨架。PDE4B–罗氟司特 (1XMU)、VEGFR2–仑伐替尼 (3WZD) 与 MEK1–考比替尼 (4LMN) 按化学结构预选。巴瑞替尼 (6WTO) 为已知的四元环阳
+KDR	alias	VEGFR2	4	benchmarks/cyclopropane_topology/README.md	| VEGFR2–仑伐替尼，3WZD | 1.57 | 1 | 0→0 / 4 | 9.96→6.32 | 7.85→5.24 |
+KDR	alias	VEGFR2	4	benchmarks/cyclopropane_topology/PROTOCOL.md	码 dec913f。开发病例为此前报告漏键的 PDE4B–罗氟司特（1XMU，ROF）与 VEGFR2–仑伐替尼（3WZD，LEV）。对于同一配体刚性片段内的普通脂肪碳，三边均落在当前碳共价半径和的 [1/1.1, 1.1
+KDR	pdb	3CPC	1	docs/figures/docking-overlay.svg	TiAES+bYRkGSIJXuA8j42BSh4EdMOc4j2fEXDH0iBZvI+3CPC+LWIfOs4FvBSOuYzNhZgaQd781pHxY28BVhO1eyR2JXn8gGb9GSZFqrYWkvQ
+KDR	pdb	3WZD	11	benchmarks/bond_distance/ligands/README.md	同于巴瑞替尼的上市药物骨架。PDE4B–罗氟司特 (1XMU)、VEGFR2–仑伐替尼 (3WZD) 与 MEK1–考比替尼 (4LMN) 按化学结构预选。巴瑞替尼 (6WTO) 为已知的四元环阳性对照。CCD 化学图
+KDR	pdb	3WZD	11	benchmarks/cyclopropane_topology/README.md	| VEGFR2–仑伐替尼，3WZD | 1.57 | 1 | 0→0 / 4 | 9.96→6.32 | 7.85→5.24 |
+KDR	pdb	3WZD	11	benchmarks/bond_distance/ligands/results.csv	3WZD,LEV,f6420d9b693bb0d375d042973b78986ad4b965068a3efb9a4d5314f
+KEAP1	accession	Q14145	1	benchmarks/landscape_reconstruction/holdout.py	"external_panel.ACCESSIONS = {""KEAP1"": ""Q14145"", ""USP7"": ""Q93009""}"
+KEAP1	pdb	4IQK	267	benchmarks/round_evaluation/README.md	|来源|4IQK 配体 → 4XMB 受体 Oracle|4XMB 配体 → 4IQK 受体 Oracle|两方向覆盖 ≤2 Å|
+KEAP1	pdb	4IQK	267	benchmarks/exploration_allocation/README.md	|4IQK→4XMB|父版|3.052|3.096|3.143|3.151|4.800|
+KEAP1	pdb	4IQK	267	benchmarks/reconstruction_controls_round/README.md	是界限，11 条是精确 nM 值；依照事前约定再排除两个寡肽、一个立体中心未指定化合物及 4IQK 晶体配体本身，得到按 ChEMBL 图定义的 7 个候选小分子、6 个精确 Murcko 骨架，与历史固定 47 配体
+KEAP1	pdb	4L7B	9	benchmarks/landscape_reconstruction/README.md	沉积；额外 40 格中同晶 4/8、交叉 8/32 可评。两批共完成 20/72 格/源。4L7B 距省略非水原子 3.973 Å，5NGE 距修复重原子 5.592 Å，5VS6 距省略非水原子 3.911 Å。两个
+KEAP1	pdb	4L7B	9	benchmarks/landscape_reconstruction/holdout.py	"""KEAP1"": [(""4IQK"", ""IQK""), (""4L7B"", ""1VV"")],"
+KEAP1	pdb	4L7B	9	benchmarks/landscape_reconstruction/PROTOCOL.md	nal untested human systems: KEAP1 (4IQK/IQK, 4L7B/1VV), USP7 (5NGE/8WK, 6F5H/CQ5). Both deposits per target,
+KEAP1	pdb	4XMB	209	benchmarks/round_evaluation/README.md	|来源|4IQK 配体 → 4XMB 受体 Oracle|4XMB 配体 → 4IQK 受体 Oracle|两方向覆盖 ≤2 Å|
+KEAP1	pdb	4XMB	209	benchmarks/exploration_allocation/README.md	|4IQK→4XMB|父版|3.052|3.096|3.143|3.151|4.800|
+KEAP1	pdb	4XMB	209	benchmarks/allocation_transfer/scaffolds.csv	c1cccc(CNC2=NCCN2)c1,,69,0.19480519480519481,4XMB,2025.09.3
+KEAP1	symbol	KEAP1	228	benchmarks/cumulative/README.md	op-1 为 2.978 Å，官方及父版 4.130 Å，轮前生产 6.286 Å；在新 KEAP1 双向交叉格，候选为 5.798 Å，两份上游 4.451 Å，生产 4.562 Å。独立同测定 KEAP1 SPR 主
+KEAP1	symbol	KEAP1	228	benchmarks/persistent_scout/README.md	同一预算的已披露 KEAP1 双向八格中，给八槽差分种群留一个沿自身接受态持续运动的槽，三个格在 hunt 阶段进入 2 Å，这三个格最终均把近姿排
+KEAP1	symbol	KEAP1	228	benchmarks/round_evaluation/README.md	## 共同受体、图和评分下的 KEAP1 覆盖诊断
+LGALS1	alias	GALECTIN-1	9	benchmarks/ch_pi_transfer/README.md	原生 Vina 在人 Galectin-1（Gal-1）产出的 104 个候选池中，38 个含距同类晶体糖环 ≤2 Å 的候选，32 个把这样的候选排第一。Gal
+LGALS1	alias	GALECTIN-1	9	benchmarks/torsion_search/README.md	| Galectin-1 同系列竞争结合 Kd | 23 | 17 | 20 | 16 |
+LGALS1	alias	GALECTIN-1	9	benchmarks/assembly_halogen/README.md	MDM2 7BJ6 (two atoms), USP5 7MS7 (nine), and galectin-1 7NML (ten). The assembly preparation uses only the specifie
+LGALS1	pdb	1GZW	61	benchmarks/ch_pi_transfer/README.md	- Gal-1 的 1GZW、化合物 10、种子 271828，原第三名比原首位差 0.232 分，却有 0.829 Å 的糖环误差，原首位为 9.
+LGALS1	pdb	1GZW	61	benchmarks/galectin_affinity/README.md	gid receptor chain and independent donor are 1GZW B / lactose D, 4Q26 A / LacNAc C, 1KJL A / LacNAc B, and 3T
+LGALS1	pdb	1GZW	61	benchmarks/pair_gradient/galectin_time/README.md	| Gal-1 | 1GZW | 12 → 8.5 / 23 | −.143 → −.061 | −.090 → −.052 | 2 → 1 / 7
+LGALS1	pdb	4Q26	60	benchmarks/galectin_affinity/README.md	nd independent donor are 1GZW B / lactose D, 4Q26 A / LacNAc C, 1KJL A / LacNAc B, and 3T1L A / taloside MQT
+LGALS1	pdb	4Q26	60	benchmarks/pair_gradient/galectin_time/README.md	| Gal-1 | 4Q26 | 14 → 14 / 23 | .143 → −.030 | .090 → −.039 | 5 → 2 / 7 |
+LGALS1	pdb	4Q26	60	benchmarks/frozen_core/transfer/galectin_mmff/README.md	|Gal-1 / 4Q26|16→12|18→15|18/52|
+LGALS1	pdb	7NML	10	benchmarks/assembly_halogen/README.md	two atoms), USP5 7MS7 (nine), and galectin-1 7NML (ten). The assembly preparation uses only the specified bio
+LGALS1	pdb	7NML	10	benchmarks/assembly_halogen/panel.csv	7NML_I7B,Cl,Cl,Galectin-1,LGALS1,,16,PoseBusters v1,https://www.
+LGALS1	pdb	7NML	10	benchmarks/assembly_halogen/results/cells.csv	7NML_I7B,161803,9,8.855623072376106,1,13.80229199716482,2,11.548
+LGALS1	symbol	LGALS1	1	benchmarks/assembly_halogen/panel.csv	7NML_I7B,Cl,Cl,Galectin-1,LGALS1,,16,PoseBusters v1,https://www.ebi.ac.uk/pdbe/api/pdb/entry
+LGALS3	alias	GALECTIN-3	19	benchmarks/shape_flip/README.md	际求值和耗时均下降。该方向在新种子中也出现改善。其他体系的收益随输入和种子改变；47 个 Galectin-3 配体的实测 Kd 排序退化。本分支保留可编译的研究版本，默认程序继续采用原搜索。
+LGALS3	alias	GALECTIN-3	19	benchmarks/ch_pi_transfer/README.md	04 个候选池中，38 个含距同类晶体糖环 ≤2 Å 的候选，32 个把这样的候选排第一。Galectin-3（Gal-3）相应为 8 和 4。两者都有识别错误，也都有从未生成近似糖环的池。我们在**同一批坐标**上给芳香碳–脂肪
+LGALS3	alias	GALECTIN-3	19	benchmarks/silent_torsion/README.md	## Galectin-3 的同测定 Kd
+LGALS3	pdb	1KJL	165	benchmarks/pair_gradient/README.md	Gal-3 的线性收益主要来自受体 3T1L（13→27/35），1KJL 从 29→31/35。两种受体的线性输出中，52 个运行没有一个返回的候选将糖环六个重原子放到独立结构糖核的 2 Å
+LGALS3	pdb	1KJL	165	benchmarks/ch_pi_transfer/README.md	- Gal-3 的 1KJL、化合物 14、种子 314159，原第四名比原首位差 0.979 分，蛋白 CH→配体芳香碳项却给其 1.609 分优
+LGALS3	pdb	1KJL	165	benchmarks/silent_torsion/README.md	stDock 研发中使用，本轮作为跨结构任务的同靶实测检验。每个受体取实际输出首姿，再对 1KJL/3T1L 的分数取均值。403 个至少三倍 Kd 差的配对按正确方向计 1、平局计 0.5，35 对还匹配重原子数和输
+LGALS3	pdb	3T1L	168	benchmarks/shape_flip/README.md	ro 首姿上，三种 Pro 程序的十项打印评分完全一致。输出到小数三位的化合物 28 在 3T1L 上有一个原子越过原盒面约 0.0004 Å，三臂均拒绝原盒上的 score-only。仅对这个固定坐标诊断将三个方向盒
+LGALS3	pdb	3T1L	168	benchmarks/pair_gradient/README.md	Gal-3 的线性收益主要来自受体 3T1L（13→27/35），1KJL 从 29→31/35。两种受体的线性输出中，52 个运行没有一个返回的候选将糖环六个重原
+LGALS3	pdb	3T1L	168	benchmarks/ch_pi_transfer/README.md	Galectin 的参考是另一个共晶糖配体的五个环碳与一个环氧，不包含查询配体芳香取代基。3T1L 的供参糖环在 C2 的手性与查询不同。GCK、GLUT3 使用晶体结构中化学匹配的葡萄糖，以原受体坐标系评价全配体。四
+LGALS3	pdb	6EXY	8	benchmarks/ligand_hydroxyl/neutron/results/sites.csv	6EXY,GOL:A 301:O1,dry,flat,1.0,14.61,0.9091611518317314,130.4457
+LGALS3	pdb	6EXY	8	benchmarks/ligand_hydroxyl/neutron/results/contacts.csv	6EXY,GOL:A 301:O1,protein,HIS:A 158:NE2,2.808548557529315,1.0,1,
+LGALS3	pdb	6EXY	8	benchmarks/ligand_hydroxyl/neutron/results/independent_crystal_mates.csv	"6EXY,O1 GOL A 301,11.932878487607253,O HOH A 410,4,""0,-1,0"",0"
+LGALS3	pdb	6EYM	8	benchmarks/ligand_hydroxyl/neutron/results/sites.csv	6EYM,BGC:B 1:O1,dry,flat,1.0,51.4,0.8891130411820535,70.514703
+LGALS3	pdb	6EYM	8	benchmarks/ligand_hydroxyl/neutron/results/contacts.csv	6EYM,BGC:B 1:O2,water,HOH:A 614:O,2.9797263297155316,1.0,1,D1
+LGALS3	pdb	6EYM	8	benchmarks/ligand_hydroxyl/neutron/results/independent_crystal_mates.csv	"6EYM,O1 BGC B 1,6.53956489378307,OD1AASN A 143,4,""0,-1,0"",0,7"
+MCL1	pdb	6FS0	2	benchmarks/macrocycle_proposal/external/sources.json	"""pdb"": ""6FS0"","
+MCL1	pdb	6FS0	2	benchmarks/macrocycle_proposal/external/prepare_panel.py	"""6FS0"": (""MCL1"", ""E4W"", ""A""),"
+MCL1	symbol	MCL1	9	benchmarks/openff_search_replay/README.md	| MCL1, Friberg Table 3 | 25 | 218 | 108 | 103 | 85 |
+MCL1	symbol	MCL1	9	benchmarks/openff_search_replay/results/edges.csv	mcl1,10.1021/jm301448p table 3,ki,native,lig_53,lig_56,3.2727272
+MCL1	symbol	MCL1	9	benchmarks/openff_search_replay/results/summary.csv	mcl1,10.1021/jm301448p table 3,ki,native,25,3,218,108,0
+MDM2	accession	Q00987	1	docs/INDEPENDENT_RECEPTOR_EVIDENCE.md	"""accession"": ""Q00987"","
+MDM2	pdb	1T4E	1	docs/INDEPENDENT_RECEPTOR_EVIDENCE.md	"""pdb_id"": ""1T4E"","
+MDM2	pdb	4HG7	8	benchmarks/ad4_atom_field/README.md	BRL（2PRG，2.30 Å）通过。3MXF 的省略 DMS 距 JQ1 5.36 Å，4HG7 的硫酸根距 Nutlin 3.54 Å，未通过既有的 8 Å 准备门槛。CDK2 建图报告一次防止除零的警告，随后成功
+MDM2	pdb	4HG7	8	benchmarks/ad4_atom_field/prepare.py	"(""MDM2"", ""4HG7"", ""NUT""),"
+MDM2	pdb	4HG7	8	benchmarks/ad4_atom_field/PROTOCOL.md	accounting. Extend the independent panel to 4HG7/NUT (human MDM2) and 2PRG/BRL (human PPARG), the same filte
+MDM2	pdb	7BJ6	17	benchmarks/assembly_halogen/README.md	ological chain. The remaining three are MDM2 7BJ6 (two atoms), USP5 7MS7 (nine), and galectin-1 7NML (ten). T
+MDM2	pdb	7BJ6	17	benchmarks/assembly_halogen/panel.csv	7BJ6_TVK,Cl,Cl,E3 ubiquitin-protein ligase Mdm2,MDM2,,37,PoseBus
+MDM2	pdb	7BJ6	17	benchmarks/assembly_halogen/results/cells.csv	7BJ6_TVK,161803,9,2.2352524072963935,1,2.4570897199516124,1,2.45
+MDM2	pdb	7NA4	2	benchmarks/geometry_comparison/pose_cases.csv	7NA4,1I9,MDM2,reciprocal_candidate
+MDM2	pdb	7NA4	2	benchmarks/geometry_comparison/pose/manifest.json	"""pdb"": ""7NA4"","
+MDM2	symbol	MDM2	11	benchmarks/assembly_halogen/README.md	ed biological chain. The remaining three are MDM2 7BJ6 (two atoms), USP5 7MS7 (nine), and galectin-1 7NML (te
+MDM2	symbol	MDM2	11	benchmarks/assembly_halogen/panel.csv	7BJ6_TVK,Cl,Cl,E3 ubiquitin-protein ligase Mdm2,MDM2,,37,PoseBusters v1,https://www.ebi.ac.uk/pdbe/api/pdb/
+MDM2	symbol	MDM2	11	benchmarks/geometry_comparison/pose_cases.csv	7BJ6,TVK,MDM2,extension
+MEN1	pdb	4GQ3	4	benchmarks/archive_overlap/transfer/PROTOCOL.md	- FABP4：3P6D、3P6E。Menin：4GQ3、4GQ4。MDM2：4HG7。均使用人蛋白、原结构 A 链、各自论文报道的主配体。每个同靶点组合执行 cognate
+MEN1	pdb	4GQ3	4	benchmarks/archive_overlap/transfer/EXTENSION.md	第一组五个受体完成输入审查时，4GQ3 和 4GQ4 均省略了距离配体约 3.3 Å 的未定原子，4HG7 省略了 3.54 Å 的硫酸根。三项排除保留在第一
+MEN1	pdb	4GQ3	4	benchmarks/archive_overlap/transfer/sources.json	"""pdb"": ""4GQ3"","
+MEN1	pdb	4GQ4	4	benchmarks/archive_overlap/transfer/PROTOCOL.md	- FABP4：3P6D、3P6E。Menin：4GQ3、4GQ4。MDM2：4HG7。均使用人蛋白、原结构 A 链、各自论文报道的主配体。每个同靶点组合执行 cognate 和双向 c
+MEN1	pdb	4GQ4	4	benchmarks/archive_overlap/transfer/EXTENSION.md	第一组五个受体完成输入审查时，4GQ3 和 4GQ4 均省略了距离配体约 3.3 Å 的未定原子，4HG7 省略了 3.54 Å 的硫酸根。三项排除保留在第一组分母中。尚未
+MEN1	pdb	4GQ4	4	benchmarks/archive_overlap/transfer/sources.json	"""pdb"": ""4GQ4"","
+MEN1	symbol	MEN1	2	benchmarks/archive_overlap/transfer/sources.json	"""target"": ""MEN1"","
+MEN1	symbol	MEN1	2	benchmarks/archive_overlap/transfer/prepare_inputs.py	"""4GQ3"": (""MEN1"", ""0RO"", ""A""),"
+NQO1	pdb	8RFM	1	docs/figures/docking-overlay.svg	GJMM3FGuTQ2O3XRXyPVA/pWc4m6XxgBAnx+VNXkP1v1i+8RFm+j6SVmG/2disuY4NI+Dr9rKiQoKb49qb3DPT625lLZRk3bZzaqA2TJbrHnqH
+NQO1	symbol	NQO1	1	benchmarks/reconstruction_controls_round/keap1/document.json	nce-and further evaluate the compounds in an NQO1 induction cell assay and in counter tests for nonspecific a
+NR3C1	alias	GLUCOCORTICOID RECEPTOR	1	benchmarks/ring_ensemble/README.md	| Glucocorticoid receptor | [1M2Z](https://www.rcsb.org/structure/1M2Z), dexamethason
+NR3C1	pdb	1M2Z	8	benchmarks/ring_ensemble/README.md	| Glucocorticoid receptor | [1M2Z](https://www.rcsb.org/structure/1M2Z), dexamethasone | — |
+NR3C1	pdb	1M2Z	8	benchmarks/ring_ensemble/results/cases.csv	GR,1M2Z,cognate,3141593,repeat,False,base,0.30247272604319214,0.302
+NR3C1	pdb	1M2Z	8	benchmarks/ring_ensemble/results/poses.csv	GR,1M2Z,3141593,0,1,base,-14.974,-12.329,0.30443724429557806
+NR3C2	pdb	2AA2	4	benchmarks/frozen_core/directional_polar_validation/README.md	|2AA2 / NR3C2|1.95 Å。拟省略的甘油 O1 距配体 5.324 Å，排除|未运行|
+NR3C2	pdb	2AA2	4	benchmarks/frozen_core/directional_polar_validation/PROTOCOL.md	|NR3C2|2AA2|AS4|
+NR3C2	pdb	2AA2	4	benchmarks/frozen_core/directional_polar_validation/prepare_validation.py	"""2AA2"": (""NR3C2"", ""AS4"", ""A""),"
+NR3C2	symbol	NR3C2	4	benchmarks/frozen_core/directional_polar_validation/README.md	|2AA2 / NR3C2|1.95 Å。拟省略的甘油 O1 距配体 5.324 Å，排除|未运行|
+NR3C2	symbol	NR3C2	4	benchmarks/frozen_core/directional_polar_validation/PROTOCOL.md	|NR3C2|2AA2|AS4|
+NR3C2	symbol	NR3C2	4	benchmarks/frozen_core/directional_polar_validation/prepare_validation.py	"""2AA2"": (""NR3C2"", ""AS4"", ""A""),"
+NUDT1	accession	P36639	1	benchmarks/rebaseline_validation/external_panel.py	"ACCESSIONS = {""BCL2L1"": ""Q07817"", ""NUDT1"": ""P36639"", ""DPP4"": ""P27487""}"
+NUDT1	pdb	4C9X	15	benchmarks/accepted_retention/transfer/README.md	| NUDT1 | [4C9X](https://www.rcsb.org/structure/4C9X), [Huber et al.](https
+NUDT1	pdb	4C9X	15	benchmarks/accepted_retention/transfer/results/cells.csv	4C9X_4C9X_214087_24000_parent,NUDT1,4C9X,4C9X,214087,24000,paren
+NUDT1	pdb	4C9X	15	benchmarks/accepted_retention/transfer/results/modes.csv	4C9X_4C9X_214087_24000_parent,1,12.730734843938375,0,3.248751914
+NUDT1	pdb	4N1T	40	benchmarks/block_validation/comparison/cells.csv	NUDT1_cognate,NUDT1,4N1T,4N1T,85231,official,12000,ok,0,1.638316,0.628012,1.010304,1
+NUDT1	pdb	4N1T	40	benchmarks/block_validation/comparison/paired.csv	NUDT1_cognate,NUDT1,4N1T,4N1T,85231,official,ok,ok,0.1447730474462802,False,-4.61621
+NUDT1	pdb	4N1T	40	benchmarks/persistent_scout/comparison/paired.csv	regression,NUDT1_cognate,NUDT1,4N1T,4N1T,85231,de,ok,ok,0.198661,0.19409,-1.1654504074910337,-2
+NUDT1	pdb	4N1U	25	benchmarks/transition_round/README.md	保留上轮校验首次启动的依赖错误及补齐 RDKit 后的成功日志。已披露的 3ZLR、4N1U 制备排除，BRD4 历史 4WIV 制备失败和官方历史默认超时继续保留。独立面板 80 次运行全部完成。未测定配体在转
+NUDT1	pdb	4N1U	25	benchmarks/rebaseline_validation/README.md	R has an omitted nonwater atom 3.915 Å away; 4N1U has one 3.729 Å away. Neither was replaced. Each source ori
+NUDT1	pdb	4N1U	25	benchmarks/accepted_retention/transfer/README.md	| NUDT1 | [4N1U](https://www.rcsb.org/structure/4N1U), [Gad et al.](https:/
+NUDT1	symbol	NUDT1	103	benchmarks/accepted_retention/README.md	| 新 NUDT1、CHIT1，32 条轨迹 | 0 / 0 / 0 | 0 / 0 / 0 | 无能量门槛 0 / 0 / 0，原生 V
+NUDT1	symbol	NUDT1	103	benchmarks/rebaseline_validation/README.md	| NUDT1 cognate | 8/16 | 5.111 | 6.020 | 4.387 | 12.832 | 4.028 / 0
+NUDT1	symbol	NUDT1	103	benchmarks/accepted_retention/transfer/README.md	# Independent one-slot retention test on NUDT1 and CHIT1
+PDE4B	pdb	1XMU	12	benchmarks/bond_distance/ligands/README.md	用标准 Meeko 树准备三个不同于巴瑞替尼的上市药物骨架。PDE4B–罗氟司特 (1XMU)、VEGFR2–仑伐替尼 (3WZD) 与 MEK1–考比替尼 (4LMN) 按化学结构预选。巴瑞替尼 (6WTO)
+PDE4B	pdb	1XMU	12	benchmarks/cyclopropane_topology/README.md	| PDE4B–罗氟司特，1XMU | 2.30 | 1 | 1→3 / 4 | 8.95→0.70 | 7.90→0.70 |
+PDE4B	pdb	1XMU	12	benchmarks/bond_distance/ligands/results.csv	1XMU,ROF,511fd4372ec7c33ba358b15619b1f8ee3e643c958fdbb779d2473ec
+PDE4B	symbol	PDE4B	4	benchmarks/bond_distance/ligands/README.md	用标准 Meeko 树准备三个不同于巴瑞替尼的上市药物骨架。PDE4B–罗氟司特 (1XMU)、VEGFR2–仑伐替尼 (3WZD) 与 MEK1–考比替尼 (4LMN) 按化学结构预选。巴
+PDE4B	symbol	PDE4B	4	benchmarks/cyclopropane_topology/README.md	首姿、前五、输出池命中各由 1/16 升至 3/16。新增的两次命中都在此前已知漏键的 PDE4B–罗氟司特；预先指定的两个迁移靶点均未获得 2 Å 候选。可用于可靠输入的做法是给出完整化学图。只依赖距离的 C++ 实
+PDE4B	symbol	PDE4B	4	benchmarks/cyclopropane_topology/PROTOCOL.md	基线源码 dec913f。开发病例为此前报告漏键的 PDE4B–罗氟司特（1XMU，ROF）与 VEGFR2–仑伐替尼（3WZD，LEV）。对于同一配体刚性片段内的普通脂肪碳，三边均
+PDE5A	pdb	1UDT	8	benchmarks/ring_ensemble/README.md	| PDE5 | [1UDT](https://www.rcsb.org/structure/1UDT), sildenafil | [2H42](
+PDE5A	pdb	1UDT	8	benchmarks/ring_ensemble/results/cases.csv	PDE5,1UDT,cognate,3141593,repeat,True,base,3.0224934819590334,3.02249
+PDE5A	pdb	1UDT	8	benchmarks/ring_ensemble/results/poses.csv	PDE5,1UDT,3141593,0,1,base,-13.698,-9.065,3.0224934819590334
+PDE5A	pdb	2H42	8	benchmarks/ring_ensemble/README.md	/www.rcsb.org/structure/1UDT), sildenafil | [2H42](https://www.rcsb.org/structure/2H42), same ligand in a sep
+PDE5A	pdb	2H42	8	benchmarks/ring_ensemble/results/cases.csv	PDE5,2H42,other_deposit_same_ligand,3141593,repeat,True,base,7.983220
+PDE5A	pdb	2H42	8	benchmarks/ring_ensemble/results/poses.csv	PDE5,2H42,3141593,0,1,base,-13.842,-8.914,7.983220748923218
+PGR	alias	PROGESTERONE RECEPTOR	1	benchmarks/ring_ensemble/README.md	| Progesterone receptor | [1A28](https://www.rcsb.org/structure/1A28), progesterone
+PGR	pdb	1A28	45	benchmarks/hunt_overlap/README.md	内起点和局部受体环境，因而仅凭表中差异无法把全部效果归给盒壁斜率。唯一新命中是孕激素受体 1A28，种子 89173，1.096 Å。换成整条 MC 轨迹时，省下的求值可以被后来步骤花掉，不能从这个表推断端到端加速。
+PGR	pdb	1A28	45	benchmarks/ring_ensemble/README.md	| Progesterone receptor | [1A28](https://www.rcsb.org/structure/1A28), progesterone | — | —
+PGR	pdb	1A28	45	benchmarks/search_backtracking/pose/README.md	| PGR | 孕酮（1A28），炔诺酮（1SQN） | 23，22 | 1，1 | 2 |
+PGR	pdb	1SQN	37	benchmarks/rigid_lookahead/README.md	到 1.77 Å，首位仍约 12 Å。排除有修补原子距共晶配体 7.690 Å 的接收体 1SQN 后，九槽的原始、随机和梯度在剩余六次中的首位分别为 1、1 和 2 次。留出覆盖有限。[二级验证事前约定](BUDGE
+PGR	pdb	1SQN	37	benchmarks/rigid_translation_scan/README.md	03 的晶格候选池中得到 1.969 Å 解，首位为 12.100 Å。PGR 接收结构 1SQN 的最近修补重原子距其共晶配体 7.690 Å，旧基准曾据 8 Å 规则排除它。按本轮登记保留四个方向，作为敏感性分析移
+PGR	pdb	1SQN	37	benchmarks/search_backtracking/pose/README.md	学图生成的查询配体共享给全部实验臂，不传递晶体姿势或受体接触模板。受体原配体提供口袋中心。1SQN 的制备过程补建了距离配体 7.69 Å 的重原子，因而根据预定 8 Å 规则排除该受体，保留其查询配体。其余五个受体均
+PGR	symbol	PGR	16	benchmarks/rigid_lookahead/README.md	| 方法 | BRPF1、EPHX2 开发，12 次 | RBP4 新结构，8 次 | PGR、PPARα 二级验证，8 次 |
+PGR	symbol	PGR	16	benchmarks/search_backtracking/README.md	- **候选覆盖。** PPARα、BRPF1、PGR 共 10 个受体–配体方向。三个 FastDock 臂各自仅在 3/40 个条件的 MC 结束保存池中留下正确姿势，三
+PGR	symbol	PGR	16	benchmarks/rigid_translation_scan/README.md	BRPF1、EPHX2 的六个方向，共 12 个配对观测。为这项搜索机制预先留出的人源 PGR、PPARα 各含两个交叉方向，共八个观测。历史项目已使用这些留出结构，未将两个随机种子视为独立的生物样本。
+PIM1	pdb	5EOL	4	benchmarks/concerted_ring/README.md	3 Å；6QBG、6QCB 仍遗漏 3.79、3.89 Å 的 DMSO，排除。PIM1/5EOL 的 CCD 生成配体和晶体配体未通过相同的立体化学比对，未运行对接。输入记录列出全部筛查对象和准备成本。所有方法共享确
+PIM1	pdb	5EOL	4	benchmarks/concerted_ring/TRANSFER.md	核心 C++ 已冻结。在运行本结构的对接前，选定从未用于本仓库大环研发的 5EOL，人 PIM1 / 5QO，A 链，2.20 Å。选择依据是独立研究发布的真实大环蛋白激酶复合物。若图生成的标准 Mee
+PIM1	pdb	5EOL	4	benchmarks/concerted_ring/prepare_transfer.py	"""5EOL"": (""PIM1"", ""5QO"", ""A""),"
+PIM1	symbol	PIM1	4	benchmarks/concerted_ring/README.md	15.63 Å；6QBG、6QCB 仍遗漏 3.79、3.89 Å 的 DMSO，排除。PIM1/5EOL 的 CCD 生成配体和晶体配体未通过相同的立体化学比对，未运行对接。输入记录列出全部筛查对象和准备成本。所有
+PIM1	symbol	PIM1	4	benchmarks/concerted_ring/TRANSFER.md	核心 C++ 已冻结。在运行本结构的对接前，选定从未用于本仓库大环研发的 5EOL，人 PIM1 / 5QO，A 链，2.20 Å。选择依据是独立研究发布的真实大环蛋白激酶复合物。若图生成的标准 Meeko 构象未打
+PIM1	symbol	PIM1	4	benchmarks/concerted_ring/prepare_transfer.py	"""""""Prepare the registered human PIM1 transfer using the existing shared recipe."""""""
+PNP	alias	PURINE NUCLEOSIDE PHOSPHORYLASE	1	benchmarks/pnp_kinetics/README.md	ven immucillins from a single purified human purine nucleoside phosphorylase study have separate rate-based initial Ki and equilibrium K
+PNP	pdb	1RR6	3	benchmarks/pnp_kinetics/README.md	is the ImmH site in the phosphate-containing 1RR6 human biological trimer. Three crystallographic copies are
+PNP	pdb	1RR6	3	benchmarks/pnp_kinetics/run.py	"rows = (work / ""raw/1RR6.pdb"").read_text().splitlines()"
+PNP	pdb	1RR6	3	benchmarks/pnp_kinetics/source_sha256.json	"""1RR6.pdb"": ""0cd1c1b01dc15fd09c91caf42f31f2d2de0609271425b79a3ffa"
+PNP	symbol	PNP	4	benchmarks/pnp_kinetics/README.md	# Initial and slow-onset human PNP inhibition constants
+PNP	symbol	PNP	4	benchmarks/torsion_search/README.md	| 人 PNP，25 °C 初始 Ki | 9 | 9 | 5 | 8 |
+PNP	symbol	PNP	4	benchmarks/pnp_kinetics/run.py	"""""""Replay the human PNP Table 1 rate-based inhibition panel."""""""
+PPARA	pdb	1K7L	36	benchmarks/rigid_translation_scan/README.md	PARα 分别为 0/4、0/4、1/4 和 0/4。PPARα 的 2P54 配体进入 1K7L 时，在种子 43103 的晶格候选池中得到 1.969 Å 解，首位为 12.100 Å。PGR 接收结构 1SQN
+PPARA	pdb	1K7L	36	benchmarks/search_backtracking/pose/README.md	| PPARα | GW409544（1K7L），GW735（2P54） | 38，33 | 13，9 | 4 |
+PPARA	pdb	1K7L	36	benchmarks/hunt_overlap/first_hunts.csv	1K7L,1K7L,random,89173,native,start,124,145,16.06368861750003,11
+PPARA	pdb	2P54	35	benchmarks/rigid_translation_scan/README.md	均为 4/4。对 PPARα 分别为 0/4、0/4、1/4 和 0/4。PPARα 的 2P54 配体进入 1K7L 时，在种子 43103 的晶格候选池中得到 1.969 Å 解，首位为 12.100 Å。PGR
+PPARA	pdb	2P54	35	benchmarks/search_backtracking/pose/README.md	| PPARα | GW409544（1K7L），GW735（2P54） | 38，33 | 13，9 | 4 |
+PPARA	pdb	2P54	35	benchmarks/hunt_overlap/first_hunts.csv	2P54,2P54,random,89173,native,start,84,194,14.545281189402557,89
+PPARA	symbol	PPARA	6	benchmarks/search_backtracking/pose/results/cells.csv	2P54_2P54_297131_3000_upstream,PPARA,2P54,2P54,297131,3000,upstream,cognate,2.1587090570001237,i
+PPARA	symbol	PPARA	6	benchmarks/search_backtracking/pose/results/summary.csv	target,PPARA,halving,16,2,3,3,13,1,9.648852951367637,3,3.558181019000585
+PPARA	symbol	PPARA	6	benchmarks/search_backtracking/pose/results/contrasts.csv	1K7L_1K7L_297131_12000,PPARA,parent,halving,-1.239753992138093,0,0,0,-105,0.005851192000
+PPARD	pdb	3TKM	15	benchmarks/frozen_core/directional_polar_validation/README.md	|3TKM / PPARD|1.95 Å。31 个重原子、6 个映射。旧研究涉及 PPARD 的其他结构；此 PDB 在原分支未见
+PPARD	pdb	3TKM	15	benchmarks/frozen_core/directional_polar_validation/ppar/cells.csv	3TKM,PPARD,3000,43103,pro,native,9,1,2.489100426958276,2.4891004
+PPARD	pdb	3TKM	15	benchmarks/frozen_core/directional_polar_validation/ppar/modes.csv	3TKM,PPARD,3000,43103,pro,1,-9.265,2.489100426958276,4,2,2,-1.23
+PPARD	pdb	7VWF	4	benchmarks/openff_search_replay/README.md	on FABP3 (7WPW), JAK2 JH2 (8EX2) and PPARD (7VWF). Three scoring arms × three seeds on each ligand return ze
+PPARD	pdb	7VWF	4	benchmarks/openff_search_replay/results/pose_subset.csv	7VWF_K55,20261126,native,-7.274,0.36776317300245864,7092,5095,82
+PPARD	pdb	7VWF	4	benchmarks/openff_search_replay/pose_subset.py	"ASES = (""7WPW_F15"", ""8EX2_Q2Q"", ""5SB2_1K2"", ""7VWF_K55"", ""7NR8_UOE"")"
+PPARD	symbol	PPARD	10	benchmarks/openff_search_replay/README.md	ed runs on FABP3 (7WPW), JAK2 JH2 (8EX2) and PPARD (7VWF). Three scoring arms × three seeds on each ligand ret
+PPARD	symbol	PPARD	10	benchmarks/frozen_core/directional_polar_validation/README.md	|3TKM / PPARD|1.95 Å。31 个重原子、6 个映射。旧研究涉及 PPARD 的其他结构；此 PDB 在原分支未见。GW0742
+PPARD	symbol	PPARD	10	benchmarks/frozen_core/directional_polar_validation/ppar/cells.csv	3TKM,PPARD,3000,43103,pro,native,9,1,2.489100426958276,2.4891004269582
+PPARG	pdb	2PRG	57	benchmarks/ad4_atom_field/README.md	迁移集在运行前审查，人 CDK2–U32（2BTS，1.99 Å）与 PPARγ–BRL（2PRG，2.30 Å）通过。3MXF 的省略 DMS 距 JQ1 5.36 Å，4HG7 的硫酸根距 Nutlin 3.54
+PPARG	pdb	2PRG	57	benchmarks/paired_crossdocking/README.md	| PPARG | 2PRG 罗格列酮、5Y2O 吡格列酮 |
+PPARG	pdb	2PRG	57	benchmarks/frozen_core/directional_polar_validation/README.md	|2PRG / PPARG|2.30 Å。25 个重原子、2 个映射。来自有历史预测的靶点和结构|36 个姿势，11 个接触可动羟
+PPARG	pdb	5Y2O	27	benchmarks/paired_crossdocking/README.md	| PPARG | 2PRG 罗格列酮、5Y2O 吡格列酮 |
+PPARG	pdb	5Y2O	27	benchmarks/frozen_core/contacts/cells.csv	paired_3000,PPARG,2PRG,5Y2O,43103,b87b3aeaca311197d9cd5c787e2f958a409ac25882bcd3c9fcac7
+PPARG	pdb	5Y2O	27	benchmarks/frozen_core/contacts/modes.csv	paired_3000,PPARG,2PRG,5Y2O,43103,1,2.036117982914088,1.40922,-7.797,-10.73095752912666
+PPARG	symbol	PPARG	60	benchmarks/mobile_water/README.md	在新模型计算前指定 ESR1、PPARG、PDE4D 的全部原生双向交叉对接作为跨家族检验，两个已有预算分别每方向三个、两个种子。共 30 池、300 个姿势。
+PPARG	symbol	PPARG	60	benchmarks/paired_crossdocking/README.md	| PPARG | 2PRG 罗格列酮、5Y2O 吡格列酮 |
+PPARG	symbol	PPARG	60	benchmarks/water_rank_envelope/README.md	| PPARG | 20 | 14 | 7.254 | 7.490 | 7.206 | 6.406 |
+PPIA	alias	CYCLOPHILIN A	1	benchmarks/macrocycle_proposal/external/README.md	| Cyclophilin A 与简化 sanglifehrin 配体 | 5T9W / 78E | 2.00 Å | 22 | 3.32 Å |
+PPIA	pdb	1NMK	2	benchmarks/macrocycle_proposal/external/sources.json	"""pdb"": ""1NMK"","
+PPIA	pdb	1NMK	2	benchmarks/macrocycle_proposal/external/prepare_panel.py	"""1NMK"": (""PPIA"", ""SFM"", ""A""),"
+PPIA	pdb	1YND	2	benchmarks/macrocycle_proposal/external/sources.json	"""pdb"": ""1YND"","
+PPIA	pdb	1YND	2	benchmarks/macrocycle_proposal/external/prepare_panel.py	"""1YND"": (""PPIA"", ""SFA"", ""A""),"
+PPIA	pdb	5T9W	82	benchmarks/shape_flip/README.md	旧 5T9W 和 7MBO 作为开发反例。四臂各 12 个条件均无 2 Å 输出。在高档首次分岔上，离线复制整个接受状态、残留模型坐
+PPIA	pdb	5T9W	82	benchmarks/concerted_ring/README.md	5T9W、7MBO、5K0X 各三枚种子、两档上限；五臂全部 0/18。以 0.1 Å 为描述性差异，空提议换成协同后，首姿在
+PPIA	pdb	5T9W	82	benchmarks/macrocycle_proposal/README.md	- **新骨架 5T9W / 7MBO。** 从十个事前筛查对象中，PPIA–78E 和因子 XIa–milvexian 通过单构象生成及口袋检
+PPIA	symbol	PPIA	4	benchmarks/macrocycle_proposal/README.md	- **新骨架 5T9W / 7MBO。** 从十个事前筛查对象中，PPIA–78E 和因子 XIa–milvexian 通过单构象生成及口袋检查。各有三枚种子、两档上限。每臂均为 0/12。30
+PPIA	symbol	PPIA	4	benchmarks/macrocycle_proposal/REPRODUCE.md	新 PPIA / FXIa 的两个独立 RMSD 算法、外部池、阶段验证与全部排除项见[外部复核](external/README.
+PPIA	symbol	PPIA	4	benchmarks/macrocycle_proposal/external/sources.json	"""target"": ""PPIA"","
+PTPN1	alias	PTP1B	17	benchmarks/rigid_flip/README.md	本目录对应首轮未参与机制设计的 ESR1、PTP1B 与 PARP1 实验结构。主搜索实现、分支准则与观察器见 [shape_flip](../shape_flip)。冻结
+PTPN1	alias	PTP1B	17	benchmarks/silent_torsion/README.md	nte Carlo 循环中把这种提议的原有随机数转给其他扭转。无条件版本在 RXRα 和 PTP1B 的个别轨迹找到了此前未进入输出池的正确姿势。仅在接受态最后一次经过 hunt 势优化时才启用的版本，把这些新增命中全部
+PTPN1	alias	PTP1B	17	benchmarks/archive_overlap/README.md	这 28 格覆盖 PTP1B、ESR1 和 PARP1 的七个配体/受体组合，各两枚种子、两档预算。相对父版，完整修复有 20 格完整输出逐字节一致
+PTPN1	pdb	1T48	44	benchmarks/rigid_flip/README.md	1B。** 四种配体/受体组合在主面板四臂均无命中。新种子 91373 时，无条件提议把 1T48 的 BB3 送入 1T49 的参照位姿附近，1.85 Å；另一个新种子未复现。更大的 892 向 1T48 转移时，主
+PTPN1	pdb	1T48	44	benchmarks/silent_torsion/README.md	PTP1B 的 1T49 配体转至 1T48、种子 202711，第 5 步普通重扭转的 hunt 终点及接受态仍为 2.762 Å，第二次局优才将它推进至 1.5
+PTPN1	pdb	1T48	44	benchmarks/archive_overlap/README.md	1B 的 892 在 1T49 自身受体上首姿从 10.40 降到 7.16 Å；对接到 1T48 的另一个种子/预算格却从 9.34 升到 11.58 Å，后者前五最佳同时从 9.34 改善到 4.80 Å。两例均未
+PTPN1	pdb	1T49	45	benchmarks/rigid_flip/README.md	。PTP1B 两个受体附近有未纳入的晶体对称伙伴，距配体最近 6.20 和 5.40 Å；1T49 的蛋白准备保留远处 Mg。
+PTPN1	pdb	1T49	45	benchmarks/silent_torsion/README.md	PTP1B 的 1T49 配体转至 1T48、种子 202711，第 5 步普通重扭转的 hunt 终点及接受态仍为 2.762 Å，第二次局优
+PTPN1	pdb	1T49	45	benchmarks/archive_overlap/README.md	Å 描述首姿变化则为 1 格改善、1 格退化、26 格接近。PTP1B 的 892 在 1T49 自身受体上首姿从 10.40 降到 7.16 Å；对接到 1T48 的另一个种子/预算格却从 9.34 升到 11.5
+PTPN1	pdb	2QBP	2	benchmarks/openff_search_replay/results/edges.csv	702478 table 3,ki,native,lig_23486,lig_20667_2qbp,5.882352941176471,-1.8079999999999998
+PTPN1	pdb	2QBP	2	benchmarks/openff_search_replay/results/ptp1b_rows.csv	jm0702478 table 3,,1803,7705,4e-09,lig_20667_2qbp,-7.222,4427,0.47781727999972645,20261126,ok,ptp1b,ki
+PTPN1	pdb	2QBR	2	benchmarks/openff_search_replay/results/edges.csv	0.1021/jm0702478 table 1,ki,native,lig_20669_2qbr,lig_23466,3.617021276595745,0.2469999999999999
+PTPN1	pdb	2QBR	2	benchmarks/openff_search_replay/results/ptp1b_rows.csv	,,1716,7426,4.6999999999999995e-07,lig_20669_2qbr,-4.156,4681,0.26865835699936724,20261126,ok,ptp1b,ki
+PTPN1	pdb	2QBS	1	benchmarks/openff_search_replay/results/ptp1b_rows.csv	,,2047,7745,2.0999999999999997e-07,lig_20670_2qbs,-5.045,4455,0.4282771500002127,20261126,ok,ptp1b,ki
+PTPN1	symbol	PTPN1	10	benchmarks/rigid_flip/primary/cells.csv	1T48_1T48_202711_12000_adaptive,PTPN1,1T48,1T48,202711,12000,adaptive,cognate,0.3278548229991429,
+PTPN1	symbol	PTPN1	10	benchmarks/rigid_flip/reduced/cells.csv	1T48_1T48_202711_10200_adaptive,PTPN1,1T48,1T48,202711,10200,adaptive,cognate,0.18110994500057132
+PTPN1	symbol	PTPN1	10	benchmarks/rigid_flip/newseeds/cells.csv	1T48_1T48_91373_12000_adaptive,PTPN1,1T48,1T48,91373,12000,adaptive,cognate,0.16534521299945482,
+RARG	pdb	2LBD	16	benchmarks/silent_torsion/path/README.md	在主要实验完成后，选取两个 Always 新命中、1FBY 同种子低预算反例、2LBD 同种子高预算反例，回放父版、Always、Adaptive 的 12 个正式运行。所有对照使用同一父源 3d9dfb9
+RARG	pdb	2LBD	16	benchmarks/silent_torsion/transfer/README.md	三个新晶体结构和一个已有结构均通过预登记的制备与对齐标准。四个查询均从化学图生成。2LBD（RARγ，全反式视黄酸）和 1FBY（RXRα，9-顺式视黄酸）各有一条在轴外仅移动氢的轴和五条可接收重分配的轴。这里
+RARG	pdb	2LBD	16	benchmarks/silent_torsion/path/summary.csv	2LBD_2LBD_67213_12000_parent,45ef230a53850804ad666951cd2c2951996
+RARG	symbol	RARG	3	benchmarks/silent_torsion/transfer/cells.csv	2LBD_2LBD_51871_2550_always,RARG,2LBD,2LBD,51871,2550,always,cognate,0.14185390199781978,0.1
+RARG	symbol	RARG	3	benchmarks/silent_torsion/transfer/panel.py	"""2LBD"": (""RARG"", ""REA"", ""A""),"
+RARG	symbol	RARG	3	benchmarks/silent_torsion/transfer/sources.json	"""target"": ""RARG"","
+RBP4	alias	RETINOL-BINDING PROTEIN	1	benchmarks/rigid_lookahead/transfer/PROTOCOL.md	r inspecting any test predictions. Use human retinol-binding protein RBP4, two distinct chemotypes ([1RBP/RTL](https://www.rcsb.
+RBP4	pdb	1RBP	467	benchmarks/merge_replay/README.md	**1RBP→3FMZ、种子 85237，错误发生于第 21 个末态到达时。** 27 个输入按三条轨迹顺序，各按轨迹内能量排序；表
+RBP4	pdb	1RBP	467	benchmarks/cavity_triplet/README.md	不同 Murcko 骨架。两个 FABP4 配体互换受体，RBP4 的 A1120 进入 1RBP；每种分子都比较中性羧酸 HA 和羧酸根 A⁻。每对制备输入的重原子位置相同，去质子化改变了供氢性质、原子类型、电荷及
+RBP4	pdb	1RBP	467	benchmarks/ligand_hydroxyl/README.md	RBP4（1RBP → 3FMZ）中，原首位距参考 2.590 Å，视黄醇 O21 距 Gln98 OE1 3.044 Å，输入 H 的
+RBP4	pdb	3FMZ	556	benchmarks/merge_replay/README.md	**1RBP→3FMZ、种子 85237，错误发生于第 21 个末态到达时。** 27 个输入按三条轨迹顺序，各按轨迹内能量排序；表中的 ID
+RBP4	pdb	3FMZ	556	benchmarks/cavity_triplet/README.md	| 3FMZ→1RBP | HA | 2.365 / 2.365 | 2.350 / 2.289 | 8.635 / 8.635 |
+RBP4	pdb	3FMZ	556	benchmarks/ligand_hydroxyl/README.md	RBP4（1RBP → 3FMZ）中，原首位距参考 2.590 Å，视黄醇 O21 距 Gln98 OE1 3.044 Å，输入 H 的 O–H···O
+RBP4	symbol	RBP4	327	benchmarks/cubic_grid/README.md	主姿势面板为 EPAS1、FKBP12、RBP4、FABP4、DYRK1A 和 JAK2，12 个配体与 11 个可用受体，3 个种子得到 66 个配对格。晶体坐标只用
+RBP4	symbol	RBP4	327	benchmarks/cumulative/README.md	925 降至 3.959 Å，Regret 从 1.091 升至 1.446 Å。五靶中 RBP4 均值从 8.143 升至 10.299 Å。把固定五靶、新 MAPK14 和已揭盲 ESR1、BRD4 按靶点等权合看
+RBP4	symbol	RBP4	327	benchmarks/fork_round/README.md	，交叉参考由口袋 Cα 转移估计。两次完整外检的发布池及阶段计数一致。相同提议的数值试验、RBP4 的强制入槽和上述外检有独立原始目录。[结构全表与成本](../fork_structure/) · [锁定提议与自由轨
+REN	alias	RENIN	8	benchmarks/pair_gradient/pose/README.md	ivatives on human adenosine receptor A2A and renin
+REN	alias	RENIN	8	benchmarks/accepted_retention/core/README.md	Paired cells use human A2A (3EML, 3UZA), renin (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cogn
+REN	alias	RENIN	8	benchmarks/pair_gradient/pose/audit.py	def align_renin_numbering(work, info, cases):
+REN	pdb	1RNE	20	benchmarks/pair_gradient/pose/README.md	| Human REN | [1RNE](https://www.rcsb.org/structure/1RNE), A, 2.40 Å and [2V0Z]
+REN	pdb	1RNE	20	benchmarks/pair_gradient/pose/results/cells.csv	1RNE_3SFC_98251_3000_parent,REN,1RNE,3SFC,98251,3000,parent,cros
+REN	pdb	1RNE	20	benchmarks/pair_gradient/pose/results/modes.csv	1RNE_3SFC_98251_3000_parent,1,6.994584161472346,1,2.250187992146
+REN	pdb	2V0Z	18	benchmarks/pair_gradient/pose/README.md	www.rcsb.org/structure/1RNE), A, 2.40 Å and [2V0Z](https://www.rcsb.org/structure/2V0Z), C, 2.20 Å | Two quer
+REN	pdb	2V0Z	18	benchmarks/pair_gradient/pose/results/cells.csv	2V0Z_3SFC_98251_12000_upstream,REN,2V0Z,3SFC,98251,12000,upstrea
+REN	pdb	2V0Z	18	benchmarks/pair_gradient/pose/results/modes.csv	2V0Z_3SFC_98251_12000_upstream,1,10.228024141365015,0,2.88128495
+REN	pdb	3G6Z	26	benchmarks/pair_gradient/README.md	- REN 3SFC→3G6Z 单调三次的第二名为 1.233 Å，首名 3.603 Å。这一例可以确认为输出池内排序失败。反向 3G6Z→3SFC
+REN	pdb	3G6Z	26	benchmarks/pair_gradient/pose/README.md	| Human REN | [3G6Z](https://www.rcsb.org/structure/3G6Z), A, 2.00 Å and [3SFC]
+REN	pdb	3G6Z	26	benchmarks/accepted_retention/core/README.md	red cells use human A2A (3EML, 3UZA), renin (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cognate/cr
+REN	pdb	3OWN	4	benchmarks/macrocycle_proposal/README.md	独立生成的整个配体经最佳刚体配准已距晶体构象 1.304 Å，这仍不足以确定口袋中的位置。3OWN 和 5N1Z 因近邻乙酸或氯离子被单列。[输入及排除依据](holdout/sources.json) · [全部姿势
+REN	pdb	3OWN	4	benchmarks/macrocycle_proposal/LOCK_PROTOCOL.md	在第三臂运行前另登记 5K0X（MERTK）、3OWN（肾素）、5N1Z（BCL6）三个实验复合物。只按相同的输入准备、化学对应与口袋检查决定是否纳入，保留排除原因。对合格体
+REN	pdb	3OWN	4	benchmarks/macrocycle_proposal/holdout/prepare.py	"""3OWN"": (""REN"", ""3OX"", ""A""),"
+REN	pdb	3SFC	25	benchmarks/pair_gradient/README.md	- REN 3SFC→3G6Z 单调三次的第二名为 1.233 Å，首名 3.603 Å。这一例可以确认为输出池内排序失败。反向 3G6Z→
+REN	pdb	3SFC	25	benchmarks/pair_gradient/pose/README.md	www.rcsb.org/structure/3G6Z), A, 2.00 Å and [3SFC](https://www.rcsb.org/structure/3SFC), B, 2.10 Å | Structur
+REN	pdb	3SFC	25	benchmarks/accepted_retention/core/README.md	lls use human A2A (3EML, 3UZA), renin (3G6Z, 3SFC), and androgen receptor (1E3G, 2AM9), four cognate/cross co
+REN	symbol	REN	23	benchmarks/pair_gradient/README.md	出姿势。预算为 3,000 和 12,000 次名义搜索评估。下表为 ADORA2A 与 REN 的 48 个配对运行条件，包含 12 个查询–受体方向。ADORA2A/REN 主对照依次固定在 AMD EPYC 9
+REN	symbol	REN	23	benchmarks/accepted_retention/README.md	| ADORA2A、REN、AR，48 条轨迹 | 2 / 2 / 2 | 2 / 2 / 2 | 无能量门槛 2 / 2 / 2 |
+REN	symbol	REN	23	benchmarks/pair_gradient/pose/README.md	| Human REN | [1RNE](https://www.rcsb.org/structure/1RNE), A, 2.40 Å an
+RXRA	pdb	1FBY	17	benchmarks/silent_torsion/README.md	RXRα–1FBY 种子 51871 的 12000 档，父版首姿 5.414 Å，每次替换 0.700 Å，条件替换 5.414 Å。每
+RXRA	pdb	1FBY	17	benchmarks/silent_torsion/path/README.md	在主要实验完成后，选取两个 Always 新命中、1FBY 同种子低预算反例、2LBD 同种子高预算反例，回放父版、Always、Adaptive 的 12 个正式运行。所有对照
+RXRA	pdb	1FBY	17	benchmarks/silent_torsion/transfer/README.md	通过预登记的制备与对齐标准。四个查询均从化学图生成。2LBD（RARγ，全反式视黄酸）和 1FBY（RXRα，9-顺式视黄酸）各有一条在轴外仅移动氢的轴和五条可接收重分配的轴。这里固定的是 CCD 中性羧酸输入，结果无
+RXRA	symbol	RXRA	3	benchmarks/silent_torsion/transfer/cells.csv	1FBY_1FBY_51871_2550_always,RXRA,1FBY,1FBY,51871,2550,always,cognate,0.1447751489977236,0.14
+RXRA	symbol	RXRA	3	benchmarks/silent_torsion/transfer/panel.py	"""1FBY"": (""RXRA"", ""9CR"", ""A""),"
+RXRA	symbol	RXRA	3	benchmarks/silent_torsion/transfer/sources.json	"""target"": ""RXRA"","
+SLC2A3	alias	GLUT3	37	benchmarks/ch_pi_search/README.md	变已返回池内的次序。GBA1、GAA 使用 Late 选姿、40 个精修名额；GCK 和 GLUT3 沿用原实验的 native 选姿。所有池最多返回九个模式。GCK 与 GLUT3 的跨蛋白差异还包含选姿协议和配体化学
+SLC2A3	alias	GLUT3	37	benchmarks/ch_pi_transfer/README.md	| GLUT3，葡萄糖全重原子 | 8 | 2.771 → 2.771 | 3.452 → 3.452 | 4.115 → 4.115
+SLC2A3	alias	GLUT3	37	benchmarks/ligand_hydroxyl/README.md	n-3C 的 11 个配体氘位点](neutron/README.md)及[葡萄糖激酶和 GLUT3 的新姿势](glucose/README.md)。
+SLC2A3	pdb	4ZW9	32	benchmarks/accepted_bfgs/curvature/README.md	归档涵盖人葡萄糖激酶的 1V4S/3IDH 和人 GLUT3 的 4ZW9 两种结合异头体。使用同一组原有输入、每条件四轨迹和最多九个输出。检测范围为晶体配体定义的位点，受体刚性、干燥。四个结构
+SLC2A3	pdb	4ZW9	32	benchmarks/ligand_hydroxyl/glucose/README.md	基线的这些计数一致。较高预算下，加入孤对后的条件首位命中为 2/5，基线为 4/5。仅看 4ZW9 的两个异头体会掩盖 3IDH 上的退化。3IDH、高预算、种子 43103 的原生首姿 RMSD 0.793 Å，原分
+SLC2A3	pdb	4ZW9	32	benchmarks/ligand_hydroxyl/glucose/lipid/README.md	在人 GLUT3 的 4ZW9 晶体中，单油酸甘油酯 A502 的 O25 靠近葡萄糖 O2，α / β 异头体分别相距 2.460 和 2.488
+SRC	pdb	1Y57	19	benchmarks/kinase_state_affinity/README.md	| Human SRC | 1Y57, 2SRC | 8 / 26 | 14, 13, 15 | 14, 13, 14 |
+SRC	pdb	1Y57	19	benchmarks/kinase_state_affinity/results/cells.csv	SRC,126565,1Y57,271828,-9.513,-10.746,-0.12,-0.093,0.89532,-9.53784396,5131
+SRC	pdb	1Y57	19	benchmarks/kinase_state_affinity/results/pairs.csv	taurosporine,CEP-701,44259,126565,86.0,640.0,1Y57,2SRC,-0.4815000000000005,-0.17950000000000088,-0.2586363676
+SRC	pdb	2SRC	20	benchmarks/kinase_state_affinity/README.md	| Human SRC | 1Y57, 2SRC | 8 / 26 | 14, 13, 15 | 14, 13, 14 |
+SRC	pdb	2SRC	20	benchmarks/kinase_state_affinity/results/cells.csv	SRC,126565,2SRC,271828,-10.287,-11.58,-0.089,-0.093,0.89532,-10.28454084,7a
+SRC	pdb	2SRC	20	benchmarks/kinase_state_affinity/results/pairs.csv	sporine,CEP-701,44259,126565,86.0,640.0,1Y57,2SRC,-0.4815000000000005,-0.17950000000000088,-0.258636367638127
+SRC	symbol	SRC	39	benchmarks/search_trial_nov28/README.md	"c++ -O3 -std=c++14 -I""$CANDIDATE_SRC/src/lib"" -I""$BOOST/include"" ""$D/check_chart.cpp"" \"
+SRC	symbol	SRC	39	benchmarks/kinase_state_affinity/README.md	| Human SRC | 1Y57, 2SRC | 8 / 26 | 14, 13, 15 | 14, 13, 14 |
+SRC	symbol	SRC	39	benchmarks/pair_gradient/numeric/README.md	"python ""$D/replay.py"" --native ""$PARENT_SRC"" ""$PARENT_BUILD"" \"
+THRB	pdb	1NAX	27	benchmarks/hunt_overlap/pose/README.md	196284 次、切线 196246 次，总用时分别为 2.558 和 2.574 秒。1NAX 重对接的一次首姿从 7.93 降至 0.99 Å，两次 3IMY → 1NAX 则从 0.50、0.77 增至 8.6
+THRB	pdb	1NAX	27	benchmarks/hunt_overlap/pose/tangent/cells.csv	1NAX_3IMY_481211_3000_parent,THRB,1NAX,3IMY,481211,3000,parent,c
+THRB	pdb	1NAX	27	benchmarks/hunt_overlap/pose/tangent/modes.csv	1NAX_3IMY_481211_3000_parent,1,2.0622504839006606,0,3.0407592801
+THRB	pdb	3IMY	27	benchmarks/hunt_overlap/pose/README.md	8 和 2.574 秒。1NAX 重对接的一次首姿从 7.93 降至 0.99 Å，两次 3IMY → 1NAX 则从 0.50、0.77 增至 8.64、8.62 Å。仅首次 hunt 也净减一次。三个 FastDo
+THRB	pdb	3IMY	27	benchmarks/hunt_overlap/pose/tangent/cells.csv	1NAX_3IMY_481211_3000_parent,THRB,1NAX,3IMY,481211,3000,parent,cross,
+THRB	pdb	3IMY	27	benchmarks/hunt_overlap/pose/tangent/modes.csv	1NAX_3IMY_481211_3000_parent,1,2.0622504839006606,0,3.040759280179869
+THRB	symbol	THRB	21	benchmarks/hunt_overlap/README.md	在 THRB/BRD9 的 32 个配对条件中，父版及上游均有 8 个首姿命中；所有 hunt 采用切线为 4 个，仅首个 hunt
+THRB	symbol	THRB	21	benchmarks/hunt_overlap/pose/README.md	| 切线延拓，THRB / BRD9 | 32 | 8 / 8 | 8 / 8 | 全部 hunt 4 / 4 | 首次 hunt 7 / 7
+THRB	symbol	THRB	21	benchmarks/receptor_amide_states/transfer/README.md	0α / ERRγ 均在本面板以外。历史迁移面板覆盖 DPP4、NR1H2、BRD9 和 THRB，另从 PDB 下载人 ACHE、BRD4、CREBBP、BAZ2B、WDR5 的 7 个结构。候选池已经固定，评分前登
+TTR	alias	TRANSTHYRETIN	2	benchmarks/assembly_halogen/README.md	Completing a deposited transthyretin (TTR) tetramer rescued a known binding pose of one ligand,
+TTR	alias	TRANSTHYRETIN	2	benchmarks/assembly_halogen/panel.csv	8DW5_FQ7,Cl,Cl,Transthyretin,PALB;TTR,,18,PoseBusters v1,https://www.ebi.ac.uk/pdbe/api/
+TTR	pdb	2ROX	10	benchmarks/torsion_search/README.md	限为 0→3/3，240,000 为 0→2/3。若只认单个方向，两者皆为 0/3。独立 2ROX 甲状腺素在两档均为 0/3，BCL6 二聚体亦无新命中。 |
+TTR	pdb	2ROX	10	benchmarks/assembly_halogen/README.md	d a new ligand and deposition, TTR–thyroxine 2ROX, before its docking. At 2ROX the asymmetric unit already co
+TTR	pdb	2ROX	10	benchmarks/assembly_halogen/panel.csv	2ROX_T44,assembly transfer,I,Transthyretin,TTR,,24,RCSB 2ROX cha
+TTR	pdb	8DW5	19	benchmarks/torsion_search/README.md	另计。有一个能换种子和预算复现的结构改进：按 PDB 生物学装配恢复 TTR 结合通道后，8DW5 的一个配体可以回到实验支持的口袋位置。换成甲状腺素即失效。两种通用搜索提议均未在跨受体首姿和同靶点实测强弱排序上取得稳
+TTR	pdb	8DW5	19	benchmarks/assembly_halogen/README.md	the added biological dimer partner. For TTR 8DW5 all 11 contacted ligand atoms could be explained by the add
+TTR	pdb	8DW5	19	benchmarks/assembly_halogen/panel.csv	8DW5_FQ7,Cl,Cl,Transthyretin,PALB;TTR,,18,PoseBusters v1,https:/
+TTR	symbol	TTR	6	benchmarks/torsion_search/README.md	单个已知卤键几何对照另计。有一个能换种子和预算复现的结构改进：按 PDB 生物学装配恢复 TTR 结合通道后，8DW5 的一个配体可以回到实验支持的口袋位置。换成甲状腺素即失效。两种通用搜索提议均未在跨受体首姿和同靶
+TTR	symbol	TTR	6	benchmarks/assembly_halogen/README.md	Completing a deposited transthyretin (TTR) tetramer rescued a known binding pose of one ligand, VCP-6
+TTR	symbol	TTR	6	benchmarks/assembly_halogen/panel.csv	8DW5_FQ7,Cl,Cl,Transthyretin,PALB;TTR,,18,PoseBusters v1,https://www.ebi.ac.uk/pdbe/api/pdb/entry
+VCP	symbol	VCP	2	benchmarks/torsion_search/README.md	sembly.py` 用指定沉积装配和已配准受体刚性变换复制参与的链，TTR 四聚体补入 VCP-6 的 18 个重原子中 11 个的近邻。对两种装配的计算与两种实验参考方向定义分别作交叉检验。LCN2 则已有 0.
+VCP	symbol	VCP	2	benchmarks/assembly_halogen/README.md	rescued a known binding pose of one ligand, VCP-6, on fresh seeds under two search caps. The same operation
+VHL	pdb	4W9H	32	benchmarks/accepted_bfgs/curvature/transfer/README.md	以人 VHL 识别羟脯氨酸的口袋作新靶点，把 4W9H 中的 VH032 对接到 5LLI，并将 5LLI 中的 VH298 对接到 4W9H。两份结构及 VHL 在此前分支
+VHL	pdb	4W9H	32	benchmarks/accepted_bfgs/curvature/transfer/packing/README.md	移的实验坐标，以定位冲突的来源。VH298 原 5LLI 配体转移到结合 VH032 的 4W9H 后，末端腈氮与邻近 Arg182 NH2 相距 **1.990 Å**。几何拟合见证为 2.000 Å，局优后为 1.
+VHL	pdb	4W9H	32	benchmarks/accepted_bfgs/curvature/transfer/crystal_copies/README.md	历史 VHL 双向交叉对接使用查询晶体的 C301 配体评价。4W9H 与 5LLI 的非对称单元各含四个相同化学身份的配体，分别位于作者链 C、F、I、L。本次对全部四份坐标重新评价同一批
+VHL	pdb	5LLI	27	benchmarks/accepted_bfgs/curvature/transfer/README.md	以人 VHL 识别羟脯氨酸的口袋作新靶点，把 4W9H 中的 VH032 对接到 5LLI，并将 5LLI 中的 VH298 对接到 4W9H。两份结构及 VHL 在此前分支的已发表对接面板中未找到。查询初始几
+VHL	pdb	5LLI	27	benchmarks/accepted_bfgs/curvature/transfer/packing/README.md	发现该反例后，追加了未局优见证与直接转移的实验坐标，以定位冲突的来源。VH298 原 5LLI 配体转移到结合 VH032 的 4W9H 后，末端腈氮与邻近 Arg182 NH2 相距 **1.990 Å**。几何
+VHL	pdb	5LLI	27	benchmarks/accepted_bfgs/curvature/transfer/crystal_copies/README.md	历史 VHL 双向交叉对接使用查询晶体的 C301 配体评价。4W9H 与 5LLI 的非对称单元各含四个相同化学身份的配体，分别位于作者链 C、F、I、L。本次对全部四份坐标重新评价同一批 91 个输出
+VHL	pdb	9GIO	10	benchmarks/accepted_bfgs/curvature/transfer/packing/README.md	随后用另一项实验的 9GIO 检验 VH032。虽然 9GIO 采用单斜晶型，实测 VH032 距四方 4W9H 四个拷贝仅 0.153–0.195
+VHL	pdb	9GIO	10	benchmarks/accepted_bfgs/curvature/transfer/packing/independent_form/README.md	人 VHL 的 9GIO 晶体含有与 4W9H 完全相同的 VH032（CCD 3JF）。空间群由 P 41 2 2 换成 C 1 2 1，但四
+VHL	pdb	9GIO	10	benchmarks/accepted_bfgs/curvature/transfer/packing/independent_form/results/forms.csv	group,arm,seed,rank,rmsd_9GIO_A,rmsd_4W9H_A,closest_9GIO_mate_A,pairs_lt_2p3,ligand_seria
+VHL	symbol	VHL	13	benchmarks/accepted_bfgs/curvature/README.md	在这个分支此前未收录的人 VHL 口袋上，双向交叉对接的四格首姿均值从 8.590 升至 9.290 Å。独立的合法扭转放置、酰胺固定、化学图重跑和晶格
+VHL	symbol	VHL	13	benchmarks/accepted_bfgs/curvature/transfer/README.md	# 人 VHL 的双向交叉对接
+VHL	symbol	VHL	13	benchmarks/accepted_bfgs/curvature/transfer/packing/README.md	# VHL 的错误姿势有多少与实测晶格相撞？
+WDR5	accession	P61964	2	benchmarks/allocation_transfer/PROTOCOL.md	omplexes 5HK1/61W, 5HK2/61V, 6DK1/GM4. WDR5 (P61964) was previously studied at 3SMR; treat its new deposits and
+WDR5	accession	P61964	2	benchmarks/allocation_transfer/transfer_panel.py	".ACCESSIONS = {""SIGMAR1"": ""Q99720"", ""WDR5"": ""P61964""}"
+WDR5	pdb	3SMR	6	benchmarks/allocation_transfer/README.md	WDR5 以前在 3SMR 使用过。4QL1 沉积的配体实例重原子不完整，三个登记沉积中两份可评。6E1Y 与 6E22 的作者残基编号相差 21
+WDR5	pdb	3SMR	6	benchmarks/receptor_amide_states/transfer/README.md	水原子遗漏及近口袋修复标准，11 个预定组合中 7 个可对接，14/14 次返回合法坐标。3SMR WDR5 的未知位点距配体 3.939 Å，4RVR BAZ2B 的乙二醇距配体 7.878 Å，4J0S BRD4
+WDR5	pdb	3SMR	6	benchmarks/receptor_amide_states/transfer/results/receptor_coverage.csv	3SMR,WDR5,NP7,A,1.82,0,https://www.rcsb.org/structure/3SMR,https
+WDR5	pdb	4QL1	8	benchmarks/allocation_transfer/README.md	WDR5 以前在 3SMR 使用过。4QL1 沉积的配体实例重原子不完整，三个登记沉积中两份可评。6E1Y 与 6E22 的作者残基编号相差 21，以各自 DBRE
+WDR5	pdb	4QL1	8	benchmarks/scout_transfer/scaffolds.csv	c4)cccc3C2=O)C(=O)N1,,74,0.20512820512820512,4QL1,2025.09.3
+WDR5	pdb	4QL1	8	benchmarks/allocation_transfer/scaffolds.csv	4QL1,f5cae14cacba0833129c0b6d7eaca6f75b665c2f3414ce15521eb0658cc
+WDR5	pdb	6DY7	2	benchmarks/allocation_transfer/assay/HH7.cif	em_comp.pdbx_model_coordinates_db_code 6DY7
+WDR5	pdb	6DY7	2	benchmarks/allocation_transfer/ASSAY_IDENTITY.md	The 6DY7 HH7 CCD has an unsaturated ring, whereas Fig. 1A, cyclic gu
+WDR5	pdb	6DYA	1	benchmarks/allocation_transfer/assay/HHM.cif	em_comp.pdbx_model_coordinates_db_code 6DYA
+WDR5	pdb	6E1Y	23	benchmarks/allocation_transfer/README.md	以前在 3SMR 使用过。4QL1 沉积的配体实例重原子不完整，三个登记沉积中两份可评。6E1Y 与 6E22 的作者残基编号相差 21，以各自 DBREF 端点核实无间断偏移，映射到同一 UniProt 序号后得到
+WDR5	pdb	6E1Y	23	benchmarks/cumulative/ledger.csv	ty,WDR5_verified_exact,WDR5,FITC_MLL1_FPA_Ki,6E1Y,2,2,,,,,,,0.9999999999999999,1.0,0,0,,,benchmarks/allocatio
+WDR5	pdb	6E1Y	23	benchmarks/allocation_transfer/scaffolds.csv	6E1Y,2d0561c219cbf63e1ce4beae68e77e21bd3d5f4c59d6bc0e8dcb680c792
+WDR5	pdb	6E1Z	1	benchmarks/allocation_transfer/assay/HLP.cif	em_comp.pdbx_model_coordinates_db_code 6E1Z
+WDR5	symbol	WDR5	47	benchmarks/cumulative/README.md	确实测过的分母。五个默认、旧成本配额、新 CPU 匹配和双臂 E/G 匹配各自计数；限值 WDR5 实测的方向与精确 Ki/Kd 分列。几何响应是固定池比较，独立列为 fixed_pool_response。运行 py
+WDR5	symbol	WDR5	47	benchmarks/persistent_scout/README.md	|WDR5 互换，4 格|4.795|4.795|4.003|5.161|6.176|5.169|—|5.518|
+WDR5	symbol	WDR5	47	benchmarks/scout_validation/README.md	WDR5 的旧协议有六个作者样本；本轮登记所称 12 个输入指六个样本乘两枚种子。保留历史敏感性中的 C1 CCD 备选图，使实
+XIAP	accession	P98170	2	benchmarks/transition_validation/holdout.py	"ed.ACCESSIONS = {""ADRB2"": ""P07550"", ""XIAP"": ""P98170""}"
+XIAP	accession	P98170	2	benchmarks/transition_validation/PROTOCOL.md	d 3D4S/TIM timolol) and the BIR domain XIAP (P98170, 3HL5/9JZ). Freeze both ligand scaffolds of ADRB2 and the X
+XIAP	pdb	3HL5	38	benchmarks/transition_validation/README.md	体两种骨架。此次新测的是肾上腺素能受体亚家族，项目历史含其他 A 类 GPCR。XIAP 3HL5/9JZ 增加一个 BIR3 结构域及其配体；该靶点只有一份晶体。每个新种子的 16 个 ADRB2、4 个 XIAP
+XIAP	pdb	3HL5	38	benchmarks/transition_round/scaffolds.csv	3HL5,ef5001fd9020177b41532cee02baa9e741d63e9ba1166bdb28dfd103c33
+XIAP	pdb	3HL5	38	benchmarks/block_validation/comparison/cells.csv	XIAP_cognate,XIAP,3HL5,3HL5,190081,candidate,12000,ok,0,0.269922,0.261955,0.007967
+XIAP	symbol	XIAP	83	benchmarks/cumulative/README.md	163 Å，相对上轮候选 −0.322 Å。前瞻 ADRB2 交叉均值改善，P95 升高；XIAP 四格均超过 5 Å。五源各自 140 次亲和力盲搜给出 93/93/90/103/103 个正确方向（187 对），本
+XIAP	symbol	XIAP	83	benchmarks/transition_round/README.md	；相对官方 Vina v1.2.7 和首个 Pro 的父版，各增加 0.992 Å。前瞻 XIAP 的四个首姿均超过 5 Å，ADRB2 交叉的 P95 同时高于两个上游与生产版。决定保留生产源码树 `eda07a74
+XIAP	symbol	XIAP	83	benchmarks/transition_validation/README.md	992 Å。新测的肾上腺素能受体 ADRB2 交叉首姿均值有改善，但第 95 百分位恶化。XIAP 的四个自对接格都出现 >5 Å 的首姿。保留生产版本。四源报名与失败处理见[冻结方案](PROTOCOL.md)，新外
