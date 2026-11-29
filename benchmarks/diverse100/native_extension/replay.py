@@ -102,6 +102,75 @@ def equal_k(native, nominal):
         )
 
 
+def budget_effects(native, nominal, old_tasks):
+    # Keep identical tasks and seed in all four arms before comparing the two budgets.
+    for seed, samples in native.groupby("seed"):
+        matched = pd.concat([samples, nominal[nominal.seed == seed]])
+        for candidate, base in [
+            ("stable", "official"),
+            ("de", "stable"),
+            ("blind", "de"),
+            ("scout", "blind"),
+            ("bfgs", "bfgs_pre"),
+        ]:
+            pair = matched[matched.engine.isin([candidate, base])]
+            for metric in ("top1_A", "oracle_A", "cpu_s"):
+                matrix = pair.pivot(
+                    index=["target", "task_id"],
+                    columns=["regime", "engine"],
+                    values=metric,
+                )
+                cols = [
+                    (b, e) for b in ("native", "nominal") for e in (candidate, base)
+                ]
+                complete = matrix.reindex(
+                    columns=pd.MultiIndex.from_tuples(cols)
+                ).dropna()
+                initial = complete.index.get_level_values("task_id").isin(old_tasks)
+                for label, subset in [
+                    ("all_paired", complete),
+                    ("original_12", complete[initial]),
+                    ("other_298", complete[~initial]),
+                ]:
+                    if subset.empty:
+                        continue
+                    t = subset.groupby(level="target").mean()
+                    nd = t["native", candidate] - t["native", base]
+                    od = t["nominal", candidate] - t["nominal", base]
+                    dn_lo, dn_hi = intervals(nd.to_numpy())
+                    lo, hi = intervals((nd - od).to_numpy())
+                    row = dict(
+                        seed=seed,
+                        candidate=candidate,
+                        baseline=base,
+                        metric=metric,
+                        support=label,
+                        paired_tasks=len(subset),
+                        targets=len(t),
+                        native_delta=nd.mean(),
+                        native_lo95=dn_lo,
+                        native_hi95=dn_hi,
+                        nominal_delta=od.mean(),
+                        native_minus_nominal_delta=(nd - od).mean(),
+                        interaction_lo95=lo,
+                        interaction_hi95=hi,
+                    )
+                    if metric == "cpu_s":
+                        cpu = t["native"].to_numpy()
+                        row["native_ratio_of_target_means"] = (
+                            cpu[:, 0].mean() / cpu[:, 1].mean()
+                        )
+                        if len(t) > 1:
+                            rng = np.random.default_rng(20261129)
+                            sampled = cpu[rng.integers(0, len(t), (2000, len(t)))].mean(
+                                axis=1
+                            )
+                            row["ratio_lo95"], row["ratio_hi95"] = np.quantile(
+                                sampled[:, 0] / sampled[:, 1], [0.025, 0.975]
+                            )
+                    yield row
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("jobs", "data", "output"):
@@ -278,6 +347,12 @@ def main():
         "regime == 'nominal'"
     )
     write(equal_k(pd.DataFrame(ranks), nominal_ranks), a.output / "common_k.csv.gz")
+    old_tasks = set(
+        pd.read_csv(BENCH / "structural/results/cells.csv.gz")
+        .query("regime == 'native'")
+        .task_id
+    )
+    write(budget_effects(frame, nominal, old_tasks), a.output / "budget_effects.csv.gz")
     print(json.dumps(verified, indent=2))
 
 
