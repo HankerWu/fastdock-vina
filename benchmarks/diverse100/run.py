@@ -8,8 +8,8 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import signal
+import platform
 import subprocess
 import tempfile
 import time
@@ -113,7 +113,7 @@ def run_one(task, engine, seed, regime, flags, manifest_lock, inventory, args):
     signed = dict(task_id=task["task_id"], engine=engine, seed=seed, regime=regime,
                   elf_sha256=entry["hash"], source_commit=entry["commit"],
                   receptor_sha256=inventory[task["receptor"]], ligand_sha256=inventory[task["ligand"]],
-                  reference_sha256=inventory[task["reference"]], freeze_sha256=manifest_lock,
+                  reference_sha256=inventory[task["reference"]], protocol_sha256=args.protocol_id,
                   options=fixed, timeout_s=args.timeout)
     key = digest(encode(signed))
     relative = Path("jobs") / key[:2] / key
@@ -136,7 +136,7 @@ def run_one(task, engine, seed, regime, flags, manifest_lock, inventory, args):
             n = sum(line.startswith("ENDMDL") for line in pose.read_text().splitlines()) if pose.is_file() else 0
             status = "timeout" if timing["timed_out"] else "failed" if timing["exit_code"] else "ok" if n else "empty"
             record = dict(signed, **timing, **counters(log.read_text(errors="replace")), key=key,
-                          status=status, published_n=n, log=str(relative / log.name), log_sha256=sha(log),
+                          status=status, published_n=n, original_freeze=manifest_lock, host=args.host, log=str(relative / log.name), log_sha256=sha(log),
                           pose=str(relative / pose.name) if pose.is_file() else None,
                           pose_sha256=sha(pose) if pose.is_file() else None)
             (wd / "receipt.json").write_bytes(encode(record) + b"\n")
@@ -166,6 +166,10 @@ def load(args):
             flags.append("--search_counters")
         engines[name] = dict(path=path, hash=actual, commit=spec["commit"], flags=flags)
     args.engines = engines
+    args.protocol_id = digest(encode([lock["metrics_sha256"], lock["protocol_sha256"]]))
+    cpu_model = next((s.split(":",1)[1].strip() for s in Path("/proc/cpuinfo").read_text().splitlines()
+                      if s.startswith("model name")), "unknown")
+    args.host = {"arch": platform.machine(), "cpu": cpu_model, "kernel": platform.release()}
     return tasks, sha(args.lock), inv
 
 
@@ -179,9 +183,9 @@ def main():
     p.add_argument("--bins", type=Path)
     p.add_argument("--versions", type=Path, default=HERE / "engine_lock.csv")
     p.add_argument("--engine", default="official,parent,stable")
-    p.add_argument("--regime", choices=["nominal","native","discover","confirm"], default="nominal")
+    p.add_argument("--regime", choices=["nominal","native","transfer"], default="nominal")
     p.add_argument("--repeat", action="store_true", help="Run prespecified second seed")
-    p.add_argument("--calibration", type=Path, help="Per-engine budget map from discovery, required for confirm")
+    p.add_argument("--calibration", type=Path, help="JSON engine → confirmed cap, single historical calibration")
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--timeout", type=int, default=900)
     a = p.parse_args()
@@ -205,23 +209,18 @@ def main():
     subset = {}
     for t in tasks:
         subset.setdefault(t["family"], t["task_id"])
-    if a.regime == "native" or a.repeat:
+    if a.regime in ("native","transfer") or a.repeat:
         tasks = [t for t in tasks if t["task_id"] in subset.values()]
-    if a.regime in ("discover","confirm"):
-        eligible = [t for t in tasks if t["split"] in ("development","dev","validation","new_dev","new_validation","historical","historical_regression","new_development")]
-        if not eligible:
-            raise ValueError("No registered calibration-eligible task")
-        tasks = eligible[:2]
     seed = REPEAT_SEED if a.repeat else PRIMARY_SEED
     work = []
     for t in tasks:
         for e in a.engines:
             variants = [(a.regime, seed, [] if a.regime=="native" else NOMINAL)]
-            if a.regime == "discover":
-                variants = [(f"discover_{cap}", 410041, ["--max_evals",str(cap),"--exhaustiveness","3","--num_modes","9","--energy_range","100"]) for cap in (3000,12000,48000)]
-            if a.regime == "confirm":
-                choice = json.loads(a.calibration.read_text())[e]
-                variants = [("confirm", s, ["--max_evals",str(choice),"--exhaustiveness","3","--num_modes","9","--energy_range","100"]) for s in (410057,410063)]
+            if a.regime == "transfer":
+                cap = json.loads(a.calibration.read_text())[e]
+                if not isinstance(cap, int) or cap <= 0:
+                    raise ValueError(f"No confirmed cap for {e}")
+                variants = [("transfer", 410057, ["--max_evals",str(cap),"--exhaustiveness","1","--num_modes","9","--energy_range","100"])]
             work += [(t,e,s,reg,flags,locked,inv,a) for reg,s,flags in variants]
     plan = [(t["task_id"],e,s,reg,flags) for t,e,s,reg,flags,*_ in work]
     (a.out / ("plan-" + digest(encode(plan))[:16] + ".json")).write_bytes(encode(plan))

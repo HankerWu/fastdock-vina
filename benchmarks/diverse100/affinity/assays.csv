@@ -1,0 +1,11 @@
+target,endpoint,assay,n,description
+ADRB2,Ki,CHEMBL1010734,6,Displacement of [3H]CGP1217 from human recombinant adrenergic beta2 receptor transfected in insect Sf9 cells by scintillation counting
+ADRB2,Kd,CHEMBL1058735,8,Binding affinity to human adrenergic beta2 receptor
+BRD4,Ki,CHEMBL3089621,12,Displacement of fluorescein-labeled MS574 from recombinant human BRD4 BrD2 after 1 hr by fluorescence anisotropy assay
+BRD4,Kd,CHEMBL3782661,12,Binding affinity to human His6-tagged BRD4 bromodomain 1 (N44 to E168 residues) expressed in Escherichia coli BL21(DE3) cells by isothermal titration calorimetry
+CA2,Kd,CHEMBL1272347,12,Binding affinity to human recombinant carbonic anhydrase 2 by thermal shift assay
+ESR2,Ki,CHEMBL3591298,12,Binding affinity to human ER-beta ligand binding domain after 2 hrs by competitive fluorometric binding assay
+HSP90AA1,Ki,CHEMBL1777305,12,"Displacement of [3H]-(R)-2-(5-chloro-2,4-dihydroxybenzoyl)-N-ethylisoindoline-1-carboxamide from human his(6)-tagged HSP90alpha after 30 mins by scintillation proximity assay"
+HSP90AA1,Kd,CHEMBL1028139,6,Binding affinity to human full length Histidine6-tagged Hsp90alpha expressed in Escherichia coli BL21 DE3 by ITC
+PPARG,Ki,CHEMBL1004952,12,Displacement of [3H]rosiglitazone from human PPARgamma receptor by filtration assay
+PPARG,Kd,CHEMBL2341920,6,Binding affinity to human PPARgamma (unknown origin) by competitive TR-FRET assay

@@ -1,0 +1,126 @@
+{
+  "official": {
+    "cap": 24000,
+    "core": 6,
+    "ratio": 1.0,
+    "matched": false,
+    "probe": {
+      "cap": 24000,
+      "cpu_s": [
+        1.9131809999999998,
+        0.9697049999999999,
+        1.004801
+      ],
+      "median": 1.004801,
+      "spread": 1.9729515677448295,
+      "identical": true
+    },
+    "reference": {
+      "cap": 24000,
+      "cpu_s": [
+        1.9131809999999998,
+        0.9697049999999999,
+        1.004801
+      ],
+      "median": 1.004801,
+      "spread": 1.9729515677448295,
+      "identical": true
+    }
+  },
+  "smooth": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "stable": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "scout": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "parent": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "bfgs_pre": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "de": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "smooth_off": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "early": {
+    "cap": 269740,
+    "core": 8,
+    "ratio": 1.0099300116900214,
+    "matched": false,
+    "probe": {
+      "cap": 269740,
+      "cpu_s": [
+        0.931311,
+        0.95506,
+        0.914024
+      ],
+      "median": 0.931311,
+      "spread": 1.0448959764732655,
+      "identical": true
+    },
+    "reference": {
+      "cap": 24000,
+      "cpu_s": [
+        1.918192,
+        0.7860189999999999,
+        0.9221539999999999
+      ],
+      "median": 0.9221539999999999,
+      "spread": 2.4403888455622575,
+      "identical": true
+    }
+  },
+  "bfgs": {
+    "cap": null,
+    "matched": false,
+    "reason": "discovery did not bracket target"
+  },
+  "blind": {
+    "cap": 359057,
+    "core": 8,
+    "ratio": 0.8940881891744763,
+    "matched": false,
+    "probe": {
+      "cap": 359057,
+      "cpu_s": [
+        0.964905,
+        0.823892,
+        0.824487
+      ],
+      "median": 0.824487,
+      "spread": 1.1711547144528653,
+      "identical": true
+    },
+    "reference": {
+      "cap": 24000,
+      "cpu_s": [
+        1.918192,
+        0.7860189999999999,
+        0.9221539999999999
+      ],
+      "median": 0.9221539999999999,
+      "spread": 2.4403888455622575,
+      "identical": true
+    }
+  }
+}

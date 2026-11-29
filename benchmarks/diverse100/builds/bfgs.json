@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "source": "bfgs",
+  "revision": "232643049094dee7fece70498f77f5271d621949",
+  "src_tree": "0989c59cc9de2d058d0afcb734a005aee1a6fbca",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "build_driver_sha256": "366996cb3a6997532cd7c05b58b6999cfb26844d0ec8f508caa80bb2dd6fa609",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/tmp/diverse100-bins/bfgs/source-kxnda91d/tools/build.py",
+    "--cxx",
+    "/tmp/diverse100-bins/bfgs/source-kxnda91d/cxx",
+    "--output-dir",
+    "/tmp/diverse100-bins/bfgs",
+    "--jobs",
+    "1",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost"
+  ],
+  "host": "x86_64",
+  "build_log_sha256": "1f05a5db0aeb8bc99dd9ff018f2ce0a69d18a04825894407b6a67e7afa0d74d5",
+  "wall_s": 55.08780516399929,
+  "cpu_s": 54.947903,
+  "peak_rss_kib": 871300,
+  "returncode": 0,
+  "binary_sha256": "c8ec03c56541f3626294a29823df1a7bded0a3f50692b83996dad121731a1928",
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+  "help_sha256": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+  "help_advanced_sha256": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+}
