@@ -1,0 +1,23 @@
+{
+  "independent_preparation_same_arrays": [
+    "ligands",
+    "id",
+    "heavy",
+    "ref_A",
+    "wet_base",
+    "wet_side",
+    "wet_water",
+    "wet_is_heavy",
+    "dry_base",
+    "dry_side",
+    "dry_water",
+    "dry_is_heavy"
+  ],
+  "system_sha256": {
+    "wet": "fef9159bd5161d1510bf3c8ed402b51d2ab06d3099495add9bb08f9f635e7642",
+    "dry": "90fadd1a6bdd6619f30728842935620a27d04b26baea4599848682016365f3f7"
+  },
+  "cpu_s": 16.407186024999998,
+  "wall_s": 16.52917685399916,
+  "peak_rss_kib": 476652
+}

@@ -1,0 +1,7 @@
+arm,id,start_rmsd_A,before,eg,message
+fixed,1c948ea829f32296c1979da6475d7fc7dda82fda2750223384fcdeaad1968bcf,11.119968694869792,8977266765767527.0,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"
+fixed,b0ae41c1cc78a631778e19312d2741a981a8c9315eedddc092d371cb173926e8,9.341559117764092,1.3323148369111838e+17,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"
+fixed,c80ab1393956861ce2108c1446f7e40060da537b9037b914de79cbf125073623,2.5904397340974024,4.082789384434356e+17,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"
+responsive,1c948ea829f32296c1979da6475d7fc7dda82fda2750223384fcdeaad1968bcf,11.119968694869792,8977266765767527.0,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"
+responsive,b0ae41c1cc78a631778e19312d2741a981a8c9315eedddc092d371cb173926e8,9.341559117764092,1.3323148369111838e+17,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"
+responsive,c80ab1393956861ce2108c1446f7e40060da537b9037b914de79cbf125073623,2.5904397340974024,4.082789384434356e+17,3,"Particle coordinate is NaN.  For more information, see https://github.com/openmm/openmm/wiki/Frequently-Asked-Questions#nan"

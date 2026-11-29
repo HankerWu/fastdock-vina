@@ -1,0 +1,46 @@
+{
+  "ligand": {
+    "arm": "ligand",
+    "start": 0,
+    "stop": 1,
+    "cpu_s": 3.427479258,
+    "wall_s": 3.4546245140008978,
+    "peak_rss_kib": 101484,
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "max_abs_coordinate_nm": 0.0,
+    "eg": 65
+  },
+  "joint": {
+    "arm": "joint",
+    "start": 0,
+    "stop": 1,
+    "cpu_s": 3.2158779049999997,
+    "wall_s": 3.232048140000188,
+    "peak_rss_kib": 101380,
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "max_abs_coordinate_nm": 0.0,
+    "eg": 65
+  },
+  "fixed": {
+    "arm": "fixed",
+    "start": 0,
+    "stop": 1,
+    "cpu_s": 3.7754611880000004,
+    "wall_s": 3.792310529999668,
+    "peak_rss_kib": 102008,
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "max_abs_coordinate_nm": 0.0,
+    "eg": 69
+  },
+  "responsive": {
+    "arm": "responsive",
+    "start": 0,
+    "stop": 1,
+    "cpu_s": 3.903152647,
+    "wall_s": 3.935034172000087,
+    "peak_rss_kib": 101856,
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "max_abs_coordinate_nm": 0.0,
+    "eg": 72
+  }
+}

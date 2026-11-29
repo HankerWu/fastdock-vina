@@ -1,0 +1,10 @@
+{
+  "prepared/dry.pdb.gz": "587de2d88d28498e658fa9dec7d4bb5cd013918c684d17dc3935a4d96bfc6db7",
+  "prepared/dry.xml.gz": "5fe0c54c34ef4948a3df356015f2cfec8800930af0fcbb0f2b5bfe3902e5fa97",
+  "prepared/inputs.npz": "604dc353d0a8b0ce4488705a974db43fde92327a79f29165c57feab2333b2d45",
+  "prepared/preparation.json": "0d8f7c16a760523834f3f9913ed9262c79e0b08f611e0817eb3ce17405f9f765",
+  "prepared/wet.pdb.gz": "8d5def24e284df37c5c7063f51b500ba9308f8172a66268b32e6344fa0325c2f",
+  "prepared/wet.xml.gz": "63dd661849d5e378e65308fec19b73d28d17bf343888bc81feb26dd915ef2a07",
+  "raw.tar.xz": "7a6384425896a7c74fcf5285e88305f14df9f48ca3f37a866f531c8b6f607f92",
+  "results/start_audit.csv": "882c035efa5af0d26c47db0123a994038842fa69f1e5e0a7434b1dfcb10be879"
+}

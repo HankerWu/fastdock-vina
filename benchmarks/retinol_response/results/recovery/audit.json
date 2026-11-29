@@ -1,0 +1,83 @@
+{
+  "ligand": {
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "reference_kJ_mol": 584.9230581598317,
+    "cpu_minus_reference_kJ_mol": 0.0025243406253139256,
+    "forces_kJ_mol": {
+      "0.HarmonicBondForce": 1179.8198658975468,
+      "1.PeriodicTorsionForce": 7892.701648797672,
+      "2.CustomTorsionForce": 69.00322968407622,
+      "3.CMAPTorsionForce": -227.33489474387855,
+      "4.NonbondedForce": -10826.19138128115,
+      "5.LennardJones": -2770.561380188059,
+      "6.HarmonicAngleForce": 2123.547666643463,
+      "7.LennardJones14": 3143.9383033501636
+    },
+    "numeric_gradient": -42.97441046219319,
+    "analytic_gradient": -42.974361025173,
+    "n": 47,
+    "all_endpoint_replay_max_abs_kJ_mol": 0.0010575801134109497
+  },
+  "joint": {
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "reference_kJ_mol": 568.9676338656673,
+    "cpu_minus_reference_kJ_mol": 0.002741539108683355,
+    "forces_kJ_mol": {
+      "0.HarmonicBondForce": 1176.0448968783708,
+      "1.PeriodicTorsionForce": 7892.942628781917,
+      "2.CustomTorsionForce": 69.00322968407622,
+      "3.CMAPTorsionForce": -227.33489474387855,
+      "4.NonbondedForce": -10825.543850774788,
+      "5.LennardJones": -2781.301922132794,
+      "6.HarmonicAngleForce": 2121.6543627700435,
+      "7.LennardJones14": 3143.50318340272
+    },
+    "numeric_gradient": -26.947490709972044,
+    "analytic_gradient": -26.947491473330242,
+    "n": 47,
+    "all_endpoint_replay_max_abs_kJ_mol": 0.0009470432996749878
+  },
+  "fixed": {
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "reference_kJ_mol": 19563.656018918013,
+    "cpu_minus_reference_kJ_mol": 0.005383678118960233,
+    "forces_kJ_mol": {
+      "0.HarmonicBondForce": 4655.710562541908,
+      "1.PeriodicTorsionForce": 8213.142647145549,
+      "2.CustomTorsionForce": 69.00322968407622,
+      "3.CMAPTorsionForce": -227.33489474387855,
+      "4.NonbondedForce": -11122.315960226371,
+      "5.LennardJones": 9565.688224294016,
+      "6.HarmonicAngleForce": 4867.341452657599,
+      "7.LennardJones14": 3542.4207575651158
+    },
+    "numeric_gradient": -764.962047469453,
+    "analytic_gradient": -764.9620874109456,
+    "n": 47,
+    "all_endpoint_replay_max_abs_kJ_mol": 0.005135536193847656
+  },
+  "responsive": {
+    "id": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "reference_kJ_mol": 1389.5048257662852,
+    "cpu_minus_reference_kJ_mol": 0.003884926676619216,
+    "forces_kJ_mol": {
+      "0.HarmonicBondForce": 1252.8760215056898,
+      "1.PeriodicTorsionForce": 7959.366136900946,
+      "2.CustomTorsionForce": 69.00322968407622,
+      "3.CMAPTorsionForce": -227.33489474387855,
+      "4.NonbondedForce": -11471.432015406064,
+      "5.LennardJones": -1681.1066724352609,
+      "6.HarmonicAngleForce": 2299.5224598302566,
+      "7.LennardJones14": 3188.61056043052
+    },
+    "numeric_gradient": -141.68684367632522,
+    "analytic_gradient": -141.68684802939248,
+    "n": 47,
+    "all_endpoint_replay_max_abs_kJ_mol": 0.0018280744552612305
+  },
+  "resources": {
+    "wall_s": 15.713292032000027,
+    "cpu_s": 15.571262853,
+    "peak_rss_kib": 156108
+  }
+}
