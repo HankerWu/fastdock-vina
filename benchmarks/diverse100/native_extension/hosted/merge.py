@@ -174,6 +174,35 @@ def pinned_stock(sha, tmp, expected):
             original == path.read_bytes(),
             f"Scientific freeze differs at producing commit: {path.name}",
         )
+    # Read the exact producing checkout's binaries. Each signed recipe names one of these ELFs.
+    prefix = str(HERE.relative_to(REPO))
+
+    def git_blob(name):
+        return subprocess.check_output([*git, "show", f"{sha}:{prefix}/{name}"])
+
+    bundle = json.loads(git_blob("engines.json"))
+    data = bytearray()
+    for part in bundle["parts"]:
+        require(Path(part["file"]).name == part["file"], "Invalid ELF bundle part")
+        chunk = git_blob(part["file"])
+        require(
+            len(chunk) == part["size"] and run.digest(chunk) == part["sha256"],
+            "ELF bundle part differs",
+        )
+        data.extend(chunk)
+    require(run.digest(data) == bundle["archive_sha256"], "ELF bundle digest mismatch")
+    elfs = {r["elf_sha256"] for r in expected.values()}
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:xz") as t:
+        require(
+            sorted(t.getnames()) == sorted(elfs | {"LICENSE"}),
+            "Unexpected ELF inventory",
+        )
+        for h in elfs:
+            binary = t.extractfile(h).read()
+            require(
+                binary.startswith(b"\x7fELF") and run.digest(binary) == h,
+                "Registered binary digest mismatch",
+            )
     paths = [
         str((BASE / "structural/raw/native").relative_to(REPO)),
         str((EXT / "raw").relative_to(REPO)),
@@ -187,9 +216,8 @@ def pinned_stock(sha, tmp, expected):
             archive_runs.restore(dest / "stock", dest / p)
         records = verified(dest / "stock", expected)
     marker = str((HERE / "request.json").relative_to(REPO))
-    return records, json.loads(
-        subprocess.check_output([*git, "show", sha + ":" + marker])
-    )
+    marker = json.loads(subprocess.check_output([*git, "show", sha + ":" + marker]))
+    return records, marker, bundle["archive_sha256"]
 
 
 def host_labels(host, instance):
@@ -316,14 +344,14 @@ def ingest(a, work, local, expected):
                 )
             if commit not in memo:
                 memo[commit] = pinned_stock(commit, work, expected)
-            stock, marker = memo[commit]
+            stock, marker, bundle_hash = memo[commit]
             vm = f"actions:{host['run_id']}:{host['run_attempt']}:{shard['index'] if shard else 'control'}"
         else:
             require(
                 provider == "local_smoke" and a.allow_local_diagnostic,
                 "Local diagnostic needs explicit opt-in",
             )
-            stock, marker = local, {}
+            stock, marker, bundle_hash = local, {}, None
             vm = f"local-diagnostic:{i}"
         require(vm not in seen, "Duplicate artifact for the same run/attempt/VM")
         seen.add(vm)
@@ -369,6 +397,7 @@ def ingest(a, work, local, expected):
             provider=provider,
             commit=commit,
             request_marker=marker,
+            verified_elf_bundle_sha256=bundle_hash,
             artifact=source.parent.name
             if source.name == "archive.json"
             else source.stem,
