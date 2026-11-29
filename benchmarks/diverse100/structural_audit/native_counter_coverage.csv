@@ -1,4 +1,15 @@
 regime,engine,attempts,valid,hunt_evals_measured,hunt_evals_sum,second_evals_measured,second_evals_sum,explicit_evals_measured,explicit_evals_sum
+native,bfgs,12,12,12,52181184,12,221938,12,2668
+native,bfgs_pre,12,12,12,136777368,12,776589,12,7415
+native,blind,12,12,12,110122126,12,2675664,12,1813
+native,de,12,12,12,24935247,12,189480,12,2522
+native,early,12,12,12,136780712,12,687466,12,7402
+native,official,12,12,0,,0,,0,
+native,parent,12,12,0,,0,,0,
+native,scout,12,12,12,56857361,12,306660,12,2528
+native,smooth,12,12,12,136097332,12,1200373,12,5826
+native,smooth_off,12,12,12,136780712,12,687466,12,7258
+native,stable,12,12,12,78671944,12,157647,12,2422
 nominal,bfgs,322,322,322,10119797,322,1488415,322,71011
 nominal,bfgs_pre,322,322,322,8931921,322,2701740,322,169459
 nominal,blind,322,322,322,11082800,322,545428,322,77925

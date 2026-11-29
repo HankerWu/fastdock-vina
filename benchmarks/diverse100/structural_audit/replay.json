@@ -1,11 +1,11 @@
 {
-  "attempts": 3542,
-  "frontier_rows": 11,
+  "attempts": 3674,
+  "frontier_rows": 22,
   "max_abs_coordinate_replay_error_A": 7.105427357601002e-15,
-  "ok": 3542,
-  "overview_rows": 1452,
-  "paired_comparisons": 7480,
-  "ranks": 31489,
-  "scheduled_distinct": 3542,
+  "ok": 3674,
+  "overview_rows": 2607,
+  "paired_comparisons": 13430,
+  "ranks": 32511,
+  "scheduled_distinct": 3674,
   "scheduled_pending": 0
 }
