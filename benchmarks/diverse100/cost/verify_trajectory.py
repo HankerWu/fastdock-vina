@@ -24,14 +24,28 @@ def main():
     p.add_argument("--manifest",type=Path,required=True)
     p.add_argument("--data",type=Path,required=True)
     p.add_argument("--repo",type=Path,default=HERE.parents[2])
+    p.add_argument("--independent", action="store_true", help="Verify the independently registered seeds and physical-core eligibility")
     args=p.parse_args()
+    warm_seed, fit_seed, confirm_seeds = (880301, 880307, (880331, 880349)) if args.independent else (771499, 771503, VERIFY)
     registry={r["engine"]:r["elf_sha256"] for r in read_csv(args.repo/"benchmarks/diverse100/engine_lock.csv")}
     sys.path.insert(0,str(args.repo/"benchmarks/diverse100"))
     from evaluate_poses import references,models
     sys.path.insert(0,str(args.repo/"benchmarks/receptor_linkage/aurora"))
     from pose_probe import mapped_rmsd
-    selection=json.loads((args.work/"selected.json").read_text())
-    require(selection["manifest_sha256"]==sha(args.manifest),"selection manifest changed")
+    selection=json.loads((args.work/("selection.json" if args.independent else "selected.json")).read_text())
+    file_hash = sha(args.manifest)
+    if args.independent:
+        lock_path = args.manifest.parent/"lock.json"
+        lock = json.loads(lock_path.read_text())
+        require(lock["manifest_sha256"]==file_hash, "frozen manifest")
+        extra = {"protocol_sha256": sha(args.work/"PROTOCOL.md"), "source_registry_sha256": sha(args.repo/"benchmarks/diverse100/engine_lock.csv"), "host_identity_sha256": sha(args.work/"host.json")}
+        require(all(selection[k]==v for k,v in extra.items()),"selection identity")
+        for task in selection["tasks"]:
+            for name in ("ligand", "receptor", "reference"):
+                require(sha(args.data/task[name])==lock["inputs"][task[name]],"input bytes")
+    else:
+        extra = {}
+    require(selection.get("manifest_sha256",file_hash)==file_hash,"selection manifest changed")
     observed=select(read_csv(args.manifest))
     require([(x["task_id"],x["split"]) for x in observed]==[(x["task_id"],x["split"]) for x in selection["tasks"]],"selection differs")
     allocations=json.loads((args.work/"allocations.json").read_text())
@@ -44,7 +58,7 @@ def main():
         runs={}
         for f in (base/"raw").rglob("*.json"):
             r=json.loads(f.read_text())
-            require(r["elf_sha256"]==registry[r["role"]] and r["manifest_sha256"]==selection["manifest_sha256"],f)
+            require(r["elf_sha256"]==registry[r["role"]] and r["manifest_sha256"]==file_hash and all(r[k]==v for k,v in extra.items()),f)
             require(r["log_sha256"]==sha(f.with_suffix(".log")),f)
             pool=base/r["pose"]
             require((r["pose_sha256"] is None and not pool.exists()) or (pool.is_file() and sha(pool)==r["pose_sha256"]),f)
@@ -56,12 +70,12 @@ def main():
             return summary([runs[k] for k in keys])
         for task in observed:
             q=task["task_id"]; arms=allocations[q]["arms"]
-            ref=triple(q,"fit","official",771503,4)
+            ref=triple(q,"fit","official",fit_seed,4)
             for role in ROLES:
-                seen.add((q,"warm",role,771499,1,0))
+                seen.add((q,"warm",role,warm_seed,1,0))
                 last,alloc,n=None,None,4
                 for point in arms[role]["points"]:
-                    s=triple(q,"fit",role,771503,n)
+                    s=triple(q,"fit",role,fit_seed,n)
                     require({"exhaustiveness":n,**s}==point,"calibration point mismatch")
                     if not s["identical"]:break
                     if s["median"]==ref["median"]:
@@ -74,7 +88,7 @@ def main():
                     n=n*2 if s["median"]<ref["median"] else n//2
                 require(alloc==arms[role]["exhaustiveness"],"allocation mismatch")
             serials,xyz=references(args.data/task["reference"])
-            for seed in VERIFY:
+            for seed in confirm_seeds:
                 anchor=triple(q,"verify","official",seed,4) if arms["official"]["exhaustiveness"] is not None else None
                 gates={}
                 for role in ROLES:
@@ -98,6 +112,15 @@ def main():
                         require(abs(values[0]-float(cell["top1_A"]))<1e-6 and abs(min(values)-float(cell["oracle_A"]))<1e-6,"RMSD differs")
                 require(all(int(cells[(q,r,str(seed))]["three_baselines_matched"])==all(gates[z] for z in ROLES[:3]) for r in ROLES),"joint gate differs")
         require(seen==set(runs),"unaccounted native receipts")
+        if args.independent:
+            import importlib.util
+            spec=importlib.util.spec_from_file_location("independent_timing",HERE/"independent/run.py")
+            check=importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(check)
+            exclusive=json.loads((args.work/"host.json").read_text())["exclusive_physical_core"]
+            for path, name, old in [(args.work/"confirmation.json","gates.csv",False), (HERE/"trajectory/confirmation.json","historical_gates.csv",True)]:
+                check.decisions(path,base/name,exclusive,old)
+                require((base/name).read_bytes()==(args.work/name).read_bytes(),"pair gate report differs")
     print(f"Verified {len(runs)} native attempts and {len(cells)} arm/case/seed decisions.")
 
 
