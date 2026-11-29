@@ -1,21 +1,19 @@
 """Independently replay published coordinates, paired contrast estimates and counters."""
 
 import argparse
-from collections import Counter, defaultdict
 import csv
-from functools import lru_cache
 import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import statistics
+from collections import Counter, defaultdict
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
-
 from evaluate_poses import write
-
 
 STAGES = ("hunt_evals", "second_evals", "explicit_evals")
 MEASURES = (
@@ -159,6 +157,21 @@ def audit_raw(a, tasks, cells):
         raise ValueError("Task manifest differs from frozen bytes")
     if len(receipts) != len(source) or receipts.keys() != cells.keys():
         raise ValueError("Attempt keys differ")
+    schedule = {}
+    for plan in sorted(a.raw.glob("plan-*.json")):
+        data = plan.read_bytes()
+        if plan.stem != "plan-" + hash_blob(data)[:16]:
+            raise ValueError(f"Schedule hash changed: {plan.name}")
+        for task_id, engine, seed, regime, flags in json.loads(data):
+            key = (regime, engine, task_id, seed)
+            if key in schedule and schedule[key] != flags:
+                raise ValueError(f"Conflicting registered flags for {key}")
+            schedule[key] = flags
+    if schedule and not receipts.keys() <= schedule.keys():
+        raise ValueError("Observed receipt absent from frozen schedule")
+    if schedule:
+        progress["scheduled_distinct"] = len(schedule)
+        progress["scheduled_pending"] = len(schedule.keys() - receipts.keys())
     for key, r in receipts.items():
         c = cells[key]
         task = tasks[r["task_id"]]
@@ -173,9 +186,16 @@ def audit_raw(a, tasks, cells):
                 raise ValueError(f"Input identity mismatch: {key} {field}")
         opts = r["options"]
 
-        def setting(flag):
-            return opts[opts.index("--" + flag) + 1]
+        def setting(flag, options=opts):
+            return options[options.index("--" + flag) + 1]
 
+        if key in schedule:
+            flags = schedule[key]
+            if len(flags) % 2 or any(
+                setting(f.removeprefix("--")) != v
+                for f, v in zip(flags[::2], flags[1::2])
+            ):
+                raise ValueError(f"Receipt options differ from schedule: {key}")
         if int(setting("seed")) != key[-1] or int(setting("cpu")) != 1:
             raise ValueError(f"Runtime seed/thread mismatch: {key}")
         for axis in "xyz":
@@ -253,17 +273,17 @@ def audit_raw(a, tasks, cells):
         ds = [x[0] for x in values]
         top = ds[0]
         best = min(ds)
-        truth = dict(
-            hard_clash_top1=int(values[0][2] < 1),
-            top1_A=top,
-            best3_A=min(ds[:3]),
-            best5_A=min(ds[:5]),
-            oracle_A=best,
-            regret_A=top - best,
-            top1_hit=int(top <= 2),
-            pool_hit=int(best <= 2),
-            severe_top1=int(top > 5),
-        )
+        truth = {
+            "hard_clash_top1": int(values[0][2] < 1),
+            "top1_A": top,
+            "best3_A": min(ds[:3]),
+            "best5_A": min(ds[:5]),
+            "oracle_A": best,
+            "regret_A": top - best,
+            "top1_hit": int(top <= 2),
+            "pool_hit": int(best <= 2),
+            "severe_top1": int(top > 5),
+        }
         for m, v in truth.items():
             equal(v, c[m], (key, m))
         state = "top1_hit" if top <= 2 else "ranking_miss" if best <= 2 else "pool_miss"
@@ -273,14 +293,14 @@ def audit_raw(a, tasks, cells):
         progress["ranks"] += len(ds)
     output = []
     for (regime, e), rr in sorted(stages.items()):
-        counts = dict(
-            regime=regime,
-            engine=e,
-            attempts=len(rr),
-            valid=sum(
+        counts = {
+            "regime": regime,
+            "engine": e,
+            "attempts": len(rr),
+            "valid": sum(
                 r["status"] == "ok" for k, r in receipts.items() if k[:2] == (regime, e)
             ),
-        )
+        }
         for i, k in enumerate(STAGES):
             valid = [r[i] for r in rr if r[i] is not None]
             counts[k + "_measured"] = len(valid)
@@ -338,18 +358,18 @@ def audit_raw(a, tasks, cells):
                         )
                 for (before, after), members in sorted(outcomes.items()):
                     absolute, task_id = sorted(members)[len(members) // 2]
-                    sample = dict(
-                        regime=regime,
-                        seed=410017,
-                        baseline=b,
-                        engine=e,
-                        baseline_outcome=before,
-                        engine_outcome=after,
-                        n_in_transition=len(members),
-                        selection="upper median absolute Top-1 change; lexicographic task ID breaks ties",
-                        task_id=task_id,
-                        abs_top1_delta=absolute,
-                    )
+                    sample = {
+                        "regime": regime,
+                        "seed": 410017,
+                        "baseline": b,
+                        "engine": e,
+                        "baseline_outcome": before,
+                        "engine_outcome": after,
+                        "n_in_transition": len(members),
+                        "selection": "upper median absolute Top-1 change; lexicographic task ID breaks ties",
+                        "task_id": task_id,
+                        "abs_top1_delta": absolute,
+                    }
                     for label, role in (("baseline", b), ("engine", e)):
                         rr = expected[(regime, role, task_id, 410017)]
                         best = min(
@@ -373,35 +393,35 @@ def audit_raw(a, tasks, cells):
                 common_k = min(len(xr), len(yr))
                 best_x = min(float(v["rmsd_A"]) for v in xr[:common_k])
                 best_y = min(float(v["rmsd_A"]) for v in yr[:common_k])
-                record = dict(
-                    target=x["target"],
-                    top1=x["top1_A"] - y["top1_A"],
-                    all_published_oracle=x["oracle_A"] - y["oracle_A"],
-                    all_published_regret=x["regret_A"] - y["regret_A"],
-                    matched_k_oracle=best_x - best_y,
-                    matched_k_regret=(x["top1_A"] - best_x) - (y["top1_A"] - best_y),
-                    matched_k_near_native=int(best_x <= 2) - int(best_y <= 2),
-                    baseline_modes=len(yr),
-                    engine_modes=len(xr),
-                    common_k=common_k,
-                )
+                record = {
+                    "target": x["target"],
+                    "top1": x["top1_A"] - y["top1_A"],
+                    "all_published_oracle": x["oracle_A"] - y["oracle_A"],
+                    "all_published_regret": x["regret_A"] - y["regret_A"],
+                    "matched_k_oracle": best_x - best_y,
+                    "matched_k_regret": (x["top1_A"] - best_x) - (y["top1_A"] - best_y),
+                    "matched_k_near_native": int(best_x <= 2) - int(best_y <= 2),
+                    "baseline_modes": len(yr),
+                    "engine_modes": len(xr),
+                    "common_k": common_k,
+                }
                 for field in ("all", "split", "task_type", "family"):
                     groups_[(field, "all" if field == "all" else x[field])].append(
                         record
                     )
             for (field, label), rr in sorted(groups_.items()):
-                base = dict(
-                    regime=regime,
-                    seed=410017,
-                    engine=e,
-                    baseline=b,
-                    field=field,
-                    group=label,
-                    valid_pairs=len(rr),
-                    unequal_pool_sizes=sum(
+                base = {
+                    "regime": regime,
+                    "seed": 410017,
+                    "engine": e,
+                    "baseline": b,
+                    "field": field,
+                    "group": label,
+                    "valid_pairs": len(rr),
+                    "unequal_pool_sizes": sum(
                         r["baseline_modes"] != r["engine_modes"] for r in rr
                     ),
-                )
+                }
                 by = groups(rr, ("target",))
                 base["target_blocks"] = len(by)
                 for metric in rr[0]:
@@ -452,8 +472,8 @@ def read_properties(r, task, prop, density):
     flex = int(lig["rotors"])
     n = int(lig["heavy_atoms"])
     q = int(lig["charge"])
-    return dict(
-        source_density=(
+    return {
+        "source_density": (
             "not reported"
             if not math.isfinite(
                 density.get((r["target"], task["ligand_pdb"]), math.nan)
@@ -462,34 +482,34 @@ def read_properties(r, task, prop, density):
             if density[(r["target"], task["ligand_pdb"])] < 0.8
             else ">=0.80"
         ),
-        all="all",
-        split=r["split"],
-        task_type=r["task_type"],
-        family=r["family"],
-        ligand_flex="0-4" if flex < 5 else "5-9" if flex < 10 else "10+",
-        ligand_size="<25" if n < 25 else "25-34" if n < 35 else "35+",
-        ligand_charge="negative" if q < 0 else "positive" if q > 0 else "neutral",
-        receiver_metal="unassigned apo"
+        "all": "all",
+        "split": r["split"],
+        "task_type": r["task_type"],
+        "family": r["family"],
+        "ligand_flex": "0-4" if flex < 5 else "5-9" if flex < 10 else "10+",
+        "ligand_size": "<25" if n < 25 else "25-34" if n < 35 else "35+",
+        "ligand_charge": "negative" if q < 0 else "positive" if q > 0 else "neutral",
+        "receiver_metal": "unassigned apo"
         if rec is None
         else "present"
         if rec["metals"]
         else "absent",
-        receiver_water="unassigned apo"
+        "receiver_water": "unassigned apo"
         if rec is None
         else "near native ligand"
         if int(rec["waters_within_3p5"])
         else "none within 3.5 A",
-        receiver_hydrophobic="unassigned apo"
+        "receiver_hydrophobic": "unassigned apo"
         if rec is None
         else ">=0.5"
         if float(rec["hydrophobic_contact_fraction"]) >= 0.5
         else "<0.5",
-        receiver_openness="unassigned apo"
+        "receiver_openness": "unassigned apo"
         if rec is None
         else "one or more open rays"
         if float(rec["open_rays_fraction"]) > 0
         else "no open ray",
-    )
+    }
 
 
 def audit_overview(a, tasks, cells):
@@ -576,11 +596,11 @@ def audit_overview(a, tasks, cells):
                 d
             ) == bool(int(row["nondominated"])):
                 raise ValueError(f"Pareto membership differs: {regime} {e} {d}")
-    return dict(
-        overview_rows=len(summary),
-        paired_comparisons=len(contrasts),
-        frontier_rows=len(frontier),
-    )
+    return {
+        "overview_rows": len(summary),
+        "paired_comparisons": len(contrasts),
+        "frontier_rows": len(frontier),
+    }
 
 
 def main():

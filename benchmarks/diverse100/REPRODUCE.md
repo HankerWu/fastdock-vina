@@ -2,6 +2,8 @@
 
 Run from benchmarks/diverse100 in a checkout with Git history. Use Python 3.12, NumPy, SciPy, pandas and matplotlib for numerical analysis. The chemistry replay uses the RDKit, Meeko, and Gemmi versions in DATA.md. Set OMP_NUM_THREADS=1 and OPENBLAS_NUM_THREADS=1. Native builds use Linux, a supported C++ compiler and compiled Boost libraries. The exact compiler and build provenance are in builds/. Inputs and cached results can be restored without fetching upstream data.
 
+A single command verifies the distributed inputs and coordinate pools, recomputes all ten structural tables, and compares them to the published data. Run `python reproduce_results.py /tmp/diverse100-replay`. To also relaunch all 11 source profiles on one registered task, add `--bins /path/to/binaries.json`. The chemistry imports used by the shared RMSD module require RDKit for the structural replay.
+
 ## Recover the prepared panel and the registered measurements
 
 ~~~sh
@@ -36,3 +38,5 @@ python run.py run "${args[@]}" --regime native --jobs 6
 Running the same command again verifies and reuses the native logs and coordinate pools already present. Each key covers source, ELF, task, receptor, ligand, reference graph/coordinates, CLI options, seed, timeout and protocol identity. A release extension with identical cases and these same identities can reuse their receipts. Interrupted jobs have no final receipt and are reissued. Named runs with process failures, empty pools and timeouts retain exit status and logs. To deliberately rerun such an attempt, specify a separate output directory so the original failure remains available. On a shared filesystem workers can take disjoint --shard-index values for the same --shards count. Jobs lock, run in a temporary directory and atomically publish a receipt.
 
 The native-default and seed-repeat schedules contain one preselected task per functional category. The primary nominal schedule covers all 310 tasks. For the independently calibrated budgets and all pass/fail decisions see NEW_COST_PROTOCOL.md and cost/. Recompute historical regression results with python ../landscape_reconstruction/verify.py from this directory. Check the cumulative ledger from the repository root with python benchmarks/cumulative/ledger.py.
+
+A separately registered continuation can apply native defaults to the entire 310-task manifest with `--regime native --full-native`. Use a new result directory and restore the published cache there first. The 12 previously measured tasks retain their same native job keys. The extension is not part of the current 132-run default cohort.

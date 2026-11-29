@@ -64,6 +64,29 @@ A zero flag count under these screens leaves moderate clashes, torsional strain,
 water/metal/protonation errors and interaction energetics unresolved. Each row
 in flagged_poses.csv.gz links an individual native rank to the observed metric.
 
+## Secondary stratification and dependence checks
+
+secondary_structure.py pairs the same 12 preregistered tasks within each
+engine by two budget settings (native minus nominal with a common seed) and
+two seeds (repeat minus primary with a common budget). The per-engine
+directional counts here use tasks. All mean differences and resampling
+intervals use targets. Primary-seed nominal results also retain separate
+cognate, cross and apo strata. For different receptors the reported bins use
+the local fitted Cα RMSD from release/alignments.json or panel/admitted.json:
+<0.5, 0.5 to <1.0 and ≥1.0 Å. The cognates share their own crystal frame.
+The bin cutoffs are secondary; fitted backbone displacements do not resolve
+side-chain movements or unmeasured apo ligand poses.
+
+dependency_sensitivity.csv keeps the target-equal Top-1 estimand and resamples
+whole connected components of the already frozen family/pocket/scaffold graph.
+For each bootstrap draw, divide the sum of observed target effects within
+drawn components by the total number of drawn targets. The same estimator
+also omits one component at a time; limits are the minimum and maximum
+leave-one-component-out estimates. Across 100 targets, 40 graph components
+contain observed cases and the largest contains 48. Percentile intervals
+based on this highly uneven graph are descriptive sensitivity analyses.
+The primary intervals resample individual targets under METRICS.md.
+
 ## Commands
 
 With receptor/ligand/reference files and the native cache restored, use the
@@ -75,5 +98,6 @@ BLAS when running the resampling audit.
 ```bash
 B=benchmarks/diverse100
 OPENBLAS_NUM_THREADS=1 python "$B/audit_structure.py" "$B/panel/tasks.csv" "$B/release/complexes.csv" "$DATA" "$RAW" "$TABLES" "$OVERVIEW" "$AUDIT"
+OPENBLAS_NUM_THREADS=1 python "$B/secondary_structure.py" "$B" "$TABLES" "$AUDIT"
 OPENBLAS_NUM_THREADS=1 python "$B/check_pose_geometry.py" "$B/panel/tasks.csv" "$DATA" "$RAW/runs.jsonl" "$GEOMETRY"
 ```

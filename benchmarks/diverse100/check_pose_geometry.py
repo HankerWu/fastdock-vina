@@ -1,18 +1,17 @@
 """Post-freeze geometric screens on real poses, separate from primary endpoints and admission."""
 
 import argparse
-from collections import Counter, defaultdict
 import csv
-from functools import lru_cache
 import gzip
 import hashlib
 import json
+from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from rdkit import Chem
-
 from evaluate_poses import write
+from rdkit import Chem
 
 
 def atom_positions(lines):
@@ -102,16 +101,41 @@ def mode_outcome(model, atoms):
     overlap = np.linalg.norm(x[ii] - x[jj], axis=1) / rvdw
     v = oriented_volume(x, tetra) if len(tetra) else np.array([])
     flip = (v * vol < 0) & (np.abs(v) > 0.2)
-    return dict(
-        bond_distortion=bool(b.any()),
-        graph_distant_clash=bool((overlap < 0.55).any()),
-        stereo_inversion=bool(flip.any()),
-        has_distant_pairs=bool(len(ii)),
-        has_stereo=bool(len(vol)),
-        max_bond_delta_A=float(max(deviations)),
-        min_vdw_ratio=float(min(overlap)) if len(ii) else None,
-        n_inverted=int(flip.sum()),
-    )
+    record = {
+        "bond_distortion": bool(b.any()),
+        "graph_distant_clash": bool((overlap < 0.55).any()),
+        "stereo_inversion": bool(flip.any()),
+        "has_distant_pairs": bool(len(ii)),
+        "has_stereo": bool(len(vol)),
+        "max_bond_delta_A": float(max(deviations)),
+        "min_vdw_ratio": float(min(overlap)) if len(ii) else None,
+        "n_inverted": int(flip.sum()),
+    }
+    if b.any() or flip.any() or record["graph_distant_clash"]:
+        worst = int(np.argmax(deviations))
+        i, j = bonds[worst]
+        record.update(
+            max_delta_bond_serials=f"{serials[i]}|{serials[j]}",
+            max_delta_bond_input_A=float(b0[worst]),
+            max_delta_bond_output_A=float(length[worst]),
+        )
+        if len(ii):
+            pair = int(np.argmin(overlap))
+            record["closest_vdw_pair_serials"] = (
+                f"{serials[ii[pair]]}|{serials[jj[pair]]}"
+            )
+        record["inverted_tetrahedra"] = json.dumps(
+            [
+                {
+                    "serials": [serials[j] for j in tetra[k]],
+                    "input_determinant_A3": float(vol[k]),
+                    "output_determinant_A3": float(v[k]),
+                }
+                for k in np.flatnonzero(flip)
+            ],
+            separators=(",", ":"),
+        )
+    return record
 
 
 def main():
@@ -136,7 +160,7 @@ def main():
         model, reason = ligand_model(a.data / t["ligand"], r["ligand_sha256"])
         if reason is not None:
             counts["unmapped_runs"] += 1
-            missing.append(dict(task_id=r["task_id"], reason=reason))
+            missing.append({"task_id": r["task_id"], "reason": reason})
             continue
         raw = (a.runs.parent / r["pose"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != r["pose_sha256"]:
@@ -149,9 +173,10 @@ def main():
             if not set(model[0]) <= atoms.keys():
                 counts["unmapped_modes"] += 1
                 missing.append(
-                    dict(
-                        task_id=r["task_id"], reason="missing serial in published mode"
-                    )
+                    {
+                        "task_id": r["task_id"],
+                        "reason": "missing serial in published mode",
+                    }
                 )
                 continue
             res = mode_outcome(model, atoms)
@@ -208,7 +233,7 @@ def main():
     write(
         a.out / "unevaluable.csv",
         [
-            dict(task_id=t, reason=s)
+            {"task_id": t, "reason": s}
             for t, s in sorted({(r["task_id"], r["reason"]) for r in missing})
         ],
         ["task_id", "reason"],

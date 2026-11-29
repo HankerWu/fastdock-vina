@@ -289,6 +289,11 @@ def main():
         type=Path,
         help="JSON engine → confirmed cap, single historical calibration",
     )
+    p.add_argument(
+        "--full-native",
+        action="store_true",
+        help="Extend a separately registered native run to every frozen task; reuse the existing native subset",
+    )
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument(
         "--reverse",
@@ -329,7 +334,13 @@ def main():
     subset = {}
     for t in tasks:
         subset.setdefault(t["family"], t["task_id"])
-    if a.regime in ("native", "transfer") or a.repeat:
+    if a.full_native and (a.regime != "native" or a.repeat):
+        p.error("--full-native is for the full primary-seed native-default schedule")
+    if (
+        (a.regime == "native" and not a.full_native)
+        or a.regime == "transfer"
+        or a.repeat
+    ):
         tasks = [t for t in tasks if t["task_id"] in subset.values()]
     seed = REPEAT_SEED if a.repeat else PRIMARY_SEED
     work = []

@@ -5,5 +5,7 @@
   "ok": 3542,
   "overview_rows": 1452,
   "paired_comparisons": 7480,
-  "ranks": 31489
+  "ranks": 31489,
+  "scheduled_distinct": 3542,
+  "scheduled_pending": 0
 }
