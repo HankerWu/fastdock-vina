@@ -1,0 +1,3 @@
+# Disclosed diagnostic extension
+
+After decoding seed 291201, 4XMB against 4IQK showed an early coverage gap (40 parent crystal-near hunts versus zero in DE); the reverse showed zero in either. Check whether the gap is widespread or dominated by one seed. Replay the other three already-disclosed KEAP1 seeds in both directions with the parent and uninterrupted DE observers. Exhaust their complete hunts, regardless of score, then aggregate within cell and direction. Keep seed 291201 distinct as the initial diagnostic. Test whether the DE minimum hunt RMSD worsens on both direction averages and whether a closer hunt is lost before saving, final publication or ranking. Do not optimize any parameter on these runs.
