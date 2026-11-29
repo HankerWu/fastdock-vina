@@ -223,16 +223,19 @@ def native_frontiers(science, attempts, out):
             item[0],
         ),
     )
-    n = len(groups)
-    cols = min(2, n)
+    n = sum(int(g.common_success.iloc[0]) > 0 for _, g in groups)
+    zero = len(groups) - n
+    cols = min(2, max(1, n))
     rows = math.ceil(n / cols)
-    fig, axes = plt.subplots(
-        rows,
-        cols,
-        figsize=(max(7.2, 4.45 * cols + 1.2), 3.18 * rows + 1.52),
-        squeeze=False,
+    note_height = (0.55 + 0.20 * zero) if zero else 0
+    fig = plt.figure(
+        figsize=(max(7.6, 4.45 * cols + 1.2), 3.18 * rows + 1.52 + note_height),
         layout="constrained",
     )
+    heights = [1] * rows + ([note_height / 3.18] if zero else [])
+    gs = fig.add_gridspec(len(heights), cols, height_ratios=heights)
+    position = 0
+    zero_lines = []
     fig.suptitle(
         "Native CPU–accuracy frontiers\n"
         f"Primary seed {SEED}  ·  within-cohort comparisons only",
@@ -245,7 +248,7 @@ def native_frontiers(science, attempts, out):
             PROFILES, ["s", "D", "*", "P", "X", "^", "v", "o", "h", "p", "<"]
         )
     }
-    for ax, (cohort, g) in zip(axes.flat, groups):
+    for cohort, g in groups:
         provider, identifier = cohort.split(":", 1)
         provider = {"local": "Local", "github_actions": "GitHub Actions"}.get(
             provider, provider
@@ -259,24 +262,19 @@ def native_frontiers(science, attempts, out):
             .replace("(TM)", "")
             .replace(" Processor", "")
         )
+        if count == 0:
+            zero_lines.append(
+                f"{provider} · {identifier[:6]} · {cpu}:  0 successful / {attempted} all-profile attempts"
+            )
+            continue
+        row, col = divmod(position, cols)
+        slot = gs[row, :] if position == n - 1 and cols == 2 and n % 2 else gs[row, col]
+        ax = fig.add_subplot(slot)
+        position += 1
         title = (
             f"{provider} · {identifier[:6]}  |  {count} tasks, {targets} targets\n{cpu}"
         )
         ax.set_title(title, loc="left", fontsize=9.2)
-        if count == 0:
-            ax.text(
-                0.5,
-                0.5,
-                f"No common successful task\n{attempted} with all 11 attempted",
-                ha="center",
-                va="center",
-                transform=ax.transAxes,
-                fontsize=10,
-                color="#47545c",
-            )
-            ax.set_xticks([])
-            ax.set_yticks([])
-            continue
         if set(g.engine) != set(PROFILES) or g.engine.duplicated().any():
             raise ValueError("Incomplete per-cohort frontier")
         front = g[g.cpu_s_pareto.eq(True)].sort_values("cpu_s")
@@ -299,8 +297,28 @@ def native_frontiers(science, attempts, out):
         ax.set_ylabel("Top-ranked RMSD (Å)", fontsize=8.5)
         ax.grid(alpha=0.17)
         ax.spines[["top", "right"]].set_visible(False)
-    for ax in axes.flat[n:]:
-        ax.set_visible(False)
+    if zero_lines:
+        note = fig.add_subplot(gs[-1, :])
+        note.axis("off")
+        note.text(
+            0.005,
+            0.91,
+            "Cohorts without a common successful task",
+            ha="left",
+            va="top",
+            fontsize=9.2,
+            weight="semibold",
+        )
+        note.text(
+            0.005,
+            0.91 - 0.31 / max(1, zero / 2),
+            "\n".join(zero_lines),
+            ha="left",
+            va="top",
+            fontsize=8.2,
+            color="#485258",
+            linespacing=1.4,
+        )
     handles = [
         Line2D(
             [],
