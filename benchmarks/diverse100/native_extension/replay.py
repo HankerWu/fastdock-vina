@@ -295,6 +295,18 @@ def main():
             raise ValueError("Requested native receipt is absent or duplicated")
         rec = requested[0]
         replay_native(rec, tasks[rec["task_id"]], a.data, a.bins)
+        verified["replayed_profiles"] = [rec["engine"]]
+        verified["native_receipt_replay"] = {
+            field: rec[field]
+            for field in (
+                "key",
+                "engine",
+                "task_id",
+                "seed",
+                "published_n",
+                "pose_sha256",
+            )
+        }
     by_key = {(r["engine"], r["task_id"], r["seed"]): r for r in records}
     if len(records) != len(by_key) or any(r["regime"] != "native" for r in records):
         raise ValueError("Supply the native-only cache")
