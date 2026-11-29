@@ -1,0 +1,11 @@
+{
+  "start_unix": 1795940413.4692562,
+  "affinity": [
+    6
+  ],
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "worker_count": 1,
+  "timeout_s": 900,
+  "cli": "benchmarks/diverse100/run.py",
+  "end_unix": 1795941059.489856
+}
