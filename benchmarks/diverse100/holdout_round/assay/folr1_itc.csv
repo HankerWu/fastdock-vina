@@ -1,0 +1,9 @@
+target,uniprot,measurement,ligand,pH,Kd_nM,SD_nM,instrument,protocol_group,source
+FOLR1,P15328,Kd,folic acid,7.4,0.0103,0.0015,NanoITC,competitive MTX,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,methotrexate,7.4,65,5,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,aminopterin,7.4,65,6,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,pemetrexed,7.4,4.5,1.9,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,folic acid,6.5,21,9,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,methotrexate,6.5,88,5,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,aminopterin,6.5,71,7,NanoITC,direct,10.1073/pnas.1308827110 Table 1
+FOLR1,P15328,Kd,pemetrexed,6.5,11,2.5,NanoITC,direct,10.1073/pnas.1308827110 Table 1

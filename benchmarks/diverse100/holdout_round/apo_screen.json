@@ -1,0 +1,32 @@
+[
+  {
+    "source": "8HB0",
+    "receiver": "9KKW",
+    "receiver_sha256": "9c650589ea9ed98a42b909f0569d440eb82def22d3a7908554ed6e68ce9c4a1e",
+    "failure": "possible covalent link or protein heavy atom clash below 2.05 A"
+  },
+  {
+    "source": "8HEZ",
+    "receiver": "9KKW",
+    "receiver_sha256": "9c650589ea9ed98a42b909f0569d440eb82def22d3a7908554ed6e68ce9c4a1e",
+    "failure": "possible covalent link or protein heavy atom clash below 2.05 A"
+  },
+  {
+    "source": "4LRH",
+    "receiver": "4KM6",
+    "receiver_sha256": "f8310eb2f701e71d09e215f9d3fe8e92943191f53e1ffc436eea89362845b701",
+    "failure": "pocket CA RMSD >2.5 A"
+  },
+  {
+    "source": "4LRH",
+    "receiver": "4KM7",
+    "receiver_sha256": "9cb8920b33a2a052ac51089c4a975b0afe3e46ce97bb3839c068e98467bdb73f",
+    "failure": "pocket CA RMSD >2.5 A"
+  },
+  {
+    "source": "4LRH",
+    "receiver": "4KMX",
+    "receiver_sha256": "693a1ee05c2f808053d79780534265dfc182a670e1b421c715dd1270317a1d98",
+    "failure": "pocket CA RMSD >2.5 A"
+  }
+]

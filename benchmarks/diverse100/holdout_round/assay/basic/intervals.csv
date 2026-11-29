@@ -1,0 +1,6 @@
+engine,threefold_n,threefold_credit,threefold_disjoint95_n,disjoint95_credit,credit_seed_410017,credit_seed_410029
+bfgs,38,13.0,36,13.0,9,14
+bfgs_pre,38,16.0,36,15.0,17,10
+official,38,15.0,36,14.0,17,10
+parent,38,15.0,36,14.0,17,10
+stable,38,12.0,36,12.0,17,8

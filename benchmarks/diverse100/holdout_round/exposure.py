@@ -1,7 +1,6 @@
 """Audit aliases and all accession-mapped PDB identifiers in the pre-extension tree."""
 import argparse
 import csv
-import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -37,15 +36,21 @@ def main():
             # -o avoids enormous matching lines from single-line manifests. Portable regex
             # uses literal alphanumerics, spaces, hyphens and slashes from the reviewed aliases.
             pattern = "|".join(w.replace(".", "[.]") for w in words)
+            boundary_pattern = "(^|[^[:alnum:]])(" + pattern + ")([^[:alnum:]]|$)"
+            filename_pattern = re.compile(r"(?<![A-Za-z0-9])(?:" + pattern + r")(?![A-Za-z0-9])", re.I)
             result = subprocess.run(["git", "-C", str(args.repo), "grep", "--threads=1",
-                                     "-o", "-I", "-i", "-w", "-E", pattern, BASE,
+                                     "-o", "-I", "-i", "-E", boundary_pattern, BASE,
                                      "--", "benchmarks", "docs"], capture_output=True)
             if result.returncode not in (0, 1):
                 raise RuntimeError(result.stderr.decode())
             matches = set()
             for line in result.stdout.decode().splitlines():
                 _, path, token = line.split(":", 2)
-                matches.add((path, token.upper()))
+                matches.add((path, re.sub(r"^[^A-Za-z0-9]|[^A-Za-z0-9]$", "", token).upper()))
+            names = subprocess.check_output(["git", "-C", str(args.repo), "ls-tree", "-r", "--name-only",
+                                             BASE, "benchmarks", "docs"]).decode().splitlines()
+            for path in names:
+                matches.update((path, token.upper()) for token in filename_pattern.findall(path))
             hits.extend({"target": gene, "path": path, "token": token}
                         for path, token in sorted(matches))
     args.out.mkdir(parents=True, exist_ok=True)
