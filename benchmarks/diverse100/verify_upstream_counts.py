@@ -84,7 +84,13 @@ def verify(results, stock):
         log = archive[key, "native.log"]
         if hashlib.sha256(log).hexdigest() != row["log_sha256"]:
             raise ValueError("observer log checksum mismatch")
-        for name, n in zip(FIELDS, (3, 3, 1)):
+        options = receipt["options"]
+        traj = (
+            int(options[options.index("--exhaustiveness") + 1])
+            if "--exhaustiveness" in options
+            else 8
+        )
+        for name, n in zip(FIELDS, (traj, traj, 1)):
             hits = re.findall(rb"\b" + name.encode() + rb"=(\d+)", log)
             if len(hits) != n or sum(map(int, hits)) != int(row[name]):
                 raise ValueError("stage count mismatch " + key)

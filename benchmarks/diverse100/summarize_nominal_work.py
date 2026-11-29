@@ -10,7 +10,7 @@ from statistics import mean, median
 fields = ("hunt_evals", "second_evals", "explicit_evals")
 
 
-def main(stock, certification, manifest, out):
+def main(stock, certification, manifest, out, regime="nominal", seed=410017):
     with certification.open() as f:
         external = {
             r["key"]: r for r in csv.DictReader(f) if r["status"] == "certified"
@@ -20,7 +20,7 @@ def main(stock, certification, manifest, out):
     arms = defaultdict(list)
     for p in stock.glob("jobs/*/*/receipt.json"):
         r = json.loads(p.read_text())
-        if r["regime"] != "nominal" or r["seed"] != 410017 or r["task_id"] not in tasks:
+        if r["regime"] != regime or r["seed"] != seed or r["task_id"] not in tasks:
             continue
         e = r["engine"]
         data = external.get(r["key"], {}) if e in ("official", "parent") else r
@@ -77,5 +77,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for k in ("stock", "certification", "manifest", "out"):
         p.add_argument(k, type=Path)
+    p.add_argument("--regime", choices=("nominal", "native"), default="nominal")
+    p.add_argument("--seed", type=int, default=410017)
     a = p.parse_args()
-    main(a.stock, a.certification, a.manifest, a.out)
+    main(a.stock, a.certification, a.manifest, a.out, a.regime, a.seed)

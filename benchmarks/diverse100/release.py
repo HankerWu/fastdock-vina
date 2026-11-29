@@ -17,7 +17,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.distance import pdist
 
-from acquire import HERE
+from roster import DEFAULT_ROSTER, add_roster_argument, read_roster
 
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -134,20 +134,28 @@ def min_protein_distance(m, cache):
     lig=[xyz(l) for l in atoms if l.startswith('HETATM') and l[17:27]==m['deposition_ligand_id']]
     return float(cKDTree(protein).query(lig)[0].min())
 
-def build(out,freeze,n,cache):
+def build(out,freeze,n,cache,roster_path=DEFAULT_ROSTER):
+    roster={r['target']:r for r in read_roster(roster_path)}
     freeze.mkdir(parents=True,exist_ok=True)
     families=json.loads((out/'families.json').read_text())
     hist_doc=json.loads((out/'history.json').read_text())
     reviewed=json.loads((out/'history_extra.json').read_text())
     hist_doc['reviewed_exposure']=reviewed
     history={t:r['status'] in {'human_historical_exposure','screened_before_docking','nonhuman_homolog'} for t,r in reviewed.items()}
-    roster={r['target']:r for r in csv.DictReader((HERE/'target_roster.tsv').open(),delimiter='\t')}
+    missing=set(roster)-reviewed.keys()
+    if missing:
+        raise ValueError('Missing historical exposure review for: '+', '.join(sorted(missing)))
     cand=defaultdict(list); excluded=[]
     for stamp in sorted((out/'status').glob('*.json')):
         t=stamp.stem
+        if t not in roster:
+            raise ValueError(f'{stamp} belongs to a different roster; use a release-specific work directory')
         for pdb in json.loads(stamp.read_text())['passed']:
             folder=out/'complexes'/t/pdb
-            m=json.loads((folder/'metadata.json').read_text()); f=families[m['uniprot']]
+            m=json.loads((folder/'metadata.json').read_text())
+            if any(m[k]!=roster[t][k] for k in ('target','uniprot','family')):
+                raise ValueError(f'{folder} metadata disagrees with the supplied roster')
+            f=families[m['uniprot']]
             if m['component'] in {'EPE','CXS','Y01','B7G','O4B'}:
                 excluded.append((t,pdb,'CCD confirms buffer, sterol additive, crown ether or detergent '+m['component'])); continue
             m['min_protein_heavy_contact_A']=min_protein_distance(m,cache)
@@ -227,4 +235,5 @@ def build(out,freeze,n,cache):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--freeze',type=Path,required=True);p.add_argument('--targets',type=int,default=100)
-    a=p.parse_args();build(a.out,a.freeze,a.targets,a.cache)
+    add_roster_argument(p)
+    a=p.parse_args();build(a.out,a.freeze,a.targets,a.cache,a.roster)

@@ -1,7 +1,6 @@
 """Download human structures by resolution, without using docking outcomes."""
 import argparse
 import concurrent.futures
-import csv
 import gzip
 import hashlib
 import json
@@ -10,6 +9,8 @@ import threading
 import time
 import urllib.request
 from pathlib import Path
+
+from roster import DEFAULT_ROSTER, add_roster_argument, read_roster
 
 HERE = Path(__file__).resolve().parent
 
@@ -57,7 +58,7 @@ def run(args):
     cache, out = args.cache, args.out
     cache.mkdir(parents=True, exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
-    roster = list(csv.DictReader((HERE/'target_roster.tsv').open(), delimiter='\t'))
+    roster = read_roster(getattr(args, 'roster', DEFAULT_ROSTER))
     failures, groups = [], []
     with concurrent.futures.ThreadPoolExecutor(args.workers) as pool:
         futures = {pool.submit(read_entries, r, cache): r for r in roster}
@@ -89,4 +90,5 @@ if __name__ == '__main__':
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--depth',type=int,default=5)
     p.add_argument('--workers',type=int,default=12)
+    add_roster_argument(p)
     run(p.parse_args())

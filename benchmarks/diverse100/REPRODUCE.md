@@ -2,7 +2,7 @@
 
 Run from benchmarks/diverse100 in a checkout with Git history. Use Python 3.12, NumPy, SciPy, pandas and matplotlib for numerical analysis. The chemistry replay uses the RDKit, Meeko, and Gemmi versions in DATA.md. Set OMP_NUM_THREADS=1 and OPENBLAS_NUM_THREADS=1. Native builds use Linux, a supported C++ compiler and compiled Boost libraries. The exact compiler and build provenance are in builds/. Inputs and cached results can be restored without fetching upstream data.
 
-A single command verifies the distributed inputs and coordinate pools, recomputes all ten structural tables, and compares them to the published data. Run `python reproduce_results.py /tmp/diverse100-replay`. To also relaunch all 11 source profiles on one registered task, add `--bins /path/to/binaries.json`. The chemistry imports used by the shared RMSD module require RDKit for the structural replay.
+A single command verifies the distributed inputs and coordinate pools, recomputes all ten structural tables, and compares them to the published data. Run `python reproduce_results.py /tmp/diverse100-replay`. To also relaunch all 11 source profiles on one registered task, add `--bins /path/to/binaries.json`. The chemistry imports used by the shared RMSD module require RDKit for the structural replay. In an independent checkout of result commit 0fa8084c04eb338ea1afb11b5480f98c003bd6f3, the command restored 672 input files, verified all 3,674 native receipts and their coordinates and logs, reran one original job per profile, and reproduced all ten published numeric tables byte for byte after decompression.
 
 ## Recover the prepared panel and the registered measurements
 

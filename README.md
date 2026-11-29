@@ -1,5 +1,7 @@
 # FastDock Vina Pro
 
+Diverse100 收录了 100 个去重的人源蛋白质、12 类靶点和 310 个已知口袋任务。10 份历史源码、11 个配置共完成 3,674 次结构对接与 770 次新增同测定亲和力对接。低名义预算下，官方、原始 FastDock、生产 Pro 的靶点等权首姿 RMSD 分别为 6.628、6.628、7.102 Å。原生默认子集与等实耗试验另行报告。[数据与运行入口](benchmarks/diverse100/README.md) · [版本比较与置信区间](benchmarks/diverse100/RESULTS.md) · [回放实验](benchmarks/diverse100/REPRODUCE.md)
+
 [四版本累计预测性能与真实成本](benchmarks/cumulative/README.md)汇总官方 Vina、分叉前 FastDock 和两代 Pro 的固定结构与同测定亲和力实测。固定 12k 上限的交叉对接平均首姿误差为 2.863、2.863、6.016、6.016 Å。
 
 现在的默认优化器在首次曲率无效时保留正定逆 Hessian。真实搜索中恢复了下降方向，但糖配体高预算首姿平均误差从 4.824 升到 5.703 Å，FKBP12 三倍分离表观 Ki 对从 8/15 降至 5/15。物理模型实验显示，Aurora A 的两个受体加姿势局部积分用共同权重最多识别 9/16 个晶体引导见证；跨靶点的配体交换差还能辨认任意游离配体参考都无法修正的错序。[优化器与结构数据](benchmarks/accepted_bfgs/curvature/README.md) · [同测定亲和力](benchmarks/accepted_bfgs/curvature/fkbp/README.md) · [受体与局部姿势联合积分](benchmarks/receptor_linkage/aurora/state_windows/README.md) · [交换差与实测 Kd](benchmarks/affinity_exchange/README.md)

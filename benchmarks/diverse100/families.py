@@ -1,9 +1,9 @@
 """Capture UniProt primary gene and Pfam family evidence for the target roster."""
 from concurrent.futures import ThreadPoolExecutor
-import csv
 import json
 from pathlib import Path
-from acquire import HERE, get
+from acquire import get
+from roster import DEFAULT_ROSTER, add_roster_argument, read_roster
 
 def annotate(cache,r):
     uid=r['uniprot']
@@ -14,8 +14,8 @@ def annotate(cache,r):
     if r['target'] not in genes: raise ValueError(uid+' gene mismatch: '+str(genes))
     return dict(gene=r['target'], pfam=sorted(x['id'] for x in obj['uniProtKBCrossReferences'] if x['database']=='Pfam'),sequence=obj['sequence']['value'])
 
-def all_annotations(cache):
-    rows=list(csv.DictReader((HERE/'target_roster.tsv').open(),delimiter='\t'))
+def all_annotations(cache, roster=DEFAULT_ROSTER):
+    rows=read_roster(roster)
     def one(r):
         try: return r['uniprot'],annotate(cache,r)
         except Exception as ex: return r['uniprot'],dict(error=str(ex))
@@ -25,4 +25,5 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--cache',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
-    a=p.parse_args(); a.out.write_text(json.dumps(all_annotations(a.cache),sort_keys=True)+'\n')
+    add_roster_argument(p)
+    a=p.parse_args(); a.out.write_text(json.dumps(all_annotations(a.cache,a.roster),sort_keys=True)+'\n')

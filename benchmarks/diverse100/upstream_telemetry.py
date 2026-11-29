@@ -69,7 +69,12 @@ def replay(args, task, stock, binary):
         k: re.findall(r"\b" + k + r"=(\d+)", log.read_text(errors="replace"))
         for k in fields
     }
-    counts_valid = [len(found[k]) for k in fields] == [3, 3, 1]
+    n_traj = (
+        int(stock["options"][stock["options"].index("--exhaustiveness") + 1])
+        if "--exhaustiveness" in stock["options"]
+        else 8
+    )
+    counts_valid = [len(found[k]) for k in fields] == [n_traj, n_traj, 1]
     status = (
         "certified"
         if (
@@ -117,8 +122,13 @@ def main(a):
         first_by_family.setdefault(tasks[task_id]["family"], task_id)
     priority = set(first_by_family.values())
 
+    if a.category_sample:
+        tasks = {k: v for k, v in tasks.items() if k in priority}
+
     def job_order(job):
         role, task_id = job[0]
+        if a.regime == "native":
+            return -job[1]["cpu_s"], role, task_id
         return (
             task_id not in priority,
             hashlib.sha256(task_id.encode()).hexdigest(),
@@ -144,8 +154,8 @@ def main(a):
             if (
                 k not in want
                 or k in done
-                or record["regime"] != "nominal"
-                or record["seed"] != 410017
+                or record["regime"] != a.regime
+                or record["seed"] != a.seed
             ):
                 continue
             if record["status"] != "ok":
@@ -209,7 +219,8 @@ def main(a):
         "observer_sha256": fingerprints,
         "patch_sha256": sha(BENCH / "pair_gradient/upstream_counts.patch"),
         "instrument_script_sha256": sha(BENCH / "cumulative/affinity/instrument.py"),
-        "nominal_seed": 410017,
+        "seed": a.seed,
+        "regime": a.regime,
         "semantics": "Actual quasi-Newton energy+gradient evaluations in capped hunt, second local refinement, and explicit refinement. Distinct energy-only evaluations are uninstrumented. Observer cost is separate from stock cost.",
     }
     (a.out / "summary.json").write_text(
@@ -222,6 +233,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("manifest", "data", "stock", "cache", "build", "out"):
         p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--regime", choices=("nominal", "native"), default="nominal")
+    p.add_argument("--seed", type=int, default=410017)
+    p.add_argument("--category-sample", action="store_true")
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--wait", type=float, default=180)
     main(p.parse_args())
