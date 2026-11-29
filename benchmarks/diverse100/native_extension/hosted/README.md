@@ -26,3 +26,5 @@ python benchmarks/diverse100/native_extension/hosted/hosted.py /tmp/hosted-shard
 [GitHub standard runner specifications and public-repository pricing](https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job)
 
 The initial hosted job on this branch passed all eleven default-recipe coordinate comparisons. Its published verification report and exact raw subset are in [smoke_evidence](smoke_evidence/). [Hosted job](https://github.com/HankerWu/fastdock-vina/actions/runs/46240912727/job/141277266720)
+
+[Offline scientific merge, raw ZIP inputs, geometry replay and per-host comparisons](MERGE.md).
