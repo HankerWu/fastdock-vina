@@ -1,0 +1,42 @@
+[
+  {
+    "arm": "official",
+    "query": "5NGE",
+    "reason": "repaired heavy atom within 6 A: 5.592"
+  },
+  {
+    "arm": "official",
+    "query": "5VS6",
+    "reason": "omitted nonwater atom within 8 A: 3.911"
+  },
+  {
+    "arm": "parent",
+    "query": "5NGE",
+    "reason": "repaired heavy atom within 6 A: 5.592"
+  },
+  {
+    "arm": "parent",
+    "query": "5VS6",
+    "reason": "omitted nonwater atom within 8 A: 3.911"
+  },
+  {
+    "arm": "stable",
+    "query": "5NGE",
+    "reason": "repaired heavy atom within 6 A: 5.592"
+  },
+  {
+    "arm": "stable",
+    "query": "5VS6",
+    "reason": "omitted nonwater atom within 8 A: 3.911"
+  },
+  {
+    "arm": "candidate",
+    "query": "5NGE",
+    "reason": "repaired heavy atom within 6 A: 5.592"
+  },
+  {
+    "arm": "candidate",
+    "query": "5VS6",
+    "reason": "omitted nonwater atom within 8 A: 3.911"
+  }
+]
