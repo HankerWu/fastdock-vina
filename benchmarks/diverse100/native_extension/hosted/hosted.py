@@ -77,7 +77,19 @@ def prepare(work):
     a.host["cpu_flags"] = next((s.partition(":")[2].strip() for s in Path("/proc/cpuinfo").read_text().splitlines()
                                  if s.startswith("flags")), "")
     recs = [json.loads(p.read_text()) for p in stock.glob("jobs/*/*/receipt.json")]
-    by_cell = {(r["task_id"],r["engine"],r["seed"]): r for r in recs}
+    by_cell = {}
+    cases = {t["task_id"]: t for t in tasks}
+    for rec in recs:
+        task = cases[rec["task_id"]]
+        options = ["--cpu", "1", "--seed", str(rec["seed"])]
+        for field in ("center_x", "center_y", "center_z", "size_x", "size_y", "size_z"):
+            options.extend(["--" + field, str(task[field])])
+        options.extend(a.engines[rec["engine"]]["flags"])
+        if (rec["regime"] != "native" or rec["options"] != options or
+                rec["timeout_s"] != TIMEOUT or rec["protocol_sha256"] != a.protocol_id or
+                rec["original_freeze"] != lock):
+            raise ValueError("Cached job uses another default recipe: " + rec["key"])
+        by_cell[rec["task_id"], rec["engine"], rec["seed"]] = rec
     return a, tasks, lock, inv, by_cell
 
 
