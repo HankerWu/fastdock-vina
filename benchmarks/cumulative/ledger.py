@@ -185,6 +185,8 @@ def main():
     snapshots.append(scout["rows"](FIELDS))
     diverse = runpy.run_path(str(bench / "diverse100/ledger_rows.py"))
     snapshots.append(diverse["rows"](FIELDS))
+    continuation = runpy.run_path(str(bench / "diverse100/native_extension/ledger_rows.py"))
+    snapshots.append(continuation["rows"](FIELDS))
     for fresh in snapshots:
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
