@@ -9,6 +9,7 @@ import math
 import os
 import re
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import gemmi
@@ -30,6 +31,12 @@ def dump(path,obj):
 
 def aa(name): return gemmi.find_tabulated_residue(name).one_letter_code.strip() or 'X'
 
+@lru_cache(maxsize=512)
+def gemmi_residues(sequence):
+    # Gemmi's BLOSUM62 table indexes PDB monomer names, not one-letter strings.
+    alphabet={c:gemmi.expand_one_letter(c,gemmi.ResidueKind.AA) for c in set(sequence)}
+    return [alphabet[c] for c in sequence]
+
 def ordered_ca(m):
     def key(k):
         s=k.split(':')[0]; i,j=re.fullmatch(r'(-?\d+)(.*)',s).groups()
@@ -40,7 +47,7 @@ def ordered_ca(m):
 
 def transform(s,r):
     sk,ss=ordered_ca(s); rk,rs=ordered_ca(r)
-    aln=gemmi.align_string_sequences(list(ss),list(rs),[],gemmi.AlignmentScoring('b'))
+    aln=gemmi.align_string_sequences(gemmi_residues(ss),gemmi_residues(rs),[],gemmi.AlignmentScoring('b'))
     left,right=aln.add_gaps(ss,1),aln.add_gaps(rs,2)
     si=ri=-1; pairs=[]
     for a,b in zip(left,right):
@@ -97,7 +104,7 @@ def split_targets(targets, family_info, historical, pocket_fps, roster, selected
         ma,mb=targets[a],targets[b]
         fa,fb=family_info[roster[a]['uniprot']],family_info[roster[b]['uniprot']]
         seqA,seqB=fa['sequence'],fb['sequence']
-        seq=gemmi.align_string_sequences(list(seqA),list(seqB),[],gemmi.AlignmentScoring('b')).match_count/max(len(seqA),len(seqB))
+        seq=gemmi.align_string_sequences(gemmi_residues(seqA),gemmi_residues(seqB),[],gemmi.AlignmentScoring('b')).match_count/max(len(seqA),len(seqB))
         pf=sorted(set(fa['pfam'])&set(fb['pfam']))
         pk=max((similarity(pocket_fps[x['pdb'],a],pocket_fps[y['pdb'],b]) for x,y in itertools.product(ma,mb)),default=-1)
         sf={x['scaffold'] for x in ma}&{x['scaffold'] for x in mb}
