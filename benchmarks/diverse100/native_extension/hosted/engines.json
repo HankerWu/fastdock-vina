@@ -1,0 +1,40 @@
+{
+  "archive_sha256": "55af2c3ef667c6937acc8fcfaf8165f3eba4ed9a49cc9c83b99c35b6b4b4d7d8",
+  "parts": [
+    {
+      "file": "engines-00-8cdaeb7739ff.xz.part",
+      "sha256": "8cdaeb7739ff8efb6df5463afc2f7ff22cf853f8f3950aab2cdd5d086dc65317",
+      "size": 230000
+    },
+    {
+      "file": "engines-01-158e988a7507.xz.part",
+      "sha256": "158e988a7507342204f6dc148df6a3776a459dfbd2543557c38196a3309929c8",
+      "size": 230000
+    },
+    {
+      "file": "engines-02-0ef2d5c659b4.xz.part",
+      "sha256": "0ef2d5c659b46444b6b253ebd96b256e6e4f7cb2c58cf5b90395bc5780378f3e",
+      "size": 230000
+    },
+    {
+      "file": "engines-03-19af08483eb0.xz.part",
+      "sha256": "19af08483eb0757495aec78b9c8f4dfcece31b0ed3f85c67ddf7cd4e58065901",
+      "size": 230000
+    },
+    {
+      "file": "engines-04-af21f147d3f9.xz.part",
+      "sha256": "af21f147d3f952f91f6e6c69524c464ad0a9479f1a5954712da8f30aa6b3f9ac",
+      "size": 230000
+    },
+    {
+      "file": "engines-05-112f6018d57c.xz.part",
+      "sha256": "112f6018d57cb789c6c20f75f71a5ab977510d7048654d25ef6e5e0e957ad3a6",
+      "size": 230000
+    },
+    {
+      "file": "engines-06-3a69bb533d32.xz.part",
+      "sha256": "3a69bb533d32c337616c518fc2daa86a879ea9d34487e9955784cdff4708e4dd",
+      "size": 39120
+    }
+  ]
+}

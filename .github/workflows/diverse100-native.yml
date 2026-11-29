@@ -1,0 +1,78 @@
+name: Diverse100 native cross-host replay
+on:
+  push:
+    branches: [fastdock-vina-pro]
+    paths: [benchmarks/diverse100/native_extension/hosted/request.json]
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        description: Run the frozen smoke or all remaining native shards
+        required: true
+        default: smoke
+        options: [smoke, full]
+permissions:
+  contents: read
+concurrency:
+  group: diverse100-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: github.repository == 'HankerWu/fastdock-vina' && github.ref == 'refs/heads/fastdock-vina-pro' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      mode: ${{ steps.intent.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: benchmarks/diverse100
+      - id: intent
+        env:
+          EVENT: ${{ github.event_name }}
+          DISPATCH_MODE: ${{ inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          mode = os.environ['DISPATCH_MODE'] if os.environ['EVENT']=='workflow_dispatch' else json.loads(Path('benchmarks/diverse100/native_extension/hosted/request.json').read_text())['mode']
+          if mode not in ('smoke','full'):
+              raise SystemExit('Invalid request mode')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              print('mode='+mode,file=out)
+          PY
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y libboost-thread1.83.0 libboost-filesystem1.83.0 libboost-program-options1.83.0
+      - run: python3 benchmarks/diverse100/native_extension/hosted/hosted.py "$RUNNER_TEMP/hosted"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diverse100-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hosted/artifact
+          retention-days: 3
+  native:
+    needs: smoke
+    if: needs.smoke.result == 'success' && needs.smoke.outputs.mode == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: benchmarks/diverse100
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y libboost-thread1.83.0 libboost-filesystem1.83.0 libboost-program-options1.83.0
+      - env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 benchmarks/diverse100/native_extension/hosted/hosted.py "$RUNNER_TEMP/hosted" --shard "$SHARD"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diverse100-native-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hosted/artifact
+          retention-days: 3
