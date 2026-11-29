@@ -7,10 +7,7 @@ import sys
 from pathlib import Path
 
 BENCH = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(BENCH / "cumulative/external"))
-import prepare
 sys.path.insert(0, str(BENCH / "stage_local_structure"))
-import external
 
 PAIRS = {
     "BCL2L1": [("4QVX", "3CQ"), ("3ZLR", "X0B")],
@@ -63,7 +60,7 @@ def main():
     sub.add_parser("prepare")
     run = sub.add_parser("run")
     run.add_argument("work", type=Path)
-    run.add_argument("arm", choices=external.run_panel.ARMS)
+    run.add_argument("arm", choices=("official","parent","stable","candidate"))
     run.add_argument("binary", type=Path)
     collect = sub.add_parser("collect")
     collect.add_argument("work", type=Path)
@@ -71,16 +68,20 @@ def main():
     check = sub.add_parser("check")
     check.add_argument("out", type=Path)
     o = p.parse_args()
-    external.structures = structures
-    external.run_panel.replay.SEEDS = SEEDS
     if o.stage == "prepare":
+        sys.path.insert(0, str(BENCH / "cumulative/external"))
+        import prepare
         prepare.CASES = [(pdb, ligand, o.target) for pdb, ligand in PAIRS[o.target]]
         sys.argv = [sys.argv[0], str(o.fixtures)]
         prepare.main()
         peak = max(resource.getrusage(kind).ru_maxrss for kind in
                    (resource.RUSAGE_SELF, resource.RUSAGE_CHILDREN))
         (o.fixtures / "preparation_peak_kib.txt").write_text(str(peak) + "\n")
-    elif o.stage == "run":
+        return
+    import external
+    external.structures = structures
+    external.run_panel.replay.SEEDS = SEEDS
+    if o.stage == "run":
         external.run(o.fixtures, o.work, o.arm, o.binary)
     elif o.stage == "collect":
         external.collect(o.fixtures, o.work, o.out)
