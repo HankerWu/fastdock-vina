@@ -11,3 +11,5 @@ export OPENBLAS_NUM_THREADS=1
 python benchmarks/diverse100/affinity/compound_intervals.py /tmp/assay-intervals.csv
 cmp /tmp/assay-intervals.csv benchmarks/diverse100/affinity/compound_intervals.csv
 ~~~
+
+Two FOLH1 pairs illustrate the endpoint difference. For CHEMBL593097 (stronger) versus CHEMBL594019 (weaker), the 3.70-fold experimental ratio corresponds to a positive 0.775 kcal/mol gap under the reporting convention. The mean native score gap moved from −11.832 to +0.366 kcal/mol after the local-solver change. For CHEMBL594019 versus CHEMBL593090 the measured gap is +1.323 kcal/mol (9.33-fold); the native gap moved from +0.532 to −1.441 kcal/mol. Seven reliable pairs lost the correct direction and four gained it, while the correction of very large errors in a few pairs reduced the 55-pair mean absolute error. The molecule-pair identifiers and native scores are in holdout_round/assay/basic/pairs.csv. These are retrospective examples.
