@@ -37,3 +37,28 @@ The exact downloaded Actions ZIPs and their public artifact IDs, producing commi
 H=benchmarks/diverse100/native_extension/hosted
 python "$H/archive_download.py" extract --index "$H/downloads/index.json" --out /tmp/native-actions
 ~~~
+
+## Cross-budget tables, opposite directions and recovery
+
+`inventory.csv.gz.primary_attempt` joins one-to-one to `attempts.csv.gz.attempt` for each attempted scientific cell. The `phase` column distinguishes stock matrix jobs, smoke controls and the separately registered `--local-retries` cache. Retry keys must match a registered failed stock cell on its original host, with the original source, ELF, inputs, signed options and timeout. The three repeat measurements are listed in `local_retries.csv.gz`. They never replace the first exit in the scientific tables. To export the verified primary job directory for downstream count adjudication, pass `--keep-selected-cache` and use the resulting `stock/` as an input to the observer. This expanded directory is excluded from published scientific tables.
+
+The pair table includes both signs of every contrast, counts of tasks with a lower, tied or higher value, and paired target-equal intervals. `budget_effects.csv.gz` reuses the registered four-arm difference of engine differences on identical native and nominal task support. `seed_budget_effects.csv.gz` compares budget effects across the two registered seeds on common tasks. `matched_budget_summary.csv.gz` breaks down each budget by sample, target and biochemical category. `budget_common_k.csv.gz` truncates each published pool to its counterpart's available K for the same engine, task and seed. These are accuracy analyses. Per-machine and per-compatible-cohort process timings are in `host_usage.csv.gz`, `host_paired_costs.csv.gz` and `host_frontiers.csv.gz`. The first includes failures and reports the sum of per-process wall times; elapsed duration of the concurrent workflow is a separate quantity. The second reports pair-matched successful tasks, target-equal means, ratios and 2,000-draw target-bootstrap intervals. Equivalent-specification VMs in a cohort ran independently.
+
+To produce the final publication from the frozen repository, restore local and retry caches separately, then pass the original 34 Actions manifests. Add `--require-complete` to require all 3,542 first attempts plus all 32 completed shards of a single run with zero pending claims.
+
+~~~bash
+D=benchmarks/diverse100
+H=$D/native_extension/hosted
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python "$D/restore_panel.py" /tmp/merge-inputs
+python "$D/archive_runs.py" restore /tmp/merge-local "$D/structural/raw/native"
+python "$D/archive_runs.py" restore /tmp/merge-local "$D/native_extension/raw"
+python "$D/archive_runs.py" restore /tmp/merge-retries "$D/native_extension/retries/raw"
+python "$H/merge.py" --local /tmp/merge-local --data /tmp/merge-inputs \
+  --local-retries /tmp/merge-retries --out /tmp/verified-matrix --require-complete \
+  --hosted-commit ae4d3633b7b53bf2df50e42e295c830cded3ffdb \
+  --hosted-commit 451bd498aec10d55ad6885386fc3044d7c7c49ce "$H"/downloads/*/archive.json
+python "$H/science_archive.py" verify /tmp/verified-matrix "$H/science"
+~~~
+
+The final command checks the inventory and every reconstructed byte, with the full-file SHA-256 and the ordered fragments for large raw-receipt or rank tables in `science/manifest.json`. To recover expanded analysis tables without recomputing coordinates, use `python "$H/science_archive.py" restore /tmp/expanded-tables "$H/science"` with a new destination.

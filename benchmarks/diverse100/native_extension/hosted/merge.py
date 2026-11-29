@@ -15,6 +15,7 @@ import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
@@ -27,11 +28,18 @@ import checkpoint
 import replay
 import run
 from hosted import FIXTURE, PROFILES, SHARDS, TIMEOUT
-from overview import weighted
+from overview import MEASURES, intervals, weighted
 
 ENGINES = PROFILES.split(",")
 CLOCKS = ("cpu_s", "wall_s", "peak_rss_kib")
 KEY = ["seed", "engine", "task_id"]
+PAIR_CONTROLS = [
+    ("stable", "official"),
+    ("blind", "de"),
+    ("de", "stable"),
+    ("scout", "blind"),
+    ("bfgs", "bfgs_pre"),
+]
 
 
 def require(condition, reason):
@@ -235,7 +243,7 @@ def geometry(directory, frame, ids, blobs, data, out):
     with index.open("w") as stream:
         for i in ids:
             r = frame.at[i, "receipt"]
-            print(json.dumps(r, separators=(",", ":")), file=stream)
+            print(json.dumps(r, sort_keys=True, separators=(",", ":")), file=stream)
             if r["pose"]:
                 pose = directory / r["pose"]
                 pose.parent.mkdir(parents=True, exist_ok=True)
@@ -251,13 +259,30 @@ def geometry(directory, frame, ids, blobs, data, out):
         ],
         check=True,
     )
-    with gzip.open(out / "selected_receipts.jsonl.gz", "wb") as sink:
-        sink.write(index.read_bytes())
+    (out / "selected_receipts.jsonl.gz").write_bytes(
+        gzip.compress(index.read_bytes(), mtime=0)
+    )
 
 
 def ingest(a, work, local, expected):
     # Run and attempt plus shard ID distinguish ephemeral VMs. Paths never supply scientific identities.
     batches = [("local", "matrix", a.local, local)]
+    if a.local_retries:
+        retry = verified(a.local_retries, expected)
+        declared = set(
+            re.findall(r"\b[0-9a-f]{64}\b", (EXT / "retries/PROTOCOL.md").read_text())
+        )
+        require(
+            len(declared) == 3 and retry.keys() <= declared, "Unregistered local retry"
+        )
+        for key, rec in retry.items():
+            require(
+                key in local
+                and local[key]["status"] != "ok"
+                and rec["host"] == local[key]["host"],
+                "Retry has no matching failed local first attempt",
+            )
+        batches.append(("local", "retry", a.local_retries, retry))
     checks = []
     memo = {}
     seen = set()
@@ -280,6 +305,13 @@ def ingest(a, work, local, expected):
                 and host.get("run_attempt", "").isdigit(),
                 "Explicit --hosted-commit and Actions identity required",
             )
+            if source.is_file() and source.suffix == ".json":
+                packed = read(source)
+                require(
+                    packed.get("producing_sha", commit) == commit
+                    and str(packed.get("run_id", host["run_id"])) == host["run_id"],
+                    "Archive manifest/run identity mismatch",
+                )
             if commit not in memo:
                 memo[commit] = pinned_stock(commit, work, expected)
             stock, marker = memo[commit]
@@ -335,7 +367,9 @@ def ingest(a, work, local, expected):
             provider=provider,
             commit=commit,
             request_marker=marker,
-            artifact=str(source),
+            artifact=source.parent.name
+            if source.name == "archive.json"
+            else source.stem,
             zip_sha256=zip_sha,
             smoke_passed=passed,
             host=host,
@@ -387,6 +421,8 @@ def ingest(a, work, local, expected):
                 "Delta present without shard inventory",
             )
         checks.append(meta)
+    batches.sort(key=lambda v: (v[0] != "local", v[0], v[1]))
+    checks.sort(key=lambda v: v["instance"])
     return batches, checks
 
 
@@ -452,6 +488,100 @@ def frontiers(attempts):
     return rows
 
 
+def direction_rows(panel, cand, base, label, seed):
+    cols = [k for k in MEASURES if k not in CLOCKS]
+
+    def slice_engine(e):
+        return panel[panel.engine == e].set_index(["target", "task_id"])[cols]
+
+    a, b = slice_engine(cand), slice_engine(base)
+    shared = a.index.intersection(b.index)
+    deltas = a.loc[shared] - b.loc[shared]
+    for metric in cols:
+        d = deltas[metric].dropna()
+        t = d.groupby(level="target").mean()
+        lo, hi = intervals(t.to_numpy())
+        for c, ref, mult in [(cand, base, 1), (base, cand, -1)]:
+            yield dict(
+                view=label,
+                seed=seed,
+                candidate=c,
+                baseline=ref,
+                metric=metric,
+                paired_receipts=len(shared),
+                valid_pairs=len(d),
+                targets=len(t),
+                candidate_lower=int((mult * d < 0).sum()),
+                tied=int((d == 0).sum()),
+                candidate_higher=int((mult * d > 0).sum()),
+                mean_delta=mult * t.mean(),
+                lo95=lo if mult == 1 else -hi,
+                hi95=hi if mult == 1 else -lo,
+            )
+
+
+def paired_costs(frame):
+    # Each side must come from the same machine or from the exact same software/hardware cohort.
+    for level in ("instance", "cohort"):
+        for (pool, seed), s in frame[frame.phase == "matrix"].groupby([level, "seed"]):
+            panel = s.sort_values("instance").drop_duplicates(KEY)
+            for cand, base in PAIR_CONTROLS:
+                a = panel[panel.engine == cand].set_index(["target", "task_id"])
+                b = panel[panel.engine == base].set_index(["target", "task_id"])
+                common = a.index.intersection(b.index)
+                complete = common[
+                    a.loc[common].status.eq("ok") & b.loc[common].status.eq("ok")
+                ]
+                for cost in CLOCKS:
+                    if not len(complete):
+                        yield dict(
+                            dimension=level,
+                            host_pool=pool,
+                            seed=seed,
+                            candidate=cand,
+                            baseline=base,
+                            cost=cost,
+                            paired_attempts=len(common),
+                            paired_success=0,
+                        )
+                        continue
+                    costs = pd.concat(
+                        [a.loc[complete, cost], b.loc[complete, cost]], axis=1
+                    )
+                    costs.columns = ["candidate", "baseline"]
+                    target = costs.groupby(level="target").mean()
+                    means = target.mean()
+                    lo, hi = intervals((target.candidate - target.baseline).to_numpy())
+                    rlo, rhi = np.nan, np.nan
+                    if len(target) > 1 and (target.baseline > 0).all():
+                        rng = np.random.default_rng(20261129)
+                        boot = target.to_numpy()[
+                            rng.integers(0, len(target), (2000, len(target)))
+                        ].mean(axis=1)
+                        rlo, rhi = np.quantile(boot[:, 0] / boot[:, 1], [0.025, 0.975])
+                    yield dict(
+                        dimension=level,
+                        host_pool=pool,
+                        seed=seed,
+                        candidate=cand,
+                        baseline=base,
+                        cost=cost,
+                        paired_attempts=len(common),
+                        paired_success=len(complete),
+                        targets=len(target),
+                        candidate_mean=means.candidate,
+                        baseline_mean=means.baseline,
+                        mean_delta=means.candidate - means.baseline,
+                        lo95=lo,
+                        hi95=hi,
+                        ratio_of_means=means.candidate / means.baseline
+                        if means.baseline
+                        else None,
+                        ratio_lo95=rlo,
+                        ratio_hi95=rhi,
+                    )
+
+
 def main(a):
     a.out.mkdir(parents=True, exist_ok=False)
     tasks, expected = recipes(a.local, a.data)
@@ -506,11 +636,13 @@ def main(a):
         write(all_ranks, a.out / "ranks.csv.gz")
         # Store original receipts and artifact locators. Raw evidence remains in the immutable inputs.
 
-        with gzip.open(a.out / "receipts.jsonl.gz", "wt") as fh:
+        with gzip.GzipFile(a.out / "receipts.jsonl.gz", "wb", mtime=0) as fh:
             for row in attempts:
-                print(
-                    json.dumps({k: row[k] for k in ("instance", "phase", "receipt")}),
-                    file=fh,
+                fields = {k: row[k] for k in ("instance", "phase", "receipt")}
+                fh.write(
+                    (
+                        json.dumps(fields, sort_keys=True, separators=(",", ":")) + "\n"
+                    ).encode()
                 )
         (a.out / "artifacts.json").write_text(json.dumps(checks, indent=2) + "\n")
         selected = []
@@ -540,6 +672,7 @@ def main(a):
                     },
                     attempts=len(ids),
                     status=attempts[ids[0]]["status"] if ids else "pending",
+                    primary_attempt=ids[0] if ids else None,
                     primary_instance=attempts[ids[0]]["instance"] if ids else "",
                     outcomes_agree=agree,
                 )
@@ -605,8 +738,89 @@ def main(a):
                 "other_oracle",
             ],
         )
+        if a.keep_selected_cache:
+            cache = a.out / "stock"
+            cache.mkdir()
+            for h in checkpoint.PLAN_HASHES:
+                plan = f"plan-{h[:16]}.json"
+                shutil.copyfile(a.local / plan, cache / plan)
+            for i in selected:
+                r = attempts[i]["receipt"]
+                job = cache / "jobs" / r["key"][:2] / r["key"]
+                job.mkdir(parents=True)
+                (job / "receipt.json").write_text(json.dumps(r, sort_keys=True) + "\n")
+                for k in ("pose", "log"):
+                    if r[k]:
+                        (cache / r[k]).hardlink_to(blobs / r[k + "_sha256"])
+            require(
+                len(verified(cache, expected)) == len(selected),
+                "Selected receipt export failed verification",
+            )
         write(frontiers(frame), a.out / "host_frontiers.csv.gz")
+        resource_rows = []
+        for level in ("cohort", "instance"):
+            for (name, phase, seed, engine), g in frame.groupby(
+                [level, "phase", "seed", "engine"]
+            ):
+                resource_rows.append(
+                    dict(
+                        dimension=level,
+                        host_pool=name,
+                        phase=phase,
+                        seed=seed,
+                        engine=engine,
+                        observations=len(g),
+                        unique_cells=g.key.nunique(),
+                        successes=int(g.status.eq("ok").sum()),
+                        cpu_total_s=g.cpu_s.sum(),
+                        mean_cpu_s=g.cpu_s.mean(),
+                        wall_process_total_s=g.wall_s.sum(),
+                        mean_wall_s=g.wall_s.mean(),
+                        mean_peak_rss_kib=g.peak_rss_kib.mean(),
+                        max_peak_rss_kib=g.peak_rss_kib.max(),
+                    )
+                )
+        write(resource_rows, a.out / "host_usage.csv.gz")
+        write(paired_costs(frame), a.out / "host_paired_costs.csv.gz")
+        retry_rows = []
+        for _, rec in frame[frame.phase.eq("retry")].iterrows():
+            first = frame.loc[indices[rec.key][0]]
+            retry_rows.append(
+                dict(
+                    key=rec.key,
+                    engine=rec.engine,
+                    seed=rec.seed,
+                    task_id=rec.task_id,
+                    first_status=first.status,
+                    retry_status=rec.status,
+                    first_attempt=first.attempt,
+                    retry_attempt=rec.attempt,
+                    first_cpu_s=first.cpu_s,
+                    retry_cpu_s=rec.cpu_s,
+                    first_wall_s=first.wall_s,
+                    retry_wall_s=rec.wall_s,
+                    first_peak_rss_kib=first.peak_rss_kib,
+                    retry_peak_rss_kib=rec.peak_rss_kib,
+                    retry_top1_A=rec.top1_A,
+                    retry_best5_A=rec.best5_A,
+                    retry_oracle_A=rec.oracle_A,
+                    retry_pose_sha256=rec.pose_sha256,
+                )
+            )
+        if retry_rows:
+            write(retry_rows, a.out / "local_retries.csv.gz")
         summaries = []
+        budget = []
+        matched_budget = []
+        seed_budget = []
+        budgets_common_k = []
+        nominal = pd.read_csv(BASE / "structural/results/cells.csv.gz")
+        original_tasks = set(nominal.loc[nominal.regime.eq("native"), "task_id"])
+        nominal = nominal[nominal.regime.eq("nominal")].copy()
+        nominal[list(CLOCKS)] = np.nan
+        nominal_ranks = pd.read_csv(BASE / "structural/results/ranks.csv.gz").query(
+            "regime == 'nominal'"
+        )
         paired = []
         common_k = []
         views = [("first_attempt", selected)]
@@ -641,27 +855,33 @@ def main(a):
                     summaries.append(dict(view=label, support=scope, **row))
             if label == "concordant_only" or len(views) == 1:
                 write(replay.distributions(sub), a.out / "quantiles.csv.gz")
+            science = sub.copy()
+            science[list(CLOCKS)] = np.nan
+            for row in replay.budget_effects(science, nominal, original_tasks):
+                if row["metric"] not in CLOCKS:
+                    budget.append(dict(view=label, **row))
+            for row in replay.seed_budget_effects(science, nominal):
+                if row["metric"] not in CLOCKS:
+                    seed_budget.append(dict(view=label, **row))
+            for row in replay.matched_summary(science, nominal):
+                matched_budget.append(
+                    dict(
+                        view=label, **{k: v for k, v in row.items() if k not in CLOCKS}
+                    )
+                )
             for seed, panel in sub.groupby("seed"):
                 for cand, base in itertools.combinations(ENGINES, 2):
                     if cand not in set(panel.engine) or base not in set(panel.engine):
                         continue
-                    for row in replay.contrast(
-                        panel[panel.engine == base],
-                        panel[panel.engine == cand],
-                        dict(view=label, seed=seed, candidate=base, baseline=cand),
-                    ):
-                        if row["metric"] not in CLOCKS:
-                            paired.append(row)
+                    paired.extend(direction_rows(panel, cand, base, label, seed))
             # All-engine common K requires all 11 successful coordinate pools; retain zero K for failed complete cells.
             ranked = pd.DataFrame(all_ranks)
             if ranked.empty:
                 continue
-            ranks = (
-                ranked[ranked.attempt.isin(ids)]
-                .groupby(KEY)
-                .rmsd_A.apply(list)
-                .to_dict()
-            )
+            selected_ranks = ranked[ranked.attempt.isin(ids)]
+            for row in replay.equal_k(selected_ranks, nominal_ranks):
+                budgets_common_k.append(dict(view=label, **row))
+            ranks = selected_ranks.groupby(KEY).rmsd_A.apply(list).to_dict()
             for (seed, task), g in sub.groupby(["seed", "task_id"]):
                 if len(g) != len(ENGINES):
                     continue
@@ -680,9 +900,13 @@ def main(a):
         write(summaries, a.out / "accuracy_summary.csv.gz")
         write(paired, a.out / "paired.csv.gz")
         write(common_k, a.out / "all_engine_common_k.csv.gz")
+        write(budget, a.out / "budget_effects.csv.gz")
+        write(matched_budget, a.out / "matched_budget_summary.csv.gz")
+        write(seed_budget, a.out / "seed_budget_effects.csv.gz")
+        write(budgets_common_k, a.out / "budget_common_k.csv.gz")
         counts = Counter(row["status"] for row in inventory)
         result = dict(
-            local_cache=str(a.local.resolve()),
+            local_first_attempts=len(local),
             immutable_plan_sha256=list(checkpoint.PLAN_HASHES),
             source_registry_sha256=run.sha(BASE / "engine_lock.csv"),
             panel_lock_sha256=run.sha(BASE / "panel/lock.json"),
@@ -693,8 +917,35 @@ def main(a):
             duplicate_attempts=len(differences),
             conflicting_cells=len(selected) - len(consensus),
             smoke_attempts=int((frame.phase == "smoke").sum()),
+            local_retry_attempts=len(retry_rows),
             github_artifacts=sum(c["provider"] == "github_actions" for c in checks),
         )
+        full = defaultdict(list)
+        for c in checks:
+            if "index" in c:
+                full[(c["host"]["run_id"], c["host"]["run_attempt"])].append(c)
+        result["shard_runs"] = [
+            dict(
+                run_id=k[0],
+                run_attempt=k[1],
+                shards=len(g),
+                shard_indices=sorted(c["index"] for c in g),
+                planned=sum(c["planned"] for c in g),
+                existing=sum(c["existing"] for c in g),
+                added=sum(c["added"] for c in g),
+                pending=sum(c["pending"] for c in g),
+            )
+            for k, g in sorted(full.items())
+        ]
+        if a.require_complete:
+            require(
+                len(selected) == len(expected)
+                and any(
+                    v["shard_indices"] == list(range(SHARDS)) and not v["pending"]
+                    for v in result["shard_runs"]
+                ),
+                "Complete 32-shard coverage required",
+            )
         (a.out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
         print(json.dumps(result))
 
@@ -716,9 +967,24 @@ if __name__ == "__main__":
     )
     p.add_argument("artifacts", type=Path, nargs="*")
     p.add_argument(
+        "--local-retries",
+        type=Path,
+        help="Separate identical-recipe retries registered in retries/PROTOCOL.md",
+    )
+    p.add_argument(
         "--keep-blobs",
         action="store_true",
         help="Keep expanded deduplicated raw blobs in the report",
+    )
+    p.add_argument(
+        "--keep-selected-cache",
+        action="store_true",
+        help="Export original selected receipts, logs and coordinates in stock/ for count observers",
+    )
+    p.add_argument(
+        "--require-complete",
+        action="store_true",
+        help="Require all scheduled cells plus a complete 32-shard Actions run with zero pending",
     )
     args = p.parse_args()
     out = args.out.resolve()
