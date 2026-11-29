@@ -101,6 +101,12 @@ void search_population(const monte_carlo& settings, model& m, output_container& 
             trial.c.randomize(lower, upper, generator);
             if (step == 0 && counters)
                 counters->initial_centroid = m.ligand_heavy_centroid(trial.c.ligands.front());
+        } else if (target == 0) {
+            // Consume the same donor draw in the persistent and detached controls.
+            const unsigned alternate = random_int(1, population_size - 1, generator);
+            trial.c = population[alternate].c;
+            mutate_conf(trial.c, m, settings.mutation_amplitude, generator,
+                        false, true, false, false);
         } else {
             differential_proposal(trial.c, population, target, lower, upper, generator);
         }
@@ -110,7 +116,14 @@ void search_population(const monte_carlo& settings, model& m, output_container& 
             ++counters->hunt_calls;
             counters->hunt_evals += evaluations - before;
         }
-        if (step >= population_size && trial.e >= population[target].e) continue;
+        if (step >= population_size) {
+            const fl incumbent = population[target].e;
+            if (target == 0) {
+                const fl draw = random_fl(0, 1, generator);
+                if (trial.e > incumbent &&
+                    !(draw < std::exp((incumbent - trial.e) / settings.temperature))) continue;
+            } else if (trial.e >= incumbent) continue;
+        }
         auto& member = population[target];
         member.c = trial.c;
         member.e = trial.e;
