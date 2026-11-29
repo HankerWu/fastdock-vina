@@ -3,6 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 import sys
 
 BENCH = Path(__file__).resolve().parents[1]
@@ -24,6 +25,11 @@ if __name__ == "__main__":
     run("persistent_scout/rerank.py")
     run("scout_transfer/verify.py")
     run("retinol_response/verify.py", *(["--native"] if a.native else []))
+    if a.native:
+        with tempfile.TemporaryDirectory() as out:
+            run("retinol_response/crossover/cross.py", out)
+            for name in ("cells.csv", "poses.csv"):
+                assert (Path(out) / name).read_bytes() == (BENCH / "retinol_response/crossover" / name).read_bytes()
     run("scout_validation/assays.py", "verify")
     run("scout_validation/work.py", "verify")
     run("scout_validation/pairs.py")

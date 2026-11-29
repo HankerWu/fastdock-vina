@@ -62,4 +62,19 @@ def rows(fields):
             assay=r["assay"], receptor="6E1Y", planned=r["measured"], observed=r["exact_n"], rho=r["rho"],
             tau_b=r["tau_b"], correct_3x=r["exact_correct"], pairs_3x=r["exact_pairs"])
     records.extend(runpy.run_path(str(BENCH / "scout_transfer/ledger_rows.py"))["rows"](fields))
+    results = BENCH / "retinol_response/results"
+    system_hashes = json.loads((results.parent / "manifest.json").read_text())
+    for setname in ("primary", "recovery"):
+        path = results / setname / "cells.csv"
+        for r in read(path):
+            if r["support"] != "all_finite":
+                continue
+            dry = r["arm"] in ("dry_static", "ligand", "joint")
+            model = "dry" if dry else "wet"
+            role = "CHARMM36_" + model
+            ids[role] = "OpenMM8.6.1/" + system_hashes[f"prepared/{model}.xml.gz"]
+            add(role, path, task="fixed_pool_response", cohort="RBP4_47poses_" + setname + "_" + r["arm"],
+                target="RBP4", receptor="3FMZ", planned=r["registered"], observed=r["n"],
+                mean_top1_A=r["top1_A"], mean_best5_A=r["best5_A"], mean_oracle_A=r["oracle_A"],
+                mean_regret_A=r["regret_A"])
     return records

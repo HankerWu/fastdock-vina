@@ -45,3 +45,5 @@ python benchmarks/scout_validation/native_replay.py "$(git rev-parse HEAD)" "$W"
 ~~~
 
 创建新实验时，在独立检出和空输出目录中按 assays.py 的 run 子命令分别运行 fixed、extension、keap、wdr，work.py run 的七个 ELF 顺序见该文件 ROLES。work.py observers 取单独空工作目录以及包含 official/vina、parent/vina 的已认证观察器目录。使用 gate_cost/build.py 重编三个基线，核验各源树、ELF、version 和 help；使用 round_search_nov29/build.py 从候选的独立干净检出重编。初次历史复算缺少化学依赖，在补齐同版本运行环境后完整复算通过。
+
+新登记的 CRBN 两个批次各提供一对相差至少三倍的表观 Kd。验证了 56 个原生搜索输出。两个上游各排对一对，生产和持续槽均为零，原差分和定时重启均为两对。氘代富集样品的竞争测定、样品消旋、查询图对同位素的近似和跨批次敏感性在此单列。[独立测定的原始表、原生运行与重算](../scout_transfer/assay/)
