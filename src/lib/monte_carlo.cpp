@@ -69,28 +69,33 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 	}
 	output_type candidate(s, 0);
 	fl best_e = max_fl;
-	bool reference_from_save = false;
+	// In the preimage walk, the accepted unminimized point is the origin
+	// of the next mutation. Keep it independent of both hunt and save.
+	conf walk = tmp.c;
+	conf proposed_walk(s);
 	quasi_newton quasi_newton_par(s, local_steps);
 	VINA_U_FOR(step, global_steps) {
 		if(increment_me)
 			++(*increment_me);
 		if((max_evals > 0) & (evalcount > max_evals))
 			break;
-		candidate.c = tmp.c;
+		candidate.c = separate_hunt_chain ? tmp.c : walk;
 		const bool reoriented = mutate_conf(candidate.c, m, mutation_amplitude, generator,
-		                                    mixed_reorientation, separate_hunt_chain, centered_rotation, balanced_torsion);
+		                                    mixed_reorientation, true, centered_rotation, balanced_torsion);
+		if (!separate_hunt_chain)
+			proposed_walk = candidate.c;
 		const int before_hunt = evalcount;
 		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing);
 		if (counters) {
 			++counters->hunt_calls;
 			counters->hunt_evals += evalcount - before_hunt;
 			counters->rigid_reorientations += reoriented;
-			counters->mixed_accept_checks += reference_from_save;
 		}
 		if(step == 0 || metropolis_accept(tmp.e, candidate.e, temperature, generator)) {
 			std::swap(tmp.c, candidate.c);
 			tmp.e = candidate.e;
-			reference_from_save = false;
+			if (!separate_hunt_chain)
+				std::swap(walk, proposed_walk);
 			if (counters)
 				++counters->accepted_steps;
 
@@ -106,9 +111,8 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 				const int before_second = evalcount;
 				// The separated chain keeps the accepted hunt state and its
 				// energy. Reuse the trial buffer for the saved minimum.
-				output_type& saved = separate_hunt_chain ? candidate : tmp;
-				if (separate_hunt_chain)
-					saved.c = tmp.c;
+				output_type& saved = candidate;
+				saved.c = tmp.c;
 				quasi_newton_par(m, p, ig, saved, authentic_v, evalcount);
 				if (counters) {
 					++counters->second_calls;
@@ -116,7 +120,6 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 				}
 				saved.coords = m.get_heavy_atom_movable_coords();
 				add_to_output_container(out, saved, min_rmsd, num_saved_mins); // 20 - max size
-				reference_from_save = !separate_hunt_chain;
 				if(tmp.e < best_e)
 					best_e = tmp.e;
 			}
