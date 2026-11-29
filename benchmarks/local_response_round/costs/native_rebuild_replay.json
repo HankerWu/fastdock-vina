@@ -1,0 +1,56 @@
+{
+  "batch": {
+    "command": [
+      "/tmp/response-rebuilt",
+      "/tmp/response-run3/5TBM-4GHI/wet.pdbqt",
+      "/tmp/response-run3/5TBM-4GHI/parts_flex.pdbqt",
+      "12.737333333333336",
+      "-41.66371428571429",
+      "10.245476190476191",
+      "/tmp/response-run3/5TBM-4GHI/input",
+      "/tmp/tmpieu_9itv",
+      "40",
+      "/tmp/response-run3/5TBM-4GHI/ids.txt"
+    ],
+    "cpu_s": 14.388104,
+    "peak_rss_kib": 675012,
+    "returncode": 0,
+    "wall_s": 14.391655961999277
+  },
+  "bare": {
+    "command": [
+      "/workspace/scratch/8800b6862629/ev-build/official/vina",
+      "--receptor",
+      "/tmp/response-run3/5TBM-4GHI/wet.pdbqt",
+      "--flex",
+      "/tmp/response-run3/5TBM-4GHI/parts_flex.pdbqt",
+      "--ligand",
+      "/tmp/response-run3/5TBM-4GHI/input/006cb552a5c7786e56fa55126a25d66bfd58391030519f4887a220f1bd3dafe1.pdbqt",
+      "--cpu",
+      "1",
+      "--seed",
+      "59741",
+      "--local_only",
+      "--out",
+      "/tmp/tmpieu_9itv/bare.pdbqt",
+      "--spacing",
+      ".375",
+      "--center_x",
+      "12.737333333333336",
+      "--size_x",
+      "32",
+      "--center_y",
+      "-41.66371428571429",
+      "--size_y",
+      "32",
+      "--center_z",
+      "10.245476190476191",
+      "--size_z",
+      "32"
+    ],
+    "cpu_s": 1.226236,
+    "peak_rss_kib": 552716,
+    "returncode": 0,
+    "wall_s": 1.2265877970003203
+  }
+}

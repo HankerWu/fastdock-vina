@@ -1,0 +1,282 @@
+{
+  "2NNQ-3FR2": {
+    "291409": {
+      "all_six_cpu": false,
+      "adaptive_blind_cpu": true,
+      "adaptive_blind_cpu_eg": true,
+      "adaptive_blind_eg_ratio": 0.9967919934303099,
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 1.0832136511529427,
+        "parent": 0.839707005966276,
+        "stable": 0.9757656771097846,
+        "differential": 1.0224206292394242,
+        "blind": 1.0537778628404537,
+        "candidate": 0.9842283249668833
+      },
+      "cpu_s": {
+        "official": [
+          2.227109,
+          1.289487,
+          1.437561
+        ],
+        "parent": [
+          1.114397,
+          1.234481,
+          1.093609
+        ],
+        "stable": [
+          1.303269,
+          1.272992,
+          1.294964
+        ],
+        "differential": [
+          1.243195,
+          1.407521,
+          1.356881
+        ],
+        "blind": [
+          1.398496,
+          1.33845,
+          1.450484
+        ],
+        "candidate": [
+          1.328705,
+          1.306195,
+          1.303176
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 0.9086188342616417,
+        "parent": 1.172109221399555,
+        "stable": 1.0086728279705073,
+        "differential": 0.9626452135448871,
+        "blind": 0.933999811225774,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.727127919862705,
+        "parent": 1.1288138630900073,
+        "stable": 1.0237841243307106,
+        "differential": 1.1321803900433962,
+        "blind": 1.083704284807053,
+        "candidate": 1.0195898328391562
+      },
+      "total_eg": {
+        "stable": 237119,
+        "differential": 267058,
+        "blind": 208229,
+        "candidate": 207561
+      }
+    },
+    "291419": {
+      "all_six_cpu": false,
+      "adaptive_blind_cpu": true,
+      "adaptive_blind_cpu_eg": true,
+      "adaptive_blind_eg_ratio": 0.9971368728502527,
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 1.0054214897455103,
+        "parent": 0.8446063146980769,
+        "stable": 0.9472574570914895,
+        "differential": 1.0140438812893424,
+        "blind": 1.0353470582295878,
+        "candidate": 1.1043947598042687
+      },
+      "cpu_s": {
+        "official": [
+          1.781916,
+          1.334321,
+          1.213251
+        ],
+        "parent": [
+          1.120899,
+          1.347838,
+          1.105332
+        ],
+        "stable": [
+          1.25713,
+          1.293912,
+          1.242897
+        ],
+        "differential": [
+          1.256546,
+          1.350572,
+          1.345764
+        ],
+        "blind": [
+          1.473123,
+          1.374036,
+          1.360116
+        ],
+        "candidate": [
+          1.465671,
+          1.272596,
+          1.528709
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 1.0984395808804628,
+        "parent": 1.3075852507674641,
+        "stable": 1.1658865829309617,
+        "differential": 1.0890995746653944,
+        "blind": 1.0666903923914657,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.4687117504951572,
+        "parent": 1.2193965252069063,
+        "stable": 1.0410452354458979,
+        "differential": 1.0748289358288516,
+        "blind": 1.083086295580671,
+        "candidate": 1.201252400604748
+      },
+      "total_eg": {
+        "stable": 237152,
+        "differential": 266961,
+        "blind": 208164,
+        "candidate": 207568
+      }
+    }
+  },
+  "3FR2-2NNQ": {
+    "291409": {
+      "all_six_cpu": false,
+      "adaptive_blind_cpu": true,
+      "adaptive_blind_cpu_eg": true,
+      "adaptive_blind_eg_ratio": 1.011479721925083,
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 0.8716739516787549,
+        "parent": 1.0219405350881408,
+        "stable": 1.033839281425621,
+        "differential": 1.0155713530909265,
+        "blind": 1.041484221144147,
+        "candidate": 1.0029511503914692
+      },
+      "cpu_s": {
+        "official": [
+          1.275349,
+          0.872925,
+          0.907369
+        ],
+        "parent": [
+          1.035503,
+          1.104611,
+          1.063789
+        ],
+        "stable": [
+          1.076175,
+          1.023172,
+          1.216046
+        ],
+        "differential": [
+          1.057159,
+          1.065992,
+          1.044135
+        ],
+        "blind": [
+          1.127233,
+          1.084133,
+          1.053747
+        ],
+        "candidate": [
+          1.094769,
+          1.016804,
+          1.044022
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 1.150603558199586,
+        "parent": 0.9814183075779125,
+        "stable": 0.9701228889353496,
+        "differential": 0.9875732978672083,
+        "blind": 0.9630017719228176,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.4610063865738754,
+        "parent": 1.0667385801875997,
+        "stable": 1.188505940350205,
+        "differential": 1.0209331168862263,
+        "blind": 1.0697378023377528,
+        "candidate": 1.0766765276297103
+      },
+      "total_eg": {
+        "stable": 480580,
+        "differential": 533891,
+        "blind": 421613,
+        "candidate": 426453
+      }
+    },
+    "291419": {
+      "all_six_cpu": true,
+      "adaptive_blind_cpu": true,
+      "adaptive_blind_cpu_eg": true,
+      "adaptive_blind_eg_ratio": 1.0114319882120968,
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 0.8520582160526442,
+        "parent": 0.9957961477496519,
+        "stable": 1.0133099572505884,
+        "differential": 0.9966098275613621,
+        "blind": 0.972950670061002,
+        "candidate": 1.055694317690571
+      },
+      "cpu_s": {
+        "official": [
+          0.986433,
+          0.879357,
+          0.88695
+        ],
+        "parent": [
+          1.019263,
+          1.036574,
+          1.106614
+        ],
+        "stable": [
+          1.055899,
+          1.054805,
+          1.025666
+        ],
+        "differential": [
+          1.012073,
+          1.037421,
+          1.114764
+        ],
+        "blind": [
+          0.992377,
+          1.012793,
+          1.045334
+        ],
+        "candidate": [
+          1.098925,
+          1.133805,
+          1.052235
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 1.2389931788714132,
+        "parent": 1.0601510360090065,
+        "stable": 1.0418276363877683,
+        "differential": 1.0592854781231535,
+        "blind": 1.0850440317024306,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.1217662451086419,
+        "parent": 1.085700157859159,
+        "stable": 1.029476457248266,
+        "differential": 1.101466000970286,
+        "blind": 1.053363792187848,
+        "candidate": 1.0775207059259575
+      },
+      "total_eg": {
+        "stable": 480674,
+        "differential": 533884,
+        "blind": 421449,
+        "candidate": 426267
+      }
+    }
+  }
+}

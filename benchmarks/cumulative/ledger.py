@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import runpy
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -154,6 +155,7 @@ def main():
     ], controls / "fixed/assays.csv"))
     old = read(LEDGER) if LEDGER.exists() else []
     additions = []
+    snapshots = []
     for build_file, pose_tables, assay_file in series:
         fresh = snapshot(build_file, pose_tables, assay_file)
         if build_file == bench / "fork_structure/builds.json":
@@ -176,6 +178,10 @@ def main():
                 ("keap1/exact_csv", "KEAP1_SPR_exact_primary_csv_sensitivity"),
             ):
                 fresh.extend(dict(r, cohort=cohort) for r in snapshot(build_file, [], controls / folder / "assays.csv"))
+        snapshots.append(fresh)
+    allocation = runpy.run_path(str(bench / "allocation_transfer/ledger_rows.py"))
+    snapshots.append(allocation["rows"](FIELDS))
+    for fresh in snapshots:
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
         if existing == fresh:

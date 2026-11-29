@@ -1,0 +1,19 @@
+{
+  "cells": 16,
+  "published_poses": 144,
+  "max_difference_A": 8.881784197001252e-15,
+  "stereo_mappings": {
+    "2RH1": 2,
+    "3D4S": 12
+  },
+  "pocket_alignments": {
+    "2RH1-3D4S": {
+      "n": 69,
+      "fit_rmsd": 0.3524654993718221
+    },
+    "3D4S-2RH1": {
+      "n": 69,
+      "fit_rmsd": 0.3524654993718231
+    }
+  }
+}

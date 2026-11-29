@@ -1,0 +1,10 @@
+[
+  {
+    "query": "5HK2",
+    "reason": "Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'meeko.cli.mk_prepare_receptor', '--read_pdb', 'WORK/5HK2/chain-A.pdb', '-p', 'WORK/5HK2/receptor.pdbqt']' returned non-zero exit status 1."
+  },
+  {
+    "query": "6DK1",
+    "reason": "Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', '-m', 'meeko.cli.mk_prepare_receptor', '--read_pdb', 'WORK/6DK1/chain-A.pdb', '-p', 'WORK/6DK1/receptor.pdbqt']' returned non-zero exit status 1."
+  }
+]

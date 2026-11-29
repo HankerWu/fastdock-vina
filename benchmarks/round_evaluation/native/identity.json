@@ -1,0 +1,42 @@
+{
+  "official": {
+    "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+    "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+    "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "--version": "AutoDock Vina v1.2.7",
+    "--help": "f1495ad10dc76a3b182470772512f827e10d45d9ad0a5c77fe5bbe387fe91c0b",
+    "--help_advanced": "356ad1339edb8b784cc95fe6ab9a792037009391df783996d7caad77c23690cc"
+  },
+  "parent": {
+    "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+    "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+    "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "--version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+    "--help": "625304cdbf02fcbbcd4da369b36280f2e95148eed47db9d444c169917a3bb891",
+    "--help_advanced": "57d56940e0638575a5e58c2bd6e221149fa9468beb5cbc8078b78ecdf2be6644"
+  },
+  "stable": {
+    "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+    "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+    "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+    "--version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  },
+  "differential": {
+    "revision": "45b31ce700ff4700774eb2b065dda780a228b59b",
+    "src_tree": "44b20c298cb2426225ae0081058f7d4be6b16fa2",
+    "binary_sha256": "456baf10ee08b43898ac8ba7a68a4560dc6820ac5d5b6e06af0e6d2444a6892c",
+    "--version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  },
+  "candidate": {
+    "revision": "f4a0f3b53ad4d2c51e313528f7972880d13691b8",
+    "src_tree": "4bd59b451a510fcb23813db630ebe9a41cca810d",
+    "binary_sha256": "510752ad91116fa0517f72a45ad6811b3fa74a9652afdbcbdab40424e1601205",
+    "--version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  }
+}
