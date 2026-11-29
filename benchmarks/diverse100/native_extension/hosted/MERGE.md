@@ -62,3 +62,5 @@ python "$H/science_archive.py" verify /tmp/verified-matrix "$H/science"
 ~~~
 
 The final command checks the inventory and every reconstructed byte, with the full-file SHA-256 and the ordered fragments for large raw-receipt or rank tables in `science/manifest.json`. To recover expanded analysis tables without recomputing coordinates, use `python "$H/science_archive.py" restore /tmp/expanded-tables "$H/science"` with a new destination.
+
+The `failed` contrast in paired.csv.gz counts an unsuccessful first attempt as 1 and a success as 0. `failure_fraction` uses the same weights as the corresponding accuracy_summary row. A failed first attempt has no value in the continuous pose error contrast. Quantiles carry their own selection-view label.

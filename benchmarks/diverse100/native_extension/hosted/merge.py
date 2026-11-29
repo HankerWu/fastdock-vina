@@ -275,6 +275,8 @@ def ingest(a, work, local, expected):
         require(
             len(declared) == 3 and retry.keys() <= declared, "Unregistered local retry"
         )
+        if a.require_complete:
+            require(set(retry) == declared, "Missing a registered local retry")
         for key, rec in retry.items():
             require(
                 key in local
@@ -429,7 +431,15 @@ def ingest(a, work, local, expected):
 def aggregate(frame):
     records = []
     for (seed, eng), g in frame.groupby(["seed", "engine"]):
+        failed = g.status.ne("ok").astype(int)
+        by_target = failed.groupby([g.family, g.target]).mean()
+        rates = {
+            "sample": failed.mean(),
+            "target": by_target.mean(),
+            "category": by_target.groupby(level=0).mean().mean(),
+        }
         for row in weighted(g):
+            row["failure_fraction"] = rates[row["weighting"]]
             for k in CLOCKS:
                 row.pop(k, None)
             records.append(
@@ -457,6 +467,7 @@ def frontiers(attempts):
                         seed=seed,
                         common_attempted=len(attempted),
                         common_success=0,
+                        common_targets=0,
                     )
                 )
                 continue
@@ -475,6 +486,7 @@ def frontiers(attempts):
                     engine=e,
                     common_attempted=len(attempted),
                     common_success=len(complete),
+                    common_targets=matched.target.nunique(),
                     **row.to_dict(),
                 )
                 for cost in CLOCKS:
@@ -489,10 +501,13 @@ def frontiers(attempts):
 
 
 def direction_rows(panel, cand, base, label, seed):
-    cols = [k for k in MEASURES if k not in CLOCKS]
+    cols = [k for k in MEASURES if k not in CLOCKS] + ["failed"]
 
     def slice_engine(e):
-        return panel[panel.engine == e].set_index(["target", "task_id"])[cols]
+        sample = panel[panel.engine == e]
+        return sample.assign(failed=sample.status.ne("ok").astype(int)).set_index(
+            ["target", "task_id"]
+        )[cols]
 
     a, b = slice_engine(cand), slice_engine(base)
     shared = a.index.intersection(b.index)
@@ -810,6 +825,7 @@ def main(a):
         if retry_rows:
             write(retry_rows, a.out / "local_retries.csv.gz")
         summaries = []
+        quantiles = []
         budget = []
         matched_budget = []
         seed_budget = []
@@ -853,8 +869,7 @@ def main(a):
             ):
                 for row in aggregate(sample):
                     summaries.append(dict(view=label, support=scope, **row))
-            if label == "concordant_only" or len(views) == 1:
-                write(replay.distributions(sub), a.out / "quantiles.csv.gz")
+            quantiles.extend(dict(view=label, **q) for q in replay.distributions(sub))
             science = sub.copy()
             science[list(CLOCKS)] = np.nan
             for row in replay.budget_effects(science, nominal, original_tasks):
@@ -897,6 +912,7 @@ def main(a):
                             best_A=min(ranks[seed, e, task][:k]) if k else None,
                         )
                     )
+        write(quantiles, a.out / "quantiles.csv.gz")
         write(summaries, a.out / "accuracy_summary.csv.gz")
         write(paired, a.out / "paired.csv.gz")
         write(common_k, a.out / "all_engine_common_k.csv.gz")
@@ -922,7 +938,7 @@ def main(a):
         )
         full = defaultdict(list)
         for c in checks:
-            if "index" in c:
+            if "index" in c and c["provider"] == "github_actions":
                 full[(c["host"]["run_id"], c["host"]["run_attempt"])].append(c)
         result["shard_runs"] = [
             dict(
