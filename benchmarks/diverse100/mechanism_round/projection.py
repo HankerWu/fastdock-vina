@@ -1,4 +1,5 @@
 """Add pre-hunt Cartesian observation on a private model copy."""
+
 from pathlib import Path
 import sys
 
@@ -7,6 +8,12 @@ s = p.read_text()
 before = "    VINA_U_FOR(step, global_steps)"
 at = "bfgs_trace::pose('P', step, candidate);"
 assert s.count(before) == s.count(at) == 1
-p.write_text(s.replace(before, "    model projected(m);\n" + before).replace(at, at + """
+p.write_text(
+    s.replace(before, "    model projected(m);\n" + before).replace(
+        at,
+        at
+        + """
         projected.set(candidate.c);
-        bfgs_trace::result('Q', step, candidate, projected, 0);"""))
+        bfgs_trace::result('Q', step, candidate, projected, 0);""",
+    )
+)
