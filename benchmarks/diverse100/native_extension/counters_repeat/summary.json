@@ -1,0 +1,18 @@
+{
+  "build_receipt": "benchmarks/transition_validation/counters/binaries.json",
+  "build_script": "benchmarks/transition_validation/counters/build.sh",
+  "instrument_script_sha256": "6019b70dc66d4a59a960a66840e04b53d892fd2ba9f3622fa3d88c42f5d4ef15",
+  "observed_status": {
+    "certified": 4
+  },
+  "observer_sha256": {
+    "official": "13b49760c0eb8f3a6bdedceb8727da8898f8d792370e5c3957b262b30820fea8",
+    "parent": "420ba31667a04bca660441a40dc07d6ebe3f0e66dc31091f290f6ad649c35cc7"
+  },
+  "patch_sha256": "84db66e2c4c9e34c6f68e63151d5e6737fb82a7d43323b3f5135c770187fcbdf",
+  "regime": "native",
+  "requested": 24,
+  "seed": 410029,
+  "semantics": "Actual quasi-Newton energy+gradient evaluations in capped hunt, second local refinement, and explicit refinement. Distinct energy-only evaluations are uninstrumented. Observer cost is separate from stock cost.",
+  "waiting_stock": 20
+}
