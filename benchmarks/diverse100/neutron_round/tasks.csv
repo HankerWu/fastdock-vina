@@ -1,0 +1,5 @@
+task_id,target,family,split,task_type,receptor,ligand,reference,query,receiver,center_x,center_y,center_z,size_x,size_y,size_z
+CA2_4G0C_dry,CA2,metalloenzyme,exposed_control,cognate,4G0C_dry.pdbqt,ligand.pdbqt,4G0C.json,4G0C,4G0C,-5.201769230769231,3.1618461538461533,15.28723076923077,24,24,24
+CA2_4G0C_wet,CA2,metalloenzyme,exposed_control,cognate,4G0C_wet.pdbqt,ligand.pdbqt,4G0C.json,4G0C,4G0C,-5.201769230769231,3.1618461538461533,15.28723076923077,24,24,24
+CA2_3TMJ_dry,CA2,metalloenzyme,exposed_control,apo,3TMJ_dry.pdbqt,ligand.pdbqt,3TMJ.json,4G0C,3TMJ,-5.296167022063499,2.3994323547465397,15.26819540423938,24,24,24
+CA2_3TMJ_wet,CA2,metalloenzyme,exposed_control,apo,3TMJ_wet.pdbqt,ligand.pdbqt,3TMJ.json,4G0C,3TMJ,-5.296167022063499,2.3994323547465397,15.26819540423938,24,24,24

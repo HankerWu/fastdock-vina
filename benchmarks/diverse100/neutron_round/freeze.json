@@ -1,0 +1,16 @@
+{
+  "inputs": {
+    "3TMJ.json": "594eb8ca7fd9e4392656abd838f616963bf6881b2b77e4b5bd788769c4e29ce6",
+    "3TMJ_dry.pdbqt": "19bf1b87951363e94cf12ddd73b6564bb10614a4f5ad0cf96028d191151ef750",
+    "3TMJ_wet.pdbqt": "e4fd2be49f7ebb9737ab7ef6e8b44acb2e5af3fdf52b467bf3410cd61696d44a",
+    "4G0C.json": "f83b5ec963d6fc8a6c481c920a1c6c9161d347f1b16c582cbef282da04e52027",
+    "4G0C_dry.pdbqt": "3e224ed56cc7fcc4ab1c2c4a3ed1327f1488acd8af8162174b4e4836e70bffe3",
+    "4G0C_wet.pdbqt": "14d8eafc8be2f31b4258299f1ee4c6dd23d7d47b925e211dc2d3c799fe066f13",
+    "ligand.pdbqt": "0bc13448b04f145f26c9243db5cbebb34e7fd5813046b5cafb3d1272ca3917e4"
+  },
+  "manifest_sha256": "0294c5000fa2ab1a2b3c876b70c721ba0ffd77c4bf02e99c284c8cd85f575f21",
+  "metrics_sha256": "e7cba3415ee29f50e432b321e2731b833e2ba0ea15531cf63faf5a0f9eb9623d",
+  "protocol_sha256": "5669fb6dfc24595562e862eb9f229679531f24df2966a5b1ecbbffc2454f32af",
+  "targets": 1,
+  "tasks": 4
+}
