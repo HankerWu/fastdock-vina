@@ -1,0 +1,130 @@
+diff --git a/src/lib/bfgs.h b/src/lib/bfgs.h
+index 5e490d5..c165b84 100644
+--- a/src/lib/bfgs.h
++++ b/src/lib/bfgs.h
+@@ -94,9 +94,24 @@ inline void bfgs_update(flmat& h, const flv& direction, const flv& y, fl alpha,
+ 
+ using bfgs_trial_limit = std::function<fl(const conf&, const flv&, fl)>;
+ 
++// An evaluated, rejected trial may be offered separately to the global search.
++// It never participates in a local secant pair or becomes a local return.
++struct exhausted_probe {
++    conf point;
++    fl window;
++    int trial = -1;
++    bool available = false;
++    explicit exhausted_probe(const conf_size& size, fl energy_window)
++        : point(size), window(energy_window) {}
++};
++
+ template<bool StrictArmijo = false, typename F>
+ fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, conf& x_new, flv& g_new, fl& f1, int& evalcount,
+-               int max_evals = 0, const bfgs_trial_limit& last_trial = {}) {
++               int max_evals = 0, const bfgs_trial_limit& last_trial = {}, exhausted_probe* probe = nullptr) {
++    if (probe) {
++        probe->trial = -1;
++        probe->available = false;
++    }
+ 	if (!std::isfinite(pg) || pg >= 0)
+ 		return 0;
+ 	const fl c0 = 0.0001;
+@@ -119,8 +134,14 @@ fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, conf& x_new, flv
+ 		} else if (f1 - f0 < c0 * alpha * pg) {
+ 			return alpha;
+ 		}
++        if (probe && probe->trial < 0 && std::isfinite(f1) && f1 <= f0 + probe->window) {
++            probe->point = x_new;
++            probe->trial = static_cast<int>(trial);
++        }
+ 		alpha *= multiplier;
+ 	}
++    if (probe)
++        probe->available = probe->trial >= 0;
+ 	return 0; // No trial passed the acceptance test.
+ }
+ 
+@@ -173,7 +194,9 @@ public:
+ 	template<bool StrictArmijo = false, typename F>
+ 	bfgs_result minimize(F& f, conf& x, unsigned max_steps, int& evalcount,
+ 	                     const flv* inverse_metric = nullptr, int max_evals = 0,
+-	                     const bfgs_rigid_metric* rigid_metric = nullptr, const bfgs_trial_limit& last_trial = {}) {
++	                     const bfgs_rigid_metric* rigid_metric = nullptr, const bfgs_trial_limit& last_trial = {},
++	                     exhausted_probe* probe = nullptr) {
++		if (probe) probe->available = false;
+ 		h.clear();
+ 		if (inverse_metric) {
+ 			VINA_CHECK(StrictArmijo && inverse_metric->size() == h.dim());
+@@ -202,7 +225,7 @@ public:
+ 			}
+ 			fl trial_energy = 0;
+ 			const fl alpha = line_search<StrictArmijo>(f, x, energy, *conformation_step, scalar_product(direction, gradient),
+-			                                           trial, trial_gradient, trial_energy, evalcount, max_evals, last_trial);
++			                                           trial, trial_gradient, trial_energy, evalcount, max_evals, last_trial, probe);
+ 			if (alpha == 0) {
+ 				restore_coordinates = true; // The model may reflect the last rejected trial.
+ 				break;
+diff --git a/src/lib/monte_carlo.cpp b/src/lib/monte_carlo.cpp
+index d17b7ba..7a523e1 100755
+--- a/src/lib/monte_carlo.cpp
++++ b/src/lib/monte_carlo.cpp
+@@ -74,6 +74,7 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
+ 	conf walk = tmp.c;
+ 	conf proposed_walk(s);
+ 	quasi_newton quasi_newton_par(s, local_steps);
++    exhausted_probe probe(s, temperature);
+ 	VINA_U_FOR(step, global_steps) {
+ 		if(increment_me)
+ 			++(*increment_me);
+@@ -82,10 +83,16 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
+ 		candidate.c = separate_hunt_chain ? tmp.c : walk;
+ 		const bool reoriented = mutate_conf(candidate.c, m, mutation_amplitude, generator,
+ 		                                    mixed_reorientation, true, centered_rotation, balanced_torsion);
++		// Replace one ordinary proposal, consuming its usual random draw.
++        const bool transferred = probe.available;
++        if (transferred)
++            std::swap(candidate.c, probe.point);
++        probe.available = false;
+ 		if (!separate_hunt_chain)
+ 			proposed_walk = candidate.c;
+ 		const int before_hunt = evalcount;
+-		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing);
++		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing,
++		                 transferred ? nullptr : &probe);
+ 		if (counters) {
+ 			++counters->hunt_calls;
+ 			counters->hunt_evals += evalcount - before_hunt;
+diff --git a/src/lib/quasi_newton.cpp b/src/lib/quasi_newton.cpp
+index d25205d..883aa5e 100644
+--- a/src/lib/quasi_newton.cpp
++++ b/src/lib/quasi_newton.cpp
+@@ -43,7 +43,7 @@ boost::optional<bfgs_rigid_metric> centroid_metric(model& m, const conf& base) {
+ } // namespace
+ 
+ void quasi_newton::operator()(model& m, const precalculate_byatom& p, const igrid& ig,
+-                              output_type& out, const vec& v, int& evalcount, pose_template* reference, int max_evals, fl final_trial_spacing) {
++                              output_type& out, const vec& v, int& evalcount, pose_template* reference, int max_evals, fl final_trial_spacing, exhausted_probe* probe) {
+     const auto rigid = rigid_metric ? centroid_metric(m, out.c) : boost::none;
+     auto evaluate = [&](const conf& c, flv& gradient) {
+         m.set(c);
+@@ -64,7 +64,7 @@ void quasi_newton::operator()(model& m, const precalculate_byatom& p, const igri
+     const bfgs_result result = strict_armijo
+         ? workspace.minimize<true>(evaluate, out.c, max_steps, evalcount,
+                                    geometry_metric ? &inverse : nullptr, max_evals, rigid ? &*rigid : nullptr)
+-        : workspace.minimize(evaluate, out.c, max_steps, evalcount, nullptr, 0, nullptr, last_trial);
++        : workspace.minimize(evaluate, out.c, max_steps, evalcount, nullptr, 0, nullptr, last_trial, probe);
+     if (result.restore_coordinates)
+         m.set(out.c);
+     out.e = result.energy;
+diff --git a/src/lib/quasi_newton.h b/src/lib/quasi_newton.h
+index 8ee3158..906ccb3 100644
+--- a/src/lib/quasi_newton.h
++++ b/src/lib/quasi_newton.h
+@@ -39,7 +39,7 @@ public:
+     quasi_newton(const conf_size& size, unsigned steps) : workspace(size), max_steps(steps) {}
+     void operator()(model& m, const precalculate_byatom& p, const igrid& ig,
+                     output_type& out, const vec& v, int& evalcount, pose_template* reference = nullptr,
+-                    int max_evals = 0, fl final_trial_spacing = 0);
++                    int max_evals = 0, fl final_trial_spacing = 0, exhausted_probe* probe = nullptr);
+ };
+ 
+ #endif

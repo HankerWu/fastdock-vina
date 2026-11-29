@@ -1,0 +1,9 @@
+{
+  "runs": 280,
+  "workers": 840,
+  "published_ranks": 2509,
+  "max_rmsd_disagreement_A": 8.881784197001252e-15,
+  "common_tape_worker_pairs": 240,
+  "handoffs": 4575,
+  "runs_with_untouched_controls": 100
+}

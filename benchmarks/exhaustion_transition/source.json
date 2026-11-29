@@ -1,0 +1,11 @@
+{
+  "revision": "c438c5044eb89b79482abf8a30f2f6e6fd98335c",
+  "src_tree": "78ff44e97e67dace75b79ed91cc4e4e8f0b311af",
+  "ELF": "4ccb52108bf9036d8bd448e8ba2982090d16061a162ece8c7366a9d2f09a6189",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "flags": {
+    "--version": "d358fc40339fe62bb7f63cd33ecbe91b9e1df844da845e79b425e61a032f86c4",
+    "--help": "07286c1fe5109a206c8cf3edd91986fb9ab7342e8938a3601a48b059e9232eec",
+    "--help_advanced": "13e51c73a933b76facfa18c08505f691c56d3daf87614a120ecd26491aac99bd"
+  }
+}

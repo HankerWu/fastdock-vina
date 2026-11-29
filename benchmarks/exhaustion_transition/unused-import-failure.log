@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/17bd7e5f81c1/mechanism/benchmarks/exhaustion_transition/native_control.py", line 32, in <module>
+    run(**vars(p.parse_args()))
+  File "/workspace/scratch/17bd7e5f81c1/mechanism/benchmarks/exhaustion_transition/native_control.py", line 14, in run
+    specs=[s for s in panel.panel(work/'fixtures') if s[0]=='reciprocal']
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/17bd7e5f81c1/mechanism/benchmarks/geometry_comparison/upstream/four_versions/run_panel.py", line 67, in panel
+    for q, r, ref in replay.experiments(protocol, inputs):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/17bd7e5f81c1/mechanism/benchmarks/geometry_comparison/upstream/replay.py", line 39, in experiments
+    for target in reciprocal.CORE_TARGETS:
+                  ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'run' has no attribute 'CORE_TARGETS'

@@ -1,0 +1,122 @@
+[
+  {
+    "cell": "1FKG-1FKH-85231",
+    "events": 24663,
+    "unique_states": 9946,
+    "workers": 42
+  },
+  {
+    "cell": "1FKG-1FKH-85237",
+    "events": 24948,
+    "unique_states": 11338,
+    "workers": 42
+  },
+  {
+    "cell": "1FKH-1FKG-85231",
+    "events": 26577,
+    "unique_states": 11464,
+    "workers": 42
+  },
+  {
+    "cell": "1FKH-1FKG-85237",
+    "events": 23598,
+    "unique_states": 9052,
+    "workers": 42
+  },
+  {
+    "cell": "1RBP-3FMZ-85231",
+    "events": 26619,
+    "unique_states": 10875,
+    "workers": 42
+  },
+  {
+    "cell": "1RBP-3FMZ-85237",
+    "events": 28650,
+    "unique_states": 8966,
+    "workers": 42
+  },
+  {
+    "cell": "2NNQ-3FR2-85231",
+    "events": 24385,
+    "unique_states": 7612,
+    "workers": 42
+  },
+  {
+    "cell": "2NNQ-3FR2-85237",
+    "events": 22575,
+    "unique_states": 5973,
+    "workers": 42
+  },
+  {
+    "cell": "3ANR-7AKL-85231",
+    "events": 33863,
+    "unique_states": 14066,
+    "workers": 42
+  },
+  {
+    "cell": "3ANR-7AKL-85237",
+    "events": 31171,
+    "unique_states": 11612,
+    "workers": 42
+  },
+  {
+    "cell": "3FMZ-1RBP-85231",
+    "events": 22593,
+    "unique_states": 7809,
+    "workers": 42
+  },
+  {
+    "cell": "3FMZ-1RBP-85237",
+    "events": 23600,
+    "unique_states": 7104,
+    "workers": 42
+  },
+  {
+    "cell": "3FR2-2NNQ-85231",
+    "events": 34110,
+    "unique_states": 12651,
+    "workers": 42
+  },
+  {
+    "cell": "3FR2-2NNQ-85237",
+    "events": 31937,
+    "unique_states": 10313,
+    "workers": 42
+  },
+  {
+    "cell": "4GHI-5TBM-85231",
+    "events": 23586,
+    "unique_states": 7904,
+    "workers": 42
+  },
+  {
+    "cell": "4GHI-5TBM-85237",
+    "events": 27452,
+    "unique_states": 7952,
+    "workers": 42
+  },
+  {
+    "cell": "5TBM-4GHI-85231",
+    "events": 22563,
+    "unique_states": 7360,
+    "workers": 42
+  },
+  {
+    "cell": "5TBM-4GHI-85237",
+    "events": 25419,
+    "unique_states": 7249,
+    "workers": 42
+  },
+  {
+    "cell": "7AKL-3ANR-85231",
+    "events": 31449,
+    "unique_states": 11311,
+    "workers": 42
+  },
+  {
+    "cell": "7AKL-3ANR-85237",
+    "events": 27941,
+    "unique_states": 8769,
+    "workers": 42
+  }
+]
