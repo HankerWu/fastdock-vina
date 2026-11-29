@@ -1,0 +1,12 @@
+{
+  "independent_svd_checked_ranks": 1417,
+  "max_abs_angstrom": 8.881784197001252e-15,
+  "runs": 160,
+  "exact_historical_native_or_self_pools": 80,
+  "complete_historical_inputs": 20,
+  "distinct_targets": 5,
+  "process_cpu_s": 43.161469,
+  "summed_job_wall_s": 45.137048,
+  "peak_rss_kib": 43184,
+  "total_eg": 6590276
+}

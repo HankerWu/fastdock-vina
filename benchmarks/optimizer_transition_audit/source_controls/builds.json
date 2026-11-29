@@ -1,0 +1,34 @@
+[
+  {
+    "rev": "e7031e9aabc0b31fd371370763bc3810748a4cfa",
+    "src_tree": "fb7592efb81adacfec9d857609c036d002476dee",
+    "binary_sha256": "1c21f06bce6893f5ed009be8daba025192593d3ca0de56f902276f2ef3c8e10f",
+    "build_log_sha256": "ce321e67fe69efdaeab7e4603eb00e2d48536496b42beaa1a0fa318c8cfd0363",
+    "argv": [
+      "python",
+      "/tmp/hist-clean-sources/e7031e9/source/tools/build.py",
+      "--boost-prefix",
+      "/tmp/fastdock-ache-tools/boost",
+      "--jobs",
+      "3",
+      "--output-dir",
+      "/tmp/hist-clean-sources/e7031e9/bin"
+    ]
+  },
+  {
+    "rev": "232643049094dee7fece70498f77f5271d621949",
+    "src_tree": "0989c59cc9de2d058d0afcb734a005aee1a6fbca",
+    "binary_sha256": "f796f4dcba3d19a7ab47693c1b2ee50a3741c7299ed8f873bb3bb0e3e1692cb4",
+    "build_log_sha256": "4f19ac8a35758d069a06478efe6ec868739dd1feaddeaf8e395b787125d3480a",
+    "argv": [
+      "python",
+      "/tmp/hist-clean-sources/2326430/source/tools/build.py",
+      "--boost-prefix",
+      "/tmp/fastdock-ache-tools/boost",
+      "--jobs",
+      "3",
+      "--output-dir",
+      "/tmp/hist-clean-sources/2326430/bin"
+    ]
+  }
+]

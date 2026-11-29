@@ -1,0 +1,42 @@
+[
+  {
+    "revision": "e7031e9aabc0b31fd371370763bc3810748a4cfa",
+    "src_tree": "fb7592efb81adacfec9d857609c036d002476dee",
+    "original_mc_sha256": "425a6bce2dc32942c2bb01a558dea792dfa457bf8fd429b5fd101d67bec0bea9",
+    "instrumented_mc_sha256": "4396e9744dd876388d334e173ca3d3548f539994b302d368884699746687dfca",
+    "tape_header_sha256": "d5a6e288dffb59cd0e198425a8ecb135583b2251cf953130fc1514cd77f2408d",
+    "binary_sha256": "676b9908ab354fc367c908f08a1fc35521759a558004a4235079faccb72baee7",
+    "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+    "argv": [
+      "python",
+      "/tmp/hist-transition-build/e7031e9/source/tools/build.py",
+      "--boost-prefix",
+      "/tmp/fastdock-ache-tools/boost",
+      "--output-dir",
+      "/tmp/hist-transition-build/e7031e9/bin",
+      "--jobs",
+      "2"
+    ],
+    "log_sha256": "280091c3521e6f4d354a66ae90fbfd0329ad876218df46819dbf2d78fb8a4421"
+  },
+  {
+    "revision": "232643049094dee7fece70498f77f5271d621949",
+    "src_tree": "0989c59cc9de2d058d0afcb734a005aee1a6fbca",
+    "original_mc_sha256": "425a6bce2dc32942c2bb01a558dea792dfa457bf8fd429b5fd101d67bec0bea9",
+    "instrumented_mc_sha256": "4396e9744dd876388d334e173ca3d3548f539994b302d368884699746687dfca",
+    "tape_header_sha256": "d5a6e288dffb59cd0e198425a8ecb135583b2251cf953130fc1514cd77f2408d",
+    "binary_sha256": "61fa98f2c9eb3f5cc9c42a055555c1fbd05c3f8b2f52ee74102e6b675762e078",
+    "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+    "argv": [
+      "python",
+      "/tmp/hist-transition-build/2326430/source/tools/build.py",
+      "--boost-prefix",
+      "/tmp/fastdock-ache-tools/boost",
+      "--output-dir",
+      "/tmp/hist-transition-build/2326430/bin",
+      "--jobs",
+      "2"
+    ],
+    "log_sha256": "b255c457d856382145f20423dd43d842c73c21effd72f12323d82406d3daa35c"
+  }
+]

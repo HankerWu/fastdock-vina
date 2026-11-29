@@ -1,0 +1,17 @@
+{
+  "revision": "232643049094dee7fece70498f77f5271d621949",
+  "src_tree": "0989c59cc9de2d058d0afcb734a005aee1a6fbca",
+  "instrumented_bfgs_sha256": "3cd5af2dcf388ff42dc1c0a0995068e8833f8c540041290ed17c3096859461e7",
+  "binary_sha256": "1babeacb062509e90e3940ae6802f14f60dd5445a7a9ea487b29e70104b5bca2",
+  "build_log_sha256": "b394edbabfa2012262c505c99fca965285f2d1529a6bd344ceb87291599d3078",
+  "argv": [
+    "python",
+    "/tmp/hist-factor-build/source/tools/build.py",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--jobs",
+    "3",
+    "--output-dir",
+    "/tmp/hist-factor-build/bin"
+  ]
+}

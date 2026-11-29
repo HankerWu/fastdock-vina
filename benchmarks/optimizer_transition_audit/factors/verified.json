@@ -1,0 +1,10 @@
+{
+  "runs": 100,
+  "source_endpoint_pools_and_counts": 40,
+  "independent_svd_checked_ranks": 881,
+  "max_abs_angstrom": 8.881784197001252e-15,
+  "cpu_s": 23.347007,
+  "summed_job_wall_s": 24.721658,
+  "peak_rss_kib": 43516,
+  "total_eg": 3641416
+}
