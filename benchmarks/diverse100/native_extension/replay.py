@@ -18,6 +18,7 @@ sys.path.insert(0, str(BENCH.parent / "receptor_linkage/aurora"))
 from evaluate_poses import evaluate_row
 from overview import MEASURES, intervals, weighted
 from pose_probe import mapped_rmsd
+from reproduce_results import raw as table_bytes
 from run import THREAD_ENV, rows, sha
 from verify_panel import verify
 from verify_upstream_counts import verify as verify_counts
@@ -270,7 +271,14 @@ def main():
         help="Re-execute the exact native receipt and compare its pool SHA-256",
     )
     p.add_argument("--bins", type=Path, help="JSON executable map for --native-key")
+    p.add_argument(
+        "--verify",
+        action="store_true",
+        help="Compare regenerated tables with the published checkpoint",
+    )
     a = p.parse_args()
+    if a.verify and a.output.resolve() == (HERE / "results").resolve():
+        p.error("Recompute in a separate output directory before verification")
     if bool(a.native_key) != bool(a.bins):
         p.error("Use --native-key and --bins together")
     a.output.mkdir(parents=True, exist_ok=True)
@@ -495,6 +503,26 @@ def main():
     write(budget_effects(frame, nominal, old_tasks), a.output / "budget_effects.csv.gz")
     write(seed_budget_effects(frame, nominal), a.output / "seed_budget_effects.csv.gz")
     write(matched_summary(frame, nominal), a.output / "matched_budget_summary.csv.gz")
+    if a.verify:
+        tables = (
+            "inventory",
+            "failures",
+            "cells",
+            "ranks",
+            "summary",
+            "paired",
+            "frontier",
+            "quantiles",
+            "common_k",
+            "budget_effects",
+            "seed_budget_effects",
+            "matched_budget_summary",
+        )
+        for name in tables:
+            file = name + ".csv.gz"
+            if table_bytes(a.output / file) != table_bytes(HERE / "results" / file):
+                raise ValueError(f"Reconstructed checkpoint table differs: {name}")
+        verified["independently_reconstructed_tables"] = len(tables)
     print(json.dumps(verified, indent=2))
 
 
