@@ -1,6 +1,6 @@
 # 两个真实搜索源码的亲和力、实耗与回归检验
 
-保留稳定生产源码 1c672a8。研究候选 ceb7f910 在五靶八种子和旧双向格上改善了首姿均值；原生默认和独立 CRBN 违反事前晋级条件。打散提议起点的对照 cc85dafd 与研究候选均从原差分源码 45b31ce 构建。两份本地原始提交可从 persistent_scout 中的 Git bundles 恢复。远端同树候选重新独立编译所得 ELF SHA-256 为 761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe。[研究方案](PROTOCOL.md) · [真实构建、身份与重放](builds/) · [全部结构结果](../persistent_scout/)
+保留稳定生产源码 1c672a8。研究候选 ceb7f910 在五靶八种子 80 格、旧互换 20 格的首姿均值分别为 2.768、2.450 Å，原差分对应 2.978、2.929 Å。80 格中定时盲重启也为 2.768 Å。原生默认和独立 CRBN 违反事前晋级条件。打散提议起点的对照 cc85dafd 与研究候选均从原差分源码 45b31ce 构建。两份本地原始提交可从 persistent_scout 中的 Git bundles 恢复。远端同树候选重新独立编译所得 ELF SHA-256 为 761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe。[研究方案](PROTOCOL.md) · [真实构建、身份与重放](builds/) · [全部结构结果](../persistent_scout/)
 
 ## 固定同测定配对
 
@@ -47,3 +47,15 @@ python benchmarks/scout_validation/native_replay.py "$(git rev-parse HEAD)" "$W"
 创建新实验时，在独立检出和空输出目录中按 assays.py 的 run 子命令分别运行 fixed、extension、keap、wdr，work.py run 的七个 ELF 顺序见该文件 ROLES。work.py observers 取单独空工作目录以及包含 official/vina、parent/vina 的已认证观察器目录。使用 gate_cost/build.py 重编三个基线，核验各源树、ELF、version 和 help；使用 round_search_nov29/build.py 从候选的独立干净检出重编。初次历史复算缺少化学依赖，在补齐同版本运行环境后完整复算通过。
 
 新登记的 CRBN 两个批次各提供一对相差至少三倍的表观 Kd。验证了 56 个原生搜索输出。两个上游各排对一对，生产和持续槽均为零，原差分和定时重启均为两对。氘代富集样品的竞争测定、样品消旋、查询图对同位素的近似和跨批次敏感性在此单列。[独立测定的原始表、原生运行与重算](../scout_transfer/assay/)
+
+## 原始提交与远端复核
+
+远端证据提交 d61474f3ca22aff03eb675fbd4428858a0c738bf 与完整本地研究记录 c00ab817d6a281d25f9dac62240c572cf2771dfa 的文件树逐字节一致。实验登记、早期编译收据及部分日志引用本地提交号。随附增量 Git bundle 保存原始提交对象、并行父提交以及发布树中缺少的中间对象。包含远端证据提交的仓库可以用以下命令解析所有这些原始引用。
+
+~~~sh
+git bundle verify benchmarks/scout_validation/original_history.bundle
+git fetch benchmarks/scout_validation/original_history.bundle refs/heads/scout-original-history
+git diff --exit-code FETCH_HEAD d61474f3ca22aff03eb675fbd4428858a0c738bf
+~~~
+
+在干净远端检出中运行本页的全量复算与原生重放，无须先导入原始提交。逐次供体及收缩时序的独立检查已纳入全量入口。[附加诊断和 48 条时序记录](../persistent_scout/donors/) · [两个 CRBN 批次的逐种子分差](../scout_transfer/assay/seed_sensitivity.csv)
