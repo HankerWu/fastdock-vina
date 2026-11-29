@@ -1,0 +1,112 @@
+{
+  "sources": {
+    "official": {
+      "commit": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "source_path_map": "/tmp/fd4-official-source",
+      "mechanism": "Upstream AutoDock Vina 1.2.7; original source archive independently bound to upstream commit and license."
+    },
+    "parent": {
+      "commit": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "source_path_map": "/workspace/scratch/a0337c8bef8c/parent-src",
+      "mechanism": "Sole parent of first Pro implementation (5f3fc4b); FastDock throughput optimizations."
+    },
+    "early": {
+      "commit": "5f3fc4ba0e825df2493b861b68133898b05d9b56",
+      "src_tree": "314185688c8783b8548d8de9ce6a3c66b871ee41",
+      "source_path_map": "/fastdock/source",
+      "mechanism": "First Pro implementation. Stock CLI; several research modes introduced in this commit are opt-in."
+    },
+    "smooth": {
+      "commit": "aa2410bc6fd6d0320ac7da5006493b0b55436eda",
+      "src_tree": "c536af1ee068f687497f45c9e5c6206240b04c1e",
+      "source_path_map": "/fastdock/source",
+      "mechanism": "One-Angstrom switched cutoff in pair potential; activated and stock profiles recorded separately."
+    },
+    "bfgs_pre": {
+      "commit": "e7031e9aabc0b31fd371370763bc3810748a4cfa",
+      "src_tree": "fb7592efb81adacfec9d857609c036d002476dee",
+      "source_path_map": "/workspace/scratch/a20e8dd103c6/hist-build/e7031e9/source",
+      "mechanism": "Immediate parent of accepted-state rollback fix; paired with bfgs."
+    },
+    "bfgs": {
+      "commit": "232643049094dee7fece70498f77f5271d621949",
+      "src_tree": "0989c59cc9de2d058d0afcb734a005aee1a6fbca",
+      "source_path_map": "/workspace/scratch/a20e8dd103c6/hist-build/2326430/source",
+      "mechanism": "Return the last accepted BFGS point after a failed line search."
+    },
+    "stable": {
+      "commit": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "source_path_map": "/workspace/scratch/b9702cdc7d18/candidate-src",
+      "mechanism": "Deployed Pro src tree; includes default native geometry, optimizer and hunt revisions."
+    },
+    "de": {
+      "commit": "45b31ce700ff4700774eb2b065dda780a228b59b",
+      "src_tree": "44b20c298cb2426225ae0081058f7d4be6b16fa2",
+      "source_path_map": "/fastdock/source",
+      "mechanism": "Eight-member differential proposals in translation, rotation and torsion with local minimization; research candidate retained only for comparison."
+    },
+    "blind": {
+      "commit": "844e23c5cf4cf22dd05939b7156dc4f4f80b6255",
+      "src_tree": "6de88ec2ca3b7b39b7f3e3c10e89d316a6615cf5",
+      "source_path_map": "/fastdock/source",
+      "mechanism": "Deterministic-clock unconditional renewal in differential search; equality of source tree with historical local build 09946fd."
+    },
+    "scout": {
+      "commit": "ceb7f9107c9851093098f4f4cd7285e9d3f78eed",
+      "src_tree": "40720aadcaf59da40a130553a0f6cbe7ca0dce17",
+      "source_path_map": "/fastdock/source",
+      "mechanism": "One ongoing local-search member in the differential population; equality of source tree with historical 31dcfda."
+    }
+  },
+  "profiles": {
+    "official": {
+      "source": "official",
+      "args": []
+    },
+    "parent": {
+      "source": "parent",
+      "args": []
+    },
+    "early": {
+      "source": "early",
+      "args": []
+    },
+    "smooth": {
+      "source": "smooth",
+      "args": [
+        "--smooth_cutoff"
+      ]
+    },
+    "bfgs_pre": {
+      "source": "bfgs_pre",
+      "args": []
+    },
+    "bfgs": {
+      "source": "bfgs",
+      "args": []
+    },
+    "stable": {
+      "source": "stable",
+      "args": []
+    },
+    "de": {
+      "source": "de",
+      "args": []
+    },
+    "blind": {
+      "source": "blind",
+      "args": []
+    },
+    "scout": {
+      "source": "scout",
+      "args": []
+    },
+    "smooth_off": {
+      "source": "smooth",
+      "args": []
+    }
+  }
+}
