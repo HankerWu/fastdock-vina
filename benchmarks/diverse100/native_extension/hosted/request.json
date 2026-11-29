@@ -1,1 +1,7 @@
-{"mode":"smoke","request":"initial-cross-host-check"}
+{
+  "mode": "full",
+  "request": "complete-both-registered-native-seeds",
+  "successful_initial_smoke": 46240912727,
+  "local_checkpoint_records": 552,
+  "primary_plus_secondary_planned": 3542
+}
