@@ -1,0 +1,134 @@
+[
+ {
+  "target": "ACHE",
+  "query": "4M0E",
+  "receiver": "4EY4",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "BIRC2",
+  "query": "4HY4",
+  "receiver": "7QGJ",
+  "reason": "insufficient exact aligned residues in shorter chain"
+ },
+ {
+  "target": "BIRC2",
+  "query": "4LGE",
+  "receiver": "7QGJ",
+  "reason": "insufficient exact aligned residues in shorter chain"
+ },
+ {
+  "target": "BRD2",
+  "query": "6DDJ",
+  "receiver": "5IBN",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "BRD2",
+  "query": "7VRM",
+  "receiver": "5IBN",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "CXCR4",
+  "query": "3OE9",
+  "receiver": "8U4N",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "CXCR4",
+  "query": "8U4P",
+  "receiver": "8U4N",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "DPP4",
+  "query": "4A5S",
+  "receiver": "1PFQ",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ },
+ {
+  "target": "DPP4",
+  "query": "4A5S",
+  "receiver": "1TK3",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ },
+ {
+  "target": "FBP1",
+  "query": "5PZR",
+  "receiver": "7WVB",
+  "reason": "title/model exclusion"
+ },
+ {
+  "target": "FBP1",
+  "query": "7WJV",
+  "receiver": "7WVB",
+  "reason": "title/model exclusion"
+ },
+ {
+  "target": "GLUL",
+  "query": "9OTN",
+  "receiver": "9OTQ",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ },
+ {
+  "target": "GLUL",
+  "query": "9OTP",
+  "receiver": "9OTQ",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ },
+ {
+  "target": "GRIN1",
+  "query": "5I2N",
+  "receiver": "5H8F",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "GRIN2A",
+  "query": "5KDT",
+  "receiver": "5H8F",
+  "reason": "unapproved receiver heterocomponent"
+ },
+ {
+  "target": "HSP90AA1",
+  "query": "3T10",
+  "receiver": "5J80",
+  "reason": "title/model exclusion"
+ },
+ {
+  "target": "HSP90AA1",
+  "query": "3WHA",
+  "receiver": "5J80",
+  "reason": "title/model exclusion"
+ },
+ {
+  "target": "PDE5A",
+  "query": "1TBF",
+  "receiver": "2H40",
+  "reason": "incomplete mapped holo pocket"
+ },
+ {
+  "target": "PDE5A",
+  "query": "1XOZ",
+  "receiver": "2H40",
+  "reason": "incomplete mapped holo pocket"
+ },
+ {
+  "target": "PPARG",
+  "query": "8DKV",
+  "receiver": "8BF1",
+  "reason": "pocket CA RMSD >2.5 A"
+ },
+ {
+  "target": "PPARG",
+  "query": "9V8H",
+  "receiver": "8BF1",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ },
+ {
+  "target": "PTPN1",
+  "query": "7MNA",
+  "receiver": "8U1E",
+  "reason": "possible covalent link or protein heavy atom clash below 2.05 A"
+ }
+]
