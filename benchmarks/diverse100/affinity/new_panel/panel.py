@@ -59,16 +59,18 @@ def freeze(a, root):
     sys.path.insert(0, str(sources / "kinase_state_affinity/source"))
     from prepare import ligand
 
+    site_file = a.panel / "sites.json"
+    rules = json.loads(site_file.read_text()) if site_file.exists() else RULES
     accepted = defaultdict(list)
     exclusions = []
     a.data.mkdir(exist_ok=True, parents=True)
     (a.data / "prepared").mkdir(exist_ok=True)
     labels = a.labels
     for row in csvrows(labels):
-        if row["assay"] not in RULES:
+        if row["assay"] not in rules:
             continue
         assay = row["assay"]
-        target, pdb, component = RULES[assay]
+        target, pdb, component = rules[assay]
         if row["target"] != target:
             raise ValueError("Unexpected assay target")
         receptor_dir = a.structures / "complexes" / target / pdb
@@ -113,7 +115,7 @@ def freeze(a, root):
             )
     tasks = []
     for assay, group in sorted(accepted.items()):
-        target, pdb, _ = RULES[assay]
+        target, pdb, _ = rules[assay]
         if len(group) < 4:
             exclusions.extend(
                 dict(
@@ -188,7 +190,7 @@ def freeze(a, root):
         exclusions=exclusions,
         inputs=hashes,
         assay_source_sha256=digest(labels),
-        rules_sha256=digest(HERE / "PROTOCOL.md"),
+        rules_sha256=digest(a.panel / "PROTOCOL.md"),
         planned_runs=len(tasks) * len(ENGINES) * len(SEEDS),
     )
     a.panel.mkdir(parents=True, exist_ok=True)
@@ -216,7 +218,7 @@ def run(a, root):
     native = load_module("d100runner", root / "benchmarks/diverse100/run.py")
     frozen = a.panel / "freeze.json"
     lock = json.loads(frozen.read_text())
-    if digest(HERE / "PROTOCOL.md") != lock["rules_sha256"]:
+    if digest(a.panel / "PROTOCOL.md") != lock["rules_sha256"]:
         raise ValueError("protocol hash mismatch")
     a.data.mkdir(exist_ok=True, parents=True)
     with tarfile.open(a.panel / "inputs.tar.xz") as t:
@@ -230,6 +232,11 @@ def run(a, root):
     a.engines = {
         e: dict(path=Path(paths[e]).resolve(), **b) for e, b in lock["engines"].items()
     }
+    import platform
+    a.protocol_id = lock["rules_sha256"]
+    cpu = next((v.partition(":")[2].strip() for v in Path("/proc/cpuinfo").read_text().splitlines()
+                if v.startswith("model name")), "unknown")
+    a.host = dict(arch=platform.machine(), cpu=cpu, kernel=platform.release())
     a.data = a.data.resolve()
     a.out.mkdir(exist_ok=True, parents=True)
     tasks = [
@@ -263,7 +270,7 @@ def analyze(a, root):
         key = r["task_id"], r["engine"], r["seed"]
         if (
             key in seen
-            or r["freeze_sha256"] != digest(a.panel / "freeze.json")
+            or r["original_freeze"] != digest(a.panel / "freeze.json")
             or r["elf_sha256"] != lock["engines"][r["engine"]]["hash"]
         ):
             raise ValueError("Unexpected or duplicate run")
