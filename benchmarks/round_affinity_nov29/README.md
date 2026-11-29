@@ -31,7 +31,7 @@
 
 ## 六个追加类似物
 
-对 CHEMBL2155063 的六个额外配体沿用相同阳离子环胍微态约定及配体制备程序。六者来自同一原始测定，其四种精确 Murcko 骨架与历史亲和力面板的 27 种均无完全相同项。四源全 96 次盲搜均完成。每个受体有 13 个三倍分离的配对。两个受体共用六个实测标签，合并计数有 26 条受体特异的方向。
+对 CHEMBL2155063 的六个额外配体沿用相同阳离子环胍微态约定及配体制备程序。六者来自同一原始测定，其四种精确 Murcko 骨架与历史亲和力面板的 27 种均无完全相同项。四源全 96 次盲搜均完成；另从原始记录重新制备，六个输入和独立重建候选的全部 24 个发布池及分阶段 E/G 均复现。每个受体有 13 个三倍分离的配对。两个受体共用六个实测标签，合并计数有 26 条受体特异的方向。
 
 | 受体 | 官方 | 父版 | 生产 | 候选 | 候选 ρ / τ-b |
 |---|---:|---:|---:|---:|---|
@@ -56,6 +56,7 @@ R=benchmarks/cumulative/affinity/run.py
 export OPENBLAS_NUM_THREADS=1 OPENMM_CPU_THREADS=1
 python "$D/analyze.py"
 python "$D/counters.py"
+python "$D/repeat_extra.py"
 
 python "$R" "$W/frozen" --prepare
 python "$D/extra.py" prepare "$W/extra"
