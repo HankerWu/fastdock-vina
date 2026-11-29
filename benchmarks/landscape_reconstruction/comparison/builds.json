@@ -1,0 +1,29 @@
+{
+  "versions": {
+    "official": {
+      "revision": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "receipt": "benchmarks/transition_round/builds/official.json"
+    },
+    "parent": {
+      "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "receipt": "benchmarks/transition_round/builds/parent.json"
+    },
+    "stable": {
+      "revision": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "receipt": "benchmarks/transition_round/builds/stable.json"
+    },
+    "candidate": {
+      "revision": "45b31ce700ff4700774eb2b065dda780a228b59b",
+      "original_commit": "c94f3c0a91f5faa29619ba016cace9dbb8aa3070",
+      "src_tree": "44b20c298cb2426225ae0081058f7d4be6b16fa2",
+      "binary_sha256": "456baf10ee08b43898ac8ba7a68a4560dc6820ac5d5b6e06af0e6d2444a6892c",
+      "receipt": "benchmarks/search_reconstruction_round/candidate-build.json"
+    }
+  }
+}
