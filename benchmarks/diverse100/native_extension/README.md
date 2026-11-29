@@ -35,3 +35,5 @@ To include a new-seed native binary replay in the numerical reconstruction, appe
 seed_budget_effects.csv.gz restricts each engine to task IDs present at both budgets on both seeds. It reports each of the four target-equal means and the difference between the seed-specific native-minus-nominal changes, with a paired target-bootstrap interval. Each row discloses its support while the repeat schedule is in progress.
 
 `python native_extension/plot.py "$OUT"` reproduces the primary common-support frontier figure. Each line joins the two measured budgets for one executable/profile. The dashed line connects the observed nondominated configurations.
+
+The cross-budget contrast varies all options that differ between the nominal and native-default protocols. For example, the nominal run specified an evaluation cap and a 100 kcal/mol publication window; a native run inherits its program defaults. A paired difference estimates this joint protocol effect. Equal K controls the length of the examined returned prefix. Local search trajectories and publication-window censoring still require separate controls for causal attribution.
