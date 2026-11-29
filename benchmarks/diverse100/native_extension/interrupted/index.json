@@ -1,0 +1,32 @@
+{
+  "terminal_receipt": false,
+  "number_of_worker_directories": 5,
+  "files": [
+    {
+      "path": "jobs/2f/tmp5cee3zsc/native.log",
+      "sha256": "9f56c28b6cedd5aaf93398dc116fd4742671af8f56b17ec3d72ab75df6f6ec2e",
+      "bytes": 1657
+    },
+    {
+      "path": "jobs/54/tmpobzg22jd/native.log",
+      "sha256": "7e577536794dd86425569e3c50a2339eb5a902cff9fece22fbdfb3baf32b8497",
+      "bytes": 1665
+    },
+    {
+      "path": "jobs/58/tmpxmi7ld89/native.log",
+      "sha256": "224ef3ce6158beb0db0851491adfa1cee8414422f503ca669b5c4c5a4da987fc",
+      "bytes": 2356
+    },
+    {
+      "path": "jobs/82/tmp_pi8yeam/native.log",
+      "sha256": "8d42bbf02d3488c803575f15d5077ead033c0433372d04965d9b1e4264c9bce4",
+      "bytes": 1679
+    },
+    {
+      "path": "jobs/89/tmpz69087av/native.log",
+      "sha256": "019ee86965d01965b1efbf625ac96de7198803dab1253fae756ace9ac0cf787f",
+      "bytes": 1686
+    }
+  ],
+  "description": "Partial working directories at the resource cutoff. The native process had no sealed receipt or observed terminal status. These artifacts are excluded from native successes and failures; corresponding pending jobs remain eligible for native execution."
+}
