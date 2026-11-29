@@ -1,0 +1,7 @@
+{
+  "native_elf": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+  "native_source": "50563285fb83b91d124118cda9e1c4a29eb86776c6626d653f0b63de9c666364",
+  "observed_elf": "e55f179605e0ed6858ec5bf25e7e2f13e636000b667816349f34601ec3ca3a7f",
+  "observed_source": "9e060cb52b163626dd4028ae845618e041c344c56ac53b7465e66223a5a47493",
+  "candidate_revision": "ceb7f9107c9851093098f4f4cd7285e9d3f78eed"
+}

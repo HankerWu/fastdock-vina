@@ -1,0 +1,7 @@
+category,all,accepted,sent,near,near_accepted,near_sent
+initial,192,192,192,0,0,0
+local,512,344,52,1,1,0
+base,511,78,5,1,0,0
+left,477,94,20,4,0,0
+right,543,84,15,4,3,2
+absent,1968,597,127,26,14,8
