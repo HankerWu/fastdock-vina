@@ -1,0 +1,17 @@
+{
+  "aggregate_children_cpu_s": 2.566465,
+  "files": {
+    "crystal.csv": "3e6f7a9690c10ac3dbb0acec1fd7b3dada35bee89d282b4a1097dfad821da296",
+    "inputs.csv": "2800fdad37a2d5ea559d21bf8274ef1d3aeda19022b37a98ed4f442f4b1b864f",
+    "pairs.csv": "cdf3f6eaf389fe8d98b04964a0ac33bc94388143a8c053bd17ea439108d119d3",
+    "pools.csv": "a5adc97bac8cfa635d5e7b4b0327fbbe96961c2e76d51134e1224d7f3291701b",
+    "scores.csv": "de13329c6fcd29fd6e016319921ce4eb0b02c7193eac52fd2feac44deb19c524"
+  },
+  "gradient_calls": 0,
+  "matching_log_hashes": 120,
+  "max_peak_rss_kib": 179460,
+  "parent_cpu_s": 3.3976185090000004,
+  "repeat_probe_sha256": "24358a6d1f607ea47282d6d4863887170e037355a5728e29d5e949c64b94c658",
+  "score_calls": 14340,
+  "wall_s": 5.964674246000413
+}

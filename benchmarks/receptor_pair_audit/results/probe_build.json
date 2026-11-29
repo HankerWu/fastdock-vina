@@ -1,0 +1,15 @@
+{
+  "cpu_s": 3.9509380000000003,
+  "wall_s": 3.9683808680001675,
+  "peak_rss_kib": 677164,
+  "command": [
+    "bash",
+    "benchmarks/receptor_pair_audit/build.sh",
+    "../score-build/stable/obj",
+    "/tmp/fastdock-ache-tools/boost",
+    "../score-build/probe-check"
+  ],
+  "probe_sha256": "24358a6d1f607ea47282d6d4863887170e037355a5728e29d5e949c64b94c658",
+  "source_sha256": "070826f9c2fa6c4960b16e140db331e9c874c290aa26bc88e5b2076fdec4b8b2",
+  "repeat_identical": true
+}
