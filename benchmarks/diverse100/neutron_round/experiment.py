@@ -65,7 +65,7 @@ def main():
         c, modes = evaluate_row(r,t,a.data,a.out,mapped_rmsd)
         if r["status"] == "ok":
             serials, _ = references(a.data/t["reference"])
-            first = models(a.out/r["pose"],serials)[0][2]
+            first = next(models(a.out/r["pose"],serials))[2]
             atom = first[serials.index(prep["n1_serial"])]
             c["n1_to_zn_A"] = float(np.linalg.norm(atom-prep["receivers"][t["receiver"]]["zn"]))
         cells.append(c)
