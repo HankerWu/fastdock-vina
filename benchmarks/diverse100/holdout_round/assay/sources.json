@@ -1,0 +1,102 @@
+{
+  "version": "ChEMBL_37",
+  "sources": [
+    {
+      "file": "status.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/status.json",
+      "sha256": "29dc1fb09487a8d2962253a4d0d92c4ded0aa0d831effab42445d0c3483d4740"
+    },
+    {
+      "file": "ARG1_target.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_components__accession=P05089&limit=100",
+      "sha256": "d173ff5d8fddda8b5649d34c9ae1491faddd8068195c120f21f6f90246c58404"
+    },
+    {
+      "file": "ARG1_Ki_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1075097&standard_type=Ki&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "d5e79fe68338e3c6a750f67fb8e583ad92bca6569debd55c3d9652a98bcb6f24"
+    },
+    {
+      "file": "ARG1_Kd_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1075097&standard_type=Kd&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "a89401cf74b72faee0a2e6e6cf3ad9f2b77ed0e60904411132aa5c0b389aeb80"
+    },
+    {
+      "file": "FOLH1_target.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_components__accession=Q04609&limit=100",
+      "sha256": "a799e3501221c093b6bc60ead845c8b188f1c428f8d2d4b216c64a053e8e38a0"
+    },
+    {
+      "file": "FOLH1_Ki_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1892&standard_type=Ki&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "9a6fe60a035372cb67e24b7291680751193a44c5b683e81431fc3958d1401f38"
+    },
+    {
+      "file": "FOLH1_Ki_200.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1892&standard_type=Ki&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=200",
+      "sha256": "daf8cd0e8f3cb44a1fd030b4f677a2a1c8a5cc0f7cbd06e749f62d0a769d2598"
+    },
+    {
+      "file": "CHEMBL1067317.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL1067317.json",
+      "sha256": "ea252dbde5dc51de278030c4dfd58f77e5c8cc147ce6e9ccb4041a62623ceee9"
+    },
+    {
+      "file": "FOLH1_Kd_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1892&standard_type=Kd&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "7f0dda795690318291a2aff83f77fc3c2a8ac04671732b98ad5533356fbac53c"
+    },
+    {
+      "file": "CHEMBL1020695.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL1020695.json",
+      "sha256": "1954d82bdd34c64eea3dbf1f1025d91f96be440971ca272e77e87b02ad1a0e75"
+    },
+    {
+      "file": "FOLR1_target.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_components__accession=P15328&limit=100",
+      "sha256": "100ba6409afe80cbe8670b77e7dee2cb8284820d804546643ed18c26598e4545"
+    },
+    {
+      "file": "FOLR1_Ki_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2121&standard_type=Ki&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "9d298c555fd7aca1fa405fdd7aaf9c2c266287e20f3fc163a2fbe95f16591120"
+    },
+    {
+      "file": "FOLR1_Kd_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL2121&standard_type=Kd&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "b72472a8a416c68b2cd82ede0c06fcd2b3512a5cad5f09cb4c8f45f6e31a7270"
+    },
+    {
+      "file": "CHEMBL5638164.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL5638164.json",
+      "sha256": "4ebb554525dfaf04374c328b63cc4d0b4dad0751370451451af0b116ce537829"
+    },
+    {
+      "file": "CHEMBL678783.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/assay/CHEMBL678783.json",
+      "sha256": "55a70160edffcb2527a59b412038faba0215483596d13d0f5d71baed3a60de5a"
+    },
+    {
+      "file": "SLC5A2_target.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/target.json?target_components__accession=P31639&limit=100",
+      "sha256": "ac45eea860801da3d39708e2485aa456c3733444d4324e5b9cb71e5978375170"
+    },
+    {
+      "file": "SLC5A2_Ki_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL3884&standard_type=Ki&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "a19a2c0519e373a7739d8cf7a46507d9d58afc2d4e8dc0451d1d878e15f71e40"
+    },
+    {
+      "file": "SLC5A2_Kd_0.json.gz",
+      "url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL3884&standard_type=Kd&standard_units=nM&standard_relation=%3D&pchembl_value__isnull=false&assay_type=B&order_by=activity_id&limit=200&offset=0",
+      "sha256": "9d298c555fd7aca1fa405fdd7aaf9c2c266287e20f3fc163a2fbe95f16591120"
+    }
+  ],
+  "failures": {},
+  "targets": {
+    "SLC5A2": "P31639",
+    "FOLR1": "P15328",
+    "FOLH1": "Q04609",
+    "ARG1": "P05089"
+  }
+}

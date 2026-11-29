@@ -1,0 +1,35 @@
+[
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "9S7U",
+  "chain": "A",
+  "resolution": 1.54,
+  "method": "X-RAY DIFFRACTION",
+  "stage": "structure_download",
+  "reason": "HTTP Error 404: Not Found"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "9KKQ",
+  "chain": "A",
+  "resolution": 2.6,
+  "method": "ELECTRON MICROSCOPY",
+  "stage": "structure_download",
+  "reason": "HTTP Error 404: Not Found"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "9KMN",
+  "chain": "A",
+  "resolution": 2.47,
+  "method": "ELECTRON MICROSCOPY",
+  "stage": "structure_download",
+  "reason": "HTTP Error 404: Not Found"
+ }
+]

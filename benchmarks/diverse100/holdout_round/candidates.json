@@ -1,0 +1,254 @@
+[
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "2AEB",
+  "chain": "A",
+  "resolution": 1.29,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "4HWW",
+  "chain": "A",
+  "resolution": 1.298,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "3GMZ",
+  "chain": "A",
+  "resolution": 1.43,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "4HXQ",
+  "chain": "A",
+  "resolution": 1.45,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "3MFW",
+  "chain": "A",
+  "resolution": 1.47,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "4GSV",
+  "chain": "A",
+  "resolution": 1.48,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "3THJ",
+  "chain": "A",
+  "resolution": 1.5,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "ARG1",
+  "uniprot": "P05089",
+  "pdb": "6Q92",
+  "chain": "A",
+  "resolution": 1.5,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "binding_protein",
+  "target": "FOLR1",
+  "uniprot": "P15328",
+  "pdb": "4KM6",
+  "chain": "A",
+  "resolution": 1.55,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "binding_protein",
+  "target": "FOLR1",
+  "uniprot": "P15328",
+  "pdb": "4KM7",
+  "chain": "A",
+  "resolution": 1.801,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "binding_protein",
+  "target": "FOLR1",
+  "uniprot": "P15328",
+  "pdb": "4KMX",
+  "chain": "A",
+  "resolution": 2.2,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "binding_protein",
+  "target": "FOLR1",
+  "uniprot": "P15328",
+  "pdb": "4LRH",
+  "chain": "A",
+  "resolution": 2.8,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "9KMN",
+  "chain": "A",
+  "resolution": 2.47,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "9KKQ",
+  "chain": "A",
+  "resolution": 2.6,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "8HEZ",
+  "chain": "A",
+  "resolution": 2.8,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "8HB0",
+  "chain": "A",
+  "resolution": 2.9,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "9KKW",
+  "chain": "A",
+  "resolution": 2.92,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "7VSI",
+  "chain": "A",
+  "resolution": 2.95,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "8HDH",
+  "chain": "A",
+  "resolution": 3.1,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "channel_transporter",
+  "target": "SLC5A2",
+  "uniprot": "P31639",
+  "pdb": "8HG7",
+  "chain": "A",
+  "resolution": 3.1,
+  "method": "ELECTRON MICROSCOPY"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "5O5T",
+  "chain": "A",
+  "resolution": 1.43,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "5OF0",
+  "chain": "A",
+  "resolution": 1.48,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "3BI1",
+  "chain": "A",
+  "resolution": 1.5,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "6FE5",
+  "chain": "A",
+  "resolution": 1.52,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "5O5U",
+  "chain": "A",
+  "resolution": 1.53,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "3D7F",
+  "chain": "A",
+  "resolution": 1.54,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "9S7U",
+  "chain": "A",
+  "resolution": 1.54,
+  "method": "X-RAY DIFFRACTION"
+ },
+ {
+  "family": "hydrolase",
+  "target": "FOLH1",
+  "uniprot": "Q04609",
+  "pdb": "3D7H",
+  "chain": "A",
+  "resolution": 1.55,
+  "method": "X-RAY DIFFRACTION"
+ }
+]

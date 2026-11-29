@@ -1,0 +1,80 @@
+{
+  "excluded_cross": [],
+  "structures": {
+    "8HB0": {
+      "ccd_sha256": "ab3231294c7c93bbe494e03cf0c843d611ff15a406047c3dcdf059d4ed81bf9f",
+      "charge": 0,
+      "component": "KZ3",
+      "ligand_sha256": "0f79061ad37e23b8422c046d42757ae9637dba089dd942cea9ce29f7e64dc22c",
+      "metal": [],
+      "pdb": "8HB0",
+      "pdb_sha256": "140a5afeb92b185a29ec9326d3dde08f964be4189862df664022b4fb33e65a60",
+      "receptor_sha256": "f5931120a059d962de6c4b1fa23970f2cf14081beb921eb1c6db1a43274df256",
+      "target": "SLC5A2",
+      "waters_within_3p5": 3,
+      "added_water": [
+        "HOH A 902 ",
+        "HOH A 903 ",
+        "HOH A 904 "
+      ]
+    },
+    "8HEZ": {
+      "ccd_sha256": "3b78faf928b47b0a2383eb06f1ed0104cff0af2b9537e46f734df4278b3132b9",
+      "charge": 0,
+      "component": "LE6",
+      "ligand_sha256": "307f627034afc90a8a7a6c3951f6ce1c028c5560e8a41db972a477bdcce7186a",
+      "metal": [],
+      "pdb": "8HEZ",
+      "pdb_sha256": "aa0e5720d83c8b3afc1306b62f6fb2e7ed63ab810339b165ea946946207a6556",
+      "receptor_sha256": "16a3fbefa30b7c997e72f99f810d2d29084b90735573379b7d53bed86d9164bd",
+      "target": "SLC5A2",
+      "waters_within_3p5": 2,
+      "added_water": [
+        "HOH A 902 ",
+        "HOH A 904 "
+      ]
+    },
+    "4LRH": {
+      "ccd_sha256": "636229d84a3d5709d52e69ddd9ca21777441980c944d7b6b5361a0e9a5da6804",
+      "charge": 0,
+      "component": "FOL",
+      "ligand_sha256": "10bf0aba85d81556548e504bc8338d13830bde7ff665b22cd7a6dc70c0f10b73",
+      "metal": [],
+      "pdb": "4LRH",
+      "pdb_sha256": "eaf6b2fc1a83703100424ca19b1962eb5032371bd89b729e15c5f342c0b648da",
+      "receptor_sha256": "e92a060b8f752684f6da1cde8856f8da2c4c6fae91a9a819f8edc15e8f44b6c8",
+      "target": "FOLR1",
+      "waters_within_3p5": 0
+    },
+    "3BI1": {
+      "ccd_sha256": "7113c7b052de4aea9fedcc25e449d0fbe293c510c2298f3fc500d7ea26379998",
+      "charge": 0,
+      "component": "3BI",
+      "ligand_sha256": "1f1bc53fb3cf49c09ba316ace104a5e2000357d0503b91e0e5cecd1a5ecf0e2a",
+      "metal": [
+        " ZN A1751 ",
+        " ZN A1752 "
+      ],
+      "pdb": "3BI1",
+      "pdb_sha256": "a64fc4c0bef73de8bca5bb7b7d709e94101799db57de96d70281fb28dbe1b48f",
+      "receptor_sha256": "3d0d0e1aac702078637da1d14ccf4b731c74bec2a0e0bcde6ebea85b1408b03f",
+      "target": "FOLH1",
+      "waters_within_3p5": 12
+    },
+    "3D7H": {
+      "ccd_sha256": "5c3592e6d6ae3316f2cc9a2e83ab68489c84e216b323385e3de45a52067b9ef7",
+      "charge": 0,
+      "component": "YC2",
+      "ligand_sha256": "9c497e5b6d81246e0bced3f17498590a866e6bc35211a8a50d3ca122dc39b430",
+      "metal": [
+        " ZN A1751 ",
+        " ZN A1752 "
+      ],
+      "pdb": "3D7H",
+      "pdb_sha256": "3d2d86ff3532e8cd6721d027a5c4557da1b46923dad9dd21d9cc27ad6bf1c050",
+      "receptor_sha256": "815f376e69dbb292e21458b1abcff438dbf3a288940c33bb6c2796d2beaa42c8",
+      "target": "FOLH1",
+      "waters_within_3p5": 7
+    }
+  }
+}

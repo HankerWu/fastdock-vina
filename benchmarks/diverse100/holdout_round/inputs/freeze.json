@@ -1,0 +1,19 @@
+{
+  "inputs": {
+    "8HB0-8HEZ-reference.json": "81375976d1a11c66049ebed33da57437510fea68cd771300801a3a46660b845f",
+    "8HB0-ligand.pdbqt": "0f79061ad37e23b8422c046d42757ae9637dba089dd942cea9ce29f7e64dc22c",
+    "8HB0-receptor.pdbqt": "f5931120a059d962de6c4b1fa23970f2cf14081beb921eb1c6db1a43274df256",
+    "8HB0-reference.json": "49d50a8aea75300be2fcae6b2426c7c194c49d11f85baa4f2bba3f29292a77b4",
+    "8HB0-water.pdbqt": "b51d20316f70744db5e5bc7eb1006ada39ef2a04b7a7a9457ef6c47cef6f9d31",
+    "8HEZ-8HB0-reference.json": "be22f6c0665da12e57944431586256558c2c0281727c15afa4cce9adb2e1b056",
+    "8HEZ-ligand.pdbqt": "307f627034afc90a8a7a6c3951f6ce1c028c5560e8a41db972a477bdcce7186a",
+    "8HEZ-receptor.pdbqt": "16a3fbefa30b7c997e72f99f810d2d29084b90735573379b7d53bed86d9164bd",
+    "8HEZ-reference.json": "05f597c4a33e19a9f9951ae8a5905d821d3a9faa241f5c7f4d3a6d20008941f6",
+    "8HEZ-water.pdbqt": "11bb2d2bcb78b8a55e2db68ebbb61753a8e3d800123d3906094ac41d0a0a79ce"
+  },
+  "manifest_sha256": "be57b2ec43a171b4793043be99fa3f454ba51e6336aae9f34190f01d7d8d7f2f",
+  "metrics_sha256": "e7cba3415ee29f50e432b321e2731b833e2ba0ea15531cf63faf5a0f9eb9623d",
+  "protocol_sha256": "5669fb6dfc24595562e862eb9f229679531f24df2966a5b1ecbbffc2454f32af",
+  "targets": 1,
+  "tasks": 8
+}

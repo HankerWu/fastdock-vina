@@ -1,0 +1,3 @@
+target,endpoint,assay,n,description
+FOLH1,Ki,CHEMBL1067317,12,Inhibition of human cloned glutamate carboxypeptidase 2
+FOLH1,Kd,CHEMBL1020695,6,Binding affinity to PSMA in human LNCaP cells assessed as cell surface binding in Tris-buffered saline buffer

@@ -1,0 +1,9 @@
+task_id,target,uniprot,family,split,task_type,arm,ligand_pdb,receiver_pdb,receptor,ligand,reference,center_x,center_y,center_z,size_x,size_y,size_z
+SLC5A2_8HB0_8HB0_dry,SLC5A2,P31639,channel_transporter,prospective_validation,cognate,dry,8HB0,8HB0,8HB0-receptor.pdbqt,8HB0-ligand.pdbqt,8HB0-reference.json,66.855548,66.730194,75.047742,26,26,26
+SLC5A2_8HB0_8HB0_water,SLC5A2,P31639,channel_transporter,prospective_validation,cognate,water,8HB0,8HB0,8HB0-water.pdbqt,8HB0-ligand.pdbqt,8HB0-reference.json,66.855548,66.730194,75.047742,26,26,26
+SLC5A2_8HB0_8HEZ_dry,SLC5A2,P31639,channel_transporter,prospective_validation,cross,dry,8HB0,8HEZ,8HEZ-receptor.pdbqt,8HB0-ligand.pdbqt,8HB0-8HEZ-reference.json,66.859214,66.861786,76.149786,26,26,26
+SLC5A2_8HB0_8HEZ_water,SLC5A2,P31639,channel_transporter,prospective_validation,cross,water,8HB0,8HEZ,8HEZ-water.pdbqt,8HB0-ligand.pdbqt,8HB0-8HEZ-reference.json,66.859214,66.861786,76.149786,26,26,26
+SLC5A2_8HEZ_8HB0_dry,SLC5A2,P31639,channel_transporter,prospective_validation,cross,dry,8HEZ,8HB0,8HB0-receptor.pdbqt,8HEZ-ligand.pdbqt,8HEZ-8HB0-reference.json,66.855548,66.730194,75.047742,26,26,26
+SLC5A2_8HEZ_8HB0_water,SLC5A2,P31639,channel_transporter,prospective_validation,cross,water,8HEZ,8HB0,8HB0-water.pdbqt,8HEZ-ligand.pdbqt,8HEZ-8HB0-reference.json,66.855548,66.730194,75.047742,26,26,26
+SLC5A2_8HEZ_8HEZ_dry,SLC5A2,P31639,channel_transporter,prospective_validation,cognate,dry,8HEZ,8HEZ,8HEZ-receptor.pdbqt,8HEZ-ligand.pdbqt,8HEZ-reference.json,66.859214,66.861786,76.149786,26,26,26
+SLC5A2_8HEZ_8HEZ_water,SLC5A2,P31639,channel_transporter,prospective_validation,cognate,water,8HEZ,8HEZ,8HEZ-water.pdbqt,8HEZ-ligand.pdbqt,8HEZ-reference.json,66.859214,66.861786,76.149786,26,26,26
