@@ -220,6 +220,27 @@ def run_one(task, engine, seed, regime, flags, manifest_lock, inventory, args):
         return record
 
 
+def publish_plan(directory, plan):
+    """Allow other shards and checkpoints to read only a complete immutable plan."""
+    payload = encode(plan)
+    path = directory / ("plan-" + digest(payload)[:16] + ".json")
+    if not path.exists():
+        with tempfile.NamedTemporaryFile(
+            dir=directory, prefix=".plan-", delete=False
+        ) as f:
+            tmp = Path(f.name)
+            f.write(payload)
+        try:
+            try:
+                path.hardlink_to(tmp)
+            except FileExistsError:
+                pass  # A concurrent shard already published the same schedule.
+        finally:
+            tmp.unlink()
+    if path.read_bytes() != payload:
+        raise ValueError(f"Existing frozen plan differs: {path}")
+
+
 def load(args):
     lock = json.loads(args.lock.read_text())
     tasks = rows(args.manifest)
@@ -371,7 +392,7 @@ def main():
                 (t, e, s, reg, flags, locked, inv, a) for reg, s, flags in variants
             ]
     plan = [(t["task_id"], e, s, reg, flags) for t, e, s, reg, flags, *_ in work]
-    (a.out / ("plan-" + digest(encode(plan))[:16] + ".json")).write_bytes(encode(plan))
+    publish_plan(a.out, plan)
     if not 0 <= a.shard_index < a.shards or a.jobs < 1:
         p.error("Invalid worker count or shard index")
     work = work[a.shard_index :: a.shards]
