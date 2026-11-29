@@ -392,15 +392,19 @@ def ingest(a, work, local, expected):
             )
             passed &= good
         batches.append((vm, "smoke", cache, controls))
+        kind = f"native-{shard['index']}" if shard else "smoke"
+        archive_name = (
+            f"diverse100-{kind}-{host['run_id']}-{host['run_attempt']}"
+            if provider == "github_actions"
+            else vm
+        )
         meta = dict(
             instance=vm,
             provider=provider,
             commit=commit,
             request_marker=marker,
             verified_elf_bundle_sha256=bundle_hash,
-            artifact=source.parent.name
-            if source.name == "archive.json"
-            else source.stem,
+            artifact=archive_name,
             zip_sha256=zip_sha,
             smoke_passed=passed,
             host=host,
