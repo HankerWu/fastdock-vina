@@ -1,0 +1,28 @@
+{
+  "compression": "xz",
+  "archive_sha256": "464c48805b333308ea6c1b8777ef4536fa545cf3b1edb1cdb83359bda07b1219",
+  "records": 286,
+  "distinct_payloads": 521,
+  "shards": [
+    {
+      "file": "raw-000-cdd60796ae68.xz.part",
+      "sha256": "cdd60796ae6877d6fa49d09e71474e79599ee34c45e8214b1be4fb5bec2e6497",
+      "size": 180000
+    },
+    {
+      "file": "raw-001-ed9f4fcf2ded.xz.part",
+      "sha256": "ed9f4fcf2dedbc6f81af43152565b741a66fb68f28b6ca36505f1656db5a42e7",
+      "size": 180000
+    },
+    {
+      "file": "raw-002-d1e256507e1e.xz.part",
+      "sha256": "d1e256507e1eebb071f98f789dae9edf3250fe9389ffd1b256001f2eac155004",
+      "size": 180000
+    },
+    {
+      "file": "raw-003-e12cf756a4de.xz.part",
+      "sha256": "e12cf756a4de225ebf781405d885832c4a48912aa333a8266710f25e02cfbf6d",
+      "size": 109748
+    }
+  ]
+}
