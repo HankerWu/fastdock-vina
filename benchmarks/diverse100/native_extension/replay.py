@@ -207,6 +207,24 @@ def seed_budget_effects(native, nominal):
             )
 
 
+def matched_summary(native, nominal):
+    # Estimate each regime on exactly the attempted native support, retaining failed attempts.
+    for (seed, engine), sample in native.groupby(["seed", "engine"]):
+        old = nominal[
+            (nominal.seed == seed)
+            & (nominal.engine == engine)
+            & nominal.task_id.isin(sample.task_id)
+        ]
+        if len(old) != len(sample) or set(old.task_id) != set(sample.task_id):
+            raise ValueError("Missing or duplicated nominal counterpart")
+        for budget, g in [("nominal", old), ("native", sample)]:
+            for group, sub in [("all", g), *g.groupby("family")]:
+                for row in weighted(sub):
+                    yield dict(
+                        seed=seed, engine=engine, budget=budget, category=group, **row
+                    )
+
+
 def replay_native(rec, task, data, bins):
     if rec["status"] != "ok":
         raise ValueError(
@@ -444,6 +462,7 @@ def main():
     )
     write(budget_effects(frame, nominal, old_tasks), a.output / "budget_effects.csv.gz")
     write(seed_budget_effects(frame, nominal), a.output / "seed_budget_effects.csv.gz")
+    write(matched_summary(frame, nominal), a.output / "matched_budget_summary.csv.gz")
     print(json.dumps(verified, indent=2))
 
 

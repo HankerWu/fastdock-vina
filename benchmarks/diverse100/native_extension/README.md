@@ -37,3 +37,5 @@ seed_budget_effects.csv.gz restricts each engine to task IDs present at both bud
 `python native_extension/plot.py "$OUT"` reproduces the primary common-support frontier figure. Each line joins the two measured budgets for one executable/profile. The dashed line connects the observed nondominated configurations.
 
 The cross-budget contrast varies all options that differ between the nominal and native-default protocols. For example, the nominal run specified an evaluation cap and a 100 kcal/mol publication window; a native run inherits its program defaults. A paired difference estimates this joint protocol effect. Equal K controls the length of the examined returned prefix. Local search trajectories and publication-window censoring still require separate controls for causal attribution.
+
+matched_budget_summary.csv.gz reports absolute values at both budgets on identical per-profile task and seed supports, for all cases and within each functional category. Its sample-, target- and category-equal means distinguish whole-panel effects from changes driven by uneven task multiplicity.
