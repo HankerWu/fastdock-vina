@@ -22,6 +22,7 @@
 
 // FastDock: reuse the trial conformation across Monte Carlo steps.
 
+#include <sstream>
 #include "monte_carlo.h"
 #include "coords.h"
 #include "mutate.h"
@@ -92,12 +93,20 @@ void search_population(const monte_carlo& settings, model& m, output_container& 
     output_type trial(size, 0);
     std::vector<output_type> population(population_size, output_type(size, max_fl));
     fl best_hunt = max_fl;
+    unsigned epoch_start = 0;
+    std::vector<unsigned> renewals;
     int evaluations = 0;
     for (unsigned step = 0; step < settings.global_steps; ++step) {
         if (settings.max_evals && static_cast<unsigned>(evaluations) > settings.max_evals) break;
         if (progress) ++(*progress);
         const unsigned target = step % population_size;
-        if (step < population_size) {
+        if (target == 0 && step != 0 && step % 256 == 0) {
+            epoch_start = step;
+            best_hunt = max_fl;
+            if (counters) renewals.push_back(step);
+        }
+        const bool initializing = step - epoch_start < population_size;
+        if (initializing) {
             trial.c.randomize(lower, upper, generator);
             if (step == 0 && counters)
                 counters->initial_centroid = m.ligand_heavy_centroid(trial.c.ligands.front());
@@ -110,7 +119,7 @@ void search_population(const monte_carlo& settings, model& m, output_container& 
             ++counters->hunt_calls;
             counters->hunt_evals += evaluations - before;
         }
-        if (step >= population_size && trial.e >= population[target].e) continue;
+        if (!initializing && trial.e >= population[target].e) continue;
         auto& member = population[target];
         member.c = trial.c;
         member.e = trial.e;
@@ -128,6 +137,13 @@ void search_population(const monte_carlo& settings, model& m, output_container& 
             add_to_output_container(out, trial, settings.min_rmsd, settings.num_saved_mins);
             best_hunt = std::min(best_hunt, member.e);
         }
+    }
+    if (counters) {
+        std::ostringstream line;
+        line << "Population renewals: steps";
+        for (unsigned step : renewals) line << ' ' << step;
+        line << '\n';
+        std::cerr << line.str();
     }
     if (archive) archive->native_evaluations = evaluations;
     VINA_CHECK(!out.empty());
