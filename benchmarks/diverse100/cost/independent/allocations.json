@@ -1,0 +1,550 @@
+{
+  "CTSK_3KX1_3KX1": {
+    "core": 8,
+    "arms": {
+      "official": {
+        "exhaustiveness": 4,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.9575959999999999,
+            "spread": 1.2730733854543066,
+            "cpu_s": [
+              1.162647,
+              0.91326,
+              0.9575959999999999
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "parent": {
+        "exhaustiveness": 19,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.394933,
+            "spread": 1.0182944326922831,
+            "cpu_s": [
+              0.400985,
+              0.393781,
+              0.394933
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.546396,
+            "spread": 1.0571841139357643,
+            "cpu_s": [
+              0.5457110000000001,
+              0.5769169999999999,
+              0.546396
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.821653,
+            "spread": 1.113988214358286,
+            "cpu_s": [
+              0.812005,
+              0.9045639999999999,
+              0.821653
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.47159,
+            "spread": 1.0244964245991972,
+            "cpu_s": [
+              1.455641,
+              1.491299,
+              1.47159
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "stable": {
+        "exhaustiveness": 21,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.28407099999999996,
+            "spread": 1.177240742655987,
+            "cpu_s": [
+              0.30733399999999994,
+              0.261063,
+              0.28407099999999996
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.399609,
+            "spread": 1.3383205136222458,
+            "cpu_s": [
+              0.399609,
+              0.383784,
+              0.513626
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.691591,
+            "spread": 1.047219636167894,
+            "cpu_s": [
+              0.679929,
+              0.712035,
+              0.691591
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.549129,
+            "spread": 1.3794368808620507,
+            "cpu_s": [
+              1.2145920000000001,
+              1.675453,
+              1.549129
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "de": {
+        "exhaustiveness": 22,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.291287,
+            "spread": 1.1921156162183861,
+            "cpu_s": [
+              0.296956,
+              0.291287,
+              0.2491
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.42317899999999997,
+            "spread": 1.170189830291932,
+            "cpu_s": [
+              0.375704,
+              0.439645,
+              0.42317899999999997
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.7598699999999999,
+            "spread": 1.1401163480266419,
+            "cpu_s": [
+              0.79785,
+              0.7598699999999999,
+              0.699797
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.282148,
+            "spread": 1.1314324693262816,
+            "cpu_s": [
+              1.282148,
+              1.2372969999999999,
+              1.399918
+            ],
+            "identical": true
+          }
+        ]
+      }
+    }
+  },
+  "HTR2A_9LL8_9LL8": {
+    "core": 8,
+    "arms": {
+      "official": {
+        "exhaustiveness": 4,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.940029,
+            "spread": 1.0158785505744259,
+            "cpu_s": [
+              0.9378059999999999,
+              0.940029,
+              0.952697
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "parent": {
+        "exhaustiveness": 31,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.464518,
+            "spread": 1.1266816487276197,
+            "cpu_s": [
+              0.464518,
+              0.456546,
+              0.5143819999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.5705140000000001,
+            "spread": 1.1027495429340999,
+            "cpu_s": [
+              0.586279,
+              0.5316519999999999,
+              0.5705140000000001
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.734839,
+            "spread": 1.0657127791883263,
+            "cpu_s": [
+              0.7437779999999999,
+              0.734839,
+              0.697916
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 0.959271,
+            "spread": 1.0753218512987945,
+            "cpu_s": [
+              0.948264,
+              0.959271,
+              1.019689
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "stable": {
+        "exhaustiveness": 49,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.263992,
+            "spread": 1.2412463305707233,
+            "cpu_s": [
+              0.23130299999999998,
+              0.28710399999999997,
+              0.263992
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.29890999999999995,
+            "spread": 1.0651957640778549,
+            "cpu_s": [
+              0.29890999999999995,
+              0.307293,
+              0.288485
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.40858099999999997,
+            "spread": 1.051157047403329,
+            "cpu_s": [
+              0.40858099999999997,
+              0.426487,
+              0.40573099999999995
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 0.7430229999999999,
+            "spread": 1.2465854901394096,
+            "cpu_s": [
+              0.8195239999999999,
+              0.657415,
+              0.7430229999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 64,
+            "median": 1.123171,
+            "spread": 1.0765633118052844,
+            "cpu_s": [
+              1.054748,
+              1.1355030000000002,
+              1.123171
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "de": {
+        "exhaustiveness": 47,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.236084,
+            "spread": 1.0269534099689628,
+            "cpu_s": [
+              0.231659,
+              0.236084,
+              0.23790299999999998
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.330455,
+            "spread": 1.0674209581534844,
+            "cpu_s": [
+              0.330455,
+              0.31809099999999996,
+              0.339537
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.39828699999999995,
+            "spread": 1.1546891043636163,
+            "cpu_s": [
+              0.456571,
+              0.395406,
+              0.39828699999999995
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 0.746065,
+            "spread": 1.277986154242346,
+            "cpu_s": [
+              0.843637,
+              0.746065,
+              0.66013
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 64,
+            "median": 1.156344,
+            "spread": 1.2003982786233194,
+            "cpu_s": [
+              1.370149,
+              1.156344,
+              1.1414119999999999
+            ],
+            "identical": true
+          }
+        ]
+      }
+    }
+  },
+  "THRB_1N46_1N46": {
+    "core": 8,
+    "arms": {
+      "official": {
+        "exhaustiveness": 4,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 1.4946320000000002,
+            "spread": 1.1255158310162348,
+            "cpu_s": [
+              1.4946320000000002,
+              1.5685470000000001,
+              1.393625
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "parent": {
+        "exhaustiveness": 21,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.7078549999999999,
+            "spread": 1.0804467888161071,
+            "cpu_s": [
+              0.677367,
+              0.731859,
+              0.7078549999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.8716389999999999,
+            "spread": 1.1593827565628678,
+            "cpu_s": [
+              0.7892509999999999,
+              0.915044,
+              0.8716389999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 1.2855569999999998,
+            "spread": 1.0240832402563047,
+            "cpu_s": [
+              1.275825,
+              1.2855569999999998,
+              1.3065509999999998
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.972148,
+            "spread": 1.1481063346435465,
+            "cpu_s": [
+              1.736104,
+              1.972148,
+              1.993232
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "stable": {
+        "exhaustiveness": 37,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.34285699999999997,
+            "spread": 1.0323493889460216,
+            "cpu_s": [
+              0.345325,
+              0.33450399999999997,
+              0.34285699999999997
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.482745,
+            "spread": 1.1800131111167143,
+            "cpu_s": [
+              0.561606,
+              0.47593199999999997,
+              0.482745
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.7000449999999999,
+            "spread": 1.0799543834473748,
+            "cpu_s": [
+              0.740542,
+              0.7000449999999999,
+              0.685716
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.2888629999999999,
+            "spread": 1.180900708889059,
+            "cpu_s": [
+              1.2649370000000002,
+              1.493765,
+              1.2888629999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 64,
+            "median": 2.637937,
+            "spread": 1.3047026299774782,
+            "cpu_s": [
+              3.010069,
+              2.307092,
+              2.637937
+            ],
+            "identical": true
+          }
+        ]
+      },
+      "de": {
+        "exhaustiveness": 33,
+        "points": [
+          {
+            "exhaustiveness": 4,
+            "median": 0.42353399999999997,
+            "spread": 1.160135395796259,
+            "cpu_s": [
+              0.46612499999999996,
+              0.42353399999999997,
+              0.401785
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 8,
+            "median": 0.5099159999999999,
+            "spread": 1.120162566685813,
+            "cpu_s": [
+              0.5421429999999999,
+              0.48398599999999997,
+              0.5099159999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 16,
+            "median": 0.7907559999999999,
+            "spread": 1.1421173879729847,
+            "cpu_s": [
+              0.900322,
+              0.788292,
+              0.7907559999999999
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 32,
+            "median": 1.474374,
+            "spread": 1.0617674195843105,
+            "cpu_s": [
+              1.474374,
+              1.5075079999999998,
+              1.4198099999999998
+            ],
+            "identical": true
+          },
+          {
+            "exhaustiveness": 64,
+            "median": 2.683648,
+            "spread": 1.0883628431003214,
+            "cpu_s": [
+              2.511146,
+              2.7330379999999996,
+              2.683648
+            ],
+            "identical": true
+          }
+        ]
+      }
+    }
+  }
+}

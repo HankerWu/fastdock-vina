@@ -1,0 +1,8 @@
+{
+  "boot_sha256": "18092a970bcdc5ad40154ef7d36851e3b21162dd4fab7086591f207712eae6d6",
+  "logical_cpu": 8,
+  "thread_siblings_list": null,
+  "exclusive_physical_core": false,
+  "reservation": null,
+  "proc_cpu_model": "AMD EPYC 9V74 80-Core Processor"
+}

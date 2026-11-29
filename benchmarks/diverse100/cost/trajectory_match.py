@@ -59,6 +59,7 @@ def launch(t,role,seed,traj,rep,stage,ctx):
          *opts,"--out",str(pose)]
     spec=dict(elf_sha256=ctx.ident[role],task_id=t["task_id"],manifest_sha256=ctx.manifest_hash,
               input_lock_sha256=ctx.freeze_hash,stage=stage,role=role,seed=seed,traj=traj,rep=rep,command=cmd)
+    spec.update(getattr(ctx, "run_identity", {}))
     prior=json.loads(receipt.read_text()) if receipt.exists() else {}
     if prior:
         intact=all(prior.get(k)==v for k,v in spec.items())
@@ -93,9 +94,9 @@ def fit(t,ctx):
     core=t["_core"]
     os.sched_setaffinity(0,{core})
     for role in ROLES:
-        launch(t,role,771499,1,0,"warm",ctx)
+        launch(t,role,getattr(ctx, "warm_seed", 771499),1,0,"warm",ctx)
     def probe(role,quota):
-        rows=[launch(t,role,771503,quota,r,"fit",ctx) for r in range(3)]
+        rows=[launch(t,role,getattr(ctx, "fit_seed", 771503),quota,r,"fit",ctx) for r in range(3)]
         return {"exhaustiveness":quota,**summary(rows)}
     anchor=probe("official",4)
     arms={"official":dict(exhaustiveness=4 if anchor["identical"] else None,points=[anchor])}
@@ -126,7 +127,7 @@ def confirm(t,ctx):
     frozen=ctx.choices[t["task_id"]]
     os.sched_setaffinity(0,{frozen["core"]})
     outcomes={}
-    for seed in VERIFY:
+    for seed in getattr(ctx, "confirm_seeds", VERIFY):
         active=[r for r in ROLES if frozen["arms"][r]["exhaustiveness"] is not None]
         runs={r:[] for r in active}
         for rep in range(3):
