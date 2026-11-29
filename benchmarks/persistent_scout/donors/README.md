@@ -26,3 +26,11 @@ python "$D/census.py" --collect "$WORK/output" --output "$WORK/derived"
 diff "$D/counts.csv" "$WORK/derived/counts.csv"
 diff "$D/worker_categories.csv" "$WORK/derived/worker_categories.csv"
 ```
+
+### Post hoc timing of population contraction
+
+The earlier exploration_allocation protocol defined contraction as a maximum fixed-atom heavy RMS displacement ≤0.375 Å among all eight incumbents, evaluated immediately before a new eight-proposal sweep. We applied that unchanged threshold after the donor results were known to the previously recorded post-hunt coordinates and native accept/reject events. The separate 2 Å near criterion uses crystal references and chemical symmetry. No search was rerun for this contrast.
+
+Under the matched nominal caps of the same eight disclosed KEAP1 cases, seven of 24 original DE workers reached the contraction criterion at least once across 636 observed sweep boundaries; none ever produced a near hunt. The scout reached the criterion in zero of 24 workers across 512 boundaries. The smallest scout sweep diameter in any worker was 4.637 Å. Its four first near hunts occurred at zero-based steps 127, 141, 147 and 170. They occurred in trajectories that never reached the contraction criterion before the run ended. This rules out recovery after that observed geometric contraction as the route to those four first hits. It leaves both direct donor effects and other feedback from sustained early exploration unresolved. The previously reported 40/40 contractions used original-DE native-default trajectories; those search settings and cases are separate.
+
+The 48 per-worker records in collapse.csv include zero-hit workers, as well as workers without an observed contraction. Run `python benchmarks/persistent_scout/donors/collapse.py` to reconstruct all records from the two archived 17-digit trajectories.
