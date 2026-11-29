@@ -1,0 +1,10 @@
+[
+  {
+    "query": "5NGE",
+    "reason": "repaired heavy atom within 6 A: 5.592"
+  },
+  {
+    "query": "5VS6",
+    "reason": "omitted nonwater atom within 8 A: 3.911"
+  }
+]

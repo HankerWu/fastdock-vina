@@ -1,0 +1,8 @@
+{
+  "arm": "de",
+  "original_source": "28d4305e429dec9ebabbc5d8ed8a558f27a29df35628ae6ff096625f2fb01c3e",
+  "observed_source": "cf1c18d2014e30d2c5c1cb83d3039593923c615a007b99a90c1398753e3ebdc7",
+  "observer_elf": "4a3a5fc2e1844b987a8416b38ec3ce347ae76baf8a0ce4a27821a51e8ce83d09",
+  "native_elf": "b2b0aaf9431302e399e1cb5cf496732e5780dff061c8ab9c91a37e3274f48f48",
+  "native_monte_carlo_sha256": "8ff994a42c0261db3b9205848283ede08b527946ada6ddee416e03081ed89d9d"
+}

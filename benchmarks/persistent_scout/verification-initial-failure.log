@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/persistent_scout/analyze.py", line 118, in <module>
+    audit(target, args.deep)
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/persistent_scout/analyze.py", line 108, in audit
+    trace_evaluate(out)
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/persistent_scout/trace.py", line 34, in evaluate
+    refs = trace.fresh_references(Path(temp))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/exploration_allocation/analyze_trace.py", line 87, in fresh_references
+    from holdout import external_panel
+ImportError: cannot import name 'external_panel' from 'holdout' (/workspace/scratch/11eb70068b34/repo/benchmarks/fork_structure/holdout.py)

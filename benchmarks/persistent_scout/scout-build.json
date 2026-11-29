@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/11eb70068b34/scout-src/tools/build.py",
+    "--jobs",
+    "2",
+    "--cxx",
+    "/workspace/scratch/11eb70068b34/scout-bin/compiler",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/workspace/scratch/11eb70068b34/scout-bin"
+  ],
+  "revision": "31dcfda37af7d91542819f4c6aa3cbc50b415da6",
+  "src_tree": "40720aadcaf59da40a130553a0f6cbe7ca0dce17",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "cpu_s": 51.587184,
+  "wall_s": 32.0898441570007,
+  "peak_rss_kib": 872104,
+  "binary_sha256": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b"
+}

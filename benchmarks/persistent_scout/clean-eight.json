@@ -1,0 +1,14 @@
+{
+  "source": "31dcfda37af7d91542819f4c6aa3cbc50b415da6",
+  "src_tree": "40720aadcaf59da40a130553a0f6cbe7ca0dce17",
+  "elf": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+  "cells": 80,
+  "ranks_sha256": "55775e6f1049295072a7cf750023ed8e0fac6d42a3987f425fd5186f33aa1888",
+  "verified": {
+    "scheduled": 80,
+    "verified_valid": 80,
+    "verified_ranks": 720,
+    "maximum_RMSD_difference_A": 7.993605777301127e-15
+  },
+  "signature_sha256": "1c6537787d690b97463032ee4e63a936808b188e2cc35f64784f267170deee3d"
+}

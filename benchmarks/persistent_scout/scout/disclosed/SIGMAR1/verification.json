@@ -1,0 +1,9 @@
+{
+  "cells": 2,
+  "published_poses": 18,
+  "max_difference_A": 1.7763568394002505e-15,
+  "stereo_mappings": {
+    "5HK1": 2
+  },
+  "pocket_alignments": {}
+}

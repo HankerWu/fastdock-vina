@@ -1,0 +1,63 @@
+AutoDock Vina v1.2.7-27-g3c65c0b
+#################################################################
+# If you used AutoDock Vina in your work, please cite:          #
+#                                                               #
+# J. Eberhardt, D. Santos-Martins, A. F. Tillack, and S. Forli  #
+# AutoDock Vina 1.2.0: New Docking Methods, Expanded Force      #
+# Field, and Python Bindings, J. Chem. Inf. Model. (2021)       #
+# DOI 10.1021/acs.jcim.1c00203                                  #
+#                                                               #
+# O. Trott, A. J. Olson,                                        #
+# AutoDock Vina: improving the speed and accuracy of docking    #
+# with a new scoring function, efficient optimization and       #
+# multithreading, J. Comp. Chem. (2010)                         #
+# DOI 10.1002/jcc.21334                                         #
+#                                                               #
+# Please see https://github.com/ccsb-scripps/AutoDock-Vina for  #
+# more information.                                             #
+#################################################################
+
+Scoring function : vina
+Rigid receptor: /workspace/scratch/11eb70068b34/scout-trace-extended/fixtures/KEAP1/4XMB/receptor.pdbqt
+Ligand: /workspace/scratch/11eb70068b34/scout-trace-extended/fixtures/KEAP1/4IQK/ligand.pdbqt
+Grid center: X 3.98919 Y 0.77431 Z -23.0282
+Grid size  : X 24 Y 24 Z 24
+Grid space : 0.375
+Exhaustiveness: 3
+CPU: 1
+Verbosity: 1
+
+Computing Vina grid ... done.
+Performing docking (random seed: 291223) ... 
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+*Scout first trial alternate=1 action=3 rng_next=3800362889
+Scout first acceptance=0.18081893678754568
+Scout first trial alternate=4 action=1 rng_next=324516756
+Scout first acceptance=0.41030800342559814
+Scout first trial alternate=6 action=3 rng_next=2270396017
+Scout first acceptance=0.30847751698456705
+
+mode |   affinity | dist from best mode
+     | (kcal/mol) | rmsd l.b.| rmsd u.b.
+-----+------------+----------+----------
+   1       -7.325          0          0
+   2        -7.12      4.686       7.92
+   3       -6.912      4.285      8.112
+   4       -6.626      5.678      7.996
+   5       -6.308      1.879      2.305
+   6       -6.201      2.942      9.492
+   7       -6.189      5.167      8.434
+   8       -6.135      4.072      7.563
+   9       -5.771      7.459      13.16
+Native merge: rmsd=2 candidates=9
+Search trajectory: index=1 steps=190 hunt_calls=190 hunt_evals=11678 second_calls=11 second_evals=323 rigid_reorientations=0
+Hunt chain: index=1 separate=0 accepted=56 mixed_accept_checks=0
+Pocket start: index=1 anchored=0 cx=6.180287109096 cy=-8.461850854801 cz=-22.417243842046
+Search trajectory: index=2 steps=198 hunt_calls=198 hunt_evals=11566 second_calls=24 second_evals=473 rigid_reorientations=0
+Hunt chain: index=2 separate=0 accepted=71 mixed_accept_checks=0
+Pocket start: index=2 anchored=0 cx=14.815379505785 cy=11.878757214010 cz=-29.427113786496
+Search trajectory: index=3 steps=151 hunt_calls=151 hunt_evals=11663 second_calls=13 second_evals=356 rigid_reorientations=0
+Hunt chain: index=3 separate=0 accepted=49 mixed_accept_checks=0
+Pocket start: index=3 anchored=0 cx=11.609245699352 cy=-2.469432802469 cz=-21.490185351224
+Search counters: rigid_reorientation=native explicit_inputs=9 explicit_calls=9 explicit_evals=290 late_prescore=0

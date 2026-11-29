@@ -1,0 +1,11 @@
+panel,cohort,planned,attempted,unprepared,ok
+SIGMAR1,cognate,6,2,4,2
+SIGMAR1,reciprocal,12,0,12,0
+SIGMAR1_topology,cognate,6,6,0,6
+SIGMAR1_topology,reciprocal,12,12,0,12
+WDR5,cognate,6,4,2,4
+WDR5,reciprocal,12,4,8,4
+KEAP1,cognate,12,8,4,8
+KEAP1,reciprocal,24,8,16,8
+USP7,cognate,12,4,8,4
+USP7,reciprocal,24,0,24,0

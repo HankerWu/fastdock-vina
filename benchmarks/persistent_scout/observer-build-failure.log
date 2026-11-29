@@ -1,0 +1,22 @@
+/workspace/scratch/11eb70068b34/scout-obs/monte_carlo.cpp: In function ‘void {anonymous}::search_population(const monte_carlo&, model&, output_container&, const precalculate_byatom&, const igrid&, const vec&, const vec&, incrementable*, rng&, trajectory_archive*, search_trajectory_counters*)’:
+/workspace/scratch/11eb70068b34/scout-obs/monte_carlo.cpp:112:54: error: ‘count_mutable_entities’ was not declared in this scope
+  112 |                 const int action = random_int(0, int(count_mutable_entities(trial.c)) - 1, copy);
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~
+Traceback (most recent call last):
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/exploration_allocation/observer_build.py", line 70, in <module>
+    subprocess.run([*flags, "-c", generated, "-o", obj], check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['c++', '-O3', '-DNDEBUG', '-std=c++14', '-pthread', '-fvisibility=hidden', '-I/tmp/tmp3sgo49qb/src/lib', '-I/tmp/fastdock-ache-tools/boost/include', '-I/workspace/scratch/11eb70068b34/repo/benchmarks/exploration_allocation', '-c', PosixPath('/workspace/scratch/11eb70068b34/scout-obs/monte_carlo.cpp'), '-o', PosixPath('/workspace/scratch/11eb70068b34/scout-obs/monte_carlo.o')]' returned non-zero exit status 1.
+Traceback (most recent call last):
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/persistent_scout/observe.py", line 51, in <module>
+    main()
+  File "/workspace/scratch/11eb70068b34/repo/benchmarks/persistent_scout/observe.py", line 45, in main
+    receipt = json.loads(subprocess.check_output(cmd))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python', PosixPath('/workspace/scratch/11eb70068b34/repo/benchmarks/exploration_allocation/observer_build.py'), 'de', PosixPath('/tmp/tmp3sgo49qb'), PosixPath('/workspace/scratch/11eb70068b34/scout-bin/obj'), PosixPath('/tmp/fastdock-ache-tools/boost'), PosixPath('/workspace/scratch/11eb70068b34/scout-obs')]' returned non-zero exit status 1.
