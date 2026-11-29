@@ -31,3 +31,7 @@ Cell and rank tables retain every available RMSD and energy. The paired table us
 budget_effects.csv.gz computes the change in native versus nominal candidate-minus-baseline differences on identical task/seed quadruplets. It gives target-equal native and nominal differences, the interaction and target-bootstrap intervals. The original 12 and other 298 tasks have separate rows when measurements exist. Native CPU ratios divide the two target-equal means and bootstrap the same target sample for both engines; these descriptive ratios are independent of the equal-cost calibration.
 
 To include a new-seed native binary replay in the numerical reconstruction, append `--bins "$BINS" --native-key 5bdf214c2a2deabcdf7093cdc7218709bbfa26f9755713849edac1e087ab9982` to native_extension/replay.py. This selects the CYP3A4 8SO1 DE job on the registered second seed. The script verifies the original ELF, reruns the exact input and options and requires byte-identical coordinates.
+
+seed_budget_effects.csv.gz restricts each engine to task IDs present at both budgets on both seeds. It reports each of the four target-equal means and the difference between the seed-specific native-minus-nominal changes, with a paired target-bootstrap interval. Each row discloses its support while the repeat schedule is in progress.
+
+`python native_extension/plot.py "$OUT"` reproduces the primary common-support frontier figure. Each line joins the two measured budgets for one executable/profile. The dashed line connects the observed nondominated configurations.

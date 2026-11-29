@@ -20,6 +20,7 @@ from overview import MEASURES, intervals, weighted
 from pose_probe import mapped_rmsd
 from run import THREAD_ENV, rows, sha
 from verify_panel import verify
+from verify_upstream_counts import verify as verify_counts
 
 
 def write(rows_, path):
@@ -174,6 +175,38 @@ def budget_effects(native, nominal, old_tasks):
                     yield row
 
 
+def seed_budget_effects(native, nominal):
+    # Restrict to the same tasks in both seed pairs; second-seed publication is partial.
+    for engine, pair in pd.concat([native, nominal]).groupby("engine"):
+        for metric in MEASURES:
+            matrix = pair.pivot(
+                index=["target", "task_id"], columns=["seed", "regime"], values=metric
+            )
+            cols = [(s, b) for s in (410017, 410029) for b in ("native", "nominal")]
+            complete = matrix.reindex(columns=pd.MultiIndex.from_tuples(cols)).dropna()
+            if complete.empty:
+                continue
+            targets = complete.groupby(level="target").mean()
+            first = targets[410017, "native"] - targets[410017, "nominal"]
+            second = targets[410029, "native"] - targets[410029, "nominal"]
+            lo, hi = intervals((second - first).to_numpy())
+            yield dict(
+                engine=engine,
+                metric=metric,
+                paired_tasks=len(complete),
+                targets=len(targets),
+                primary_nominal=targets[410017, "nominal"].mean(),
+                primary_native=targets[410017, "native"].mean(),
+                repeat_nominal=targets[410029, "nominal"].mean(),
+                repeat_native=targets[410029, "native"].mean(),
+                primary_change=first.mean(),
+                repeat_change=second.mean(),
+                change_diff=second.mean() - first.mean(),
+                lo95=lo,
+                hi95=hi,
+            )
+
+
 def replay_native(rec, task, data, bins):
     if rec["status"] != "ok":
         raise ValueError(
@@ -248,11 +281,16 @@ def main():
     if len(plans) != 3542 or len(by_key) != verified["executed"]:
         raise ValueError("Incomplete schedule or receipt identity")
     inventory, cells, ranks = [], [], []
-    certs = {
-        r["key"]: r
-        for r in rows(BENCH / "upstream_counters_native/certification.csv")
-        if r["status"] == "certified"
-    }
+    certs = {}
+    for directory in [BENCH / "upstream_counters_native", HERE / "counters_repeat"]:
+        if directory.is_dir():
+            verify_counts(directory, a.jobs)
+            source = str((directory / "certification.csv").relative_to(BENCH))
+            for cert in rows(directory / "certification.csv"):
+                if cert["status"] == "certified":
+                    if cert["key"] in certs:
+                        raise ValueError("Duplicate upstream count certificate")
+                    certs[cert["key"]] = (cert, source)
     for engine, task_id, seed in sorted(plans):
         rec = by_key.get((engine, task_id, seed))
         t = tasks[task_id]
@@ -273,8 +311,8 @@ def main():
             cell["counter_source"] = (
                 "native" if cell["hunt_evals"] is not None else "unavailable"
             )
-            cert = certs.get(rec["key"])
-            if cert:
+            if rec["key"] in certs:
+                cert, source = certs[rec["key"]]
                 if (
                     cert["stock_pose_sha256"] != rec["pose_sha256"]
                     or cert["stock_elf_sha256"] != rec["elf_sha256"]
@@ -284,7 +322,7 @@ def main():
                     )
                 for field in ("hunt_evals", "second_evals", "explicit_evals"):
                     cell[field] = int(cert[field])
-                cell["counter_source"] = "upstream_counters_native/certification.csv"
+                cell["counter_source"] = source
             cells.append(cell)
             ranks.extend(modes)
     write(inventory, a.output / "inventory.csv.gz")
@@ -405,6 +443,7 @@ def main():
         .task_id
     )
     write(budget_effects(frame, nominal, old_tasks), a.output / "budget_effects.csv.gz")
+    write(seed_budget_effects(frame, nominal), a.output / "seed_budget_effects.csv.gz")
     print(json.dumps(verified, indent=2))
 
 
