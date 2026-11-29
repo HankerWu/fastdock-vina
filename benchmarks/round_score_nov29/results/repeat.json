@@ -1,0 +1,26 @@
+{
+  "admitted_energy_evaluations": 42542,
+  "cli_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "energy_requests": 43832,
+  "gradient_evaluations": 0,
+  "parent_cpu_s": 2.247642228,
+  "parent_peak_rss_kib": 108132,
+  "preparation": {
+    "cpu_s": 1.4632264890000002,
+    "wall_s": 2.6886452259996076
+  },
+  "probe_sha256": "1121e5a3a6338bd41b160867cc9853940b5853242371efb4fafad259de5375c1",
+  "total_wall_s": 18.461812485000337,
+  "science_tables_byte_identical": [
+    "poses.csv",
+    "pairs.csv",
+    "pools.csv",
+    "crystal.csv"
+  ],
+  "identical_raw_trial_traces": 20,
+  "independent_cli_values_identical": 12,
+  "probe_cpu_s": 9.064437,
+  "probe_wall_sum_s": 14.607369021001432,
+  "probe_peak_kib": 108004,
+  "identity_note": "Second run from an empty working directory, same executable; separate deployed CLI checked 12 serialized endpoints each time."
+}

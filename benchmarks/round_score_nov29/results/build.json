@@ -1,0 +1,36 @@
+{
+  "command": [
+    "bash",
+    "benchmarks/round_score_nov29/build.sh",
+    "/workspace/scratch/17bd7e5f81c1/score-build/stable/obj",
+    "/tmp/fastdock-ache-tools/boost",
+    "../scorework/probe"
+  ],
+  "wall_s": 4.376279274999433,
+  "cpu_s": 4.31642,
+  "peak_rss_kib": 688252,
+  "probe_sha256": "1121e5a3a6338bd41b160867cc9853940b5853242371efb4fafad259de5375c1",
+  "source_sha256": "65764690fd43900c1f4c0c3be15a769e162b9775a7ee505a5b1b0f49957c049b",
+  "object_sha256": {
+    "ad4cache.o": "bac20346258fe714e7017b4e09facd2637fbf3205f280eed8f78afcabe3066ab",
+    "cache.o": "12b541f6584e2e1b7a5d07d23a573177bcf4c91fde215c4d49256c18ebed3754",
+    "conf_independent.o": "6e2f6bb9c79accfad945a8ba4f73aada96d2fa693608e019d1b79b2db321d418",
+    "coords.o": "9d2472bf998ee50b8294a38a7f27e284d580dba245ec18e2d76eb1d42797602b",
+    "grid.o": "95b9ca3c82ae06e7224e713bcdbb1da3171f9844368b35caeb8c6296c654bc6e",
+    "model.o": "7529dbce1a158cb6b245fb06d377a3c7bae1f8f6df0c8b49bf7580fb6a52127a",
+    "monte_carlo.o": "bdbb06c0275bc847c20b52569e80f89de48acee7c6f16846f41554cd8cb4672e",
+    "mutate.o": "ff027d267cb2b302aedeb5526e63961348f144f48cf80f28e5bc6f27fbeafe2d",
+    "non_cache.o": "402e6013a23a91e66ed59633bf8997ee2022f9e89fc1215b4cf1731c97c1cc9c",
+    "parallel_mc.o": "b7dc74b143308d2a7ec86d949c3743c5758c378ba643902714882d602cbacc8b",
+    "parse_pdbqt.o": "f00d5ff8c77dac567b8683233fea6187489278f733637e5f2ae882ec28cab131",
+    "quasi_newton.o": "cbcadb577a506917799f9b896026b9764f9b5bccac80eb24a56b3d5e829a2920",
+    "quaternion.o": "51ec483b0ad2f1a2993a886b2f208de563bb36ad0df45ef38ba07759e9383aff",
+    "random.o": "f0488f83a16e81416ec93719ca579d075854dfec935a68784f7fee91b9b2ade3",
+    "szv_grid.o": "0c9333a55812153374b609fc79534843711a907fc976cc99bc7634b407f6d6dd",
+    "utils.o": "24bb50a4a598164252c4d2a430951831443908b3e6616b9af8007c3e0d4d394c",
+    "vina.o": "0884a61dd683242e9a3abc051bf036edc5560d43cedbcbb5cd68ee200fdd6213"
+  },
+  "base_native_cli_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "base_engine_commit": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+  "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c"
+}
