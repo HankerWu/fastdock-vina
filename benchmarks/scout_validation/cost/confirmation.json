@@ -1,0 +1,330 @@
+{
+  "2NNQ-3FR2": {
+    "293409": {
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 0.9917097222348336,
+        "parent": 1.0256258918736558,
+        "stable": 0.9691131449342274,
+        "differential": 0.8766411697610563,
+        "blind": 1.0927786085828017,
+        "detached": 1.1039012291180204,
+        "candidate": 0.9296538255486397
+      },
+      "cpu_s": {
+        "official": [
+          1.957254,
+          1.297738,
+          1.419808
+        ],
+        "parent": [
+          1.468365,
+          1.485584,
+          1.384954
+        ],
+        "stable": [
+          1.372078,
+          1.387457,
+          1.425347
+        ],
+        "differential": [
+          1.236712,
+          1.401597,
+          1.255067
+        ],
+        "blind": [
+          1.417694,
+          1.778089,
+          1.564506
+        ],
+        "detached": [
+          1.487103,
+          1.630405,
+          1.58043
+        ],
+        "candidate": [
+          1.551316,
+          1.328824,
+          1.330964
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 0.9374253420180757,
+        "parent": 0.9064258546069949,
+        "stable": 0.9592830624660801,
+        "differential": 1.0604724688004705,
+        "blind": 0.8507247655170387,
+        "detached": 0.8421530849199269,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.5082042754392644,
+        "parent": 1.0726594529493398,
+        "stable": 1.0388235945769848,
+        "differential": 1.1333253012827562,
+        "blind": 1.2542121219388669,
+        "detached": 1.0963631974382406,
+        "candidate": 1.1674352660698482
+      },
+      "total_eg": {
+        "stable": 257885,
+        "differential": 251583,
+        "blind": 213812,
+        "detached": 279376,
+        "candidate": 241074
+      },
+      "all_seven_cpu": false,
+      "scout_clock_cpu": false,
+      "scout_clock_cpu_eg": false,
+      "scout_clock_eg_ratio": 1.1275045366957888,
+      "scout_detached_cpu": true,
+      "scout_detached_eg_ratio": 0.8629016093007273,
+      "scout_detached_cpu_eg": true
+    },
+    "293419": {
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 0.9809712665636172,
+        "parent": 0.945771287797457,
+        "stable": 0.9489291229795547,
+        "differential": 0.9655453010700039,
+        "blind": 1.012337978468607,
+        "detached": 1.0562941222077327,
+        "candidate": 0.9970510108076053
+      },
+      "cpu_s": {
+        "official": [
+          1.751913,
+          1.268914,
+          1.404434
+        ],
+        "parent": [
+          1.455631,
+          1.325331,
+          1.354039
+        ],
+        "stable": [
+          1.35856,
+          1.35108,
+          1.49563
+        ],
+        "differential": [
+          1.319045,
+          1.382349,
+          1.409663
+        ],
+        "blind": [
+          1.24539,
+          1.449341,
+          1.642256
+        ],
+        "detached": [
+          1.38209,
+          1.512272,
+          1.599667
+        ],
+        "candidate": [
+          1.305916,
+          1.427455,
+          1.439584
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 1.0163916567101052,
+        "parent": 1.0542200040028389,
+        "stable": 1.050711783064421,
+        "differential": 1.0326299653705395,
+        "blind": 0.9848993439087144,
+        "detached": 0.9439141900398869,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.3806396650994472,
+        "parent": 1.0983150624259146,
+        "stable": 1.1069884832874441,
+        "differential": 1.0686997031943566,
+        "blind": 1.3186680477601394,
+        "detached": 1.157426072108184,
+        "candidate": 1.1023557411043283
+      },
+      "total_eg": {
+        "stable": 258082,
+        "differential": 251535,
+        "blind": 213882,
+        "detached": 279328,
+        "candidate": 241151
+      },
+      "all_seven_cpu": false,
+      "scout_clock_cpu": false,
+      "scout_clock_cpu_eg": false,
+      "scout_clock_eg_ratio": 1.1274955349211246,
+      "scout_detached_cpu": true,
+      "scout_detached_eg_ratio": 0.8633255527551839,
+      "scout_detached_cpu_eg": true
+    }
+  },
+  "3FR2-2NNQ": {
+    "293409": {
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 0.8211707387102853,
+        "parent": 0.9666615822199891,
+        "stable": 0.9607764847332012,
+        "differential": 0.9368386106898997,
+        "blind": 1.0165032166602364,
+        "detached": 0.9590232478847207,
+        "candidate": 0.9968784488250444
+      },
+      "cpu_s": {
+        "official": [
+          1.339388,
+          0.809407,
+          0.915203
+        ],
+        "parent": [
+          1.077354,
+          1.10663,
+          0.9937
+        ],
+        "stable": [
+          1.142216,
+          1.010575,
+          1.070795
+        ],
+        "differential": [
+          1.240044,
+          1.044116,
+          1.025003
+        ],
+        "blind": [
+          1.01814,
+          1.203111,
+          1.132903
+        ],
+        "detached": [
+          1.047155,
+          1.137082,
+          1.068841
+        ],
+        "candidate": [
+          1.136667,
+          1.038225,
+          1.111031
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 1.2139722007030136,
+        "parent": 1.031258991937655,
+        "stable": 1.0375758198347957,
+        "differential": 1.0640877067299037,
+        "blind": 0.9806938458102769,
+        "detached": 1.0394726624446482,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.6547768922186243,
+        "parent": 1.1136459696085337,
+        "stable": 1.130263463869579,
+        "differential": 1.2097954835254139,
+        "blind": 1.1816754080971184,
+        "detached": 1.08587744889725,
+        "candidate": 1.0948175973416168
+      },
+      "total_eg": {
+        "stable": 495895,
+        "differential": 543409,
+        "blind": 437696,
+        "detached": 512197,
+        "candidate": 482891
+      },
+      "all_seven_cpu": false,
+      "scout_clock_cpu": true,
+      "scout_clock_cpu_eg": true,
+      "scout_clock_eg_ratio": 1.1032565981868694,
+      "scout_detached_cpu": true,
+      "scout_detached_eg_ratio": 0.9427837336025006,
+      "scout_detached_cpu_eg": true
+    },
+    "293419": {
+      "missing_caps": [],
+      "target_ratios": {
+        "official": 1.0190630860198653,
+        "parent": 0.9092865923141112,
+        "stable": 0.9109294667611776,
+        "differential": 0.9425891198822801,
+        "blind": 0.9973997541520491,
+        "detached": 0.9955783259010688,
+        "candidate": 0.981302994140923
+      },
+      "cpu_s": {
+        "official": [
+          1.135756,
+          0.920275,
+          1.226136
+        ],
+        "parent": [
+          1.024388,
+          0.989891,
+          1.013409
+        ],
+        "stable": [
+          1.01524,
+          1.101696,
+          1.00671
+        ],
+        "differential": [
+          1.050525,
+          1.009943,
+          1.060002
+        ],
+        "blind": [
+          0.987769,
+          1.188376,
+          1.111612
+        ],
+        "detached": [
+          1.110307,
+          1.038012,
+          1.109582
+        ],
+        "candidate": [
+          1.093672,
+          1.186342,
+          1.021956
+        ]
+      },
+      "candidate_to_comparator": {
+        "official": 0.9629462666276911,
+        "parent": 1.0792009938731548,
+        "stable": 1.077254639297112,
+        "differential": 1.0410718450298662,
+        "blind": 0.983861275337078,
+        "detached": 0.9856612670356945,
+        "candidate": 1.0
+      },
+      "repeat_ratios": {
+        "official": 1.3323582624758903,
+        "parent": 1.0348492914876488,
+        "stable": 1.0943528920940488,
+        "differential": 1.0495661636349776,
+        "blind": 1.2030910060955549,
+        "detached": 1.0696475570609973,
+        "candidate": 1.160854283354665
+      },
+      "total_eg": {
+        "stable": 495926,
+        "differential": 543478,
+        "blind": 437658,
+        "detached": 512223,
+        "candidate": 482805
+      },
+      "all_seven_cpu": false,
+      "scout_clock_cpu": true,
+      "scout_clock_cpu_eg": true,
+      "scout_clock_eg_ratio": 1.1031558888447144,
+      "scout_detached_cpu": true,
+      "scout_detached_eg_ratio": 0.9425679830854921,
+      "scout_detached_cpu_eg": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "cpu_s": 7.316362756,
+  "wall_s": 7.335201498998686,
+  "peak_kib": 189476,
+  "receptor_sha256": "b145cc32fca8d64836b9d6d75db2e53f45d0773381709c59451262b9c5b69027",
+  "assay_sha256": "f4effa7fa19c0b52fe09ee7f3b41d914534ff38a893c08808b258ee9dcf9d49e",
+  "primary_url": "https://doi.org/10.1021/acs.jmedchem.9b00723",
+  "source_url": "https://www.ebi.ac.uk/chembl/api/data/activity.json?assay_chembl_id=CHEMBL4376062&limit=1000"
+}

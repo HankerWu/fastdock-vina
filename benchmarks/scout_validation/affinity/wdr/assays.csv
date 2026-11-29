@@ -1,0 +1,13 @@
+arm,view,assay,measured,exact_n,rho,tau_b,exact_correct,exact_pairs,bound_correct,bound_pairs
+candidate,verified,FITC_MLL1_FPA_Ki,2,2,0.9999999999999999,1.0,0,0,0,0
+candidate,verified,SPR_Kd,2,2,0.9999999999999999,1.0,1.0,1,0,0
+candidate,verified,TR_FRET_Ki,3,2,0.9999999999999999,1.0,1.0,1,0.0,2
+candidate,verified,Thr_FAM_FPA_Ki,5,2,-0.9999999999999999,-1.0,0.0,1,7.0,8
+candidate,deposited_C2_S,FITC_MLL1_FPA_Ki,2,2,0.9999999999999999,1.0,0,0,0,0
+candidate,deposited_C2_S,SPR_Kd,2,2,0.9999999999999999,1.0,1.0,1,0,0
+candidate,deposited_C2_S,TR_FRET_Ki,4,3,-0.5,-0.33333333333333337,1.0,3,0.0,2
+candidate,deposited_C2_S,Thr_FAM_FPA_Ki,6,3,-0.5,-0.33333333333333337,0.0,2,9.0,11
+candidate,CCD_C1_and_C2_S,FITC_MLL1_FPA_Ki,2,2,0.9999999999999999,1.0,0,0,0,0
+candidate,CCD_C1_and_C2_S,SPR_Kd,2,2,0.9999999999999999,1.0,1.0,1,0,0
+candidate,CCD_C1_and_C2_S,TR_FRET_Ki,4,3,-0.5,-0.33333333333333337,1.0,3,0.0,2
+candidate,CCD_C1_and_C2_S,Thr_FAM_FPA_Ki,6,3,-0.5,-0.33333333333333337,0.0,2,9.0,11

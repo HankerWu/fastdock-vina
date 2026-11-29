@@ -181,6 +181,8 @@ def main():
         snapshots.append(fresh)
     allocation = runpy.run_path(str(bench / "allocation_transfer/ledger_rows.py"))
     snapshots.append(allocation["rows"](FIELDS))
+    scout = runpy.run_path(str(bench / "scout_validation/ledger_rows.py"))
+    snapshots.append(scout["rows"](FIELDS))
     for fresh in snapshots:
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]

@@ -1,0 +1,8 @@
+{
+  "rdkit": "2025.09.3",
+  "meeko": "0.7.1",
+  "cpu_s": 2.2119313739999997,
+  "wall_s": 2.3122321749997354,
+  "peak_rss_kib": 187660,
+  "extracted_source_archive_sha256": "cf908040816ff85a7c5a7803e7f08fb3a8bafa8e2d40529b9d62d663b5d4f4c7"
+}

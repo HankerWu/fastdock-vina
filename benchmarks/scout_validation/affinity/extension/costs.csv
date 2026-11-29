@@ -1,0 +1,5 @@
+stage,engine,expected,launches,valid,cpu_s,sum_wall_s,peak_rss_kib,hunt_evals,second_evals,explicit_evals,late_prescore
+nominal,official,24,24,24,31.375753,44.870868718001475,489500,,,,
+nominal,parent,24,24,24,15.255036,26.095626263001577,71952,,,,
+nominal,stable,24,24,24,7.724184999999999,16.28093797999645,30728,544517,32418,6304,0
+nominal,candidate,24,24,24,6.884137999999999,6.910593345995949,188812,558584,18967,6632,0
