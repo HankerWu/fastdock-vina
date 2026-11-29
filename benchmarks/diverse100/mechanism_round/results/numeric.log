@@ -1,0 +1,6 @@
+source=e7031e9aabc0b31fd371370763bc3810748a4cfa test=e7031e9aabc0b31fd371370763bc3810748a4cfa exit=0 binary=2ae49a9850536dd98c21eddff9fd831aa6a87a4617729e24020606ea34ca6814
+Armijo and geometry-preconditioned numerical regressions passed.\nsource=232643049094dee7fece70498f77f5271d621949 test=232643049094dee7fece70498f77f5271d621949 exit=0 binary=3b9c9c9e2bd65875ab3db377acc63b3457a0cf80edf1ebe4f85f17851e485bed
+Armijo and geometry-preconditioned numerical regressions passed.\nbenchmarks/diverse100/mechanism_round/numeric.sh: line 14:    54 Aborted                 "$binary" > "$binary.log" 2>&1
+source=e7031e9aabc0b31fd371370763bc3810748a4cfa test=232643049094dee7fece70498f77f5271d621949 exit=134 binary=6d343e2e85746215449b906c4d3b17cfd7f25cba31e8f214b0fc243639b826b6
+terminate called after throwing an instance of 'std::runtime_error'
+  what():  Native line search must report failure after ten rejected trials

@@ -1,0 +1,5 @@
+case,source,same_solver_exact,bfgs_pre_n,bfgs_pre_near,bfgs_pre_best,bfgs_pre_evals,bfgs_pre_exhausted,bfgs_pre_nondescent_guard,bfgs_n,bfgs_near,bfgs_best,bfgs_evals,bfgs_exhausted,bfgs_nondescent_guard,equal_conformations,delta_energy_median,energy_lower,energy_higher
+HTR2B_6DRY_5TVN,bfgs_pre,583,583,91,1.0293992719786105,23882,502,0,583,83,1.0531491405099973,14199,261,5,346,0.0,8,229
+HTR2B_6DRY_5TVN,bfgs,1949,1949,314,0.6740839315544749,126234,6168,0,1949,272,0.6740839315544749,30765,1655,35,1048,0.0,72,829
+PGR_3ZR7_1SR7,bfgs_pre,460,460,44,1.2447625374828417,23150,726,0,460,44,1.2447625374828417,12555,137,2,444,0.0,7,9
+PGR_3ZR7_1SR7,bfgs,1202,1202,112,1.0772858186182392,63195,2242,0,1202,112,1.0772858186182392,31862,454,2,1049,0.0,26,127
