@@ -58,4 +58,5 @@ if __name__ == "__main__":
         for file in (tmp / "reranked").iterdir():
             assert file.read_bytes() == (HERE / "rerank" / file.name).read_bytes()
         subprocess.run([sys.executable, str(HERE / "assay.py")], check=True)
+        subprocess.run([sys.executable, str(HERE / "assay_sensitivity.py"), "--verify"], check=True)
         print(json.dumps(report))
