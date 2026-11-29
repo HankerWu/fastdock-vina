@@ -1,0 +1,22 @@
+[
+  {
+    "arm": "official",
+    "query": "2WOG",
+    "reason": "omitted nonwater atom within 8 A: 6.866"
+  },
+  {
+    "arm": "parent",
+    "query": "2WOG",
+    "reason": "omitted nonwater atom within 8 A: 6.866"
+  },
+  {
+    "arm": "stable",
+    "query": "2WOG",
+    "reason": "omitted nonwater atom within 8 A: 6.866"
+  },
+  {
+    "arm": "candidate",
+    "query": "2WOG",
+    "reason": "omitted nonwater atom within 8 A: 6.866"
+  }
+]

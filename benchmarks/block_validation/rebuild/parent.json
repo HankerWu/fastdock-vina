@@ -1,0 +1,28 @@
+{
+  "revision": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+  "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/parent-source/tools/build.py",
+    "--cxx",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/parent-cxx",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/parent",
+    "--jobs",
+    "1"
+  ],
+  "remap": "-ffile-prefix-map=/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/parent-source=/workspace/scratch/a0337c8bef8c/parent-src",
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "wall_s": 43.817547392999586,
+  "cpu_s": 43.554051,
+  "peak_rss_kib": 677348,
+  "returncode": 0,
+  "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+  "historical_hash_matches": true,
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+  "help_sha256": "625304cdbf02fcbbcd4da369b36280f2e95148eed47db9d444c169917a3bb891",
+  "help_advanced_sha256": "57d56940e0638575a5e58c2bd6e221149fa9468beb5cbc8078b78ecdf2be6644",
+  "help_and_version_match": true
+}

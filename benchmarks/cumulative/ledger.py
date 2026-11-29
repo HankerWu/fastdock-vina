@@ -141,6 +141,9 @@ def main():
         ],
         transition / "affinity/assays.csv",
     ))
+    block = bench / "block_validation/comparison"
+    series.append((block / "builds.json", [(block / "pose_ledger.csv", "")],
+                   bench / "round_affinity_nov29/frozen/assays.csv"))
     old = read(LEDGER) if LEDGER.exists() else []
     additions = []
     for build_file, pose_tables, assay_file in series:
@@ -154,6 +157,9 @@ def main():
             ], None))
         if build_file == validation / "builds.json":
             fresh.extend(snapshot(build_file, [(validation / "matched_cost.csv", "")], None))
+        if build_file == block / "builds.json":
+            extra = snapshot(build_file, [], bench / "round_affinity_nov29/extension/assays.csv")
+            fresh.extend(dict(r, cohort="BACE1_within_series_extension") for r in extra)
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
         if existing == fresh:

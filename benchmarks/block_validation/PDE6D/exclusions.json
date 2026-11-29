@@ -1,0 +1,22 @@
+[
+  {
+    "arm": "official",
+    "query": "7PAE",
+    "reason": "omitted nonwater atom within 8 A: 2.790"
+  },
+  {
+    "arm": "parent",
+    "query": "7PAE",
+    "reason": "omitted nonwater atom within 8 A: 2.790"
+  },
+  {
+    "arm": "stable",
+    "query": "7PAE",
+    "reason": "omitted nonwater atom within 8 A: 2.790"
+  },
+  {
+    "arm": "candidate",
+    "query": "7PAE",
+    "reason": "omitted nonwater atom within 8 A: 2.790"
+  }
+]

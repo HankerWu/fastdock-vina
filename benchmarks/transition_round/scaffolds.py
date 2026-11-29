@@ -46,7 +46,7 @@ def structures(archive):
     return entries
 
 
-def render(archive):
+def render(archive, additional_archives=(), expected_ids=("2RH1", "3D4S", "3HL5")):
     g = json.loads(GEOM.read_text())
     baseline = []
     for a in [
@@ -58,6 +58,7 @@ def render(archive):
         BENCH / "gate_round/holdout/inputs.tar.xz",
         BENCH / "rebaseline_validation/external/inputs.tar.xz",
         BENCH / "cumulative/external/inputs.tar.xz",
+        *additional_archives,
     ]:
         baseline.extend(structures(a))
     path = BENCH / "geometry_comparison/affinity/panel.csv"
@@ -68,7 +69,7 @@ def render(archive):
             )
     bank = [(*r, *molecule(r[1])) for r in baseline]
     prospective = structures(archive)
-    assert {r[0] for r in prospective} == {"2RH1", "3D4S", "3HL5"}
+    assert {r[0] for r in prospective} == set(expected_ids)
     rows = []
     for pid, smiles, dig, _ in prospective:
         scaffold, finger = molecule(smiles)

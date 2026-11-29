@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/candidate-source/tools/build.py",
+    "--jobs",
+    "2",
+    "--cxx",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/candidate/compiler",
+    "--boost-prefix",
+    "/tmp/fastdock-ache-tools/boost",
+    "--output-dir",
+    "/workspace/scratch/a20e8dd103c6/scorework/four-rebuilt/candidate"
+  ],
+  "revision": "f10067d499cccabbbc05dfaedd596a9e6715b853",
+  "src_tree": "f04ebd143779f5c399b421cfcc55b541cd9d635f",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "cpu_s": 57.147238,
+  "wall_s": 35.02137975200003,
+  "peak_rss_kib": 872052,
+  "binary_sha256": "e2a185c6cb696bdeffbd90dec795767ec23e3159bea20278c9a364fa4e774301",
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b"
+}

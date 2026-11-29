@@ -1,0 +1,94 @@
+{
+  "prospective": {
+    "cognate": {
+      "official": {
+        "planned": 16,
+        "observed": 8,
+        "families_observed": 2,
+        "target_equal_mean": 3.8213251817638354,
+        "pooled_gt5": 4,
+        "pooled_gt10": 0,
+        "pooled_p95": 5.736846537950968
+      },
+      "parent": {
+        "planned": 16,
+        "observed": 8,
+        "families_observed": 2,
+        "target_equal_mean": 3.8213251817638354,
+        "pooled_gt5": 4,
+        "pooled_gt10": 0,
+        "pooled_p95": 5.736846537950968
+      },
+      "stable": {
+        "planned": 16,
+        "observed": 8,
+        "families_observed": 2,
+        "target_equal_mean": 4.610104518661496,
+        "pooled_gt5": 3,
+        "pooled_gt10": 1,
+        "pooled_p95": 10.843260596891186
+      },
+      "candidate": {
+        "planned": 16,
+        "observed": 8,
+        "families_observed": 2,
+        "target_equal_mean": 3.9873026401225475,
+        "pooled_gt5": 2,
+        "pooled_gt10": 1,
+        "pooled_p95": 11.007531843200352
+      }
+    },
+    "reciprocal": {
+      "official": {
+        "planned": 16,
+        "observed": 0,
+        "families_observed": 0,
+        "target_equal_mean": null,
+        "pooled_gt5": 0,
+        "pooled_gt10": 0,
+        "pooled_p95": null
+      },
+      "parent": {
+        "planned": 16,
+        "observed": 0,
+        "families_observed": 0,
+        "target_equal_mean": null,
+        "pooled_gt5": 0,
+        "pooled_gt10": 0,
+        "pooled_p95": null
+      },
+      "stable": {
+        "planned": 16,
+        "observed": 0,
+        "families_observed": 0,
+        "target_equal_mean": null,
+        "pooled_gt5": 0,
+        "pooled_gt10": 0,
+        "pooled_p95": null
+      },
+      "candidate": {
+        "planned": 16,
+        "observed": 0,
+        "families_observed": 0,
+        "target_equal_mean": null,
+        "pooled_gt5": 0,
+        "pooled_gt10": 0,
+        "pooled_p95": null
+      }
+    }
+  },
+  "checks": {
+    "complete_reciprocal_family": false,
+    "both_protocols_beat_all_baselines": false,
+    "both_protocols_control_tails": false,
+    "eight_seed_mean_vs_upstream": false,
+    "at_least_90_fixed_affinity": true
+  },
+  "promote": false,
+  "timing_program_including_calibration_and_rejected_confirmations": {
+    "processes": 135,
+    "cpu_s": 138.172019,
+    "summed_job_wall_s": 153.73784799999999,
+    "peak_rss_kib": 558412
+  }
+}

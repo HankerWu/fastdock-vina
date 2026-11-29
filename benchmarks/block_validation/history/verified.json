@@ -1,0 +1,10 @@
+{
+  "cells": 200,
+  "fixed": 40,
+  "new_streams": 160,
+  "matched_pools_and_all_three_stage_counts": 200,
+  "modes": 1779,
+  "cpu_s": 51.751344,
+  "summed_job_wall_s": 71.553077,
+  "peak_rss_kib": 43520
+}
