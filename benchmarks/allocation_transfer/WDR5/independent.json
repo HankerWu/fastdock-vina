@@ -1,0 +1,19 @@
+{
+  "cells": 48,
+  "published_poses": 432,
+  "max_difference_A": 3.552713678800501e-15,
+  "stereo_mappings": {
+    "6E1Y": 1,
+    "6E22": 2
+  },
+  "pocket_alignments": {
+    "6E1Y-6E22": {
+      "n": 63,
+      "fit_rmsd": 0.11821900751984264
+    },
+    "6E22-6E1Y": {
+      "n": 63,
+      "fit_rmsd": 0.11821900751984162
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "source_hashes": 10,
+  "primary_assay_labels": 47,
+  "unique_raw_top_scores": 584,
+  "planned_runs": 584,
+  "rank_summaries": 40,
+  "verified_pair_rows": 1028,
+  "executables": {
+    "official": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+    "parent": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+    "stable": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+    "candidate": "510752ad91116fa0517f72a45ad6811b3fa74a9652afdbcbdab40424e1601205"
+  },
+  "reexecuted_baseline_pools": 75
+}

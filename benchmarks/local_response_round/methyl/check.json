@@ -1,0 +1,19 @@
+{
+  "angle_deg": 311,
+  "angles": 360,
+  "component_delta": -299.18893822455976,
+  "cpu_s": 25.517675708,
+  "error": -3.200284481863491e-11,
+  "id": "c7212a864d665faa58b32bec031d3b26c7184a9367bfd936d00b2f012d821722",
+  "joint_after": 9161.10076485906,
+  "joint_before": 9460.289703083652,
+  "joint_forcefield_energy_calls": 2,
+  "peak_rss_kib": 414480,
+  "protein_component_sizes": [
+    1460,
+    237
+  ],
+  "receptor_atoms": 1697,
+  "receptor_self_forcefield_energy_calls": 360,
+  "wall_s": 25.565111000998513
+}

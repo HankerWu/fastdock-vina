@@ -1,0 +1,44 @@
+{
+  "Angle": {
+    "joint": 0.0,
+    "joint_turn_off_inter": 0.0,
+    "receiver": 0.0,
+    "receiver_including_interfragment_pairs": 0.0
+  },
+  "Bond": {
+    "joint": 0.0,
+    "joint_turn_off_inter": 0.0,
+    "receiver": 0.0,
+    "receiver_including_interfragment_pairs": 0.0
+  },
+  "Ele": {
+    "joint": 0.0,
+    "joint_turn_off_inter": 0.0,
+    "receiver": 0.0,
+    "receiver_including_interfragment_pairs": 0.0
+  },
+  "Oop": {
+    "joint": 0.0,
+    "joint_turn_off_inter": 0.0,
+    "receiver": 0.0,
+    "receiver_including_interfragment_pairs": 0.0
+  },
+  "StretchBend": {
+    "joint": 0.0,
+    "joint_turn_off_inter": 0.0,
+    "receiver": 0.0,
+    "receiver_including_interfragment_pairs": 0.0
+  },
+  "Torsion": {
+    "joint": 1.1644661783050196,
+    "joint_turn_off_inter": 1.1644661783050196,
+    "receiver": 1.1644661783050196,
+    "receiver_including_interfragment_pairs": 1.1644661783050196
+  },
+  "VdW": {
+    "joint": -300.2987403410764,
+    "joint_turn_off_inter": 0.5733256946509755,
+    "receiver": 0.5733256946509755,
+    "receiver_including_interfragment_pairs": 1.8685656036836917
+  }
+}

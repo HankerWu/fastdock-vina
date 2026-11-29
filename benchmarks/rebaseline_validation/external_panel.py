@@ -19,7 +19,7 @@ ACCESSIONS = {"BCL2L1": "Q07817", "NUDT1": "P36639", "DPP4": "P27487"}
 SEEDS = (85231, 85237, 90101, 90103, 90107, 90109, 90113, 90119)
 
 
-def structures(fixtures):
+def structures(fixtures, *, uniprot_numbering=False):
     rows = json.loads((fixtures / "manifest.json").read_text())
     target = rows[0]["target"]
     assert [(r["pdb"], r["ligand"]) for r in rows] == PAIRS[target]
@@ -62,11 +62,15 @@ def structures(fixtures):
                 and l[16] in " A"
                 and l[12:16].strip() == "CA"
             ):
-                key = l[22:27].strip() + ":" + l[17:20]
+                residue = l[22:27].strip()
+                if uniprot_numbering and paired:
+                    residue = str(int(l[22:26]) - info["offset"]) + l[26].strip()
+                key = residue + ":" + l[17:20]
                 assert key not in ca
                 ca[key] = [float(l[i : i + 8]) for i in (30, 38, 46)]
         cases.append(dict(info, ca=ca))
-    assert len({c["offset"] for c in cases}) <= 1
+    if not uniprot_numbering:
+        assert len({c["offset"] for c in cases}) <= 1
     return cases, exclusions
 
 

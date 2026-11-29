@@ -1,5 +1,11 @@
 # FastDock 四版本累计性能记录
 
+## 按几何收缩重启的累计与增量
+
+生产保留 1c672a8 的 src 树 eda07a749c7ddee37142e57976ff8fa509860d0c。研究候选 [e54ab53](https://github.com/HankerWu/fastdock-vina/commit/e54ab53d95ff16f0576901d79d30cc6dc75b8219) 与 [盲时钟对照 844e23c](https://github.com/HankerWu/fastdock-vina/commit/844e23c5cf4cf22dd05939b7156dc4f4f80b6255) 均有真实源码、独立 ELF 和原生运行。五靶八种子按直径重启首姿均值 2.823 Å，相对官方/父版 −1.307、相对轮前生产 −3.463、相对原差分 −0.155，盲重启为 2.768 Å。五个默认作业的首姿升至 2.989 Å，相对官方/父版 +0.617、相对轮前生产 +0.288、相对原差分 +0.226。上述均为候选自身实测，部署增量为零。生产在这些面板上仍有已知的上游差距。
+
+本轮追加 384 条固定/外部/亲和力/成本/物理对照记录，以远端候选 SHA 为轮次主键。统计保留确实测过的分母。五个默认、旧成本配额、新 CPU 匹配和双臂 E/G 匹配各自计数；限值 WDR5 实测的方向与精确 Ki/Kd 分列。几何响应是固定池比较，独立列为 fixed_pool_response。运行 python benchmarks/allocation_transfer/verify.py --all 可从原始池和日志复算本轮与接续检查。[搜索与事件](../exploration_allocation/) · [累计基准、测定和成本](../round_evaluation/) · [局部物理](../local_response_round/) · [新制备、家族、骨架和测定](../allocation_transfer/)
+
 ## 种群全局搜索与独立全原子参照
 
 已登记四源、历史与独立结构及亲和力对照。新候选在五靶八种子 80 格的 Top-1 为 2.978 Å，官方及父版 4.130 Å，轮前生产 6.286 Å；在新 KEAP1 双向交叉格，候选为 5.798 Å，两份上游 4.451 Å，生产 4.562 Å。独立同测定 KEAP1 SPR 主分析的 12 对方向，四源分别为 5、5、4、3。保留生产源码。新增 172 条台账按实际分母、源码及测定/化学身份分别记录。[本轮主结果](../landscape_reconstruction/) · [历史和新对照](../landscape_reconstruction/comparison/) · [物理参考](../physical_reference_round/)
