@@ -1,0 +1,60 @@
+{
+  "byte_identical": {
+    "poses.csv": "1592f1d77ea832595befe8975823d1264b0de59629eb1c202d77395085346c3a",
+    "coordinates.npz": "b008619f171b6f2ff139ab5a165d070cdba9adac6694542037c04b7ce0ceee2a",
+    "domain.csv": "84566a428189844e75dea1807ecbdb01424dc33ad5ae2e6f6ef7ae375a6bf248",
+    "calls.csv": "cbb8c09588cf4b34d068ff73a555497c16710f5c666216cfb44dc8cf4efd4e93",
+    "summary.csv": "30bbbc6654cdff9e68c88ae049cbfe825e36f18502f30f147605fa82e1b00a07",
+    "openmm.csv": "a2ea96d3e4e157fe6f812b8ac852008fd695c1ae900ed2213f771073857f4894",
+    "verification.json": "7d546e3f5038c86afd4091e8bfe8feac29149b0be68831e92d3d9a6868174f69"
+  },
+  "second_run_resources": {
+    "conformer": "0b3a9713a8a33d3e4e724fd64b0d160f624ad4a1d019edbc7a87aed6a5e541c4",
+    "origin_nm": [
+      0.002742857142857158,
+      -3.238357142857143,
+      -0.8900964285714286
+    ],
+    "grid_shape": [
+      11,
+      31,
+      31,
+      31
+    ],
+    "step_nm": 0.15,
+    "margin": 7,
+    "process_peak_RSS_KiB": 106900,
+    "stage_wall_cpu_seconds": {
+      "field": [
+        2.3420645940000213,
+        2.3132061470000003
+      ],
+      "pyramid": [
+        0.005233051000004707,
+        0.005236118000000012
+      ],
+      "bounds": [
+        1.0921915919996081,
+        1.0880861230000036
+      ],
+      "exhaustive": [
+        0.3493729069998608,
+        0.34948155999999875
+      ],
+      "random": [
+        0.8997790159996839,
+        0.8986995909999971
+      ],
+      "hard": [
+        2.1706645729984757,
+        2.1717052770000054
+      ],
+      "coordinates": [
+        0.034725440000102026,
+        0.03472787699999991
+      ]
+    },
+    "G": 0,
+    "independent_directions": 1
+  }
+}

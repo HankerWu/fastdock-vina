@@ -1,0 +1,75 @@
+{
+  "local_first_attempts": 821,
+  "immutable_plan_sha256": [
+    "425a72fcef96889a3864ae91ef9587197596c9f66dc63c4f3cefea918b4c5d9e",
+    "93686409778e9978b7119d796ca35fcf14f7ca2efc5c75e2b2426c21177bee76"
+  ],
+  "source_registry_sha256": "d3edcb71c649fbe94e2a1422520f5ab651ccac1a77ca2d5c36e14bfa6a2d1621",
+  "panel_lock_sha256": "0224a1aeb73e41889731f8e31047f06e2a54ba67ac264c2eb5295a79866ab2a7",
+  "planned": 3542,
+  "observed": 3287,
+  "status": {
+    "ok": 3284,
+    "pending": 255,
+    "failed": 3
+  },
+  "matrix_attempts": 3533,
+  "duplicate_attempts": 246,
+  "conflicting_cells": 0,
+  "smoke_attempts": 341,
+  "local_retry_attempts": 0,
+  "github_artifacts": 31,
+  "shard_runs": [
+    {
+      "run_id": "46241206863",
+      "run_attempt": "1",
+      "shards": 28,
+      "shard_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        23,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "planned": 3101,
+      "existing": 484,
+      "added": 2617,
+      "pending": 0
+    },
+    {
+      "run_id": "46241206863",
+      "run_attempt": "2",
+      "shards": 1,
+      "shard_indices": [
+        21
+      ],
+      "planned": 111,
+      "existing": 16,
+      "added": 95,
+      "pending": 0
+    }
+  ]
+}

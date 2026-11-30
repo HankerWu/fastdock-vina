@@ -1,5 +1,8 @@
 # Prospective SGLT2 validation, zinc-site inhibitor series and unopened FOLR1
 
+本页保留当时的冻结记录。FOLR1 4LRH 已在后续四源实验开启，今后属于已揭盲结构。第一次运行的结果、同测定直接 ITC、骨架交叉检查见[新实验](../../research_rebuild/)。
+
+
 Five new human holo structures passed preparation across three of the four registered accessions. The search returned 28 candidate entries. Three PDB-format downloads returned HTTP 404. All attempts through the two-holo stopping rule are in preparation_status. The 100 old targets, including the former nine holdouts, are exposed. A text/filename search for the four accessions, aliases, gene symbols and all of their PDBe-mapped PDB identifiers found no benchmark hits at the locked pre-extension revision 44e5d89. The check covers the tracked benchmark/document text, excludes binary archive contents and cannot establish the absence of unpublished work. The follow-up scan added filenames and underscore-delimited identifiers and also returned zero hits.
 
 |Target|Holo coordinates|Decision|

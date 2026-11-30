@@ -1,0 +1,34 @@
+"""Add immutable native candidate cohorts and same-assay receptor strata to the ledger."""
+import csv
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CANDIDATE = "b3c5e4696f62319a0bf4e59b252b61298bfda8c3"
+SOURCES = {"official":"8eb40404f4f45608acb3b01427587ac049f27c1f",
+           "parent":"05ec6ed580999d9c541664673c6dfe46b89be0f5",
+           "stable":"1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+           "halton":CANDIDATE, "iid":CANDIDATE}
+
+
+def rows(fields):
+    out=[]
+    def append(r, evidence, **values):
+        role=r["engine"]
+        row=dict(round_source=CANDIDATE,role="candidate" if role=="halton" else role,
+                 engine_source=SOURCES[role],evidence_file="benchmarks/research_rebuild/native/results/"+evidence,**values)
+        out.append({k:str(row.get(k,"")) for k in fields})
+
+    for file in ("summary.csv","affinity_assays.csv"):
+        with (HERE/"native/results"/file).open() as inp:
+            for r in csv.DictReader(inp):
+                if file=="summary.csv":
+                    append(r,file,task="pose",cohort=r["cohort"], target="FOLR1" if r["cohort"].startswith("folr1") else "ALL",
+                           planned=r["attempted"],observed=r["valid"],mean_top1_A=r["target_mean_top1_A"],
+                           median_top1_A=r["task_p50_A"],p95_A=r["task_p95_A"],mean_best5_A=r["target_mean_best5_A"],
+                           mean_oracle_A=r["target_mean_oracle_A"],mean_regret_A=r["target_mean_regret_A"])
+                elif r["level"]=="assay":
+                    condition=" ".join(s for s in (r["assay"],r["method"],r["pH"]) if s)
+                    append(r,file,task="affinity",cohort="nominal",target=r["target"],assay=condition,receptor=r["receptor"],
+                           planned=r["n"],observed=r["n"],rho=r["rho"],tau_b=r["tau_b"],
+                           correct_3x=r["correct_3x"],pairs_3x=r["pairs_3x"])
+    return out

@@ -1,0 +1,11 @@
+{
+  "poses": 36,
+  "masks": 18874368,
+  "solute_water_atom_pairs": 1184471,
+  "cross_water_atom_pairs": 1314,
+  "new_whole_system_E": 0,
+  "new_whole_system_G": 0,
+  "wall_s": 1.1674622049999925,
+  "cpu_s": 1.1675000839999998,
+  "peak_rss_kib": 94996
+}

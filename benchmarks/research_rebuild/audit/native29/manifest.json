@@ -1,0 +1,208 @@
+[
+  {
+    "file": "accuracy_summary.csv.gz",
+    "size": 6052,
+    "sha256": "5e60826948c60a14615cbc574fdbdda25a439cd01b51b8537b1484840eb6f116"
+  },
+  {
+    "file": "all_engine_common_k.csv.gz",
+    "size": 25456,
+    "sha256": "a89d8b94aa5bdc854c90dedcbf34a70bc207062b498e2d3c8e7429f4159f725c"
+  },
+  {
+    "file": "artifacts.json",
+    "size": 91542,
+    "sha256": "e30f9bb7de82c9d7ced01fda822c6059cbecafd4b6de62e57764f5fd99e4ca36"
+  },
+  {
+    "file": "attempts.csv.gz",
+    "size": 787815,
+    "sha256": "5f1176fbe78ec7e5dd3e423fbe705c981f080e4edaebeb7c19b2539167384fa2"
+  },
+  {
+    "file": "budget_common_k.csv.gz",
+    "size": 95370,
+    "sha256": "0b62cf8108a3ae9a3d77a1028959722fcaccac217e9bebd4532c071490536142"
+  },
+  {
+    "file": "budget_effects.csv.gz",
+    "size": 3433,
+    "sha256": "d031f11fb62ba687ae2926b063edaa04259f510d9a54165a6e0f055b6daa4ac0"
+  },
+  {
+    "file": "denominators.csv.gz",
+    "size": 2295,
+    "sha256": "16e793484983e3a6b4355bfcad3ea827d90cc6b5f3e24360a36024caac52caec"
+  },
+  {
+    "file": "geometry_first_attempt/flagged_poses.csv.gz",
+    "size": 126,
+    "sha256": "a60534dc041acee4b51129eb02fadf2ae72753824cb9e4d81decc4ea580d0ff5"
+  },
+  {
+    "file": "geometry_first_attempt/posthoc_geometry.csv",
+    "size": 2127,
+    "sha256": "48eef387881fec8cbfb6b0d15b187d406e01e3a282c1422bbd1f38027563521b"
+  },
+  {
+    "file": "geometry_first_attempt/selected_receipts.jsonl.gz",
+    "size": 797559,
+    "sha256": "b8018d10a4b8125b9865eada725bdb5cb2a51404a94e2d23e65e0b6c4c79e156",
+    "parts": [
+      {
+        "file": "selected_receipts.jsonl.gz.part000",
+        "size": 200000,
+        "sha256": "a17b7924cfdb63df5bbafcb3db74e2d4152d4a35fafc29c8cd115510b3daee72"
+      },
+      {
+        "file": "selected_receipts.jsonl.gz.part001",
+        "size": 200000,
+        "sha256": "4fb7dd54bcc74862d25d10ec1ddc528aeb408a803a91c6d0712b080e816f3545"
+      },
+      {
+        "file": "selected_receipts.jsonl.gz.part002",
+        "size": 200000,
+        "sha256": "ae68607fc8552dca6e97977ff7b3d2c8db49398b1132e4b9cb0952755e253117"
+      },
+      {
+        "file": "selected_receipts.jsonl.gz.part003",
+        "size": 197559,
+        "sha256": "38e1443686265f917e1348e63e7e38265d6f012a54e80af32f6298e8a36a938b"
+      }
+    ]
+  },
+  {
+    "file": "geometry_first_attempt/unevaluable.csv",
+    "size": 15,
+    "sha256": "4abfd76b0d4d11466d778537702260efd053c4f32563660ebcc0ddcb2d689022"
+  },
+  {
+    "file": "host_frontiers.csv.gz",
+    "size": 9616,
+    "sha256": "39e60314aecc9947e496b00187eb9e182260bef17613829407948017ed5f5483"
+  },
+  {
+    "file": "host_paired_costs.csv.gz",
+    "size": 10440,
+    "sha256": "9fc8483070e6d8595d02750f6e98f13b671f51ed2b3d098ce112636e377ae919"
+  },
+  {
+    "file": "host_usage.csv.gz",
+    "size": 30319,
+    "sha256": "657a25039f3d933266e1a6f647be8760feeaf6025c46b9005bace0813aa6ad68"
+  },
+  {
+    "file": "inventory.csv.gz",
+    "size": 183133,
+    "sha256": "96c4cc6cc1a5fd3abac0ca8efb33267f073c85aa1857501c08c07a0d61f5d44d"
+  },
+  {
+    "file": "matched_budget_summary.csv.gz",
+    "size": 53776,
+    "sha256": "daccc005475c3f1f54c9dd43ef11333c47e34e9bf1c7a2b79734762d9ee11db9"
+  },
+  {
+    "file": "matrix_duplicates.csv.gz",
+    "size": 16873,
+    "sha256": "c4a9e1d39e84f55ed1d6fd3ae119de90f167a0a8b2905f9a859774f0e706a8d7"
+  },
+  {
+    "file": "paired.csv.gz",
+    "size": 39365,
+    "sha256": "3733e6be7960f6241b664a2101be179fb4311fec443cc9933ee0dfb038b32374"
+  },
+  {
+    "file": "quantiles.csv.gz",
+    "size": 10290,
+    "sha256": "e8539ac595c198ed65e8259ffe5ff5e2dfa80328748c8a18ada2d720604a26e5"
+  },
+  {
+    "file": "ranks.csv.gz",
+    "size": 861613,
+    "sha256": "91c4c2130e249a2fbfd3b6876d6af9d8e77c584e368472a828e54c52c16453b8",
+    "parts": [
+      {
+        "file": "ranks.csv.gz.part000",
+        "size": 200000,
+        "sha256": "127ded2989b58ea539b32256950bfaf0cbabdd0ffd292a04b8632aca75cdc55f"
+      },
+      {
+        "file": "ranks.csv.gz.part001",
+        "size": 200000,
+        "sha256": "b9753c2fe8a69be49acede8c5a545dadb8bf4c2d449b80222f0b7ca2c859c051"
+      },
+      {
+        "file": "ranks.csv.gz.part002",
+        "size": 200000,
+        "sha256": "83c1958219665c7ebe5031dd6391fad5250050fd84356fbb895a25b254523a29"
+      },
+      {
+        "file": "ranks.csv.gz.part003",
+        "size": 200000,
+        "sha256": "25f836a99af9a96c61b6ca994e29ecc75ea666921f5d284124c261601ae2b377"
+      },
+      {
+        "file": "ranks.csv.gz.part004",
+        "size": 61613,
+        "sha256": "2d6f138b8ee48a858ba1b5035f9e338c2b0b0babb9062bec7fe4810c714a89ae"
+      }
+    ]
+  },
+  {
+    "file": "receipts.jsonl.gz",
+    "size": 1407375,
+    "sha256": "1a16c19bf34997d4e23be2168815f973d85efe6f8efc940da279b84cb98df17c",
+    "parts": [
+      {
+        "file": "receipts.jsonl.gz.part000",
+        "size": 200000,
+        "sha256": "f71eb295946b9d7f685cfc4f414280ad2159cc7e2fb19605cad6fa95a9ebc71a"
+      },
+      {
+        "file": "receipts.jsonl.gz.part001",
+        "size": 200000,
+        "sha256": "f6d85855fb43d7155b52f258b6b162f582d09b8afce29e20855b3891d830d3bc"
+      },
+      {
+        "file": "receipts.jsonl.gz.part002",
+        "size": 200000,
+        "sha256": "5e8d3587a618e1443a5e17550913f7fcedf07db12d9a8b7bc3b8d91d38cbedbe"
+      },
+      {
+        "file": "receipts.jsonl.gz.part003",
+        "size": 200000,
+        "sha256": "c488601ad7a9187ea86247c2f811a06d36c044816279d74bcfa201d4740e64ec"
+      },
+      {
+        "file": "receipts.jsonl.gz.part004",
+        "size": 200000,
+        "sha256": "8cc66e07777d584481882e964453c86ed2eb0c403730b23a809cbb226f276479"
+      },
+      {
+        "file": "receipts.jsonl.gz.part005",
+        "size": 200000,
+        "sha256": "ce973986053e016c41949b015790c8dfe6e3c077f32b418dfb9ff36c8cc204df"
+      },
+      {
+        "file": "receipts.jsonl.gz.part006",
+        "size": 200000,
+        "sha256": "3d37b1ce87cb9d56482b24199f85ad245165ad4ecd93ef49c8a71a0713dc2cb3"
+      },
+      {
+        "file": "receipts.jsonl.gz.part007",
+        "size": 7375,
+        "sha256": "04e25000c9f3dee5f03813d7d1d19666a2780f51f0af723d133c92b573c888da"
+      }
+    ]
+  },
+  {
+    "file": "seed_budget_effects.csv.gz",
+    "size": 5547,
+    "sha256": "ebd8c86ec5c2dc4988f5b503cc4f94292d4835ee99ebbbbb0325abd7ff3748a7"
+  },
+  {
+    "file": "summary.json",
+    "size": 1443,
+    "sha256": "eea56ea19aa9871837e301eaacd8a88f0d22375b3214019394556ea73e4596db"
+  }
+]

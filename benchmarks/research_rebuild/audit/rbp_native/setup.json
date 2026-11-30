@@ -1,0 +1,25 @@
+{
+  "inputs": {
+    "receptor.pdbqt": "77fc1f68f94c0f1025f401625eaf533fb73fcbbbff44283d98931994258d7902",
+    "ligand.pdbqt": "d607d479810091748dccea398e677b8af8c9b8a2f19f12792407c45ca632b136",
+    "coords.json": "c7f471e04d8bc34e3cded0bde803a8c75a47ccaa0f351d9cbebf801840586598"
+  },
+  "box": [
+    "--center_x",
+    "11.27742857142857",
+    "--size_x",
+    "24",
+    "--center_y",
+    "-21.13357142857143",
+    "--size_y",
+    "24",
+    "--center_z",
+    "2.3490357142857143",
+    "--size_z",
+    "24"
+  ],
+  "machine": "x86_64",
+  "kernel": "6.18.57",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "jobs": 4
+}

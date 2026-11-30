@@ -1,0 +1,47 @@
+AutoDock Vina v1.2.7-27-g3c65c0b
+#################################################################
+# If you used AutoDock Vina in your work, please cite:          #
+#                                                               #
+# J. Eberhardt, D. Santos-Martins, A. F. Tillack, and S. Forli  #
+# AutoDock Vina 1.2.0: New Docking Methods, Expanded Force      #
+# Field, and Python Bindings, J. Chem. Inf. Model. (2021)       #
+# DOI 10.1021/acs.jcim.1c00203                                  #
+#                                                               #
+# O. Trott, A. J. Olson,                                        #
+# AutoDock Vina: improving the speed and accuracy of docking    #
+# with a new scoring function, efficient optimization and       #
+# multithreading, J. Comp. Chem. (2010)                         #
+# DOI 10.1002/jcc.21334                                         #
+#                                                               #
+# Please see https://github.com/ccsb-scripps/AutoDock-Vina for  #
+# more information.                                             #
+#################################################################
+
+Scoring function : vina
+Rigid receptor: /tmp/fastdock-rbp-shared/receptor.pdbqt
+Ligand: /tmp/fastdock-rbp-shared/ligand.pdbqt
+Grid center: X 11.2774 Y -21.1336 Z 2.34904
+Grid size  : X 24 Y 24 Z 24
+Grid space : 0.375
+Exhaustiveness: 1
+CPU: 1
+Verbosity: 1
+
+Computing Vina grid ... done.
+Performing docking (random seed: 20261130) ... 
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+**
+mode |   affinity | dist from best mode
+     | (kcal/mol) | rmsd l.b.| rmsd u.b.
+-----+------------+----------+----------
+   1       -4.754          0          0
+   2       -4.119      1.619      2.266
+   3       -3.884      1.591      2.613
+   4        10.08      2.724      4.237
+   5    1.324e+05       2.31      3.629
+Native merge: rmsd=2 candidates=5
+Search trajectory: index=1 steps=660 hunt_calls=660 hunt_evals=24351 second_calls=50 second_evals=661 rigid_reorientations=0
+Hunt chain: index=1 separate=0 accepted=335 mixed_accept_checks=67
+Pocket start: index=1 anchored=0 cx=15.019871664545 cy=-15.101628679464 cz=7.968905923744
+Search counters: rigid_reorientation=native explicit_inputs=5 explicit_calls=9 explicit_evals=133 late_prescore=0

@@ -1,0 +1,83 @@
+{
+  "matched_bytes": {
+    "paired.csv": "c205d6836fa09f33e1d6af4fe61b77f2fd25198986b17775403193c97b3450ce",
+    "raw_scores.csv.gz": "a4219754fb03ad4b4fbdeac30839c26f694b79086d79d71b8150c9177a8870a8",
+    "signed_gaps.csv.gz": "8f7e6f0a96e5b68fe6bd8e03e665be176024f31e754db6da74df2fc85d3863f2",
+    "sources.csv": "50af5fdca566cca0f57a7030a683459acdf88df6353eafa912501e8cbdabe177",
+    "strata.csv": "3a569ade930e1d3f93e3562d9eea1935a4a07827eab4a86bfe83a8bf81097e8f",
+    "summary.csv": "071acd92047639a2056f57332eafb4bfd5acf0f0f877cdfd965b7d21c6bc3f94",
+    "targets.csv": "327564686d1121c91d3371f808417dff1b5a7bfdc8bd620ef657812969131ccc"
+  },
+  "source_archives": [
+    {
+      "engine": "official",
+      "archive": "round_affinity_nov29/frozen/raw.tar.xz",
+      "archive_sha256": "bc89ab6a9c9ab7809baf84256685be3482a0cf7bb55b5d0242f8924b4f251fa0",
+      "build_receipt": "reconstruction_controls_round/rebuild/official.json",
+      "commit": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "binary_sha256": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "parent",
+      "archive": "round_affinity_nov29/frozen/raw.tar.xz",
+      "archive_sha256": "bc89ab6a9c9ab7809baf84256685be3482a0cf7bb55b5d0242f8924b4f251fa0",
+      "build_receipt": "reconstruction_controls_round/rebuild/parent.json",
+      "commit": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "binary_sha256": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "stable",
+      "archive": "round_affinity_nov29/frozen/raw.tar.xz",
+      "archive_sha256": "bc89ab6a9c9ab7809baf84256685be3482a0cf7bb55b5d0242f8924b4f251fa0",
+      "build_receipt": "reconstruction_controls_round/rebuild/stable.json",
+      "commit": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "binary_sha256": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "mixed_rigid_input",
+      "archive": "round_affinity_nov29/frozen/raw.tar.xz",
+      "archive_sha256": "bc89ab6a9c9ab7809baf84256685be3482a0cf7bb55b5d0242f8924b4f251fa0",
+      "build_receipt": "round_search_nov29/candidate-build.json",
+      "commit": "f10067d499cccabbbc05dfaedd596a9e6715b853",
+      "tree": "f04ebd143779f5c399b421cfcc55b541cd9d635f",
+      "binary_sha256": "e2a185c6cb696bdeffbd90dec795767ec23e3159bea20278c9a364fa4e774301",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "differential_evolution",
+      "archive": "reconstruction_controls_round/fixed/candidate.tar.xz",
+      "archive_sha256": "3e3d58bfd428f261fa1ae6dd4557afa098ed5afa96fd87089d0c08089024dc3f",
+      "build_receipt": "search_reconstruction_round/candidate-build.json",
+      "commit": "c94f3c0a91f5faa29619ba016cace9dbb8aa3070",
+      "tree": "44b20c298cb2426225ae0081058f7d4be6b16fa2",
+      "binary_sha256": "456baf10ee08b43898ac8ba7a68a4560dc6820ac5d5b6e06af0e6d2444a6892c",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "contraction_restart",
+      "archive": "round_evaluation/affinity/fixed/candidate.tar.xz",
+      "archive_sha256": "198bc3f40967ad2fcfd37f12546dfe67e60940f33771538f043ea83cd6c2514a",
+      "build_receipt": "exploration_allocation/allocation-build.json",
+      "commit": "f4a0f3b53ad4d2c51e313528f7972880d13691b8",
+      "tree": "4bd59b451a510fcb23813db630ebe9a41cca810d",
+      "binary_sha256": "510752ad91116fa0517f72a45ad6811b3fa74a9652afdbcbdab40424e1601205",
+      "raw_nominal_runs": "140"
+    },
+    {
+      "engine": "persistent_local",
+      "archive": "scout_validation/affinity/fixed/candidate.tar.xz",
+      "archive_sha256": "a294b6da25d0b6cba9dfe0486c1bd6d995d6006d1497de5fa278f3500f1646d7",
+      "build_receipt": "persistent_scout/scout-build.json",
+      "commit": "31dcfda37af7d91542819f4c6aa3cbc50b415da6",
+      "tree": "40720aadcaf59da40a130553a0f6cbe7ca0dce17",
+      "binary_sha256": "761cb3e484a33f9b6aa3b95603d26cce59f278efc0b4e0c32b5d0aac8b5c8cfe",
+      "raw_nominal_runs": "140"
+    }
+  ]
+}

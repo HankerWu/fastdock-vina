@@ -1,0 +1,25 @@
+{
+  "archive_sha256": "07a357c56a7ab3a9bfa499179e982865810cf906e0e4d27d1782bba40cd3407a",
+  "bytes": 438433,
+  "id": 15304072973,
+  "name": "diverse100-observer-2-46241437576-1",
+  "parts": [
+    {
+      "file": "zip.part000",
+      "sha256": "276553e20352c57335fae158b72c40c451c907ca19a6e03eab1cb09e29936161",
+      "size": 200000
+    },
+    {
+      "file": "zip.part001",
+      "sha256": "764bf220908aff5f18ee9134b23edcf1f39d5cb8bfb85e7bdc7417bc0526138d",
+      "size": 200000
+    },
+    {
+      "file": "zip.part002",
+      "sha256": "dda8400a4ddd1a45089b0d8f3860c495fa501034e58489b80941159510f31a56",
+      "size": 38433
+    }
+  ],
+  "producing_sha": "171182670568eda259b9d0e65033aa69fc1337b3",
+  "run_id": 46241437576
+}

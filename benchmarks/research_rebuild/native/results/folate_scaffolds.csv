@@ -1,0 +1,5 @@
+compound,scaffold,match_structural_scaffold,match_affinity_scaffold
+folic_acid,O=c1[nH]cnc2ncc(CNc3ccccc3)nc12,0,0
+aminopterin,c1ccc(NCc2cnc3ncncc3n2)cc1,1,0
+methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,1,0
+pemetrexed,O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12,0,0

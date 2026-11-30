@@ -1,0 +1,20 @@
+{
+  "training_median_cpu_s": {
+    "production": [
+      0.3285095,
+      0.8302039999999999
+    ],
+    "halton": [
+      0.30169100000000004,
+      0.775265
+    ]
+  },
+  "lower_s": 0.3285095,
+  "upper_s": 0.775265,
+  "eligible": true,
+  "target_cpu_s": 0.5046602000529663,
+  "frozen_caps": {
+    "production": 20747,
+    "halton": 24001
+  }
+}

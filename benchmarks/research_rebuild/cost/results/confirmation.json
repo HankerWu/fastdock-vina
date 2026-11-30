@@ -1,0 +1,112 @@
+{
+  "planned_seed_pairs": 2,
+  "executed": 2,
+  "qualified": 2,
+  "calibrated_mean_delta_top1_A": 3.249293704229909,
+  "seeds": [
+    {
+      "seed": 671029,
+      "qualified": true,
+      "gates": {
+        "complete_and_identical": true,
+        "repeat_max_min": true,
+        "paired_ratio": true,
+        "target_ratio": true
+      },
+      "max_min": {
+        "production": 1.0057891014050802,
+        "halton": 1.0164474792622615
+      },
+      "halton_over_prod": [
+        1.0267663621395995,
+        1.0315322569137972,
+        1.0393095495291
+      ],
+      "cost_over_target": {
+        "production": [
+          0.9736511814255003,
+          0.9720936977960849,
+          0.9777212467878658
+        ],
+        "halton": [
+          0.9997122815451842,
+          1.0027460060192743,
+          1.016155028564127
+        ]
+      },
+      "structure": {
+        "production": {
+          "top1_A": 13.37347581034938,
+          "best3_A": 13.37347581034938,
+          "best5_A": 9.109953274098062,
+          "oracle_A": 7.302523219750828,
+          "regret_A": 6.0709525905985515,
+          "severe": true,
+          "n_modes": 9
+        },
+        "halton": {
+          "top1_A": 10.462624222679509,
+          "best3_A": 10.462624222679509,
+          "best5_A": 10.462624222679509,
+          "oracle_A": 10.462624222679509,
+          "regret_A": 0.0,
+          "severe": true,
+          "n_modes": 4
+        }
+      },
+      "delta_top1_A": -2.910851587669871
+    },
+    {
+      "seed": 671051,
+      "qualified": true,
+      "gates": {
+        "complete_and_identical": true,
+        "repeat_max_min": true,
+        "paired_ratio": true,
+        "target_ratio": true
+      },
+      "max_min": {
+        "production": 1.0465220519953529,
+        "halton": 1.0583005232992773
+      },
+      "halton_over_prod": [
+        1.0084569801001675,
+        1.008279297134105,
+        1.0196273511430882
+      ],
+      "cost_over_target": {
+        "production": [
+          0.9934625317141711,
+          0.9858237284172291,
+          1.031686271168908
+        ],
+        "halton": [
+          1.0018642245751397,
+          0.9939856559866466,
+          1.0519355398826435
+        ]
+      },
+      "structure": {
+        "production": {
+          "top1_A": 6.311452385841946,
+          "best3_A": 5.377616310922527,
+          "best5_A": 4.797303116074698,
+          "oracle_A": 4.797303116074698,
+          "regret_A": 1.5141492697672483,
+          "severe": true,
+          "n_modes": 9
+        },
+        "halton": {
+          "top1_A": 15.720891381971635,
+          "best3_A": 13.565691838697354,
+          "best5_A": 13.565691838697354,
+          "oracle_A": 13.565691838697354,
+          "regret_A": 2.1551995432742803,
+          "severe": true,
+          "n_modes": 4
+        }
+      },
+      "delta_top1_A": 9.409438996129689
+    }
+  ]
+}

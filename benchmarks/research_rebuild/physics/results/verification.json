@@ -1,0 +1,22 @@
+{
+  "source_sha256": {
+    "prepared/inputs.npz": "604dc353d0a8b0ce4488705a974db43fde92327a79f29165c57feab2333b2d45",
+    "prepared/wet.xml.gz": "63dd661849d5e378e65308fec19b73d28d17bf343888bc81feb26dd915ef2a07",
+    "raw.tar.xz": "7a6384425896a7c74fcf5285e88305f14df9f48ca3f37a866f531c8b6f607f92",
+    "crossover/poses.csv": "e4e4d7f7ddbf1e4939eff6c1c10d65190c49accefbced55a2f1adeb554d1c170"
+  },
+  "poses": 47,
+  "sites": 19,
+  "masks_per_pose": 524288,
+  "total_masks": 24641536,
+  "cross_water_atom_pairs": 1314,
+  "solute_water_atom_pairs": 1610290,
+  "new_whole_system_E": 0,
+  "new_whole_system_G": 0,
+  "max_full_abs_error_kJ_mol": 2.12109375,
+  "max_full_error_scaled_by_max_1_abs_E": 1.1043859876185116e-13,
+  "full_winner_abs_error_kJ_mol": 5.211404641158879e-10,
+  "dry_and_full_all_ranks_match": true,
+  "primary_winning_layers_below_2A": [],
+  "near_poses_all_strictly_dominated": false
+}

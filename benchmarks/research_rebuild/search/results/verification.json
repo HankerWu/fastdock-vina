@@ -1,0 +1,11 @@
+{
+  "energies_enumerated": 196608,
+  "orientation_top9_equal": 48,
+  "atom_interpolator": "scipy.ndimage.map_coordinates order=1",
+  "max_interpolation_delta_kJ_mol": 1.5347723092418164e-12,
+  "max_label_from_archived_receptor_delta_A": 7.105427357601002e-15,
+  "OpenMM": "Reference platform full dry total minus common far-translated ligand total",
+  "unique_ids_tested": 8,
+  "best_free_rigid_oracle_A": 1.2593415030880306,
+  "rigid_far_total_kJ_mol": 767.3775315448388
+}

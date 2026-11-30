@@ -1,0 +1,73 @@
+AutoDock Vina v1.2.7-27-g3c65c0b
+#################################################################
+# If you used AutoDock Vina in your work, please cite:          #
+#                                                               #
+# J. Eberhardt, D. Santos-Martins, A. F. Tillack, and S. Forli  #
+# AutoDock Vina 1.2.0: New Docking Methods, Expanded Force      #
+# Field, and Python Bindings, J. Chem. Inf. Model. (2021)       #
+# DOI 10.1021/acs.jcim.1c00203                                  #
+#                                                               #
+# O. Trott, A. J. Olson,                                        #
+# AutoDock Vina: improving the speed and accuracy of docking    #
+# with a new scoring function, efficient optimization and       #
+# multithreading, J. Comp. Chem. (2010)                         #
+# DOI 10.1002/jcc.21334                                         #
+#                                                               #
+# Please see https://github.com/ccsb-scripps/AutoDock-Vina for  #
+# more information.                                             #
+#################################################################
+
+Scoring function : vina
+Rigid receptor: /tmp/fastdock-rbp-shared/receptor.pdbqt
+Ligand: /tmp/fastdock-rbp-shared/ligand.pdbqt
+Grid center: X 11.2774 Y -21.1336 Z 2.34904
+Grid size  : X 24 Y 24 Z 24
+Grid space : 0.375
+Exhaustiveness: 8
+CPU: 1
+Verbosity: 1
+
+Computing Vina grid ... done.
+Performing docking (random seed: 20261129) ... 
+0%   10   20   30   40   50   60   70   80   90   100%
+|----|----|----|----|----|----|----|----|----|----|
+***************************************************
+
+mode |   affinity | dist from best mode
+     | (kcal/mol) | rmsd l.b.| rmsd u.b.
+-----+------------+----------+----------
+   1       -9.565          0          0
+   2       -8.456      1.832       2.94
+   3       -8.046      1.342      2.519
+   4       -6.264      4.814       11.7
+   5       -5.985      5.743      11.93
+   6       -5.946          7      11.84
+   7       -5.615       10.7      12.44
+   8       -5.476      11.11      13.16
+   9        -5.19      9.783      13.07
+Native merge: rmsd=2 candidates=9
+Search trajectory: index=1 steps=20160 hunt_calls=20160 hunt_evals=714631 second_calls=46 second_evals=862 rigid_reorientations=0
+Hunt chain: index=1 separate=0 accepted=14731 mixed_accept_checks=63
+Pocket start: index=1 anchored=0 cx=1.664620906808 cy=-27.986200973080 cz=9.550815204229
+Search trajectory: index=2 steps=20160 hunt_calls=20160 hunt_evals=707784 second_calls=222 second_evals=3142 rigid_reorientations=0
+Hunt chain: index=2 separate=0 accepted=14374 mixed_accept_checks=274
+Pocket start: index=2 anchored=0 cx=-1.000293004568 cy=-21.919581108665 cz=-6.184434316260
+Search trajectory: index=3 steps=20160 hunt_calls=20160 hunt_evals=689940 second_calls=51 second_evals=810 rigid_reorientations=0
+Hunt chain: index=3 separate=0 accepted=11377 mixed_accept_checks=117
+Pocket start: index=3 anchored=0 cx=3.591880695980 cy=-29.961009688465 cz=3.140774201739
+Search trajectory: index=4 steps=20160 hunt_calls=20160 hunt_evals=735522 second_calls=121 second_evals=1718 rigid_reorientations=0
+Hunt chain: index=4 separate=0 accepted=12512 mixed_accept_checks=211
+Pocket start: index=4 anchored=0 cx=7.507182895164 cy=-29.929952779746 cz=0.724377242248
+Search trajectory: index=5 steps=20160 hunt_calls=20160 hunt_evals=726788 second_calls=117 second_evals=2271 rigid_reorientations=0
+Hunt chain: index=5 separate=0 accepted=14502 mixed_accept_checks=140
+Pocket start: index=5 anchored=0 cx=8.216290991531 cy=-28.520875929279 cz=10.857577189496
+Search trajectory: index=6 steps=20160 hunt_calls=20160 hunt_evals=730740 second_calls=32 second_evals=661 rigid_reorientations=0
+Hunt chain: index=6 separate=0 accepted=14145 mixed_accept_checks=52
+Pocket start: index=6 anchored=0 cx=15.336616957509 cy=-7.477062296491 cz=6.240546036774
+Search trajectory: index=7 steps=20160 hunt_calls=20160 hunt_evals=727169 second_calls=91 second_evals=1315 rigid_reorientations=0
+Hunt chain: index=7 separate=0 accepted=13666 mixed_accept_checks=144
+Pocket start: index=7 anchored=0 cx=8.293752591554 cy=-11.208755930794 cz=16.707601121930
+Search trajectory: index=8 steps=20160 hunt_calls=20160 hunt_evals=729709 second_calls=37 second_evals=583 rigid_reorientations=0
+Hunt chain: index=8 separate=0 accepted=14309 mixed_accept_checks=57
+Pocket start: index=8 anchored=0 cx=20.827810653424 cy=-31.645874748408 cz=4.709503637586
+Search counters: rigid_reorientation=native explicit_inputs=9 explicit_calls=9 explicit_evals=216 late_prescore=0

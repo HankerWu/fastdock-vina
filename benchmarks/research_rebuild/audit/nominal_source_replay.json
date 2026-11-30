@@ -1,0 +1,23 @@
+{
+  "targets": 100,
+  "tasks": 310,
+  "planned": 3542,
+  "executed": 3542,
+  "pending_by_regime": {},
+  "status": {
+    "nominal/ok": 3542
+  },
+  "replayed_profiles": [
+    "bfgs",
+    "bfgs_pre",
+    "blind",
+    "de",
+    "early",
+    "official",
+    "parent",
+    "scout",
+    "smooth",
+    "smooth_off",
+    "stable"
+  ]
+}

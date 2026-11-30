@@ -1,0 +1,20 @@
+{
+  "archive_sha256": "31cc95014e36f43e016db53a021a4e997a126be1dd7d77da26edaf0ef2c0758f",
+  "bytes": 316856,
+  "id": 15303780852,
+  "name": "diverse100-native-30-46241206863-1",
+  "parts": [
+    {
+      "file": "zip.part000",
+      "sha256": "769cc9160cf2f14f7736acd3485ec22cbcb19b44653553eae8ce80edc4539f55",
+      "size": 200000
+    },
+    {
+      "file": "zip.part001",
+      "sha256": "4897d6695eed7891e0d8f3b7139b90a8e0b3c6addc54e3fcb89832c4b79a9617",
+      "size": 116856
+    }
+  ],
+  "producing_sha": "451bd498aec10d55ad6885386fc3044d7c7c49ce",
+  "run_id": 46241206863
+}

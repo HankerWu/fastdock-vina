@@ -1,0 +1,21 @@
+{
+  "candidate_commit": "b3c5e4696f62319a0bf4e59b252b61298bfda8c3",
+  "candidate_src_tree": "c8a8b7e7c622e9edf42dc662b73592a937e04b84",
+  "preregistration_commit": "a1409a06ab0b8e959e2eb985045615f06fd2b04f",
+  "baseline_lock": "benchmarks/diverse100/engine_lock.csv",
+  "candidate_elf_sha256": "e91675e145b7a9e1488fa062033d29a60bc17c7b7f5eae9742b19d658d036d1c",
+  "version": "AutoDock Vina v1.2.7-27-g3c65c0b",
+  "build_driver_sha256": "366996cb3a6997532cd7c05b58b6999cfb26844d0ec8f508caa80bb2dd6fa609",
+  "compiler": "c++ (Debian 14.2.0-19) 14.2.0",
+  "compiler_sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+  "debian_packages": {
+    "libboost-filesystem1.83-dev_1.83.0-4.2_amd64.deb": "9a50fa4c8da94cef192a9139a9d26961689f8bc901ea4fdd5e5a912581f4a135",
+    "libboost-program-options1.83-dev_1.83.0-4.2_amd64.deb": "d4086487f60aafffce183184d7cdf34d08537576732c56d51bd6f74d9c077195",
+    "libboost-serialization1.83-dev_1.83.0-4.2_amd64.deb": "c1c71dfd14710e86eab7cd49d6be4722595d1bf4b48b4934e0136742a374c964",
+    "libboost-system1.83-dev_1.83.0-4.2_amd64.deb": "ac60c2e1bdee779633fad66212b638bf77ddf1e99d650d06bd65ac55577e9839",
+    "libboost-thread1.83-dev_1.83.0-4.2_amd64.deb": "839f2580bbe2032248736057075ac6c636964f49cbece146ad2145f3b53ba0cb",
+    "libboost1.83-dev_1.83.0-4.2_amd64.deb": "1f11fc6fb2ffe9378a0f0ebc8f2fd9223fb958b4a40bb9381c67a8857d947ca3"
+  },
+  "debian_url": "https://deb.debian.org/debian/pool/main/b/boost1.83/",
+  "help_advanced_sha256": "cf9f5477149d4cf2cd621ea3779d5359853df499237184c4c67e848d07e4a83b"
+}

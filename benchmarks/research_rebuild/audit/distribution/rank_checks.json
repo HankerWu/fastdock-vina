@@ -1,0 +1,10 @@
+{
+  "nominal": {
+    "modes": 31489,
+    "max_abs_delta_A": 7.105427357601002e-15
+  },
+  "native": {
+    "modes": 26191,
+    "max_abs_delta_A": 7.105427357601002e-15
+  }
+}
