@@ -1,5 +1,6 @@
 """Add immutable native candidate cohorts and same-assay receptor strata to the ledger."""
 import csv
+import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,4 +32,22 @@ def rows(fields):
                     append(r,file,task="affinity",cohort="nominal",target=r["target"],assay=condition,receptor=r["receptor"],
                            planned=r["n"],observed=r["n"],rho=r["rho"],tau_b=r["tau_b"],
                            correct_3x=r["correct_3x"],pairs_3x=r["pairs_3x"])
+    for r in csv.DictReader((HERE / "mgam/results/summary.csv").open()):
+        role = r["arm"]
+        evidence = "benchmarks/research_rebuild/mgam/results/summary.csv"
+        metrics = dict(mean_top1_A=r["top1_A"], median_top1_A=r["p50_A"], p95_A=r["p95_A"],
+                       mean_best5_A=r["best5_A"], mean_oracle_A=r["oracle_A"],
+                       mean_regret_A=r["regret_A"], cpu_s=r["cpu_s"], wall_s=r["wall_s"])
+        row = dict(round_source=CANDIDATE, role="candidate" if role=="halton" else role,
+                   engine_source=SOURCES[role], task="pose", cohort="mgam_nominal_"+r["cohort"],
+                   target="MGAM", planned=r["planned"], observed=r["valid"], evidence_file=evidence, **metrics)
+        out.append({k: str(row.get(k, "")) for k in fields})
+    for folder, cohort in (("cost", "production_halton"), ("cost_four", "four_source")):
+        evidence = Path(folder) / "results/verified.json"
+        result = json.loads((HERE / evidence).read_text())
+        row = dict(round_source=CANDIDATE, role="candidate", engine_source=CANDIDATE,
+                   task="cost_eligibility", cohort=cohort, target="FOLR1", receptor="4LRH",
+                   planned=result["planned"], observed=result["qualified"],
+                   evidence_file=str(Path("benchmarks/research_rebuild") / evidence))
+        out.append({k: str(row.get(k, "")) for k in fields})
     return out

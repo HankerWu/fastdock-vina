@@ -1,0 +1,25 @@
+{
+  "rebuild": {
+    "needed": [
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "version": "AutoDock Vina v1.2.7",
+    "help_advanced_sha256": "356ad1339edb8b784cc95fe6ab9a792037009391df783996d7caad77c23690cc"
+  },
+  "archive": {
+    "needed": [
+      "libboost_thread.so.1.83.0",
+      "libboost_filesystem.so.1.83.0",
+      "libboost_program_options.so.1.83.0",
+      "libstdc++.so.6",
+      "libm.so.6",
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "version": "AutoDock Vina v1.2.7",
+    "help_advanced_sha256": "356ad1339edb8b784cc95fe6ab9a792037009391df783996d7caad77c23690cc"
+  }
+}

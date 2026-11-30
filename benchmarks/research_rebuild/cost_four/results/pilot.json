@@ -1,0 +1,16 @@
+{
+  "eligible": true,
+  "target_cpu_s": 4.721835003883077,
+  "pilot_cpu_s": {
+    "halton": 4.132092,
+    "production": 4.5956150000000004,
+    "parent": 4.534408,
+    "official": 3.460768
+  },
+  "confirmation_caps": {
+    "halton": 401315,
+    "production": 310330,
+    "parent": 257917,
+    "official": 61850
+  }
+}

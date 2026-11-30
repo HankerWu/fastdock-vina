@@ -1,0 +1,47 @@
+{
+  "source_sha": "171182670568eda259b9d0e65033aa69fc1337b3",
+  "run_id": "46241437576",
+  "attempt": "1",
+  "shards": [
+    {
+      "shard": 0,
+      "planned": 161,
+      "previously_certified": 7,
+      "observed": 154,
+      "observer_status": {
+        "ok": 154
+      },
+      "controls": 2
+    },
+    {
+      "shard": 1,
+      "planned": 162,
+      "previously_certified": 7,
+      "observed": 155,
+      "observer_status": {
+        "ok": 155
+      },
+      "controls": 2
+    },
+    {
+      "shard": 2,
+      "planned": 161,
+      "previously_certified": 7,
+      "observed": 154,
+      "observer_status": {
+        "ok": 154
+      },
+      "controls": 2
+    },
+    {
+      "shard": 3,
+      "planned": 160,
+      "previously_certified": 7,
+      "observed": 153,
+      "observer_status": {
+        "ok": 153
+      },
+      "controls": 2
+    }
+  ]
+}

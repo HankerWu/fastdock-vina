@@ -1,0 +1,12 @@
+{
+  "receipts": 1051,
+  "native_outcomes": {
+    "affinity/ok": 320,
+    "native/ok": 5,
+    "nominal/ok": 726
+  },
+  "structural_modes": 5330,
+  "maximum_RMSD_difference_A": 7.105427357601002e-15,
+  "affinity_compound_strata": 180,
+  "assay_and_scaffold_grades": 155
+}
