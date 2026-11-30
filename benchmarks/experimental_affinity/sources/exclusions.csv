@@ -1,0 +1,15 @@
+scope,reason,retained
+FOLR1 folic acid pH 7.4,competitive MTX Kd model,measurements.csv secondary
+FOLR2 folic acid both pH,authors call affinity an upper bound without unambiguously limiting that caveat to one pH,printed mean and SD retained with <= interpretation
+FOLR2 pemetrexed pH 6.5,one measurement and no SD,secondary single
+FOLR2 aminopterin pH 6.5,ND,missing row
+CHEMBL2015090 six stereodefined compounds,substrate hydrolysis Ki and unresolved dyad microstates,secondary six; no direct-core or RBFE claim
+Cumming 13l,substrate hydrolysis Ki >10000 nM and unresolved stereochemistry,number and censor sign retained; pKi <5 and no point value
+Cumming other compounds,scope frozen to historical six and one explicit inequality,full ChEMBL document retained in existing archive
+Cumming cellular IC50 and BACE2,distinct endpoint or target,out of scope
+CHEMBL2155063,other study and assay; not in this round's primary table crosswalk,separate earlier public benchmark
+Galectin FP / FKBP12 enzyme apparent Ki / kinase matrices,distinct competition or biochemical assays and historical exposure,existing experiments and history audit
+MGAM / RBP4,previously revealed mechanism diagnostics,existing archive
+T4L isobutylbenzene or sec-butylbenzene,branched; outside predeclared linear homologous series,out of pilot
+T4L n-pentylbenzene and n-hexylbenzene,structures exist but binding inaccessible due to solubility per Merski,no point Kd; outside frozen contiguous run
+T4L Morton values,original numeric table page and full assay construct not recovered,cross-checked development stratum; no external or strict-core claim

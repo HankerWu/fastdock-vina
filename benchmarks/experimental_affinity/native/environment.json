@@ -1,0 +1,19 @@
+{
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "os": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logical_cpus_granted": 9,
+  "native_parallelism": 5,
+  "threads_per_docking_job": 1,
+  "source_builds_concurrent_with_docking": true,
+  "versions": {
+    "c++ --version": "c++ (Debian 14.2.0-19) 14.2.0",
+    "ldd --version": "ldd (Debian GLIBC 2.41-12+deb13u5) 2.41",
+    "uname -m": "x86_64"
+  },
+  "compile_boost": "1.83.0; see benchmarks/research_rebuild/native/build.json for package hashes",
+  "archived_elfs": "benchmarks/diverse100/native_extension/hosted/engines.json, binary hash lock in protocol.json",
+  "candidate_compile": "python benchmarks/research_rebuild/native/rebuild.py BOOST_PREFIX WORK/rebuild --jobs 2",
+  "baseline_compile": "python benchmarks/diverse100/build_versions.py WORK/control-build official parent stable --repo ROOT --boost BOOST_PREFIX --jobs 1"
+}

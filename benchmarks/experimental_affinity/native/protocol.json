@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "base": "907acd1f3cbbda6ff311639ecbcb2db035b23167",
+  "dataset": "previously disclosed Wibowo Table 1; direct ITC only, pH 6.5 and 7.4 scored separately",
+  "receptor": "4LRH",
+  "compounds": [
+    "folic_acid",
+    "aminopterin",
+    "methotrexate",
+    "pemetrexed"
+  ],
+  "inputs": {
+    "4LRH-receptor.pdbqt": "e92a060b8f752684f6da1cde8856f8da2c4c6fae91a9a819f8edc15e8f44b6c8",
+    "folic_acid.pdbqt": "2b93bfc1fefcf9499875b7feeabce425acbaffec050e4cbf16cc2e56041ea3c2",
+    "aminopterin.pdbqt": "47e4e4e289b77e2489bea5fdd98516d08c6c5f685e704defb2d570b149fff27e",
+    "methotrexate.pdbqt": "0f660c31d3453f34fed4fb9411329c52cc9d33bc6e4ab464a0c9e75da56c6c13",
+    "pemetrexed.pdbqt": "a71835f6d432ba837bff31bc5cb4847ed449fb17ab407a3b63cf1d0ce6231037"
+  },
+  "center": [
+    6.427656,
+    21.756937,
+    2.222313
+  ],
+  "size": [
+    26,
+    26,
+    26
+  ],
+  "arms": {
+    "official": {
+      "source": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+      "src_tree": "15d35ab08a0c7971f700dcce8d2bde16eff6f834",
+      "elf": "1eadadbc14e0f442620610062e2d09072a59d8c87a9817be3b99d39dd0e7a20e",
+      "flags": []
+    },
+    "parent": {
+      "source": "05ec6ed580999d9c541664673c6dfe46b89be0f5",
+      "src_tree": "3a316c9df45b29426f2ad1fe3a4f279ae4fa01d5",
+      "elf": "0c1f72d4c2ddae5a0372baaa582bf38c92032527e6128a49ab14dc049427886b",
+      "flags": []
+    },
+    "stable": {
+      "source": "1c672a8e2ce12c7a16e20172a3315ea5a19c23d8",
+      "src_tree": "eda07a749c7ddee37142e57976ff8fa509860d0c",
+      "elf": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+      "flags": []
+    },
+    "halton": {
+      "source": "b3c5e4696f62319a0bf4e59b252b61298bfda8c3",
+      "src_tree": "c8a8b7e7c622e9edf42dc662b73592a937e04b84",
+      "elf": "e91675e145b7a9e1488fa062033d29a60bc17c7b7f5eae9742b19d658d036d1c",
+      "flags": [
+        "--absolute_starts",
+        "halton"
+      ]
+    }
+  },
+  "seeds": [
+    89513
+  ],
+  "native": "native scientific defaults, fixed --cpu 1, arm switch and passive telemetry where supported",
+  "nominal": [
+    "--exhaustiveness",
+    "2",
+    "--max_evals",
+    "12000",
+    "--num_modes",
+    "9",
+    "--energy_range",
+    "100"
+  ],
+  "historical": "all three previously disclosed entries (two BACE1 Ki assays, one FOLR1 study) in the archived 320-run design; report 4 arms out of 5 configurations. Historical median across 89513,89527. Collect every seed, pair, assay and receptor separately.",
+  "absolute_readout": "No independent trained calibrator for these disclosed cohorts. For a diagnostic on pK units, report an intercept-only fixed-slope bridge trained within each arm, assay, receptor and budget, leave one molecule out for absolutes and BOTH members out for pairs; slope = 1 nominal score-unit/log unit (pure convention), no thermodynamic interpretation. Additionally report raw differences in score units and a flat leave-group-out label baseline.",
+  "resampling": "95% ligand-cluster percentile bootstrap, 4096 draws with seed 94017; refit training folds with multiplicity for absolute MAE/RMSE, pair MAE/RMSE and rank metrics. Report valid draws; seed spread is descriptive only.",
+  "historical_exposure": true,
+  "timeout_s": 1200,
+  "eligible": "central values >=3-fold (legacy); additionally central ratio >=3 and, if SD available at both endpoints, nonoverlapping +/- 1 reported SD (sensitivity only)"
+}

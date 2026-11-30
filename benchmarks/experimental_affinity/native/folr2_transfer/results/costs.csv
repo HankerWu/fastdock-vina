@@ -1,0 +1,5 @@
+cohort,budget,target,assay,receptor,arm,attempted,success,empty,timeout,other_failed,stock_cpu_s_sum,stock_process_wall_s_sum,stock_wall_s_median,stock_max_peak_rss_kib,measured_telemetry_jobs,hunt_evals_sum_over_measured,second_evals_sum_over_measured,explicit_evals_sum_over_measured
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,halton,4,4,0,0,0,1.631248,1.649505862,0.3964309185,23972,4,49723,46351,788
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,official,4,4,0,0,0,14.520155,14.80758323,3.681880376,577912,0,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,parent,4,4,0,0,0,2.703872,2.718541375,0.640324213,59684,0,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,stable,4,4,0,0,0,1.999546,2.022357559,0.5282343575,23808,4,91816,4393,868

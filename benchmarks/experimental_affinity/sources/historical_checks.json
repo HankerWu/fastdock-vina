@@ -1,0 +1,253 @@
+{
+  "purpose": "Independent original-source checks of historical experimental cells. These cells have no additional weight in the v1 measurement cohort or its split assignments.",
+  "holt_1993": {
+    "doi": "10.1021/ja00075a008",
+    "source_url": "https://electronicsandbooks.com/edt/manual/Magazine/J/Journal%20of%20the%20American%20Chemical%20Society%20US/1993%20%20%28vol%20115%29/22%20%20%2809879-10470%29/09925-09938.pdf",
+    "locator": "Table II, printed p9927, compound rows 5 and 6 and the paragraph comparing the phenylpropyl and trimethoxyphenyl compounds. Compound 10 also checked for its interval.",
+    "method": "Chymotrypsin-coupled recombinant human FKBP12 PPIase activity; 10 C, 35 mM HEPES pH 7.8, 25 uM peptide, 0.5% ethanol. Dixon analysis or reversible tight-binding equation.",
+    "endpoint": "Ki,app",
+    "unit": "nM",
+    "printed_error_type": null,
+    "replicates": null,
+    "cells": [
+      {
+        "compound": "5",
+        "relation": "=",
+        "value": 110,
+        "printed_pm": 20
+      },
+      {
+        "compound": "6",
+        "relation": "=",
+        "value": 12,
+        "printed_pm": 5
+      },
+      {
+        "compound": "10",
+        "relation": "interval",
+        "lower": 300,
+        "upper": 600,
+        "point_value": null
+      }
+    ],
+    "ratio_5_over_6": 9.166666666666666,
+    "source_recovery": "Original page text and surrounding discussion read via the indexed PDF. OCR interleaves Table I and II. The discussion corroborates compound labels 5/6 and central values. The uncertainty definition is unverified."
+  },
+  "peterson_2018": {
+    "doi": "10.1021/acs.jmedchem.7b01626",
+    "PMID": "29284090",
+    "source_url": "https://bib-pubdb1.desy.de/record/434712/files/acs.jmedchem.7b01626.pdf",
+    "locator": "Table 1, printed p1165, rows 5-17, galectin-1 and galectin-3 columns; Methods fluorescence polarization assay.",
+    "endpoint": "Kd",
+    "unit": "uM",
+    "method": "Competitive fluorescence polarization. Methods specify SEM of 4 to 25 single-point measurements from at least two independent experiments. Individual replicates and per-cell n unavailable.",
+    "source_recovery": "All 26 cells and printed SEM parsed from the indexed full-text PDF table and compared with benchmarks/galectin_affinity/table1.csv. A fresh direct DESY shell download returned a 248-byte browser challenge (HTML), rejected as a PDF.",
+    "cells": [
+      {
+        "compound": "5",
+        "column": "Gal1",
+        "value": 220.0,
+        "SEM": 6.0
+      },
+      {
+        "compound": "5",
+        "column": "Gal3",
+        "value": 88.0,
+        "SEM": 3.0
+      },
+      {
+        "compound": "6",
+        "column": "Gal1",
+        "value": 190.0,
+        "SEM": 13.0
+      },
+      {
+        "compound": "6",
+        "column": "Gal3",
+        "value": 92.0,
+        "SEM": 5.0
+      },
+      {
+        "compound": "7",
+        "column": "Gal1",
+        "value": 180.0,
+        "SEM": 7.0
+      },
+      {
+        "compound": "7",
+        "column": "Gal3",
+        "value": 22.0,
+        "SEM": 0.7
+      },
+      {
+        "compound": "8",
+        "column": "Gal1",
+        "value": 140.0,
+        "SEM": 6.0
+      },
+      {
+        "compound": "8",
+        "column": "Gal3",
+        "value": 31.0,
+        "SEM": 1.3
+      },
+      {
+        "compound": "9",
+        "column": "Gal1",
+        "value": 530.0,
+        "SEM": 40.0
+      },
+      {
+        "compound": "9",
+        "column": "Gal3",
+        "value": 8.8,
+        "SEM": 0.3
+      },
+      {
+        "compound": "10",
+        "column": "Gal1",
+        "value": 290.0,
+        "SEM": 9.0
+      },
+      {
+        "compound": "10",
+        "column": "Gal3",
+        "value": 15.0,
+        "SEM": 0.3
+      },
+      {
+        "compound": "11",
+        "column": "Gal1",
+        "value": 180.0,
+        "SEM": 12.0
+      },
+      {
+        "compound": "11",
+        "column": "Gal3",
+        "value": 5.2,
+        "SEM": 0.3
+      },
+      {
+        "compound": "12",
+        "column": "Gal1",
+        "value": 170.0,
+        "SEM": 2.0
+      },
+      {
+        "compound": "12",
+        "column": "Gal3",
+        "value": 23.0,
+        "SEM": 1.0
+      },
+      {
+        "compound": "13",
+        "column": "Gal1",
+        "value": 100.0,
+        "SEM": 2.0
+      },
+      {
+        "compound": "13",
+        "column": "Gal3",
+        "value": 44.0,
+        "SEM": 1.1
+      },
+      {
+        "compound": "14",
+        "column": "Gal1",
+        "value": 680.0,
+        "SEM": 80.0
+      },
+      {
+        "compound": "14",
+        "column": "Gal3",
+        "value": 19.0,
+        "SEM": 1.0
+      },
+      {
+        "compound": "15",
+        "column": "Gal1",
+        "value": 120.0,
+        "SEM": 8.0
+      },
+      {
+        "compound": "15",
+        "column": "Gal3",
+        "value": 14.0,
+        "SEM": 1.3
+      },
+      {
+        "compound": "16",
+        "column": "Gal1",
+        "value": 300.0,
+        "SEM": 20.0
+      },
+      {
+        "compound": "16",
+        "column": "Gal3",
+        "value": 44.0,
+        "SEM": 3.9
+      },
+      {
+        "compound": "17",
+        "column": "Gal1",
+        "value": 1100.0,
+        "SEM": 110.0
+      },
+      {
+        "compound": "17",
+        "column": "Gal3",
+        "value": 230.0,
+        "SEM": 30.0
+      }
+    ]
+  },
+  "davis_2011": {
+    "doi": "10.1038/nbt.1990",
+    "source_url": "https://static-content.springer.com/esm/art%3A10.1038%2Fnbt.1990/MediaObjects/41587_2011_BFnbt1990_MOESM5_ESM.xls",
+    "locator": "Supplementary Table 4, Sheet1. The cell field gives 1-based Excel A1 coordinates. Row 1 names the ligand, columns A-C give accession, gene and kinase.",
+    "raw_archive": "benchmarks/geometry_comparison/affinity/inputs.tar.xz!raw/table4.xls",
+    "workbook_sha256": "e47821b2e959ff22aa6d1613b236a63fb530f0da19cfa8d45408598cf27498d7",
+    "sheet_shape": [
+      443,
+      75
+    ],
+    "source_recovery": "Read and hashed deposited original XLS bytes with xlrd. Verified header and accession for all four cells.",
+    "endpoint": "Kd",
+    "unit": "nM",
+    "error": null,
+    "cells": [
+      {
+        "cell": "BE36",
+        "accession": "NP_003591.2",
+        "gene": "AURKA",
+        "kinase": "AURKA",
+        "ligand": "PKC-412",
+        "value": 120.0
+      },
+      {
+        "cell": "BQ36",
+        "accession": "NP_003591.2",
+        "gene": "AURKA",
+        "kinase": "AURKA",
+        "ligand": "Sunitinib",
+        "value": 1700.0
+      },
+      {
+        "cell": "BE382",
+        "accession": "NP_003152.1",
+        "gene": "RPS6KB1",
+        "kinase": "S6K1",
+        "ligand": "PKC-412",
+        "value": 1300.0
+      },
+      {
+        "cell": "BQ382",
+        "accession": "NP_003152.1",
+        "gene": "RPS6KB1",
+        "kinase": "S6K1",
+        "ligand": "Sunitinib",
+        "value": 48.0
+      }
+    ]
+  }
+}

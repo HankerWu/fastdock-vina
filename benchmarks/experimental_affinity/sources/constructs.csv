@@ -1,0 +1,5 @@
+construct_id,target,family,organism,uniprot,protein_preparation,cofactors,assay_microstate
+WIBOWO-hFRalpha,FOLR1,folate_receptor,Homo sapiens,P15328,CHO mature secreted ectodomain lacking GPI anchor and signal peptide; hGH-His8 fusion removed by TEV; charcoal stripped apo receptor,unreported,unresolved glycoform and protonation distribution
+WIBOWO-hFRbeta,FOLR2,folate_receptor,Homo sapiens,P14207,CHO mature secreted ectodomain lacking GPI anchor and signal peptide; hGH-His8 fusion removed by TEV; charcoal stripped apo receptor,unreported,unresolved glycoform and protonation distribution
+CUMMING-BACE1,BACE1,pepsin_like_aspartyl_protease,Homo sapiens,P56817,purified human BACE1; exact experiment construct residues/mutations unverified; structure constructs are independent,unreported,catalytic Asp32/Asp228 and ligand protonation unresolved
+MORTON-L99A,T4L_L99A,phage_T4_lysozyme,Tequatrovirus T4,P00720,L99A cavity mutant; 1995 experiment sequence background unverified; 181L has T54/A97 and 4W52 has C54/C97,unreported,ligands neutral; protein protonation unmeasured

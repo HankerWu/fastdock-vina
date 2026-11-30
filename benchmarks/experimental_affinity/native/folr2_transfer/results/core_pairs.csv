@@ -1,0 +1,13 @@
+cohort,budget,target,assay,endpoint,pH,receptor,arm,ligand_a,ligand_b,measured_pK_b_minus_a,independent_first_order_sd,score_a_minus_b,score_direction_tie,experimental_tie,direction_credit,threefold,sd_sensitivity,offset_pair_oof_pK_b_minus_a,linear_pair_oof_pK_b_minus_a,linear_training_boot_delta_lo,linear_training_boot_delta_hi,linear_training_boot_defined
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,aminopterin,methotrexate,0.5563025008,0.07748309269,-6.085,False,False,0,True,True,-6.085,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,aminopterin,pemetrexed,0.4259687323,0.1375514225,-1.14,False,False,0,False,False,-1.14,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,methotrexate,pemetrexed,-0.1303337685,0.1564264384,4.945,False,False,0,False,False,4.945,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,aminopterin,methotrexate,0.5563025008,0.07748309269,-3.362,False,False,0,True,True,-3.362,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,aminopterin,pemetrexed,0.4259687323,0.1375514225,-2.926,False,False,0,False,False,-2.926,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,methotrexate,pemetrexed,-0.1303337685,0.1564264384,0.436,False,False,0,False,False,0.436,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,aminopterin,methotrexate,0.5563025008,0.07748309269,-3.362,False,False,0,True,True,-3.362,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,aminopterin,pemetrexed,0.4259687323,0.1375514225,-2.926,False,False,0,False,False,-2.926,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,methotrexate,pemetrexed,-0.1303337685,0.1564264384,0.436,False,False,0,False,False,0.436,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,aminopterin,methotrexate,0.5563025008,0.07748309269,-0.282,False,False,0,True,True,-0.282,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,aminopterin,pemetrexed,0.4259687323,0.1375514225,-3.504,False,False,0,False,False,-3.504,,,,0
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,methotrexate,pemetrexed,-0.1303337685,0.1564264384,-3.222,False,False,1,False,False,-3.222,,,,0

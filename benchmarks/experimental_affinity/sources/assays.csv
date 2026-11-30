@@ -1,0 +1,8 @@
+assay_id,primary_doi,PMID,method,classification,pH,temperature_K,buffer,salt,competitor_or_substrate,construct_id,lab_or_study,batch
+WIBOWO-FOLR1-6.5-direct,10.1073/pnas.1308827110,23934049,NanoITC reverse protein into ligand,direct,6.5,,20 mM sodium citrate phosphate,100 mM NaCl,none,WIBOWO-hFRalpha,Wibowo et al. 2013,
+WIBOWO-FOLR1-7.4-direct,10.1073/pnas.1308827110,23934049,NanoITC reverse protein into ligand,direct,7.4,,20 mM sodium citrate phosphate,100 mM NaCl,none,WIBOWO-hFRalpha,Wibowo et al. 2013,
+WIBOWO-FOLR1-7.4-competition,10.1073/pnas.1308827110,23934049,NanoITC displacement with measured competitor affinity,competition,7.4,,20 mM sodium citrate phosphate,100 mM NaCl,300 uM MTX in cell and syringe,WIBOWO-hFRalpha,Wibowo et al. 2013,
+WIBOWO-FOLR2-6.5-direct,10.1073/pnas.1308827110,23934049,NanoITC reverse protein into ligand,direct,6.5,,20 mM sodium citrate phosphate,100 mM NaCl,none,WIBOWO-hFRbeta,Wibowo et al. 2013,
+WIBOWO-FOLR2-7.4-direct,10.1073/pnas.1308827110,23934049,NanoITC reverse protein into ligand,direct,7.4,,20 mM sodium citrate phosphate,100 mM NaCl,none,WIBOWO-hFRbeta,Wibowo et al. 2013,
+CHEMBL2015090,10.1016/j.bmcl.2012.02.013,22390835,FRET peptide hydrolysis after 30 min preincubation and 90 min substrate reaction,indirect enzyme inhibition Ki,,,,,QSY7-EISEVNLDAEFC-Eu-amide,CUMMING-BACE1,Cumming et al. 2012 (Merck),
+MORTON-L99A-29C,10.1021/bi00027a006,7612598,reverse titration calorimetry,direct (values cross-checked via later tables),5.5,302.15,,,none,MORTON-L99A,Morton et al. 1995 (Oregon),

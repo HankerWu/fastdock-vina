@@ -1,0 +1,17 @@
+arm,budget,compound,seed,exit,status,pose_recorded,observer_cpu_s,observer_wall_s,observer_rss_kib,failure,pose_authenticated_counts_used
+official,nominal,aminopterin,89513,0,empty,False,18.841418,26.57276413,572872,relative_out_from_symbolic_input_directory,False
+parent,nominal,aminopterin,89513,0,empty,False,1.695638,1.807995005,55776,relative_out_from_symbolic_input_directory,False
+official,nominal,folic_acid,89513,0,empty,False,18.445732,26.44100493,561672,relative_out_from_symbolic_input_directory,False
+parent,nominal,folic_acid,89513,0,empty,False,1.632027,1.759751153,56204,relative_out_from_symbolic_input_directory,False
+official,nominal,methotrexate,89513,0,empty,False,20.037522,27.39415462,578568,relative_out_from_symbolic_input_directory,False
+parent,nominal,methotrexate,89513,0,empty,False,6.968338,11.65889016,60928,relative_out_from_symbolic_input_directory,False
+official,nominal,pemetrexed,89513,0,empty,False,22.164338,29.65536803,550488,relative_out_from_symbolic_input_directory,False
+parent,nominal,pemetrexed,89513,0,empty,False,6.098471,7.530607724,56116,relative_out_from_symbolic_input_directory,False
+official,native,aminopterin,89513,0,empty,False,131.550911,159.0949789,572980,relative_out_from_symbolic_input_directory,False
+parent,native,aminopterin,89513,0,empty,False,68.381912,80.00338182,56140,relative_out_from_symbolic_input_directory,False
+official,native,folic_acid,89513,0,empty,False,126.556063,188.9527949,561372,relative_out_from_symbolic_input_directory,False
+parent,native,folic_acid,89513,0,empty,False,102.874835,123.1956883,56720,relative_out_from_symbolic_input_directory,False
+official,native,methotrexate,89513,0,empty,False,133.337126,163.1369657,578768,relative_out_from_symbolic_input_directory,False
+parent,native,methotrexate,89513,0,empty,False,54.141724,62.24062709,60896,relative_out_from_symbolic_input_directory,False
+official,native,pemetrexed,89513,0,empty,False,87.793204,109.625315,550664,relative_out_from_symbolic_input_directory,False
+parent,native,pemetrexed,89513,0,empty,False,59.597935,66.86227701,56292,relative_out_from_symbolic_input_directory,False

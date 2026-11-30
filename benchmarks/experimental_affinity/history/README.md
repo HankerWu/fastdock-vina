@@ -46,3 +46,5 @@ cmp "$D/fixed_scores.csv" "$W/components/fixed_scores.csv"
 ```
 
 [Replay receipt with commands, hashes and OpenMM diagnostics](replay_receipt.json)
+
+The [historical file inventory](inventory.csv) records 8,732 tracked files and 647 Markdown files at the starting commit, grouped by benchmark or document. It includes trees identified by affinity and target paths and directories containing Markdown that mentions an experimental endpoint. Each row commits to the ordered paths, Git blob IDs and sizes. Regenerate it with `python benchmarks/experimental_affinity/history/inventory.py`. The narrower executed checks and their denominators are enumerated in the replay receipt.

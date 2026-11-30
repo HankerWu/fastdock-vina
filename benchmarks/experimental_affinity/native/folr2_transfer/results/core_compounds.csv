@@ -1,0 +1,17 @@
+cohort,budget,target,assay,endpoint,pH,receptor,arm,compound,scaffold,nM,sd_nM,observed_pK,expected_seeds,completed_seeds,median_score,seed_min_score,seed_max_score,offset_abs_oof_pK,flat_abs_oof_pK,linear_abs_oof_pK,linear_training_boot_pK_lo,linear_training_boot_pK_hi,linear_training_boot_defined
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,6.5,4KMZ,halton,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,332,64,6.478861916,1,1,-2.411,-2.411,-2.411,,,,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,6.5,4KMZ,official,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,332,64,6.478861916,1,1,-5.956,-5.956,-5.956,,,,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,6.5,4KMZ,parent,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,332,64,6.478861916,1,1,-5.956,-5.956,-5.956,,,,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,6.5,4KMZ,stable,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,332,64,6.478861916,1,1,-9.481,-9.481,-9.481,,,,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,aminopterin,c1ccc(NCc2cnc3ncncc3n2)cc1,144,5,6.841637508,1,1,-8.496,-8.496,-8.496,10.94527312,7.332773124,7.237559628,7.237559628,7.237559628,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,40,7,7.397940009,1,1,-2.411,-2.411,-2.411,1.539621874,7.054621874,9.115339031,9.115339031,9.115339031,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,halton,pemetrexed,O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12,54,17,7.26760624,1,1,-7.356,-7.356,-7.356,9.022288758,7.119788758,6.945858519,6.945858519,6.945858519,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,aminopterin,c1ccc(NCc2cnc3ncncc3n2)cc1,144,5,6.841637508,1,1,-9.318,-9.318,-9.318,10.47677312,7.332773124,6.392935124,6.392935124,6.392935124,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,40,7,7.397940009,1,1,-5.956,-5.956,-5.956,5.155621874,7.054621874,7.331079366,7.331079366,7.331079366,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,official,pemetrexed,O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12,54,17,7.26760624,1,1,-6.392,-6.392,-6.392,5.874788758,7.119788758,7.325796079,7.325796079,7.325796079,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,aminopterin,c1ccc(NCc2cnc3ncncc3n2)cc1,144,5,6.841637508,1,1,-9.318,-9.318,-9.318,10.47677312,7.332773124,6.392935124,6.392935124,6.392935124,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,40,7,7.397940009,1,1,-5.956,-5.956,-5.956,5.155621874,7.054621874,7.331079366,7.331079366,7.331079366,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,parent,pemetrexed,O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12,54,17,7.26760624,1,1,-6.392,-6.392,-6.392,5.874788758,7.119788758,7.325796079,7.325796079,7.325796079,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,aminopterin,c1ccc(NCc2cnc3ncncc3n2)cc1,144,5,6.841637508,1,1,-9.763,-9.763,-9.763,9.225773124,7.332773124,7.409347247,7.409347247,7.409347247,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,methotrexate,c1ccc(NCc2cnc3ncncc3n2)cc1,40,7,7.397940009,1,1,-9.481,-9.481,-9.481,8.524621874,7.054621874,6.875919238,6.875919238,6.875919238,930
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,Kd,7.4,4KMZ,stable,pemetrexed,O=c1[nH]cnc2[nH]cc(CCc3ccccc3)c12,54,17,7.26760624,1,1,-6.259,-6.259,-6.259,3.756788758,7.119788758,13.75399199,13.75399199,13.75399199,930

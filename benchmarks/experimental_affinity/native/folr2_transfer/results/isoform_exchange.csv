@@ -1,0 +1,13 @@
+pH,arm,ligand_a,ligand_b,FOLR1_delta_pK_b_minus_a,FOLR2_delta_pK_b_minus_a,experimental_delta_delta_pK,independent_first_order_sd,FOLR1_score_a_minus_b,FOLR2_score_a_minus_b,empirical_delta_delta_score
+7.4,halton,aminopterin,methotrexate,0,0.5563025008,0.5563025008,0.09341724028,3.016,-6.085,-9.101
+7.4,halton,aminopterin,pemetrexed,1.159700843,0.4259687323,-0.7337321106,0.2327049835,-0.071,-1.14,-1.069
+7.4,halton,methotrexate,pemetrexed,1.159700843,-0.1303337685,-1.290034611,0.2433297888,-3.087,4.945,8.032
+7.4,official,aminopterin,methotrexate,0,0.5563025008,0.5563025008,0.09341724028,-4.353,-3.362,0.991
+7.4,official,aminopterin,pemetrexed,1.159700843,0.4259687323,-0.7337321106,0.2327049835,0.118,-2.926,-3.044
+7.4,official,methotrexate,pemetrexed,1.159700843,-0.1303337685,-1.290034611,0.2433297888,4.471,0.436,-4.035
+7.4,parent,aminopterin,methotrexate,0,0.5563025008,0.5563025008,0.09341724028,-4.353,-3.362,0.991
+7.4,parent,aminopterin,pemetrexed,1.159700843,0.4259687323,-0.7337321106,0.2327049835,0.118,-2.926,-3.044
+7.4,parent,methotrexate,pemetrexed,1.159700843,-0.1303337685,-1.290034611,0.2433297888,4.471,0.436,-4.035
+7.4,stable,aminopterin,methotrexate,0,0.5563025008,0.5563025008,0.09341724028,0.569,-0.282,-0.851
+7.4,stable,aminopterin,pemetrexed,1.159700843,0.4259687323,-0.7337321106,0.2327049835,0.414,-3.504,-3.918
+7.4,stable,methotrexate,pemetrexed,1.159700843,-0.1303337685,-1.290034611,0.2433297888,-0.155,-3.222,-3.067

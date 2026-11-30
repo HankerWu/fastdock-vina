@@ -1,0 +1,17 @@
+cohort,budget,target,assay,receptor,arm,compound,seed,score,status,exit_code,cpu_s,wall_s,rss_kib,explicit_evals,hunt_evals,second_evals
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,halton,aminopterin,89513,-8.496,ok,0,0.39357,0.393993495,20744,147,12160,11855
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,official,aminopterin,89513,-9.318,ok,0,4.893203,4.952032742,572288,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,parent,aminopterin,89513,-9.318,ok,0,0.567123,0.570749813,54820,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,stable,aminopterin,89513,-9.763,ok,0,0.495419,0.49876069,20608,236,22988,1058
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,halton,folic_acid,89513,-1.941,ok,0,0.388355,0.398868342,20792,259,12537,11473
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,official,folic_acid,89513,-9.277,ok,0,4.54527,4.675535235,560904,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,parent,folic_acid,89513,-9.277,ok,0,0.684516,0.687579648,55264,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,stable,folic_acid,89513,-10.18,ok,0,0.552746,0.557708025,20608,230,23103,917
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,halton,methotrexate,89513,-2.411,ok,0,0.505747,0.510442868,23972,123,12083,11936
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,official,methotrexate,89513,-5.956,ok,0,2.466473,2.491789732,577912,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,parent,methotrexate,89513,-5.956,ok,0,0.863053,0.867143136,59684,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,stable,methotrexate,89513,-9.481,ok,0,0.396063,0.398550482,23808,217,23090,948
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,halton,pemetrexed,89513,-7.356,ok,0,0.343576,0.346201157,20748,259,12943,11087
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,official,pemetrexed,89513,-6.392,ok,0,2.615209,2.688225517,549812,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,parent,pemetrexed,89513,-6.392,ok,0,0.58918,0.593068778,55212,,,
+FOLR2_transfer,nominal,FOLR2,Wibowo_direct_ITC,4KMZ,stable,pemetrexed,89513,-6.259,ok,0,0.555318,0.567338362,20608,185,22635,1470

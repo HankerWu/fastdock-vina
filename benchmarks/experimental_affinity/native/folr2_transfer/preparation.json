@@ -1,0 +1,47 @@
+{
+  "retained_chains": [
+    "A"
+  ],
+  "waters_within_3p5": 2,
+  "metal": [],
+  "contact_residues": [
+    "ARG A 119 ",
+    "ARG A 122 ",
+    "ARG A 152 ",
+    "ASP A  97 ",
+    "GLN A 116 ",
+    "GLY A 153 ",
+    "HIS A 151 ",
+    "PHE A  78 ",
+    "PHE A 123 ",
+    "SER A 117 ",
+    "SER A 190 ",
+    "THR A  98 ",
+    "TRP A 118 ",
+    "TRP A 150 ",
+    "TRP A 154 ",
+    "TRP A 156 ",
+    "TRP A 187 ",
+    "TYR A  76 ",
+    "TYR A 101 ",
+    "TYR A 191 "
+  ],
+  "pdb": "4KMZ",
+  "pdb_sha256": "c14ce2237864c47f2049f60d15d9cb070d376155f3e1d07ed16a5126daa0b1e8",
+  "known_site": "FOL A 301",
+  "reference_heavy_atoms": 32,
+  "center": [
+    31.021781,
+    47.68375,
+    47.777906
+  ],
+  "size": [
+    26,
+    26,
+    26
+  ],
+  "receptor_sha256": "07d7c57d306c5e1c1d5f7c03aa441190002ec1e3d7ff0c58888f9344858cd6ae",
+  "prepare_module_sha256": "b4704a057dceb7473b7256e82f2925a25079d2e5e34d08165f3b4140aec80b3a",
+  "meeko": "0.8.0",
+  "rdkit": "2026.9.2"
+}

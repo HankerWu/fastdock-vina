@@ -189,6 +189,8 @@ def main():
     snapshots.append(continuation["rows"](FIELDS))
     rebuild = runpy.run_path(str(bench / "research_rebuild/ledger_rows.py"))
     snapshots.append(rebuild["rows"](FIELDS))
+    experimental = runpy.run_path(str(bench / "experimental_affinity/ledger_rows.py"))
+    snapshots.append(experimental["rows"](FIELDS))
     for fresh in snapshots:
         revision = fresh[0]["round_source"]
         existing = [r for r in old if r["round_source"] == revision]
