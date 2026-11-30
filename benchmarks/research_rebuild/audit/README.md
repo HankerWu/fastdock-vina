@@ -18,6 +18,8 @@
 
 `budget_interaction.py` 只纳入两引擎、两预算在同任务同种子均成功的四格。先逐任务算候选减基线，再在靶点内求均值，最后靶点等权。区间在同一组靶点内对交互差重采样 2000 次。这是对已公开矩阵的回顾性诊断。主种子原 DE 与官方有 285 个任务、98 个靶点，其 Top-1 从名义预算的 −0.961 Å 变为默认的 +0.603 Å，变化 +1.564 Å，95% 靶点重采样区间 [1.047, 2.129]。同四格的 Oracle 从 −1.349 到 +0.627 Å，Regret 从 +0.387 到 −0.024 Å。在全部 11 个方法共同支持的 181 任务内，Top-1 交互仍为 +1.837 [1.255, 2.464] Å。将同一任务四份池统一截到最少发布数 K（主种子 K 的中位数为 9，范围 1–9），Oracle 交互为 +2.002 [1.569, 2.418] Å。单纯改变可读的前 K 个模式数量难以解释倒转；在保留之前已经丢失的盆地仍无法由成品坐标定位。第二种子在这四格均成功的仅 10 项，截 K 的 Oracle 交互为 +1.182 [−0.301, 3.133] Å。预算改变包含搜索深度、留存窗口等原生命令差异，无法仅归因于局优迭代数。独立机器计时前沿和来源身份见合并表。
 
+![同任务两预算版本差与交互的靶点重采样区间](budget_interaction.png)
+
 历史 `e7031e9→2326430` 在默认主种子 256 个配对任务和 93 个靶点上给出 +0.522 [0.034, 1.015] Å 的 Top-1 差，Oracle +0.837 [0.488, 1.217] Å，Regret −0.315 [−0.681, 0.034] Å。对应 256 项在低名义预算的 Top-1 差为 +0.735 Å。稳定版相对官方在 277 个有效默认配对、97 个靶点为 +0.178 [−0.348, 0.730] Å。模型优劣还须在同条件成本、独立靶点与亲和力端点共同验证。
 
 ## 本轮新运行的 RBP4 三源码自由搜索
@@ -43,4 +45,26 @@
 
 ```bash
 bash benchmarks/research_rebuild/audit/replay.sh /tmp/fastdock-audit-replay --run-rbp
+```
+
+## 本轮四源码独立交叉检查及原生缺格补跑
+
+`fresh_audit.py` 单独读取 `../native/raw` 还原后的 1051 份新作业。它核验 ELF、实际策略参数、坐标/日志和输入散列，用固定受体坐标系内逐映射 Frobenius 范数重算 731 次结构搜索发布的 5330 个模式。与独立主分析的最大差为 7.11×10⁻¹⁵ Å。另从 320 次亲和力原始 PDBQT 首模式以十进制定点数重建每个化合物双种子的中位数，直接从四种抗叶酸配体的 PDBQT SMILES 生成 Murcko 骨架。180 个化合物分层、155 项测定／骨架分层的方向信用、Spearman 和 Kendall τ-b 均复现。另按既有序列、结构域、口袋和骨架的 40 个连接分量整块重采样，最大分量覆盖面板 48 靶。主种子 Halton 相对官方的 Top-1 差 +2.975 Å，分量重采样区间 [1.523, 3.607] Å；去掉最大分量仍为 +2.010 Å。相对生产为 +2.501 [1.080, 3.161] Å，相对 IID 为 +1.255 [0.584, 1.808] Å。运行方式如下。
+
+```bash
+D=benchmarks/research_rebuild
+python "$D/native/archive.py" unpack /tmp/fresh-entry "$D/native/raw"
+python "$D/audit/fresh_audit.py" . /tmp/fresh-entry /tmp/fresh_checks.json
+diff "$D/audit/fresh_checks.json" /tmp/fresh_checks.json
+python "$D/audit/component_sensitivity.py" . /tmp/candidate_components.csv
+diff "$D/audit/candidate_component_intervals.csv" /tmp/candidate_components.csv
+```
+
+`local_fill/` 单独保存在 29 分片快照之后开展的补跑。清单固定在真实失败于环境准备阶段的第 22 与 26 分片，共 170 个尚无收据的计划键。第 24 分片由原 Actions 任务运行。每个本地作业一个 CPU，至多九个并行作业，原生 900 秒超时和关闭额外科学选项的命令完全沿用固定计划。11 次新宿主原生默认 smoke 的坐标与旧宿主逐字节一致。分批封存后所有完整或失败首次尝试均保留。 `fill_report.py` 对每份收据重建原始科学键，核验目标、二进制、输入、状态、完整坐标和时钟，从固定参考重新计算新增模式的 RMSD，然后给出全队列的实际覆盖以及新宿主单列的耗时。最终 3,542/3,542 个计划键全部有收据，3,538 成功，4 次首尝试失败或超时。覆盖来源、309 项同任务预算交互、成分不确定性、641/644 个官方与父版核证计数以及单独复测见 `local_fill/README.md`。使用 `replay_fill.sh` 恢复 30 分片的 `merge30` 和上节的 `$W/inputs` 后，可按下式从这些新增原始记录重新独立聚合。相同命令可复核补跑中间快照。
+
+```bash
+A=benchmarks/research_rebuild/audit
+python "$A/fill_report.py" replay --repo . --merge /tmp/fastdock-fill-replay/merge30 --inputs "$W/inputs" \
+  --publication "$A/local_fill" --out /tmp/local-fill-replay
+diff -r "$A/local_fill/report" /tmp/local-fill-replay
 ```

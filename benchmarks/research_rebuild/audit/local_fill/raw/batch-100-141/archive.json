@@ -1,0 +1,13 @@
+{
+  "compression": "xz",
+  "archive_sha256": "7cf732038503eeca6258926f018109976ec2a5d03a3c505e495a737916466104",
+  "records": 41,
+  "distinct_payloads": 81,
+  "shards": [
+    {
+      "file": "raw-000-7cf732038503.xz.part",
+      "sha256": "7cf732038503eeca6258926f018109976ec2a5d03a3c505e495a737916466104",
+      "size": 118180
+    }
+  ]
+}

@@ -28,6 +28,8 @@ python "$H/merge.py" --local "$W/local-native" --data "$W/inputs" --out "$W/merg
     --hosted-commit ae4d3633b7b53bf2df50e42e295c830cded3ffdb "${artifacts[@]}"
 python "$H/science_archive.py" verify "$W/merge" "$A/native29"
 python "$H/archive_download.py" extract --index "$C/downloads/index.json" --out "$W/observer-panels"
+python "$A/observer_checks.py" "$REPO" "$W/observer-panels" "$W/observer_checks.json"
+cmp "$A/observer_checks.json" "$W/observer_checks.json"
 python "$C/observe.py" "$W/work" --join "$W/observer-panels" --stock "$W/merge/stock"
 cmp "$W/work/adjudication.csv" <(gzip -dc "$A/native29_upstream_counts.csv.gz")
 python "$D/verify_panel.py" "$W/nominal" "$W/inputs" --bins "$W/work/binaries.json" > "$W/native-replay.json"

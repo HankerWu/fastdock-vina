@@ -1,0 +1,11 @@
+regime,seed,engine,attempts,completed,unmapped_runs,unmapped_modes,top1_evaluable,top1_distant_pair_eligible,top1_stereo_eligible,top1_any_flag,top1_bond_distortion,top1_graph_distant_clash,top1_stereo_inversion,top1_any_flag_fraction,mode_evaluable,mode_distant_pair_eligible,mode_stereo_eligible,mode_any_flag,mode_bond_distortion,mode_graph_distant_clash,mode_stereo_inversion,mode_any_flag_fraction
+native,410017,bfgs,18,18,0,0,18,18,15,0,0,0,0,0.0,149,149,122,0,0,0,0,0.0
+native,410017,bfgs_pre,18,18,0,0,18,18,13,0,0,0,0,0.0,151,151,106,0,0,0,0,0.0
+native,410017,blind,17,17,0,0,17,17,12,0,0,0,0,0.0,115,115,77,0,0,0,0,0.0
+native,410017,early,17,16,0,0,16,16,13,0,0,0,0,0.0,126,126,103,0,0,0,0,0.0
+native,410017,official,16,16,0,0,16,16,9,0,0,0,0,0.0,131,131,68,0,0,0,0,0.0
+native,410017,parent,17,17,0,0,17,17,10,0,0,0,0,0.0,113,113,67,0,0,0,0,0.0
+native,410017,scout,17,17,0,0,17,17,11,0,0,0,0,0.0,116,116,77,0,0,0,0,0.0
+native,410017,smooth,17,17,0,0,17,17,9,0,0,0,0,0.0,149,149,77,0,0,0,0,0.0
+native,410017,smooth_off,17,17,0,0,17,17,12,0,0,0,0,0.0,135,135,97,0,0,0,0,0.0
+native,410017,stable,16,16,0,0,16,16,11,0,0,0,0,0.0,142,142,99,0,0,0,0,0.0

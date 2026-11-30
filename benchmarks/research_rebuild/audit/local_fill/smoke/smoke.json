@@ -1,0 +1,146 @@
+{
+  "host": {
+    "arch": "x86_64",
+    "commit": "",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 arat avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk avx512_fp16 arch_capabilities",
+    "image_version": "",
+    "instance": "research_rebuild_22_26",
+    "kernel": "6.18.57",
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "loaded_libraries": {
+      "/lib/x86_64-linux-gnu/libboost_filesystem.so.1.83.0": "2c7b57a0b57199accc88c1882db981a2181f313b2ad15e5a40a0e28914bf78fd",
+      "/lib/x86_64-linux-gnu/libboost_program_options.so.1.83.0": "354c882597083950d0df032f1c0e14e56b827565860185f3440cf5b23ae1ce41",
+      "/lib/x86_64-linux-gnu/libboost_thread.so.1.83.0": "d194d1c6aef3ad0020f1a20dd804a9c3fa3e7d9d49fa4ca1fe8275247c219313",
+      "/lib/x86_64-linux-gnu/libc.so.6": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662",
+      "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+    },
+    "producer_checkpoint": "17fceb801a578d7d6cdfe5103bdd03c081263f80",
+    "provider": "local_extension",
+    "reported_cpus": 9,
+    "run_attempt": "",
+    "run_id": "",
+    "runner_arch": "",
+    "runner_image": "",
+    "workers": 9
+  },
+  "rows": [
+    {
+      "engine": "official",
+      "key": "6ae61fbd1e8b52a9ec3243bed48b4975deb41e85f06bd79da85c0d945c96e4fa",
+      "observed": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "observed_cpu_s": 6.774253,
+      "original": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "passed": true,
+      "prior_key": "6ae61fbd1e8b52a9ec3243bed48b4975deb41e85f06bd79da85c0d945c96e4fa",
+      "status": "ok"
+    },
+    {
+      "engine": "parent",
+      "key": "e93b33b3c3cc306aa34c21ccd97de5c187fe98d646f1b7cc1241a3c09cfc5179",
+      "observed": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "observed_cpu_s": 5.955852,
+      "original": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "passed": true,
+      "prior_key": "e93b33b3c3cc306aa34c21ccd97de5c187fe98d646f1b7cc1241a3c09cfc5179",
+      "status": "ok"
+    },
+    {
+      "engine": "stable",
+      "key": "197210ff5cad762e322d61bede5825475927d95044bf5617e0c0dac32c9e54dc",
+      "observed": "7440828ec284de9dbc7552dcaef3702d4a2992fe6191e9d1b9606f240e014a70",
+      "observed_cpu_s": 5.676176,
+      "original": "7440828ec284de9dbc7552dcaef3702d4a2992fe6191e9d1b9606f240e014a70",
+      "passed": true,
+      "prior_key": "197210ff5cad762e322d61bede5825475927d95044bf5617e0c0dac32c9e54dc",
+      "status": "ok"
+    },
+    {
+      "engine": "de",
+      "key": "3562771a63e4e8222bad43e3690ee3f328f25ab3b7d8b60670b0b8e3747ada21",
+      "observed": "ba40ef9d9d9b537d1ed059921b276e3ad031187022e7b4708292ff341e3b5a55",
+      "observed_cpu_s": 0.9428,
+      "original": "ba40ef9d9d9b537d1ed059921b276e3ad031187022e7b4708292ff341e3b5a55",
+      "passed": true,
+      "prior_key": "3562771a63e4e8222bad43e3690ee3f328f25ab3b7d8b60670b0b8e3747ada21",
+      "status": "ok"
+    },
+    {
+      "engine": "blind",
+      "key": "7e72a6f783fe8f4343b63c2e3178c980474a39d1562a4ca889d8b0ddd2743e0d",
+      "observed": "c1efd9a08c92284ca031f26be9c8a643182eaaaeeb7410dcb0f6a534abaaa361",
+      "observed_cpu_s": 3.571725,
+      "original": "c1efd9a08c92284ca031f26be9c8a643182eaaaeeb7410dcb0f6a534abaaa361",
+      "passed": true,
+      "prior_key": "7e72a6f783fe8f4343b63c2e3178c980474a39d1562a4ca889d8b0ddd2743e0d",
+      "status": "ok"
+    },
+    {
+      "engine": "scout",
+      "key": "0aa3f93884177d9fc85be623dd144c75a966fc5f4b7bfce357f87207188a967c",
+      "observed": "9594b196650fdb027e43bee5d2d81edd5a627b9ccc85e3298ae9571c89ca8492",
+      "observed_cpu_s": 4.569044999999999,
+      "original": "9594b196650fdb027e43bee5d2d81edd5a627b9ccc85e3298ae9571c89ca8492",
+      "passed": true,
+      "prior_key": "0aa3f93884177d9fc85be623dd144c75a966fc5f4b7bfce357f87207188a967c",
+      "status": "ok"
+    },
+    {
+      "engine": "early",
+      "key": "da9d839883f1a9eb64bcc5c5f71757699bdb7927bf8b0f8bf08d9540cef26898",
+      "observed": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "observed_cpu_s": 6.950711,
+      "original": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "passed": true,
+      "prior_key": "da9d839883f1a9eb64bcc5c5f71757699bdb7927bf8b0f8bf08d9540cef26898",
+      "status": "ok"
+    },
+    {
+      "engine": "smooth",
+      "key": "6ad36c5f811ef5f847130cba5142d10d23013cc034586d6251a732fa30576570",
+      "observed": "d5790b3dfb0ec16f78b4e0a2c5b2bc5ecc0058e15996f468fd7d942d9a2fc29a",
+      "observed_cpu_s": 4.970046,
+      "original": "d5790b3dfb0ec16f78b4e0a2c5b2bc5ecc0058e15996f468fd7d942d9a2fc29a",
+      "passed": true,
+      "prior_key": "6ad36c5f811ef5f847130cba5142d10d23013cc034586d6251a732fa30576570",
+      "status": "ok"
+    },
+    {
+      "engine": "smooth_off",
+      "key": "38140767ae0059249e4b4f43a33bccc5bef041748100cf2ad6ee248ece05ed69",
+      "observed": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "observed_cpu_s": 6.499724,
+      "original": "cde91b548d1662c4ec26176233afbea65979bd6d9185cc964a66cc612dd135de",
+      "passed": true,
+      "prior_key": "38140767ae0059249e4b4f43a33bccc5bef041748100cf2ad6ee248ece05ed69",
+      "status": "ok"
+    },
+    {
+      "engine": "bfgs_pre",
+      "key": "493a12bebe22af42ce14123fb146213b48708c481b3b3173335d57d4b18da0d6",
+      "observed": "75d19220adee3ebdf96dfbbdf73386354b79a59ebe9460b3801d79fc1fb571fa",
+      "observed_cpu_s": 2.767413,
+      "original": "75d19220adee3ebdf96dfbbdf73386354b79a59ebe9460b3801d79fc1fb571fa",
+      "passed": true,
+      "prior_key": "493a12bebe22af42ce14123fb146213b48708c481b3b3173335d57d4b18da0d6",
+      "status": "ok"
+    },
+    {
+      "engine": "bfgs",
+      "key": "1ed781b55768863e2dbae3f05b2ad5019495a8cc59d72ecfbd7f347864a003d6",
+      "observed": "683166882b7779722b57931f5164e40a3717de9c9c4c460ae4fe7bde2d734c8f",
+      "observed_cpu_s": 2.002476,
+      "original": "683166882b7779722b57931f5164e40a3717de9c9c4c460ae4fe7bde2d734c8f",
+      "passed": true,
+      "prior_key": "1ed781b55768863e2dbae3f05b2ad5019495a8cc59d72ecfbd7f347864a003d6",
+      "status": "ok"
+    }
+  ],
+  "seed": 410017,
+  "task": "CYP3A4_8SO1_8SO1"
+}

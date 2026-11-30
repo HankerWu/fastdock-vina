@@ -50,4 +50,41 @@ def rows(fields):
                    planned=result["planned"], observed=result["qualified"],
                    evidence_file=str(Path("benchmarks/research_rebuild") / evidence))
         out.append({k: str(row.get(k, "")) for k in fields})
+    # Use the generator commit for these two pipelines; their frozen local optimizer is the stable ELF.
+    anchor_evidence = Path("mgam/anchor/results/summary.csv")
+    for r in csv.DictReader((HERE / anchor_evidence).open()):
+        row = dict(round_source=CANDIDATE, role=r["arm"]+"_rigid",
+                   engine_source="b1f517fb883442a786d1f412221e1621c6823931",
+                   task="pose", cohort="mgam_rigid_proposal_"+r["cohort"], target="MGAM",
+                   planned=r["planned_cells"], observed=r["nonempty"], mean_top1_A=r["mean_top1_A"],
+                   median_top1_A=r["p50_top1_A"], p95_A=r["p95_top1_A"], mean_best5_A=r["mean_best5_A"],
+                   mean_oracle_A=r["mean_oracle_A"], mean_regret_A=r["mean_regret_A"],
+                   evidence_file=str(Path("benchmarks/research_rebuild") / anchor_evidence))
+        out.append({k: str(row.get(k, "")) for k in fields})
+    default_evidence = Path("mgam/defaults/results/summary.csv")
+    for r in csv.DictReader((HERE / default_evidence).open()):
+        role = r["engine"]
+        row = dict(round_source=CANDIDATE, role="candidate" if role=="halton" else role,
+                   engine_source=SOURCES[role], task="pose", cohort="mgam_budget_410017_"+r["regime"],
+                   target="MGAM", planned=r["planned"], observed=r["valid"], mean_top1_A=r["top1_A_mean"],
+                   median_top1_A=r["top1_P50_A"], p95_A=r["top1_P95_A"], mean_best5_A=r["best5_A_mean"],
+                   mean_oracle_A=r["oracle_A_mean"], mean_regret_A=r["regret_A_mean"],
+                   cpu_s=r["cpu_s"], wall_s=r["wall_s"],
+                   evidence_file=str(Path("benchmarks/research_rebuild") / default_evidence))
+        out.append({k: str(row.get(k, "")) for k in fields})
+    history = Path("audit/local_fill/report/combined_distributions.csv")
+    lock = {r["engine"]:r["commit"] for r in csv.DictReader((HERE.parent / "diverse100/engine_lock.csv").open())}
+    groups = {}
+    for r in csv.DictReader((HERE / history).open()):
+        if r["support"]=="observed" and r["weighting"]=="target":
+            groups.setdefault((r["engine"], r["seed"]), {})[r["metric"]] = r
+    for (role, seed), metrics in sorted(groups.items()):
+        top = metrics["top1_A"]
+        row = dict(round_source=CANDIDATE, role=role, engine_source=lock[role], task="pose",
+                   cohort="diverse100_historical_native_first_"+seed, target="ALL",
+                   planned=top["attempted"], observed=top["valid"], mean_top1_A=top["mean"],
+                   median_top1_A=top["median"], p95_A=top["p95"], mean_best5_A=metrics["best5_A"]["mean"],
+                   mean_oracle_A=metrics["oracle_A"]["mean"], mean_regret_A=metrics["regret_A"]["mean"],
+                   evidence_file=str(Path("benchmarks/research_rebuild") / history))
+        out.append({k: str(row.get(k, "")) for k in fields})
     return out

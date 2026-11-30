@@ -1,0 +1,1192 @@
+[
+  {
+    "shard": 22,
+    "task": "HSPA8_6ZYJ_5AQV",
+    "engine": "official",
+    "seed": 410017,
+    "key": "8bd52a16c3bba5d1ad400fcc1076eda2a573868048da1e2541304e14769060fb"
+  },
+  {
+    "shard": 26,
+    "task": "HSPA8_6ZYJ_5AQV",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "2c3b7defb83451615481c9dd084a2843e7db0f8c7e264371ad8ce8779e8c4a96"
+  },
+  {
+    "shard": 22,
+    "task": "CRBN_7BQV_7BQU",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "c213f81b914558ceac134f9767f387904484f7ec15ae40dd91cb728dea71546f"
+  },
+  {
+    "shard": 22,
+    "task": "HSPA8_6ZYJ_6ZYJ",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "f4aef70c86253ece1a72ae8dec29514a09692f666272083df36f9047ad762d8a"
+  },
+  {
+    "shard": 26,
+    "task": "PPARA_9IWM_9IWM",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "4558f44ab0c69ec97b76d71d121ad02f458e3e7519b63607d47d043b94b402ee"
+  },
+  {
+    "shard": 22,
+    "task": "BIRC2_4HY4_4HY4",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "ea777863cc54a8109bc535deed54c4ad35495b41ec825649c961c6734bd2634e"
+  },
+  {
+    "shard": 26,
+    "task": "RARG_1FCY_1FCZ",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "0ed61702824f3b3704b6d68842377c0e297e95f885d6bb20474c29b84d66d534"
+  },
+  {
+    "shard": 22,
+    "task": "MEN1_9WN9_4OG6",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "c22eb17da31f86cb2ef3d53d9c4e43786e612a11a96b53da85a6ac7f79c5c0ed"
+  },
+  {
+    "shard": 26,
+    "task": "BIRC2_4LGE_4HY4",
+    "engine": "official",
+    "seed": 410017,
+    "key": "71eeddbd0769170524cb8baad42852aeba38f36059f5d26e6a6e88da98cb4a46"
+  },
+  {
+    "shard": 22,
+    "task": "EP300_5BT3_5BT3",
+    "engine": "early",
+    "seed": 410017,
+    "key": "1dd44c47fc497dbad05fe80690c445d2bcbb398375466f67693c21161d45588f"
+  },
+  {
+    "shard": 26,
+    "task": "EP300_5BT3_5BT3",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "36bf1e45013d5d31a493eaa3a61981bb00753ed98e5c2e0c27cfa1b840aa220f"
+  },
+  {
+    "shard": 22,
+    "task": "GCK_4IXC_4IXC",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "0d0fe1c169877e0c099dd6354a3fea2d51bfc36f97646a16bf5f509a628061c5"
+  },
+  {
+    "shard": 26,
+    "task": "GCK_4IXC_4IXC",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "d2f3f94d4c6c9ae3b9c77023f0bba896b24c551e2914ff83327b5a6f79b47475"
+  },
+  {
+    "shard": 22,
+    "task": "EP300_7VHZ_7VHZ",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "c9718ec5200a7856fd45c02a1d15b2c6937afdd103d230590de4625b4ccde106"
+  },
+  {
+    "shard": 26,
+    "task": "EP300_7VHZ_7VHZ",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "9406ed4e4ec55256d063a767f49aaded6a206e7fb41b99c03f1500d8861ba499"
+  },
+  {
+    "shard": 26,
+    "task": "FABP4_7G1F_7G1F",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "86e8854ec523d5164be51170b659059ff07de0e1976dd9d4a00993605d98b5c4"
+  },
+  {
+    "shard": 22,
+    "task": "RBP4_6QBA_5NU7",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "a2db4cd3c8a7d97b04191919b7d0f30da6ed9304db55348299cf4b44d05d9c7c"
+  },
+  {
+    "shard": 26,
+    "task": "RBP4_6QBA_5NU7",
+    "engine": "early",
+    "seed": 410017,
+    "key": "f76f41ec9a384610068ce4861406ae979fa2285fc441fcad73afc8f80fff5d5c"
+  },
+  {
+    "shard": 22,
+    "task": "RXRA_6LB4_6LB4",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "e47121f9f0d75a1591e414b5db6943d72b43e7f0a892a7b07276d24c3bb36275"
+  },
+  {
+    "shard": 26,
+    "task": "RXRA_6LB4_6LB4",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "6016628b9d5e169c7b0c2842601580b6e6c04ae42d9622e5966b49d31b417d9d"
+  },
+  {
+    "shard": 22,
+    "task": "EHMT2_5VSC_5VSC",
+    "engine": "official",
+    "seed": 410017,
+    "key": "da05a29255e2cf92f836251832d98ce101f8c8f48fc9cacea81a3e141fa67909"
+  },
+  {
+    "shard": 26,
+    "task": "EHMT2_5VSC_5VSC",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "22c1b4a429b12442d7d88f3e1edcea175f3e351543018a7fd0c2306b6d2df96c"
+  },
+  {
+    "shard": 22,
+    "task": "OPRK1_9PA4_9PA4",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "4ab0e86b407c1ead462c201e25dbc3c0984baea10f5d4734335ce260be837371"
+  },
+  {
+    "shard": 22,
+    "task": "HDAC2_6WBW_6WBW",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "03d81757d6e45bf65dcc455268e951898fc404aab386152247d182457dc0baae"
+  },
+  {
+    "shard": 26,
+    "task": "XIAP_4KJV_4KJV",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "35d306f8ed41b7a1fed98e5ca95c95deb245a6f6bf5225f7df2475c32c645a9b"
+  },
+  {
+    "shard": 22,
+    "task": "NR3C2_3VHV_4PF3",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "e4e1e68041209bb9e4e4057ad40b441d758f8d63cfec725103289f2550e0d061"
+  },
+  {
+    "shard": 26,
+    "task": "KEAP1_8IXS_8IXS",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "8a9d028303c51b7edd100cae3e375a987285f022e447fe1cd1ef3513c1c8be78"
+  },
+  {
+    "shard": 22,
+    "task": "SLC2A1_5EQH_5EQH",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "d54fe9600e53212881b5c7b78c9d548ccfccd78551135590cdab88e675963f2b"
+  },
+  {
+    "shard": 26,
+    "task": "CA2_6ROB_6SBL",
+    "engine": "official",
+    "seed": 410017,
+    "key": "b915e4129adfc407ef0b3001edf18bd00c6f9022843b6ad7601450812de03166"
+  },
+  {
+    "shard": 22,
+    "task": "MMP12_3F18_3F17",
+    "engine": "early",
+    "seed": 410017,
+    "key": "44b7acfe9c35b672fb1fd8693f4692bd04809c6f9c52e9fa2ff744d64fdc90e1"
+  },
+  {
+    "shard": 26,
+    "task": "MMP12_3F18_3F17",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "2adddba01bd5c444ea2b443b956e97af1220d53c800585953b22a3cfb322b602"
+  },
+  {
+    "shard": 22,
+    "task": "XIAP_4KJU_4KJV",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "052dacc27013200769a9738ca8fe81713659669ac9626a6790cf5926a7c16ddc"
+  },
+  {
+    "shard": 26,
+    "task": "XIAP_4KJU_4KJV",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "cc39af84ae0469fd93bf6f0fca31ded564e5d5a7b6a9bfc35df709610678f47d"
+  },
+  {
+    "shard": 22,
+    "task": "CHRM3_8E9W_8EA0",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "85c62850b012945e9fcc2a4503f633c4c96e8950cc544fcd43b53c8b56bcd00c"
+  },
+  {
+    "shard": 26,
+    "task": "CHRM3_8E9W_8EA0",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "7e9cbfd3f28f87b319209dd0ad44c63119e1aadc96dc9e4496d86b1d1ea41d9b"
+  },
+  {
+    "shard": 26,
+    "task": "AR_7ZTZ_8E1A",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "c10be149b57f0a1ebd59e30e5ee46300449f3ffec1d444ba07a43937c770eb30"
+  },
+  {
+    "shard": 22,
+    "task": "LGALS3_6I74_6QLN",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "d4bb0008ce6568a3e1c6d7e113ed5fcac5089e79e16722e07dc82632dd8e93ae"
+  },
+  {
+    "shard": 26,
+    "task": "LGALS3_6I74_6QLN",
+    "engine": "early",
+    "seed": 410017,
+    "key": "e04e6752c4b84d1a4d155e13482f4498a09015cf48ff1b0532aa5db69ab25bb1"
+  },
+  {
+    "shard": 22,
+    "task": "BIRC2_4LGE_4LGE",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "ec4ec55e997b38421f48ec7e5d43ce5a1c751790d76ae0c2701b4bb712775555"
+  },
+  {
+    "shard": 26,
+    "task": "BIRC2_4LGE_4LGE",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "cab16d709aca0ac81c7b2998697b3374e0902415e8efb900bd6db2087685147a"
+  },
+  {
+    "shard": 22,
+    "task": "PGR_1SR7_3ZR7",
+    "engine": "official",
+    "seed": 410017,
+    "key": "344884d52224e798b6bbfe9b782900bb18f638bf312281c7403b9cf8de73edf2"
+  },
+  {
+    "shard": 26,
+    "task": "PGR_1SR7_3ZR7",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "b7481367985000d88abbde083a44c17e7ae5acc1a385bc14680f6e3e22efd6af"
+  },
+  {
+    "shard": 22,
+    "task": "PTGS2_5IKQ_5IKR",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "4f9d27cb29ce0d0d3d491e300015be0ba33d8cbc2eef1191da02e42f3274b3e1"
+  },
+  {
+    "shard": 22,
+    "task": "WDR5_6E1Z_6E1Z",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "d2254bf99b9500eeee620e077f47183bda70d2a65fd9d94340c8357bd29de4fb"
+  },
+  {
+    "shard": 26,
+    "task": "DRD2_7JVR_7JVR",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "d82d0461e5dafca79cf719b73184c9e937cf87b30198c0babd43c9f36ac5df01"
+  },
+  {
+    "shard": 22,
+    "task": "BTK_4RFZ_4RFZ",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "8703f800a5583fe0d09807ce7d07cbe896de892d7b6b8bb36d8a6d9bc1e88d54"
+  },
+  {
+    "shard": 26,
+    "task": "PIM1_3A99_3A99",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "4c6bc184d0438c36673c5fed74190497bcbe7d1c0e64be1a90ecc247ed28dcfa"
+  },
+  {
+    "shard": 22,
+    "task": "LTA4H_3U9W_3U9W",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "5ac65afa477a3466d8ea1a4e8049b04dc5b262c67d1b74f43f5633a7acb81907"
+  },
+  {
+    "shard": 26,
+    "task": "LGALS1_5MWX_5MWX",
+    "engine": "official",
+    "seed": 410017,
+    "key": "8b06e069ceeabc25e2519e2492d18500bbc421a71bbb7a20c795c39e5fe2fa23"
+  },
+  {
+    "shard": 22,
+    "task": "ELANE_5A0A_5A0A",
+    "engine": "early",
+    "seed": 410017,
+    "key": "a589428043a22c7a9301816836b92a482c0fabf37e380cbe7581b9607541a250"
+  },
+  {
+    "shard": 26,
+    "task": "ELANE_5A0A_5A0A",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "5db566690be58ab06763baba993a439d4d001994e9cc2b24eecaaa98136f2bb5"
+  },
+  {
+    "shard": 22,
+    "task": "MCL1_8G3S_8G3S",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "0f19e9ac4b1825a1eecfbb3062e7eacdb99db81ab773fcf9668b21d94d367e10"
+  },
+  {
+    "shard": 26,
+    "task": "MCL1_8G3S_8G3S",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "f3b0790633895033c99aac2d2a0d7380601cc4859af06eb99050d13da24ac99e"
+  },
+  {
+    "shard": 22,
+    "task": "PDE5A_1TBF_1TBF",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "9080ca5555b642d43187ef5a6a1a7fdc8bb65b13a53f44fdfefcbc54ac87121a"
+  },
+  {
+    "shard": 26,
+    "task": "PDE5A_1TBF_1TBF",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "8f4d8b04fcb208ef2953d15879eb57a59c1d067da141ded5d17c3ff0928a0e7c"
+  },
+  {
+    "shard": 26,
+    "task": "GLUL_9OTP_9OTN",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "b4baff71544f3f67dfc5c23ab24c2f0381d67bbf72051fab3207826b6a95e217"
+  },
+  {
+    "shard": 22,
+    "task": "MCL1_6UDV_6UDV",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "11a7cecc8dbc10cb0feeec43766374ee8046ff03137e52de552946a9889faf5e"
+  },
+  {
+    "shard": 26,
+    "task": "MCL1_6UDV_6UDV",
+    "engine": "early",
+    "seed": 410017,
+    "key": "4ae1e611efa28c2f6911e4bc6f489716486d4f6d6568a564309e9c10b2b1585c"
+  },
+  {
+    "shard": 22,
+    "task": "THRB_1N46_3D57",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "baf205217a535a97a61b0bda7f9513dee68ee559c6e0f19bd1037e09a123a97b"
+  },
+  {
+    "shard": 26,
+    "task": "THRB_1N46_3D57",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "81e3a78495e629c3b4e9ae31102291f5b43bb60ec6e7dd5ea0eb2c223e999003"
+  },
+  {
+    "shard": 22,
+    "task": "HMGCR_3CCZ_3CCZ",
+    "engine": "official",
+    "seed": 410017,
+    "key": "5c9f4dc6d3b591029bcd3aaef9a3812e2fba9b5ed8161b99b5fada6d11773e1e"
+  },
+  {
+    "shard": 26,
+    "task": "HMGCR_3CCZ_3CCZ",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "70febb7e46d75abeb8ff00eb47df9bfbe2a081ddf67c279235ffa268e58d64b8"
+  },
+  {
+    "shard": 22,
+    "task": "PIM1_3R04_3R04",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "de3a410e66366a8256ae3cc452e508f9b675ad01ad36596c9b615c9084b499ce"
+  },
+  {
+    "shard": 22,
+    "task": "DPP4_4N8D_apo_1PFQ",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "dcb44c61b68f8f85652028988f0caccfebdb520c0db105ca962f3990d5fae9a0"
+  },
+  {
+    "shard": 26,
+    "task": "PTPN1_8G65_apo_8U1E",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "6f349bb37d2d9412e483b9e80c8e3ff7d2bf45784a1320e2b6b44f0843aa3b02"
+  },
+  {
+    "shard": 22,
+    "task": "ATIC_5UZ0_1PKX",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "20e423084ad33d20874621a1309688787f0515c47b733a1725f9a020f0f50ade"
+  },
+  {
+    "shard": 26,
+    "task": "ESR2_2YJD_3OLL",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "19af7b44b98edf8b893a8fa4b49c06ad24538e7379bed9482a5b84d758d301d7"
+  },
+  {
+    "shard": 22,
+    "task": "ALB_8RGL_8RGL",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "bfd92536d9482200be00a0c49d864e80365ab121646a0e186b7192601e83c564"
+  },
+  {
+    "shard": 26,
+    "task": "GRIA2_5ZG3_5ZG3",
+    "engine": "official",
+    "seed": 410017,
+    "key": "fa2623af6a5b8cd99c4461bccbc4441d33c27a8f0d9513dabd754615c71ab5be"
+  },
+  {
+    "shard": 22,
+    "task": "MCL1_6UDV_8G3S",
+    "engine": "early",
+    "seed": 410017,
+    "key": "ec7aa3b40fe5128328ea22425ebbc9837f5867b49a32c4fe6ad4ecaa3d596fdf"
+  },
+  {
+    "shard": 26,
+    "task": "MCL1_6UDV_8G3S",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "3f61874a93aa5a8c0df048f6ac1c7d89399b6a471d1dbf4df35126b31e3e157e"
+  },
+  {
+    "shard": 22,
+    "task": "ESR2_3OLL_3OLL",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "cd15bbff2934cf5f295b6f15a55e5f96fed4c449c8f007f7e421bb402df67582"
+  },
+  {
+    "shard": 26,
+    "task": "ESR2_3OLL_3OLL",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "793b392a6cca578d0042ae2583ac3284b40c4df28bbf5c8f0f6b6c1659faba6a"
+  },
+  {
+    "shard": 22,
+    "task": "FBP1_5PZR_5PZR",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "a07970d746e9b109e6a65f7e65dba1b3a632003801fafd075d8020c528a94682"
+  },
+  {
+    "shard": 26,
+    "task": "FBP1_5PZR_5PZR",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "dc1d0ac5ce4be9e393944c9dc7df4cc3f581b04e6a072e532af142777b0b1576"
+  },
+  {
+    "shard": 26,
+    "task": "EPHX2_5AI0_5AI0",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "3a4d7891e8c9020071b06ef9352c7c4a807473f7670bf1342a01b23f68629507"
+  },
+  {
+    "shard": 22,
+    "task": "DPP4_4A5S_4N8D",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "483c0767b9079856c110544435d2de9710b29bc45f562e83e02fc18cbd10ebcc"
+  },
+  {
+    "shard": 26,
+    "task": "DPP4_4A5S_4N8D",
+    "engine": "early",
+    "seed": 410017,
+    "key": "3674cb28ae91e437b8a62ea74b476d1dee11931112d186f29a1fb29090890a67"
+  },
+  {
+    "shard": 22,
+    "task": "GRIN2A_5KDT_5KDT",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "9e232ea633db93468ece77386a9611868fbc8580612fae797cda147ebc10b57e"
+  },
+  {
+    "shard": 26,
+    "task": "GRIN2A_5KDT_5KDT",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "32a0fb6318a07d7cc082782089a6cf5a9ca52a8c89fdf8ae85ddf004ccb00deb"
+  },
+  {
+    "shard": 22,
+    "task": "DRD3_8IRT_8IRT",
+    "engine": "official",
+    "seed": 410017,
+    "key": "c9059a97d4904b594461117debace4786b1fca532816322860f78a745af9686b"
+  },
+  {
+    "shard": 26,
+    "task": "DRD3_8IRT_8IRT",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "bd84835729b9895d9be61219e8712923f529e5ae97db29ca72e743e9d74c9af6"
+  },
+  {
+    "shard": 22,
+    "task": "MEN1_4OG6_9WN9",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "f8ff9fceea7d59994a6db38ab09353f4f9133a2546b10452e9b891f3a3175807"
+  },
+  {
+    "shard": 22,
+    "task": "MDM4_7C3Y_7C3Y",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "69f62ab66ad2443a900d5691116c04b601ebf2220bd0044583b899225581cd64"
+  },
+  {
+    "shard": 26,
+    "task": "BIRC2_4HY4_4LGE",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "a938a00935171bf067eb22d0d7c8e3959eca550b7b30afc936d851bb572a5a57"
+  },
+  {
+    "shard": 22,
+    "task": "MCL1_8G3S_6UDV",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "ac134797fd157ac6d3084e234c40c36b1891a7957122ee75c215ce4e5a7efb79"
+  },
+  {
+    "shard": 26,
+    "task": "FABP7_5URA_apo_6L9O",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "92f9130915790803c342a0f2ee43086a374d11f7096559e919519ad17ee828e3"
+  },
+  {
+    "shard": 22,
+    "task": "BCL2L1_6VWC_6VWC",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "a771cfd31912b82a91e88f37af52825e9f44e293c3df7cd999439f840df182d8"
+  },
+  {
+    "shard": 26,
+    "task": "HSP90AB1_6N8Y_6N8Y",
+    "engine": "official",
+    "seed": 410017,
+    "key": "a14cd95b609e285bb24b62b1e730301637231d02c18bddcd605c844ce6813e76"
+  },
+  {
+    "shard": 22,
+    "task": "HMGCR_2R4F_2R4F",
+    "engine": "early",
+    "seed": 410017,
+    "key": "0c23bd0f4d23e03acf22acce564d29af48b83a098f9b5f3c69307bb39471c908"
+  },
+  {
+    "shard": 26,
+    "task": "HMGCR_2R4F_2R4F",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "55865ca396ef028c33e6c59969fee00eb7d771fa445e56414e50f2ab335ec7e2"
+  },
+  {
+    "shard": 22,
+    "task": "KDR_3VO3_2XIR",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "7716d92d90df954994a14f3db50bf6ae4cbf77623d163f43296fb3dcde2f0b1e"
+  },
+  {
+    "shard": 26,
+    "task": "KDR_3VO3_2XIR",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "3d07b5bbc186e6bda1b620b2f419c790927856de6949181bdcd21a663035ad36"
+  },
+  {
+    "shard": 22,
+    "task": "ADRB1_7BVQ_7BU7",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "493f6d6a1f176da0b153c44bef0f4af7915144da72bb19872f647685fcf0657e"
+  },
+  {
+    "shard": 26,
+    "task": "ADRB1_7BVQ_7BU7",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "da880409c4703b123f7058bb37b0021e23500c961d5ce57b5298f1a96c6654ff"
+  },
+  {
+    "shard": 26,
+    "task": "AKT1_3QKL_3QKL",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "af74b7a253a933b7cee1cb1e8e8b33f48330c85273d07a29e84c597a122fd964"
+  },
+  {
+    "shard": 22,
+    "task": "BACE1_6EQM_6EQM",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "962cac71d92f4224c2fbd7701993273b96287e0c45b476649fc37684db14c827"
+  },
+  {
+    "shard": 26,
+    "task": "BACE1_6EQM_6EQM",
+    "engine": "early",
+    "seed": 410017,
+    "key": "81efe9da0deee458f37b867678231814eceb3681f339c782b645439757cd5ecc"
+  },
+  {
+    "shard": 22,
+    "task": "GART_4EW2_apo_4EW1",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "ddd9923c7e872eca9f06ddcb58ec12c4afab70462a3cb564da4cc527ea2ef014"
+  },
+  {
+    "shard": 26,
+    "task": "GART_4EW2_apo_4EW1",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "aac43254a4eaf34e468edfeb851fea9ba40850d7cd598558f66359f6c1715599"
+  },
+  {
+    "shard": 22,
+    "task": "PGR_1SR7_1SR7",
+    "engine": "official",
+    "seed": 410017,
+    "key": "435ef6c15f9b40c0fda8c16af984a5719df55b1d066e319d5a8461a315e2623f"
+  },
+  {
+    "shard": 26,
+    "task": "PGR_1SR7_1SR7",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "8bfd256bf1188b965a551ed89f0df93eb204a2d261188c60eacc6dded5fbd7cc"
+  },
+  {
+    "shard": 22,
+    "task": "LGALS3_6QLN_6I74",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "94ff0728f3bbb5d5f6cdbbe2dd570d7117be45a368cbb9426ddc7eee0e5ac090"
+  },
+  {
+    "shard": 22,
+    "task": "LGALS1_8B0Z_5MWX",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "31bf2426b54a7655c1b71464ff04bd535f590f4a9f41c63075c1eebae744e834"
+  },
+  {
+    "shard": 26,
+    "task": "NAMPT_6E68_6E68",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "a31c7d9755355ca39f4835500ea0f75da0539f6a182f82b924c9525c709719c3"
+  },
+  {
+    "shard": 22,
+    "task": "CFTR_2PZG_2PZG",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "34521c7aa84c5918e9f630bf6c57d47b429521da44fc1ee26878e8ad1951ee85"
+  },
+  {
+    "shard": 26,
+    "task": "ATIC_5UZ0_5UZ0",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "e65d526e589779d8cc632e489588c59eb264f2d1974fd54192df1a2f83e412e8"
+  },
+  {
+    "shard": 22,
+    "task": "HSP90AA1_3T10_3WHA",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "15daa48375ab0a9c312cc73b67459190fe065522f29e64922a382abaf2b49b0b"
+  },
+  {
+    "shard": 26,
+    "task": "CDK2_6Q4J_6Q4H",
+    "engine": "official",
+    "seed": 410017,
+    "key": "32da261a4ec887d94451b04bbbe1a4c315148f469e821523eb793b4ca5e5450d"
+  },
+  {
+    "shard": 22,
+    "task": "ESR1_7NEL_7NEL",
+    "engine": "early",
+    "seed": 410017,
+    "key": "fc2fb0f45fdd63cebec9d80d21bb687fc4edb2f5106309212de8109a60da8624"
+  },
+  {
+    "shard": 26,
+    "task": "ESR1_7NEL_7NEL",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "f5188f055b29ac0f2202f9ef5eb8c9c3eabb1de65ae7329bb172873f55750fc7"
+  },
+  {
+    "shard": 22,
+    "task": "EPHX2_5MWA_5MWA",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "e9a4a4b7af3d8b6019d7149292bd226f66efd3b6f96f5530016ffe753c20d912"
+  },
+  {
+    "shard": 26,
+    "task": "EPHX2_5MWA_5MWA",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "7da2cb85872bbdfb054d84e116bdaf607059d65e73ea3735fde620a1e3ab394b"
+  },
+  {
+    "shard": 22,
+    "task": "SLC2A1_5EQG_5EQG",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "774edcd5026acc94d2a2b401f10043d2b680909218dbf0d9165796011a26f583"
+  },
+  {
+    "shard": 26,
+    "task": "SLC2A1_5EQG_5EQG",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "129f4a59619c7a1205f25830471c0488b75305b8c4e884184a6a150f8fecec31"
+  },
+  {
+    "shard": 26,
+    "task": "HSPA8_5AQV_6ZYJ",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "8c66982bf46da85be8511c3574e6ed7963cfc798b1a111c1fcf843085470bbc6"
+  },
+  {
+    "shard": 22,
+    "task": "EHMT2_5VSE_5VSE",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "d62be6e4aa9dd5b3eedff83c2907aa3eed8750268e43ff880e7fd7b4c0e427a9"
+  },
+  {
+    "shard": 26,
+    "task": "EHMT2_5VSE_5VSE",
+    "engine": "early",
+    "seed": 410017,
+    "key": "79af965ece29e67697ce1638d2448c29c6c904b9404ecbb368d23e25f90fe23b"
+  },
+  {
+    "shard": 22,
+    "task": "GCK_3IMX_3IMX",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "5d9a05f77c6f962fda57119762a1495e79c86081221977dbec0741e5a47ea34e"
+  },
+  {
+    "shard": 26,
+    "task": "GCK_3IMX_3IMX",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "5dc5ab9ce77f5fbd04860e4157be74674e037e363e19e5e22b149190575ccaad"
+  },
+  {
+    "shard": 22,
+    "task": "CA12_6R6Y_6R6Y",
+    "engine": "official",
+    "seed": 410017,
+    "key": "00702f2f277da86e72c46fbb10c630b48e392fe992ec77e92f5b32f15c6744df"
+  },
+  {
+    "shard": 26,
+    "task": "CA12_6R6Y_6R6Y",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "3002cc958c1551fc9e2c7ee856764a1c6bb52119384a239b3978f7973587434d"
+  },
+  {
+    "shard": 22,
+    "task": "EGFR_5CNO_3POZ",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "0618843aa8af8f5ede29d135d9dbe4a052e7f0a5cdef65e48dd1dace99e15371"
+  },
+  {
+    "shard": 22,
+    "task": "SEC14L2_1OLM_1OLM",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "16ce6ddb012d836dba249df9a9afc0e07eee3f5b975d57d08142222f263f4712"
+  },
+  {
+    "shard": 26,
+    "task": "LGALS1_8B0Z_8B0Z",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "5f883b786c2563de6ef54884de4328e3152e644c1bf0a79da9baaeea0f4fec70"
+  },
+  {
+    "shard": 22,
+    "task": "BTK_6HRP_6HRP",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "3b570f2f7376fd52fbe3cfb0f9ef5e82814111a0d1e082d44b35a858fcf53ba9"
+  },
+  {
+    "shard": 26,
+    "task": "CDK2_6Q4H_6Q4H",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "24e2168653502f22b562406b42d3562a024d1ae4c5c802c85eeb2f8dd9f753fd"
+  },
+  {
+    "shard": 22,
+    "task": "PIM1_3R04_3A99",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "5da911f02425825b9d707a77e0a67c2f3931fcf2beca4248734a9e8d5ce4755c"
+  },
+  {
+    "shard": 26,
+    "task": "CLK1_6Z50_6Z50",
+    "engine": "official",
+    "seed": 410017,
+    "key": "9f9a4a49d2c355a05844e923be5d18113bebd49c856a4d1e9421dca72364cfe0"
+  },
+  {
+    "shard": 22,
+    "task": "CHEK1_3PA3_4HYI",
+    "engine": "early",
+    "seed": 410017,
+    "key": "aff3fd4c79e76657b47467a0810895a923dd4a7c3dfa69e0392795d5975db0ec"
+  },
+  {
+    "shard": 26,
+    "task": "CHEK1_3PA3_4HYI",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "927e7ec3cfb9b4befae194795c2a601e12292afe16608551ba0de0fad57b633d"
+  },
+  {
+    "shard": 22,
+    "task": "PSMB5_8UD9_8UD9",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "32bc6a6989ca14d330a1d03da951126ea8e292f8132406c2070db57bc8addfed"
+  },
+  {
+    "shard": 26,
+    "task": "PSMB5_8UD9_8UD9",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "8fb76b016ad76292a22092d617b5fb814d06b1fa281558d1cc2a1123c14fc19e"
+  },
+  {
+    "shard": 22,
+    "task": "FKBP5_7AOT_7AOT",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "bd38a075efc65255de35ba89afd2c4e098eeb8258412ee00ab39fa54833ae7c7"
+  },
+  {
+    "shard": 26,
+    "task": "FKBP5_7AOT_7AOT",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "b97758eefa6c5f1dd67d369eb016cf79b6a4364a55aa04356a419f20d49014b7"
+  },
+  {
+    "shard": 26,
+    "task": "KDR_2XIR_3VO3",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "52834e783ad19bf7df7a8d06d5969db8d163021e1bb62e5fef56436eec24d84d"
+  },
+  {
+    "shard": 22,
+    "task": "KEAP1_8IVR_8IXS",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "2430f08805a8a5151e8e41a67a811993842fc79573a8375ea1ea0493ce320c0e"
+  },
+  {
+    "shard": 26,
+    "task": "KEAP1_8IVR_8IXS",
+    "engine": "early",
+    "seed": 410017,
+    "key": "941d39ad054342aadaaa96a00127f9c1376eff77fa0a0e20ae899f254a704855"
+  },
+  {
+    "shard": 22,
+    "task": "ATIC_1PKX_1PKX",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "6cab59ac7b4e514b247242e7c7247534d8a2f5ead637757bf0b7ed153881caa4"
+  },
+  {
+    "shard": 26,
+    "task": "ATIC_1PKX_1PKX",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "2ea6ee3858d77533229c0cd663cfd5aee9a3fccd8b83d5d948e15e72e2436781"
+  },
+  {
+    "shard": 22,
+    "task": "BRD2_6DDJ_6DDJ",
+    "engine": "official",
+    "seed": 410017,
+    "key": "6f1d48046184e8c6ad799d90b4ac87adb5b8edd63225561c2a943dbe48d6a328"
+  },
+  {
+    "shard": 26,
+    "task": "BRD2_6DDJ_6DDJ",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "5723c148198cabe3f90dce8db9250dc513b30bff33c348c98a29b50a1ecb3568"
+  },
+  {
+    "shard": 22,
+    "task": "PPARA_6KB4_9IWM",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "93076544fda7d05fbb29f39de561270a3b2c9aae814eb4176a8ccd5fdbda0e6f"
+  },
+  {
+    "shard": 22,
+    "task": "RBP4_6QBA_6QBA",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "1bdeda061504159ee4cf1de5e8a75f1fde69729ff5822d244531aad151a6fcf8"
+  },
+  {
+    "shard": 26,
+    "task": "BCHE_5NN0_5NN0",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "225b94d7f10eea629ed5f0f6344fc09693e4ca9ecee1d15a02af15511b2b1dbd"
+  },
+  {
+    "shard": 22,
+    "task": "SEC14L2_4OMJ_4OMJ",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "aae7914645031b7c44fb68683b0396042719d9bbecf4e198281506e1da29c45b"
+  },
+  {
+    "shard": 26,
+    "task": "PTPN1_8G65_8G65",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "957cc1ac2671da74f27277a418196bcfa1bf7ff8c7b1fd94f7cd625aa706fb86"
+  },
+  {
+    "shard": 22,
+    "task": "KCNH2_8ZYQ_8ZYQ",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "16fa14832377c8bb58a944b395ae197188b2dec35127b5f6b571a11bbbf54e42"
+  },
+  {
+    "shard": 26,
+    "task": "CTSK_6ASH_6ASH",
+    "engine": "official",
+    "seed": 410017,
+    "key": "efcbe02d60740782ed015b06efbb8c6a41e12b9a1541d51d87dc7a27003c6477"
+  },
+  {
+    "shard": 22,
+    "task": "CHRM2_5ZK3_5ZKC",
+    "engine": "early",
+    "seed": 410017,
+    "key": "9b8d8225c505232ec332dcdb7c7c37380656198cf17b9ff12fa2281f653e3664"
+  },
+  {
+    "shard": 26,
+    "task": "CHRM2_5ZK3_5ZKC",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "c7c534e0f14ba76ce2c9bc5888b9b4adaf237c184ed28ef242b59e69812bf974"
+  },
+  {
+    "shard": 22,
+    "task": "ALB_8RCO_8RCO",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "ec02645399718bbf9e7b2d4911355166ac76510a0a72948a1758f68d55fd3e90"
+  },
+  {
+    "shard": 26,
+    "task": "ALB_8RCO_8RCO",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "02f0834802044060b66b431240deb1139a545945849859c4eddb511941a1fad4"
+  },
+  {
+    "shard": 22,
+    "task": "XIAP_4KJV_4KJU",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "a13e6d0f5cc0d3c04862146d5fb95a870b77b24727547ac1a62f57b6b0338bcf"
+  },
+  {
+    "shard": 26,
+    "task": "XIAP_4KJV_4KJU",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "ad70c73a8a7172b03592363aaeaf7b89d4fa751017480b477e93025a28307ea8"
+  },
+  {
+    "shard": 26,
+    "task": "PPIA_6GJL_6GJL",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "214e427f7c4cb2a522089703ec5b93ee5b78fbd74ea72df4be66d606324f18dd"
+  },
+  {
+    "shard": 22,
+    "task": "HTR2B_6DRY_6DRY",
+    "engine": "stable",
+    "seed": 410017,
+    "key": "152af608e5351efa4685a3a8f76ee3ecf33e4662cd0ef41f23ff30c461904618"
+  },
+  {
+    "shard": 26,
+    "task": "HTR2B_6DRY_6DRY",
+    "engine": "early",
+    "seed": 410017,
+    "key": "d06f1d020fcbb4220401e6535ec09fa6c27b4ce3c8492f6eddefd2c02d523bd5"
+  },
+  {
+    "shard": 22,
+    "task": "CHEK1_4HYI_3PA3",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "72030456b75bf5c8cb73268fd44bdc13473e9b212e03b53080c018e8fa55b184"
+  },
+  {
+    "shard": 26,
+    "task": "CHEK1_4HYI_3PA3",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "2b7da41c31e59bdf281b1d4f3bd732859f1ec2cb34c832b0ca5cbdbff8c7bd1a"
+  },
+  {
+    "shard": 26,
+    "task": "DHODH_6OC0_6OC0",
+    "engine": "blind",
+    "seed": 410017,
+    "key": "ccffcc955be66524dc290038b4d3a6418adb428de4a9015c8410bff8efef6b5b"
+  },
+  {
+    "shard": 22,
+    "task": "EGFR_3POZ_5CNO",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "3e688b34d468f3c871e3b9e68d3ae1b7454bc6d378326b982877691ee674032b"
+  },
+  {
+    "shard": 22,
+    "task": "HDAC2_7ZZT_7ZZT",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "04a7c29377fb3410b43a4e9d13ab3ed8f379014de550a9194a91b5989670e646"
+  },
+  {
+    "shard": 22,
+    "task": "DRD3_7CMV_7CMV",
+    "engine": "smooth_off",
+    "seed": 410017,
+    "key": "bb1dc8659eeee86c4987a8b66c5707a223095953ba06d08c261d62a9e028b0a6"
+  },
+  {
+    "shard": 26,
+    "task": "PIM1_3A99_3R04",
+    "engine": "parent",
+    "seed": 410017,
+    "key": "c595dcdbe2bd5b13b38928a3b40f82555d8a622766135292c39735618b748a10"
+  },
+  {
+    "shard": 22,
+    "task": "CA2_6SBL_6SBL",
+    "engine": "smooth",
+    "seed": 410017,
+    "key": "e4636a1d2bbfdd2cefa81848c9c5f9b2ff36f70671246798f10359e5f23c44c6"
+  },
+  {
+    "shard": 22,
+    "task": "MDM2_5ZXF_5ZXF",
+    "engine": "early",
+    "seed": 410017,
+    "key": "95bb7b3a58dfcbe4c3b5eb37abbfe89c0289487bb93ff94e35383082e0aa407d"
+  },
+  {
+    "shard": 26,
+    "task": "MDM2_5ZXF_5ZXF",
+    "engine": "bfgs",
+    "seed": 410017,
+    "key": "d4dc7760e708f62ed749ce5f2e10ee5ec08e49b04fc3d6dda9a71a2a638a12c0"
+  },
+  {
+    "shard": 22,
+    "task": "ADRB1_7BU7_7BU7",
+    "engine": "scout",
+    "seed": 410017,
+    "key": "36386ae5ed48c168092973df38cfac97561b530919266b43b831ba403a8c595a"
+  },
+  {
+    "shard": 26,
+    "task": "ADRB1_7BU7_7BU7",
+    "engine": "bfgs_pre",
+    "seed": 410017,
+    "key": "9c0b920c93bad29b5179bc80e621863da1559ae0a411a0467dd7e1b35a3a72e2"
+  }
+]

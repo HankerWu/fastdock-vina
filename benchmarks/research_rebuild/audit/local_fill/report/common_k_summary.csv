@@ -1,0 +1,3 @@
+seed,tasks,targets,min_k,median_k,max_k,nominal_oracle_delta,native_oracle_delta,interaction,change_lo95,change_hi95
+410017,309,100,1,9,9,-1.29820462,0.63932143,1.93752605,1.52343865,2.32882005
+410029,10,10,1,9,9,-0.13216874,1.04964529,1.18181403,-0.300655679,3.13268831
