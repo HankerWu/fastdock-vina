@@ -1,0 +1,6 @@
+{
+  "replayed_nonempty_cells": 32,
+  "paired_keys": 16,
+  "max_independent_RMSD_or_paired_delta_A": 1.7763568394002505e-15,
+  "reference": "same fixed recipient-frame chemical symmetry mappings"
+}
