@@ -1610,6 +1610,11 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 		throw vina_runtime_error("soft_receptor_search requires native Late Vina with no other search grid, a rigid receptor and at least two trajectories");
 	if (m_prepared_torsion_starts && exhaustiveness < 2)
 		throw vina_runtime_error("prepared_torsion_starts requires at least two trajectories");
+	if (m_absolute_starts != absolute_mode::off &&
+	    (m_model.num_ligands() != 1 || m_model.num_flex() != 0 || m_prepared_torsion_starts ||
+	     m_balanced_torsion || m_mixed_reorientation || m_centered_rotation || m_separate_hunt_chain ||
+	     m_pocket_start_radius > 0 || archive_enabled))
+		throw vina_runtime_error("absolute_starts requires one ligand, a rigid receptor and no native chain or start modifiers");
 	const bool split_anchor = m_anchor_trajectories != anchor_trajectories::all;
 	if (split_anchor && exhaustiveness < 2)
 		throw vina_runtime_error("search_anchor_trajectories even/odd requires exhaustiveness >= 2");
@@ -1716,6 +1721,7 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 	parallelmc.mc.separate_hunt_chain = m_separate_hunt_chain;
 	parallelmc.mc.centered_rotation = m_centered_rotation;
 	parallelmc.mc.balanced_torsion = m_balanced_torsion;
+	parallelmc.mc.starts = m_absolute_starts;
 	parallelmc.prepared_torsion_starts = m_prepared_torsion_starts;
 	parallelmc.num_tasks = exhaustiveness;
 	parallelmc.num_threads = m_cpu;

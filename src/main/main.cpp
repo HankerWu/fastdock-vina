@@ -134,6 +134,7 @@ Thank you!\n";
 		bool mixed_cutoff_search = false;
 		bool prepared_torsion_starts = false;
 		bool balanced_torsion_search = false;
+		std::string absolute_starts;
 		bool cubic_search_grid = false;
 		bool soft_receptor_search = false;
 		double buffer_size = 4;
@@ -295,6 +296,8 @@ Thank you!\n";
 			("spacing", value<double>(&grid_spacing)->default_value(0.375), "grid spacing (Angstrom)")
 			("prepared_torsion_starts", bool_switch(&prepared_torsion_starts),
 			 "start even trajectories at input ligand torsions with a random rigid placement")
+			("absolute_starts", value<std::string>(&absolute_starts),
+			 "replace the Markov chain with independent absolute starts (iid or halton)")
 			("balanced_torsion_search", bool_switch(&balanced_torsion_search),
 			 "distribute each ligand torsion proposal between both sides to minimize heavy-atom motion about the bond")
 			("cubic_search_grid", bool_switch(&cubic_search_grid),
@@ -419,6 +422,9 @@ Thank you!\n";
 		}
 		if (prepared_torsion_starts && (randomize_only || score_only || local_only || exhaustiveness < 2))
 			throw usage_error("prepared_torsion_starts requires global docking with at least two trajectories");
+		if (vm.count("absolute_starts") && (randomize_only || score_only || local_only ||
+		    (absolute_starts != "iid" && absolute_starts != "halton")))
+			throw usage_error("absolute_starts requires global docking and either iid or halton");
 		if (balanced_torsion_search && (randomize_only || score_only || local_only))
 			throw usage_error("balanced_torsion_search requires global docking");
 		if (search_counters && (randomize_only || score_only || local_only))
@@ -602,6 +608,8 @@ Thank you!\n";
 		v.set_mixed_cutoff_search(mixed_cutoff_search);
 		v.set_prepared_torsion_starts(prepared_torsion_starts);
 		v.set_balanced_torsion_search(balanced_torsion_search);
+		if (vm.count("absolute_starts"))
+			v.set_absolute_starts(absolute_starts == "iid" ? absolute_mode::iid : absolute_mode::halton);
 		v.set_cubic_search_grid(cubic_search_grid);
 		v.set_soft_receptor_search(soft_receptor_search);
 		v.set_search_counters(search_counters);

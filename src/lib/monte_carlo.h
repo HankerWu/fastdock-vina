@@ -25,6 +25,7 @@
 
 #include "incrementable.h"
 #include "model.h"
+#include "absolute_starts.h"
 
 struct trajectory_archive;
 
@@ -54,6 +55,7 @@ struct monte_carlo {
 	bool separate_hunt_chain = false;
 	bool centered_rotation = false;
 	bool balanced_torsion = false;
+	absolute_mode starts = absolute_mode::off;
     // T = 600K, R = 2cal/(K*mol) -> temperature = RT = 1.2;  global_steps = 50*lig_atoms = 2500
     monte_carlo() : max_evals(0), global_steps(2500), temperature(1.2), hunt_cap(10, 1.5, 10), min_rmsd(0.5), num_saved_mins(50), mutation_amplitude(2) {}
 

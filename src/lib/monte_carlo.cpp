@@ -48,6 +48,34 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 	vec authentic_v(1000, 1000, 1000); // FIXME? this is here to avoid max_fl/max_fl
 	const conf_size s = m.get_size();
 	output_type tmp(s, 0);
+	quasi_newton quasi_newton_par(s, local_steps);
+	if (starts != absolute_mode::off) {
+		VINA_CHECK(tmp.c.ligands.size() == 1 && tmp.c.flex.empty());
+		auto& ligand = tmp.c.ligands.front();
+		absolute_starts sequence(starts, 6 + ligand.torsions.size(), generator);
+		VINA_U_FOR(step, global_steps) {
+			if (max_evals && evalcount > int(max_evals)) break;
+			if (increment_me) ++(*increment_me);
+			sequence.generate(ligand, step + 1, corner1, corner2, generator);
+			if (counters && step == 0)
+				counters->initial_centroid = m.ligand_heavy_centroid(ligand);
+			const int before = evalcount;
+			quasi_newton_par(m, p, ig, tmp, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing);
+			const int after_hunt = evalcount;
+			quasi_newton_par(m, p, ig, tmp, authentic_v, evalcount);
+			tmp.coords = m.get_heavy_atom_movable_coords();
+			add_to_output_container(out, tmp, min_rmsd, num_saved_mins);
+			if (counters) {
+				++counters->hunt_calls;
+				++counters->second_calls;
+				++counters->accepted_steps;
+				counters->hunt_evals += after_hunt - before;
+				counters->second_evals += evalcount - after_hunt;
+			}
+		}
+		VINA_CHECK(!out.empty());
+		return;
+	}
 	tmp.c.randomize(corner1, corner2, generator);
 	// Zero offsets reproduce the prepared internal geometry. Draw all native
 	// random values first to preserve the placement and subsequent RNG stream.
@@ -70,7 +98,6 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 	output_type candidate(s, 0);
 	fl best_e = max_fl;
 	bool reference_from_save = false;
-	quasi_newton quasi_newton_par(s, local_steps);
 	VINA_U_FOR(step, global_steps) {
 		if(increment_me)
 			++(*increment_me);
