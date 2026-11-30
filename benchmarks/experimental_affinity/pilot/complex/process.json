@@ -1,0 +1,17 @@
+{
+  "command": [
+    "openfe",
+    "quickrun",
+    "../startup/complex.json",
+    "-o",
+    "result.json",
+    "-d",
+    "work"
+  ],
+  "exit_code": 0,
+  "wall_s": 691.3224786070004,
+  "cpu_user_s": 1164.057682,
+  "cpu_system_s": 70.546381,
+  "max_rss_kib_linux": 1334052,
+  "openmm_cpu_threads": "2"
+}

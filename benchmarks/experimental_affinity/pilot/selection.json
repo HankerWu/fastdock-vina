@@ -1,0 +1,26 @@
+{
+  "assay_freeze_sha256": "59972da251836ef2c816023a408764eb453bf22b36be846387d261362a73ec5a",
+  "purpose": "previously published development series; execution feasibility; no external test",
+  "target": "T4 lysozyme L99A",
+  "fallback_from": "BACE1 CHEMBL2015090, kinetic inhibition, unresolved dyad and ligand microstates",
+  "series": [
+    ["benzene", "c1ccccc1", "4W52"],
+    ["toluene", "Cc1ccccc1", "4W53"],
+    ["ethylbenzene", "CCc1ccccc1", "4W54"],
+    ["n-propylbenzene", "CCCc1ccccc1", "4W55"],
+    ["n-butylbenzene", "CCCCc1ccccc1", "4W57"]
+  ],
+  "first_edge": ["benzene", "toluene"],
+  "selection": "smallest neutral, one-carbon homologation first; increasing side-chain order; no model score used",
+  "future_edges": [[1,2],[2,3],[3,4],[0,2]],
+  "edge_indexing": "zero-based series positions, directed",
+  "receptor": "181L capped protonated OpenFE example; first benzene and first toluene records in source SDF; shared aligned ring",
+  "temperature_kelvin": 302.15,
+  "added_NaCl_molar": 0.10,
+  "ionic_strength_note": "model salt, no explicit buffer molecules",
+  "profiles": {
+    "startup": {"windows":11,"repeats":1,"equilibration_ps":0.004,"production_ps":0.008,"iteration_ps":0.004,"timestep_fs":2,"minimization_steps":40},
+    "production": {"windows":11,"repeats_per_direction":3,"equilibration_ps":1000,"production_ps":5000,"iteration_ps":1,"timestep_fs":2,"minimization_steps":5000}
+  },
+  "release_conditions": "both legs, independently initialized directions and three repeats, endpoint pocket occupancy and Val111/helix-F stationarity, decorrelated samples, minimum adjacent overlap >=0.03, repeat and forward/reverse differences compatible within 2 combined standard errors and <=1 kcal/mol; closure residual on triangle <=1 kcal/mol and <=2 propagated SE. An isolated smoke never releases a prediction."
+}

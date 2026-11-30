@@ -1,0 +1,66 @@
+Loading file...
+Planning simulations for this edge...
+Starting the simulations for this edge...
+INFO:openfe.utils.system_probe.log:SYSTEM CONFIG DETAILS:
+INFO:openfe.utils.system_probe.log.hostname:hostname: 'a09eaabfc278'
+INFO:openfe.utils.system_probe.log.gpu:CUDA-based GPU not found
+INFO:openfe.utils.system_probe.log:Memory used: 5.1G (52.9%)
+INFO:openfe.utils.system_probe.log:work/scratch_RelativeHybridTopologyProtocolUnit-d9325550cd0749269fc56250eafde621_attempt_0: 70% full (5.6G free)
+INFO:gufekey.openfe.protocols.openmm_rfe.equil_rfe_methods.RelativeHybridTopologyProtocolUnit:Preparing the hybrid topology simulation
+INFO:gufekey.openfe.protocols.openmm_rfe.equil_rfe_methods.RelativeHybridTopologyProtocolUnit:Parameterizing molecules
+INFO:openmmforcefields.generators.template_generators:Requested to generate parameters for residue <Residue 0 (UNK) of chain 0>
+INFO:openmmforcefields.generators.template_generators:Generating a residue template for [H][c]1[c]([H])[c]([H])[c]([H])[c]([H])[c]1[H] using openff-2.2.1
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 0
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 1
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 2
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 3
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 4
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 5
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 6
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 7
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 8
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 9
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 10
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 11
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/openff/utilities/provenance.py:26: CondaExecutableNotFoundWarning: No conda/mamba/micromamba executable found. Unable to determine package versions.
+  warnings.warn(
+
+INFO:openmmforcefields.generators.template_generators:Requested to generate parameters for residue <Residue 0 (UNK) of chain 0>
+INFO:openmmforcefields.generators.template_generators:Generating a residue template for [H][c]1[c]([H])[c]([H])[c]([C]([H])([H])[H])[c]([H])[c]1[H] using openff-2.2.1
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 0
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 1
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 2
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 3
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 4
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 5
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 6
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 7
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 8
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 9
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 10
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 11
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 12
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 13
+INFO:openff.interchange.smirnoff._nonbonded:Preset charges applied to atom index 14
+INFO:openfe.protocols.openmm_rfe._rfe_utils.relative:Creating hybrid system
+INFO:openfe.protocols.openmm_rfe._rfe_utils.relative:Setting force field terms
+INFO:openfe.protocols.openmm_rfe._rfe_utils.relative:Adding forces
+INFO:openfe.protocols.openmm_rfe._rfe_utils.relative:No CMAPTorsionForce found. Skipping adding force.
+INFO:openfe.protocols.openmm_rfe._rfe_utils.relative:Hybrid system created
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/openfe/protocols/openmm_rfe/equil_rfe_methods.py:1070: DeprecationWarning: `in1d` is deprecated. Use `np.isin` instead.
+  bfactors[np.in1d(selection_indices, list(hybrid_factory._atom_classes['unique_old_atoms']))] = 0.25  # lig A
+
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/openfe/protocols/openmm_rfe/equil_rfe_methods.py:1071: DeprecationWarning: `in1d` is deprecated. Use `np.isin` instead.
+  bfactors[np.in1d(selection_indices, list(hybrid_factory._atom_classes['core_atoms']))] = 0.50  # core
+
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/openfe/protocols/openmm_rfe/equil_rfe_methods.py:1072: DeprecationWarning: `in1d` is deprecated. Use `np.isin` instead.
+  bfactors[np.in1d(selection_indices, list(hybrid_factory._atom_classes['unique_new_atoms']))] = 0.75  # lig B
+
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/mdtraj/core/topology.py:97: UserWarning: atom_indices are not monotonically increasing
+  warnings.warn("atom_indices are not monotonically increasing")
+
+WARNING:py.warnings:/workspace/scratch/a16ff833e2a9/pilot_work/forge/lib/python3.12/site-packages/openfe/protocols/openmm_utils/omm_compute.py:78: UserWarning: Non-CUDA platform selected: CPU, this may significantly impact simulation performance
+  warnings.warn(wmsg)
+
+WARNING:root:Non-CUDA platform selected: CPU, this may significantly impact simulation performance
+INFO:gufekey.openfe.protocols.openmm_rfe.equil_rfe_methods.RelativeHybridTopologyProtocolUnit:Creating and setting up the sampler

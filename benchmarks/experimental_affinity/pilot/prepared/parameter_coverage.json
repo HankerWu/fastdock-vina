@@ -1,0 +1,463 @@
+{
+  "forcefield": "openff-2.2.1.offxml",
+  "coulomb14": "0.8333333333",
+  "lj14": "0.5",
+  "charge": "AmberTools AM1-BCC",
+  "ligands": {
+    "benzene": {
+      "pdb": "4W52",
+      "smiles": "c1ccccc1",
+      "inchikey": "UHOVQNZJYSORNB-UHFFFAOYSA-N",
+      "source_record_zero_based": 0,
+      "geometry_role": "aligned showcase pose",
+      "atoms": 12,
+      "formal_charge": 0,
+      "constraints": 6,
+      "partial_charges_e": [
+        -0.13,
+        -0.13,
+        -0.13,
+        -0.13,
+        -0.13,
+        -0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13,
+        0.13
+      ],
+      "assigned_terms": {
+        "Constraints": {
+          "records": 6,
+          "parameter_ids": [
+            "c1"
+          ]
+        },
+        "Bonds": {
+          "records": 12,
+          "parameter_ids": [
+            "b5",
+            "b85"
+          ]
+        },
+        "Angles": {
+          "records": 18,
+          "parameter_ids": [
+            "a10",
+            "a11"
+          ]
+        },
+        "ProperTorsions": {
+          "records": 24,
+          "parameter_ids": [
+            "t44"
+          ]
+        },
+        "ImproperTorsions": {
+          "records": 6,
+          "parameter_ids": [
+            "i1"
+          ]
+        },
+        "vdW": {
+          "records": 12,
+          "parameter_ids": [
+            "n14",
+            "n7"
+          ]
+        },
+        "Electrostatics": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "LibraryCharges": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "ToolkitAM1BCC": {
+          "records": 0,
+          "parameter_ids": []
+        }
+      }
+    },
+    "toluene": {
+      "pdb": "4W53",
+      "smiles": "Cc1ccccc1",
+      "inchikey": "YXFVVABEGXRONW-UHFFFAOYSA-N",
+      "source_record_zero_based": 1,
+      "geometry_role": "aligned showcase pose",
+      "atoms": 15,
+      "formal_charge": 0,
+      "constraints": 8,
+      "partial_charges_e": [
+        0.04403306666666667,
+        0.04403306666666667,
+        -0.053799933333333334,
+        0.04403306666666667,
+        -0.12699993333333334,
+        -0.13499993333333335,
+        -0.12699993333333334,
+        -0.13099993333333335,
+        -0.07729993333333332,
+        -0.13099993333333335,
+        0.13000006666666666,
+        0.13000006666666666,
+        0.13000006666666666,
+        0.13000006666666666,
+        0.13000006666666666
+      ],
+      "assigned_terms": {
+        "Constraints": {
+          "records": 8,
+          "parameter_ids": [
+            "c1"
+          ]
+        },
+        "Bonds": {
+          "records": 15,
+          "parameter_ids": [
+            "b2",
+            "b5",
+            "b84",
+            "b85"
+          ]
+        },
+        "Angles": {
+          "records": 24,
+          "parameter_ids": [
+            "a1",
+            "a10",
+            "a11",
+            "a2"
+          ]
+        },
+        "ProperTorsions": {
+          "records": 30,
+          "parameter_ids": [
+            "t17",
+            "t44"
+          ]
+        },
+        "ImproperTorsions": {
+          "records": 6,
+          "parameter_ids": [
+            "i1"
+          ]
+        },
+        "vdW": {
+          "records": 15,
+          "parameter_ids": [
+            "n14",
+            "n16",
+            "n2",
+            "n7"
+          ]
+        },
+        "Electrostatics": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "LibraryCharges": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "ToolkitAM1BCC": {
+          "records": 0,
+          "parameter_ids": []
+        }
+      }
+    },
+    "ethylbenzene": {
+      "pdb": "4W54",
+      "smiles": "CCc1ccccc1",
+      "inchikey": "YNQLUTRBYVCPMQ-UHFFFAOYSA-N",
+      "source_record_zero_based": null,
+      "geometry_role": "coverage only; generated conformer",
+      "atoms": 18,
+      "formal_charge": 0,
+      "constraints": 10,
+      "partial_charges_e": [
+        -0.08915549999999998,
+        -0.038155499999999995,
+        -0.07735549999999998,
+        -0.1280555,
+        -0.1280555,
+        -0.1340555,
+        -0.1280555,
+        -0.1280555,
+        0.03597750000000001,
+        0.03597750000000001,
+        0.03597750000000001,
+        0.046644500000000005,
+        0.046644500000000005,
+        0.12994450000000002,
+        0.12994450000000002,
+        0.12994450000000002,
+        0.12994450000000002,
+        0.12994450000000002
+      ],
+      "assigned_terms": {
+        "Constraints": {
+          "records": 10,
+          "parameter_ids": [
+            "c1"
+          ]
+        },
+        "Bonds": {
+          "records": 18,
+          "parameter_ids": [
+            "b1",
+            "b2",
+            "b5",
+            "b84",
+            "b85"
+          ]
+        },
+        "Angles": {
+          "records": 30,
+          "parameter_ids": [
+            "a1",
+            "a10",
+            "a11",
+            "a2"
+          ]
+        },
+        "ProperTorsions": {
+          "records": 39,
+          "parameter_ids": [
+            "t1",
+            "t17",
+            "t3",
+            "t44"
+          ]
+        },
+        "ImproperTorsions": {
+          "records": 6,
+          "parameter_ids": [
+            "i1"
+          ]
+        },
+        "vdW": {
+          "records": 18,
+          "parameter_ids": [
+            "n14",
+            "n16",
+            "n2",
+            "n7"
+          ]
+        },
+        "Electrostatics": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "LibraryCharges": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "ToolkitAM1BCC": {
+          "records": 0,
+          "parameter_ids": []
+        }
+      }
+    },
+    "n-propylbenzene": {
+      "pdb": "4W55",
+      "smiles": "CCCc1ccccc1",
+      "inchikey": "ODLMAHJVESYWTB-UHFFFAOYSA-N",
+      "source_record_zero_based": null,
+      "geometry_role": "coverage only; generated conformer",
+      "atoms": 21,
+      "formal_charge": 0,
+      "constraints": 12,
+      "partial_charges_e": [
+        -0.09509999999999999,
+        -0.07439999999999998,
+        -0.038099999999999995,
+        -0.07529999999999999,
+        -0.1285,
+        -0.1285,
+        -0.134,
+        -0.1285,
+        -0.1285,
+        0.03470000000000001,
+        0.03470000000000001,
+        0.03470000000000001,
+        0.04070000000000001,
+        0.04070000000000001,
+        0.047200000000000006,
+        0.047200000000000006,
+        0.1305,
+        0.13,
+        0.13,
+        0.13,
+        0.1305
+      ],
+      "assigned_terms": {
+        "Constraints": {
+          "records": 12,
+          "parameter_ids": [
+            "c1"
+          ]
+        },
+        "Bonds": {
+          "records": 21,
+          "parameter_ids": [
+            "b1",
+            "b2",
+            "b5",
+            "b84",
+            "b85"
+          ]
+        },
+        "Angles": {
+          "records": 36,
+          "parameter_ids": [
+            "a1",
+            "a10",
+            "a11",
+            "a2"
+          ]
+        },
+        "ProperTorsions": {
+          "records": 48,
+          "parameter_ids": [
+            "t1",
+            "t17",
+            "t3",
+            "t4",
+            "t44"
+          ]
+        },
+        "ImproperTorsions": {
+          "records": 6,
+          "parameter_ids": [
+            "i1"
+          ]
+        },
+        "vdW": {
+          "records": 21,
+          "parameter_ids": [
+            "n14",
+            "n16",
+            "n2",
+            "n7"
+          ]
+        },
+        "Electrostatics": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "LibraryCharges": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "ToolkitAM1BCC": {
+          "records": 0,
+          "parameter_ids": []
+        }
+      }
+    },
+    "n-butylbenzene": {
+      "pdb": "4W57",
+      "smiles": "CCCCc1ccccc1",
+      "inchikey": "OCKPCBLVNKHBMX-UHFFFAOYSA-N",
+      "source_record_zero_based": null,
+      "geometry_role": "coverage only; generated conformer",
+      "atoms": 24,
+      "formal_charge": 0,
+      "constraints": 14,
+      "partial_charges_e": [
+        -0.09214162499999999,
+        -0.08144162499999999,
+        -0.07644162499999999,
+        -0.03814162499999999,
+        -0.076341625,
+        -0.128041625,
+        -0.128041625,
+        -0.133041625,
+        -0.128041625,
+        -0.128041625,
+        0.03299137500000001,
+        0.03299137500000001,
+        0.03299137500000001,
+        0.03815837500000001,
+        0.03815837500000001,
+        0.044158375000000014,
+        0.044158375000000014,
+        0.04765837500000001,
+        0.04765837500000001,
+        0.13045837500000002,
+        0.12995837500000001,
+        0.12995837500000001,
+        0.12995837500000001,
+        0.13045837500000002
+      ],
+      "assigned_terms": {
+        "Constraints": {
+          "records": 14,
+          "parameter_ids": [
+            "c1"
+          ]
+        },
+        "Bonds": {
+          "records": 24,
+          "parameter_ids": [
+            "b1",
+            "b2",
+            "b5",
+            "b84",
+            "b85"
+          ]
+        },
+        "Angles": {
+          "records": 42,
+          "parameter_ids": [
+            "a1",
+            "a10",
+            "a11",
+            "a2"
+          ]
+        },
+        "ProperTorsions": {
+          "records": 57,
+          "parameter_ids": [
+            "t1",
+            "t17",
+            "t2",
+            "t3",
+            "t4",
+            "t44"
+          ]
+        },
+        "ImproperTorsions": {
+          "records": 6,
+          "parameter_ids": [
+            "i1"
+          ]
+        },
+        "vdW": {
+          "records": 24,
+          "parameter_ids": [
+            "n14",
+            "n16",
+            "n2",
+            "n7"
+          ]
+        },
+        "Electrostatics": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "LibraryCharges": {
+          "records": 0,
+          "parameter_ids": []
+        },
+        "ToolkitAM1BCC": {
+          "records": 0,
+          "parameter_ids": []
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "181L": {
+    "matched_CA": 162,
+    "CA_rmsd_angstrom": 7.602003735837706e-15,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 5.701547433458967e-15,
+        "carbon_occupancies": [
+          1.0
+        ]
+      }
+    }
+  },
+  "4W52": {
+    "matched_CA": 160,
+    "CA_rmsd_angstrom": 0.23474086192700375,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 0.7056585647607424,
+        "carbon_occupancies": [
+          0.7
+        ]
+      }
+    }
+  },
+  "4W53": {
+    "matched_CA": 160,
+    "CA_rmsd_angstrom": 0.21175003902661382,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 0.5318808915851388,
+        "carbon_occupancies": [
+          0.8
+        ]
+      }
+    },
+    "frozen_toluene_heavy_atom_rmsd_angstrom": 2.122678628852368
+  },
+  "4W54": {
+    "matched_CA": 160,
+    "CA_rmsd_angstrom": 0.2209621166774277,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 0.5984096887970156,
+        "carbon_occupancies": [
+          0.6
+        ]
+      },
+      "B": {
+        "ring_rmsd_angstrom": 0.7966650916705403,
+        "carbon_occupancies": [
+          0.4
+        ]
+      }
+    }
+  },
+  "4W55": {
+    "matched_CA": 160,
+    "CA_rmsd_angstrom": 0.25915708101810364,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 0.64625553451315,
+        "carbon_occupancies": [
+          0.6
+        ]
+      },
+      "B": {
+        "ring_rmsd_angstrom": 0.6277698893612222,
+        "carbon_occupancies": [
+          0.4
+        ]
+      }
+    }
+  },
+  "4W57": {
+    "matched_CA": 160,
+    "CA_rmsd_angstrom": 0.4020970990634098,
+    "poses": {
+      "A": {
+        "ring_rmsd_angstrom": 0.70783208963863,
+        "carbon_occupancies": [
+          0.6
+        ]
+      },
+      "B": {
+        "ring_rmsd_angstrom": 0.786642594196037,
+        "carbon_occupancies": [
+          0.3
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "complex": {
+    "adjacent_mbar_overlap_bidirectional_min": [
+      0.3269745077876658,
+      0.2894574064562311,
+      0.1349699006458539,
+      6.858128605090995e-05,
+      0.14472270934787462,
+      0.1435076130926533,
+      0.14293195298190386,
+      0.14304231945508927,
+      0.1438455021494905,
+      0.1453410370703581
+    ],
+    "minimum_reported_adjacent_overlap": 6.858128605090995e-05,
+    "overlap_interpretation": "two production frames per replica; sampling sufficiency unassessed",
+    "windows": 11,
+    "production_iterations": 2,
+    "saved_state_frames_including_initial": 3,
+    "production_ps_per_replica": 0.008,
+    "preproduction_equilibration_ps_per_replica": 0.004,
+    "reduced_potential_shape": [
+      3,
+      11,
+      11
+    ],
+    "full_coordinate_shape": [
+      3,
+      11,
+      29872,
+      3
+    ],
+    "process": {
+      "command": [
+        "openfe",
+        "quickrun",
+        "../startup/complex.json",
+        "-o",
+        "result.json",
+        "-d",
+        "work"
+      ],
+      "exit_code": 0,
+      "wall_s": 691.3224786070004,
+      "cpu_user_s": 1164.057682,
+      "cpu_system_s": 70.546381,
+      "max_rss_kib_linux": 1334052,
+      "openmm_cpu_threads": "2"
+    }
+  },
+  "solvent": {
+    "adjacent_mbar_overlap_bidirectional_min": [
+      0.09953032257541596,
+      0.09486350259786536,
+      0.09110749925098584,
+      0.09225372849278224,
+      0.09682698721922513,
+      0.0969765738514773,
+      0.09294368119282635,
+      0.09178739884590952,
+      0.0929669508849668,
+      0.09601182308965965
+    ],
+    "minimum_reported_adjacent_overlap": 0.09110749925098584,
+    "overlap_interpretation": "two production frames per replica; sampling sufficiency unassessed",
+    "windows": 11,
+    "production_iterations": 2,
+    "saved_state_frames_including_initial": 3,
+    "production_ps_per_replica": 0.008,
+    "preproduction_equilibration_ps_per_replica": 0.004,
+    "reduced_potential_shape": [
+      3,
+      11,
+      11
+    ],
+    "full_coordinate_shape": [
+      3,
+      11,
+      1815,
+      3
+    ],
+    "process": {
+      "command": [
+        "openfe",
+        "quickrun",
+        "../startup/solvent.json",
+        "-o",
+        "result.json",
+        "-d",
+        "work"
+      ],
+      "exit_code": 0,
+      "wall_s": 96.72192567099955,
+      "cpu_user_s": 83.321674,
+      "cpu_system_s": 8.994686,
+      "max_rss_kib_linux": 806324,
+      "openmm_cpu_threads": "1"
+    }
+  },
+  "production_ready_edges": 0,
+  "sampled_forward_edges_smoke_only": 1,
+  "reverse_runs": 0,
+  "independent_repeats_per_leg": 1,
+  "cycles_tested": 0,
+  "convergence": "unconverged_short_sampling_and_failed_complex_overlap_gate",
+  "binding_ddG_kcal_mol": null,
+  "binding_uncertainty": null
+}

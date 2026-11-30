@@ -1,0 +1,22 @@
+[
+  {
+    "attempt": "initial complex single-thread full 11-state setup",
+    "status": "native process terminated by SIGKILL; scheduler or kernel cause unavailable",
+    "duration_s": 271.3276425589993,
+    "receipt": "failed/complex_attempt1/process.json",
+    "checkpoints": 0,
+    "retry": "same serialization; OPENMM_CPU_THREADS=2 MALLOC_ARENA_MAX=1 MALLOC_TRIM_THRESHOLD_=65536; no concurrent second pilot leg"
+  },
+  {
+    "attempt": "launcher_initial_complex",
+    "status": "exit 127 before OpenFE",
+    "reason": "GNU time program /usr/bin/time unavailable",
+    "receipt": "run_complex/quickrun.log"
+  },
+  {
+    "attempt": "launcher_initial_solvent",
+    "status": "exit 127 before OpenFE",
+    "reason": "GNU time program /usr/bin/time unavailable",
+    "receipt": "run_solvent/quickrun.log"
+  }
+]

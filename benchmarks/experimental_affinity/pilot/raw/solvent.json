@@ -1,0 +1,26 @@
+{
+  "parts_in_order": {
+    "solvent.tar.xz.0000": "14d145254a5cbe7f75bdac45559b065875b4b0d3ad7775838d420136b31dbb26",
+    "solvent.tar.xz.0001": "11a2a2b768d64470c2d85c5d8884dc99f2185792126f2c0e00cd5a2786ae61c6",
+    "solvent.tar.xz.0002": "23f582208ab8406e03d692b7117b697fa8e9813dcc92b8676c1232d79b1e1ea2",
+    "solvent.tar.xz.0003": "c656a992baa89b32ff28a505c931feb1e6bb60c15a5772f6beae53a15f8355c3"
+  },
+  "chunk_bytes": 393216,
+  "archive_sha256": "41777786ca488932e1fb96c28f8041ccc4c35f9e48f275351aad695329c17de8",
+  "codec": "tar.xz",
+  "file_sha256": {
+    "quickrun.log": "da142d000eedbf7b67e090611338a016b14402bcd0694c041c0c628106368c86",
+    "result.json": "b130d4ab3ac66d95b8351cdf9a10f5005bb7a2273e3ea37122c3ea36f0146421",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/checkpoint.chk": "bf96ad36f49ab679246f7dc9c3e39a535683f66faccc438f06ce617445a499c0",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/db.json": "a2fba8ebdab18ae2aeac9a8644ab729e98b856dca10b303f3e9333da73bfe60e",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/forward_reverse_convergence.png": "36d9bc379454779866306fd10538a03e590f053c02c638deb6a56682230fed8e",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/hybrid_system.pdb": "a487dd9842125733a226851657c5791dd6cc2fd281f4f4b5370d5cc93d435cf6",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/ligand_RMSD.png": "880d4eadaa031c968cda11d4236dffdc3121b4bb42f79ea132fd289478843f6d",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/mbar_overlap_matrix.png": "ba83a22cad4c9e6ca9a25fb053e9e584109b44db2a880b78cc6bc00ab46d6182",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/replica_exchange_matrix.png": "9b86dbbb07b785a8aba0dc01cfbc29d9700c870eb55d98d7dcf6f276dd355e7d",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/replica_state_timeseries.png": "033567aa7b5f598ea73f1eb2eab0c2362472361fd495204034ef65b14cfd116a",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/simulation.nc": "7cf9a6f4bb2f07a3d3bb5b9bb512acfa6a19e069cb9eef6c400340899bfa2dbc",
+    "work/shared_RelativeHybridTopologyProtocolUnit-62d57098264e4d369eda03732d0b1004_attempt_0/structural_analysis.npz": "e8e443235856b99dedd365232673baed170d3c5970a13ec339b5f99744b45f38"
+  },
+  "total_archive_bytes": 1406272
+}

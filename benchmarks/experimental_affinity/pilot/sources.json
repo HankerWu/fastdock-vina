@@ -1,0 +1,131 @@
+{
+  "showcase.sdf": {
+    "url": "https://raw.githubusercontent.com/OpenFreeEnergy/ExampleNotebooks/35eb12e72f3f2e064b62ab61a63ebfe16e681eb9/openmm-rbfe/inputs/ligands.sdf",
+    "sha256": "e445257d167a742c81bd7b68a6f141f4b4e91a7a0ed9b96bb80e95a6f6be7601"
+  },
+  "protein.pdb": {
+    "url": "https://raw.githubusercontent.com/OpenFreeEnergy/ExampleNotebooks/35eb12e72f3f2e064b62ab61a63ebfe16e681eb9/openmm-rbfe/inputs/181L_mod_capped_protonated.pdb",
+    "sha256": "55ff481d41aaaa022aa5fb8d324247ff4984034986e1442bcfb5f057c6794305"
+  },
+  "OPENFE-EXAMPLES-LICENSE": {
+    "url": "https://raw.githubusercontent.com/OpenFreeEnergy/ExampleNotebooks/35eb12e72f3f2e064b62ab61a63ebfe16e681eb9/LICENSE",
+    "sha256": "dba1df2d41e5a60c1cfd8a4a5c3985340bc4c16825bfa4e2c7dc3a7dfba1611e"
+  },
+  "181L.pdb": {
+    "url": "https://files.rcsb.org/download/181L.pdb",
+    "sha256": "77018feaaa65bb22dea47c784e8c059b0ccc09cd6dc7442b79cce83f3170985f",
+    "sequence_conflicts": [
+      "SEQADV 181L THR A   54  UNP  P00720    CYS    54 CONFLICT",
+      "SEQADV 181L ALA A   97  UNP  P00720    CYS    97 CONFLICT",
+      "SEQADV 181L ALA A   99  UNP  P00720    LEU    99 CONFLICT"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.80 ANGSTROMS."
+    ]
+  },
+  "4W52.pdb": {
+    "url": "https://files.rcsb.org/download/4W52.pdb",
+    "sha256": "d3fb2a61a019f2cbbfefdf2ac538fc349ab348b00a1e57486296ff5422c50cda",
+    "sequence_conflicts": [
+      "SEQADV 4W52 GLY A   12  UNP  P00720    ARG    12 VARIANT",
+      "SEQADV 4W52 ALA A   99  UNP  P00720    LEU    99 ENGINEERED MUTATION",
+      "SEQADV 4W52 ARG A  137  UNP  P00720    ILE   137 VARIANT",
+      "SEQADV 4W52 LEU A  165  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 GLU A  166  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  167  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  168  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  169  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  170  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  171  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W52 HIS A  172  UNP  P00720              EXPRESSION TAG"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.50 ANGSTROMS."
+    ]
+  },
+  "4W53.pdb": {
+    "url": "https://files.rcsb.org/download/4W53.pdb",
+    "sha256": "72259fdc1e9a72bfcd5f1289258f0e896d987c02c0374230db9060275ee96b08",
+    "sequence_conflicts": [
+      "SEQADV 4W53 GLY A   12  UNP  P00720    ARG    12 VARIANT",
+      "SEQADV 4W53 ALA A   99  UNP  P00720    LEU    99 ENGINEERED MUTATION",
+      "SEQADV 4W53 ARG A  137  UNP  P00720    ILE   137 VARIANT",
+      "SEQADV 4W53 LEU A  165  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 GLU A  166  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  167  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  168  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  169  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  170  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  171  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W53 HIS A  172  UNP  P00720              EXPRESSION TAG"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.56 ANGSTROMS."
+    ]
+  },
+  "4W54.pdb": {
+    "url": "https://files.rcsb.org/download/4W54.pdb",
+    "sha256": "a7bd0f0deb56518555dd62efed2ac406240a13cb83e879c3eab2a58105c6cca1",
+    "sequence_conflicts": [
+      "SEQADV 4W54 GLY A   12  UNP  P00720    ARG    12 VARIANT",
+      "SEQADV 4W54 ALA A   99  UNP  P00720    LEU    99 ENGINEERED MUTATION",
+      "SEQADV 4W54 ARG A  137  UNP  P00720    ILE   137 VARIANT",
+      "SEQADV 4W54 LEU A  165  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 GLU A  166  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  167  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  168  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  169  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  170  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  171  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W54 HIS A  172  UNP  P00720              EXPRESSION TAG"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.79 ANGSTROMS."
+    ]
+  },
+  "4W55.pdb": {
+    "url": "https://files.rcsb.org/download/4W55.pdb",
+    "sha256": "724b044bc332792ed20e8523dd7c1d633b90ef5877b5425bdc9a2880a9165804",
+    "sequence_conflicts": [
+      "SEQADV 4W55 GLY A   12  UNP  P00720    ARG    12 VARIANT",
+      "SEQADV 4W55 ALA A   99  UNP  P00720    LEU    99 ENGINEERED MUTATION",
+      "SEQADV 4W55 ARG A  137  UNP  P00720    ILE   137 VARIANT",
+      "SEQADV 4W55 LEU A  165  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 GLU A  166  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  167  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  168  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  169  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  170  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  171  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W55 HIS A  172  UNP  P00720              EXPRESSION TAG"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.64 ANGSTROMS."
+    ]
+  },
+  "4W57.pdb": {
+    "url": "https://files.rcsb.org/download/4W57.pdb",
+    "sha256": "95bf6c5a959b3cee317524f9242897bdf53c77a801d5ff353404e44e8599a93a",
+    "sequence_conflicts": [
+      "SEQADV 4W57 GLY A   12  UNP  P00720    ARG    12 VARIANT",
+      "SEQADV 4W57 ALA A   99  UNP  P00720    LEU    99 ENGINEERED MUTATION",
+      "SEQADV 4W57 ARG A  137  UNP  P00720    ILE   137 VARIANT",
+      "SEQADV 4W57 LEU A  165  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 GLU A  166  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  167  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  168  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  169  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  170  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  171  UNP  P00720              EXPRESSION TAG",
+      "SEQADV 4W57 HIS A  172  UNP  P00720              EXPRESSION TAG"
+    ],
+    "resolution": [
+      "REMARK   2 RESOLUTION.    1.68 ANGSTROMS."
+    ]
+  },
+  "openfe-installer": {
+    "url": "https://github.com/OpenFreeEnergy/openfe/releases/download/v1.8.0/OpenFEforge-1.8.0-Linux-x86_64.sh",
+    "sha256": "172bdae99958bae10a55442847be91c262a590ec012db135fddb372abe7bab67",
+    "bytes": 1152784526
+  }
+}

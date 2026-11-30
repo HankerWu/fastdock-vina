@@ -1,0 +1,17 @@
+{
+  "command": [
+    "openfe",
+    "quickrun",
+    "../startup/solvent.json",
+    "-o",
+    "result.json",
+    "-d",
+    "work"
+  ],
+  "exit_code": 0,
+  "wall_s": 96.72192567099955,
+  "cpu_user_s": 83.321674,
+  "cpu_system_s": 8.994686,
+  "max_rss_kib_linux": 806324,
+  "openmm_cpu_threads": "1"
+}
