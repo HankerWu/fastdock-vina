@@ -87,4 +87,16 @@ def rows(fields):
                    mean_oracle_A=metrics["oracle_A"]["mean"], mean_regret_A=metrics["regret_A"]["mean"],
                    evidence_file=str(Path("benchmarks/research_rebuild") / history))
         out.append({k: str(row.get(k, "")) for k in fields})
+    evidence = Path("audit/local_fill/retry/cells.csv")
+    with (HERE / evidence).open() as stream:
+        retry, = csv.DictReader(stream)
+    receipt = json.loads((HERE / evidence.parent / "comparison.json").read_text())["retry"]
+    row = dict(round_source=CANDIDATE, role="early", engine_source=lock["early"], task="pose",
+               cohort="historical_native_separate_timeout_retry", target=retry["target"], receptor="8G3S",
+               planned=1, observed=int(retry["status"]=="ok"), mean_top1_A=retry["top1_A"],
+               median_top1_A=retry["top1_A"], p95_A=retry["top1_A"], mean_best5_A=retry["best5_A"],
+               mean_oracle_A=retry["oracle_A"], mean_regret_A=retry["regret_A"],
+               cpu_s=receipt["cpu_s"], wall_s=receipt["wall_s"],
+               evidence_file=str(Path("benchmarks/research_rebuild") / evidence))
+    out.append({k: str(row.get(k, "")) for k in fields})
     return out

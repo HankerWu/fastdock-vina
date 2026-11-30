@@ -71,13 +71,22 @@ def verify():
     a=p.parse_args(sys.argv[2:])
     d=a.repo.resolve()/"benchmarks/diverse100"
     sys.path.insert(0,str(d))
-    from run import verify_cache
+    from run import sha, verify_cache
     comp=json.loads((a.publication/"comparison.json").read_text())
+    records={}
     for phase, root in (("first",a.first),("retry",a.retry)):
         rec=json.loads((root/"jobs"/KEY[:2]/KEY/"receipt.json").read_text())
         if rec["key"]!=KEY or not verify_cache(root,rec) or any(rec.get(k)!=v for k,v in comp[phase].items()):
             raise ValueError(f"Unverified {phase} receipt")
+        records[phase]=rec
+    fixed=("engine","task_id","seed","source_commit","elf_sha256","ligand_sha256","receptor_sha256",
+           "reference_sha256","options","protocol_sha256","timeout_s","regime")
+    if any(records["first"][k]!=records["retry"][k] for k in fixed) or records["retry"]["timeout_s"]!=900:
+        raise ValueError("Scientific recipe differs on the repeat")
     host=comp["host"]
+    if (host!=records["retry"]["host"] or host["logical_cpu"]!=min(host["affinity_before"])
+            or sha(a.publication.parent/"RETRY.md")!=REGISTRATION):
+        raise ValueError("Repeat host or registered protocol differs")
     if comp["first"]["status"]!="timeout" or comp["protocol_sha256"]!=REGISTRATION or host["first_attempt_count_at_start"]<167:
         raise ValueError("Retry registration or trigger mismatch")
     cells,modes=calculate(d,a.inputs,a.retry)

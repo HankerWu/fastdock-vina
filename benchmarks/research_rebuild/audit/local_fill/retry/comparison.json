@@ -1,0 +1,92 @@
+{
+  "first": {
+    "key": "ec7aa3b40fe5128328ea22425ebbc9837f5867b49a32c4fe6ad4ecaa3d596fdf",
+    "engine": "early",
+    "seed": 410017,
+    "task_id": "MCL1_6UDV_8G3S",
+    "source_commit": "5f3fc4ba0e825df2493b861b68133898b05d9b56",
+    "elf_sha256": "af0cf6ec8cbbf62883ea1e5307cb56c64196f3fdb74a27b73c684ff42f3f68f6",
+    "timeout_s": 900,
+    "status": "timeout",
+    "exit_code": -9,
+    "cpu_s": 646.956326,
+    "wall_s": 900.0207756540003,
+    "peak_rss_kib": 95748,
+    "published_n": 0,
+    "hunt_evals": null,
+    "second_evals": null,
+    "explicit_evals": null,
+    "pose_sha256": null,
+    "log_sha256": "04fe255e5d007900603be75a3e69d1f661bb70651e0e029709a16466a093c1f1"
+  },
+  "retry": {
+    "key": "ec7aa3b40fe5128328ea22425ebbc9837f5867b49a32c4fe6ad4ecaa3d596fdf",
+    "engine": "early",
+    "seed": 410017,
+    "task_id": "MCL1_6UDV_8G3S",
+    "source_commit": "5f3fc4ba0e825df2493b861b68133898b05d9b56",
+    "elf_sha256": "af0cf6ec8cbbf62883ea1e5307cb56c64196f3fdb74a27b73c684ff42f3f68f6",
+    "timeout_s": 900,
+    "status": "ok",
+    "exit_code": 0,
+    "cpu_s": 337.623289,
+    "wall_s": 341.0691740479997,
+    "peak_rss_kib": 95828,
+    "published_n": 9,
+    "hunt_evals": 39666981,
+    "second_evals": 168615,
+    "explicit_evals": 1618,
+    "pose_sha256": "05a9b5e6c7315b15468b114e7c8f166b64d2a7d486c3d0bdeb92bd4acacfd335",
+    "log_sha256": "4617b25aab3838934f2875f53d1665b88a5081ca05d14a97a8aec74828060ba9"
+  },
+  "protocol_sha256": "71b0f4ccfa145cf846ded92e485f003d040e6b077d4a894a00935becadf95f0b",
+  "host": {
+    "arch": "x86_64",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "kernel": "6.18.57",
+    "provider": "local_retry",
+    "runner_image": "",
+    "image_version": "",
+    "runner_arch": "",
+    "run_id": "",
+    "run_attempt": "",
+    "commit": "",
+    "reported_cpus": 9,
+    "libc": [
+      "glibc",
+      "2.41"
+    ],
+    "loaded_libraries": {
+      "/lib/x86_64-linux-gnu/libboost_thread.so.1.83.0": "d194d1c6aef3ad0020f1a20dd804a9c3fa3e7d9d49fa4ca1fe8275247c219313",
+      "/lib/x86_64-linux-gnu/libboost_filesystem.so.1.83.0": "2c7b57a0b57199accc88c1882db981a2181f313b2ad15e5a40a0e28914bf78fd",
+      "/lib/x86_64-linux-gnu/libboost_program_options.so.1.83.0": "354c882597083950d0df032f1c0e14e56b827565860185f3440cf5b23ae1ce41",
+      "/lib/x86_64-linux-gnu/libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/lib/x86_64-linux-gnu/libc.so.6": "cc7377e8816cefadbb4ee083f5387f67a4a883d90bc273160842a6ac075af662"
+    },
+    "cpu_flags": "fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 arat avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk avx512_fp16 arch_capabilities",
+    "instance": "research_rebuild_mcl1_retry",
+    "workers": 1,
+    "logical_cpu": 0,
+    "first_attempt_count_at_start": 168,
+    "affinity_before": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "load_at_start": [
+      6.24267578125,
+      9.6845703125,
+      10.38916015625
+    ],
+    "started_utc": "2026-11-30T02:29:48.887226+00:00"
+  },
+  "completed_utc": "2026-11-30T02:35:30.399940+00:00"
+}

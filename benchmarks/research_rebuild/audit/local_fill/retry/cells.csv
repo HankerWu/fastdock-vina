@@ -1,0 +1,2 @@
+regime,task_id,seed,engine,target,status,modes,top1_A,best3_A,best5_A,oracle_A,regret_A
+native,MCL1_6UDV_8G3S,410017,early,MCL1,ok,9,8.281284453504533,4.8655425343113174,4.8655425343113174,4.8655425343113174,3.4157419191932155
