@@ -1,0 +1,248 @@
+protocol,fold,measurement_id,ligand_id,assay_id,tier,exposure,role,reason
+A,grouped_random,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+B,FOLR1/aminopterin,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+C,FOLR1,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+D,BACE1,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+D,FOLR1,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+D,FOLR2,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+D,T4L_L99A,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,secondary_competition
+E,unseen_family,WIBOWO-FOLR1-7.4-competition/folic_acid,folic_acid,WIBOWO-FOLR1-7.4-competition,secondary_competition,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+B,FOLR2/aminopterin,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+C,FOLR2,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,BACE1,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,FOLR1,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,FOLR2,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,T4L_L99A,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+E,unseen_family,WIBOWO-FOLR2-7.4-direct/folic_acid,folic_acid,WIBOWO-FOLR2-7.4-direct,qualified_upper_limit,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+B,FOLR2/aminopterin,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+C,FOLR2,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,BACE1,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,FOLR1,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,FOLR2,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+D,T4L_L99A,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,qualified_upper_limit
+E,unseen_family,WIBOWO-FOLR2-6.5-direct/folic_acid,folic_acid,WIBOWO-FOLR2-6.5-direct,qualified_upper_limit,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public within-assay diagnostic
+B,FOLR2/aminopterin,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public diagnostic
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,public diagnostic
+C,FOLR2,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,purged,same molecule as held-out target
+D,FOLR2,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public target holdout; retain eligibility tier
+D,T4L_L99A,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR2-7.4-direct/methotrexate,methotrexate,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,test,public within-assay diagnostic
+B,FOLR2/aminopterin,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,test,public diagnostic
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,train,public diagnostic
+C,FOLR2,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,purged,same molecule as held-out target
+D,FOLR2,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,test,public target holdout; retain eligibility tier
+D,T4L_L99A,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR2-6.5-direct/methotrexate,methotrexate,WIBOWO-FOLR2-6.5-direct,core_direct,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,public within-assay diagnostic
+B,FOLR2/aminopterin,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public diagnostic
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,public diagnostic
+C,FOLR2,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,purged,same molecule as held-out target
+D,FOLR2,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public target holdout; retain eligibility tier
+D,T4L_L99A,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR2-7.4-direct/aminopterin,aminopterin,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+B,FOLR2/aminopterin,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+C,FOLR2,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+D,BACE1,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+D,FOLR1,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+D,FOLR2,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+D,T4L_L99A,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,missing
+E,unseen_family,WIBOWO-FOLR2-6.5-direct/aminopterin,aminopterin,WIBOWO-FOLR2-6.5-direct,missing,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-7.4-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public within-assay diagnostic
+B,FOLR1/aminopterin,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,public diagnostic
+B,FOLR1/pemetrexed,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public diagnostic
+C,FOLR1,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR2,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,purged,same molecule as held-out target
+D,T4L_L99A,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR1-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR1-6.5-direct,core_direct,historical_revealed,excluded,historical_revealed
+A,grouped_random,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,public within-assay diagnostic
+B,FOLR2/aminopterin,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,public diagnostic
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public diagnostic
+C,FOLR2,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,unavailable,single predeclared literature series within target: folate_analogues
+D,BACE1,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,purged,same molecule as held-out target
+D,FOLR2,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,test,public target holdout; retain eligibility tier
+D,T4L_L99A,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,WIBOWO-FOLR2-7.4-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-7.4-direct,core_direct,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+B,FOLR2/aminopterin,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+B,FOLR2/pemetrexed,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+C,FOLR2,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+D,BACE1,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+D,FOLR1,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+D,FOLR2,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+D,T4L_L99A,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,secondary_single
+E,unseen_family,WIBOWO-FOLR2-6.5-direct/pemetrexed,pemetrexed,WIBOWO-FOLR2-6.5-direct,secondary_single,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2011965,CHEMBL2011965,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2012070,CHEMBL2012070,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2011981,CHEMBL2011981,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2011982,CHEMBL2011982,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2011983,CHEMBL2011983,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public within-assay diagnostic
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,public diagnostic
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public diagnostic
+C,BACE1,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,unavailable,single predeclared literature series within target: iminohydantoin
+D,BACE1,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,test,public target holdout; retain eligibility tier
+D,FOLR1,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,train,cross-stratum training requires a separate prespecified endpoint model
+E,unseen_family,CHEMBL2015090/CHEMBL2011984,CHEMBL2011984,CHEMBL2015090,secondary_enzyme_Ki,historical_revealed,excluded,historical_revealed
+A,grouped_random,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+B,BACE1/CHEMBL2011965,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+B,BACE1/CHEMBL2011981,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+C,BACE1,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+D,BACE1,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+D,FOLR1,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+D,FOLR2,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+D,T4L_L99A,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,secondary_censored
+E,unseen_family,CHEMBL2015090/CHEMBL2011996,CHEMBL2011996,CHEMBL2015090,secondary_censored,shared_publication_development,excluded,shared_publication_development
+A,grouped_random,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,test,public within-assay diagnostic
+B,T4L_L99A/benzene,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single strict chemical component
+C,T4L_L99A,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single predeclared literature series within target: straight_alkylbenzenes
+D,BACE1,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,test,public target holdout; retain eligibility tier
+E,unseen_family,MORTON-L99A-29C/benzene,benzene,MORTON-L99A-29C,development_triangulated,public_development,excluded,public_development
+A,grouped_random,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,train,public within-assay diagnostic
+B,T4L_L99A/benzene,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single strict chemical component
+C,T4L_L99A,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single predeclared literature series within target: straight_alkylbenzenes
+D,BACE1,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,test,public target holdout; retain eligibility tier
+E,unseen_family,MORTON-L99A-29C/toluene,toluene,MORTON-L99A-29C,development_triangulated,public_development,excluded,public_development
+A,grouped_random,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,public within-assay diagnostic
+B,T4L_L99A/benzene,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single strict chemical component
+C,T4L_L99A,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single predeclared literature series within target: straight_alkylbenzenes
+D,BACE1,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,test,public target holdout; retain eligibility tier
+E,unseen_family,MORTON-L99A-29C/ethylbenzene,ethylbenzene,MORTON-L99A-29C,development_triangulated,public_development,excluded,public_development
+A,grouped_random,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,test,public within-assay diagnostic
+B,T4L_L99A/benzene,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single strict chemical component
+C,T4L_L99A,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single predeclared literature series within target: straight_alkylbenzenes
+D,BACE1,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,test,public target holdout; retain eligibility tier
+E,unseen_family,MORTON-L99A-29C/n_propylbenzene,n_propylbenzene,MORTON-L99A-29C,development_triangulated,public_development,excluded,public_development
+A,grouped_random,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,public within-assay diagnostic
+B,T4L_L99A/benzene,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single strict chemical component
+C,T4L_L99A,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,unavailable,single predeclared literature series within target: straight_alkylbenzenes
+D,BACE1,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR1,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,FOLR2,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,train,cross-stratum training requires a separate prespecified endpoint model
+D,T4L_L99A,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,test,public target holdout; retain eligibility tier
+E,unseen_family,MORTON-L99A-29C/n_butylbenzene,n_butylbenzene,MORTON-L99A-29C,development_triangulated,public_development,excluded,public_development

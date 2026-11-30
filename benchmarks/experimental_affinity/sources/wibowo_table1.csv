@@ -1,0 +1,5 @@
+ligand_id,FOLR1_pH7.4_nM,FOLR1_pH6.5_nM,FOLR2_pH7.4_nM,FOLR2_pH6.5_nM
+folic_acid,0.0103±0.0015,21±9,2.7±1.5,23±5
+methotrexate,65±5,88±5,40±7,332±64
+aminopterin,65±6,71±7,144±5,ND
+pemetrexed,4.5±1.9,11±2.5,54±17,323
