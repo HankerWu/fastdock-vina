@@ -1,0 +1,78 @@
+{
+  "convention": "response = pKd(7.4) - pKd(6.5), concentrations in same units",
+  "confidence": "All reported +/- limits treated as simultaneous boxes, no probabilistic coverage assumed.",
+  "evidence": "Historical exposed fixed-microstate scores; the same coordinate pools were reused.",
+  "responses": {
+    "aminopterin": {
+      "delta_pKd_74_minus_65": 0.03834499207621967,
+      "printed_error_box": [
+        -0.0450783747351881,
+        0.12124259104833622
+      ],
+      "identical_within_arm_scores": {
+        "official": -7.8165,
+        "parent": -7.8165,
+        "stable": -7.1465,
+        "halton": -4.16
+      }
+    },
+    "methotrexate": {
+      "delta_pKd_74_minus_65": 0.13156931550731307,
+      "printed_error_box": [
+        0.07398005236181707,
+        0.1903316981702915
+      ],
+      "identical_within_arm_scores": {
+        "official": -6.8175,
+        "parent": -6.8175,
+        "stable": -6.1395,
+        "halton": -4.9035
+      }
+    },
+    "pemetrexed": {
+      "delta_pKd_74_minus_65": 0.3881801713828814,
+      "printed_error_box": [
+        0.12323895173040557,
+        0.7153604205241881
+      ],
+      "identical_within_arm_scores": {
+        "official": -9.904,
+        "parent": -9.904,
+        "stable": -8.150500000000001,
+        "halton": -5.139
+      }
+    }
+  },
+  "pairs": [
+    {
+      "a": "aminopterin",
+      "b": "methotrexate",
+      "response_difference_a_minus_b": -0.09322432343109341,
+      "printed_error_box": [
+        -0.2354100729054796,
+        0.047262538686519154
+      ],
+      "minimum_maximum_error_in_two_within_pH_gaps": 0.046612161715546704
+    },
+    {
+      "a": "aminopterin",
+      "b": "pemetrexed",
+      "response_difference_a_minus_b": -0.34983517930666175,
+      "printed_error_box": [
+        -0.7604387952593762,
+        -0.001996360682069348
+      ],
+      "minimum_maximum_error_in_two_within_pH_gaps": 0.17491758965333087
+    },
+    {
+      "a": "methotrexate",
+      "b": "pemetrexed",
+      "response_difference_a_minus_b": -0.2566108558755683,
+      "printed_error_box": [
+        -0.6413803681623711,
+        0.06709274643988593
+      ],
+      "minimum_maximum_error_in_two_within_pH_gaps": 0.12830542793778416
+    }
+  ]
+}

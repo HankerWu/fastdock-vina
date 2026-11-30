@@ -1,0 +1,54 @@
+{
+  "receptor_sha256": "e92a060b8f752684f6da1cde8856f8da2c4c6fae91a9a819f8edc15e8f44b6c8",
+  "scorer_elf": "7e4628dbde385430af9ba56dd80c9c3384fa75744018517c350cc10f0f985615",
+  "processes": 96,
+  "coordinate_source": "first model of each arm, 4LRH, seed 89513",
+  "rank_definition": "Within-arm column-centered reported weighted intermolecular terms, native units.",
+  "per_arm": {
+    "official": {
+      "ligands": 4,
+      "terms": 5,
+      "rank": 3,
+      "singular_values": [
+        4.695591892356364,
+        1.1185123593591784,
+        0.540650656522247,
+        2.835485756573195e-16
+      ]
+    },
+    "parent": {
+      "ligands": 4,
+      "terms": 5,
+      "rank": 3,
+      "singular_values": [
+        4.695591892356364,
+        1.1185123593591784,
+        0.540650656522247,
+        2.835485756573195e-16
+      ]
+    },
+    "stable": {
+      "ligands": 4,
+      "terms": 5,
+      "rank": 3,
+      "singular_values": [
+        1.5921228609444271,
+        0.5507838171936181,
+        0.3909210052884852,
+        2.9044618751149963e-16
+      ]
+    },
+    "halton": {
+      "ligands": 4,
+      "terms": 5,
+      "rank": 3,
+      "singular_values": [
+        5.601010991877421,
+        0.7294802768379872,
+        0.2589462194601268,
+        2.9504474844277165e-16
+      ]
+    }
+  },
+  "max_abs_closure": 0.0019999999999988916
+}

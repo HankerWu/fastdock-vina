@@ -1,0 +1,204 @@
+{
+  "base_inputs_from": "907acd1f3cbbda6ff311639ecbcb2db035b23167",
+  "python": "3.12.14",
+  "steps": [
+    {
+      "script": "cumulative/source/verify.py",
+      "args": [],
+      "status": 0,
+      "wall_s": 0.173,
+      "stdout": "Verified four immutable source trees, upstream original commit and license, and true pre-Pro parent",
+      "stderr": ""
+    },
+    {
+      "script": "affinity_conditioning/replay.py",
+      "args": [
+        "$WORK/fk"
+      ],
+      "status": 0,
+      "wall_s": 8.1,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "affinity_conditioning/verify.py",
+      "args": [
+        "$WORK/fk/poses.csv",
+        "$WORK/fk/independent.json"
+      ],
+      "status": 0,
+      "wall_s": 5.723,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "affinity_conditioning/repair_audit.py",
+      "args": [
+        "$WORK/fk"
+      ],
+      "status": 0,
+      "wall_s": 27.176,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "affinity_exchange/analyze.py",
+      "args": [
+        "$WORK/exchange"
+      ],
+      "status": 0,
+      "wall_s": 3.011,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "affinity_exchange/verify.py",
+      "args": [
+        "$WORK/exchange"
+      ],
+      "status": 0,
+      "wall_s": 0.243,
+      "stdout": "3240 contrast rows and all additive-reference floors verified",
+      "stderr": ""
+    },
+    {
+      "script": "research_rebuild/mgam/anchor/archive.py",
+      "args": [
+        "unpack",
+        "$WORK/anchor_inputs"
+      ],
+      "status": 0,
+      "wall_s": 0.285,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "research_rebuild/mgam/anchor/evaluate.py",
+      "args": [
+        "$WORK/anchor_inputs",
+        "$WORK/anchor_results"
+      ],
+      "status": 0,
+      "wall_s": 1.319,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "research_rebuild/physics/study.py",
+      "args": [
+        "benchmarks/retinol_response",
+        "$WORK/water"
+      ],
+      "status": 0,
+      "wall_s": 2.844,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "script": "research_rebuild/physics/verify.py",
+      "args": [
+        "benchmarks/retinol_response",
+        "$WORK/water"
+      ],
+      "status": 0,
+      "wall_s": 63.715,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "byte_identical": {
+    "benchmarks/affinity_conditioning/results/first.csv": "bc4cfd1b69b5dcf14acfac07b4a664415bac9c19e7716a8bded28e2090d959e8",
+    "benchmarks/affinity_conditioning/results/poses.csv": "e5c39bd811547ccbf62dbb7b7d51386ce0f393e18c40e0d248e16bd7ec1d4e77",
+    "benchmarks/affinity_conditioning/results/summary.csv": "6b2713e171c39e3af2eba2d67bfadfa161c6632124ed131cf827fadf952828cb",
+    "benchmarks/affinity_conditioning/results/validation_repair.csv": "4e504aad8e499a7ea7f9077f3eaf9b795fd9068e13c602c1061c92a7b85ac6ac",
+    "benchmarks/affinity_conditioning/results/independent.json": "8c6593889b984a7d8409a44c8f2a5a6cfad2b3acb67ee707747d7bfca0da0b51",
+    "benchmarks/affinity_exchange/results/contrasts.csv.xz": "1ebd759921456de6725ca17a85ca7cb5ec5c2bfd5abb1f077956886f6c5108da",
+    "benchmarks/affinity_exchange/results/galectin_reference.csv": "6e96a0bd933db190775af28c1987fedd2d4438745662ecab082db10caef5e5b4",
+    "benchmarks/affinity_exchange/results/inputs.json": "9c7064c278e9bec81d26665f97567a3aa3a5c16d3eccd0b7275e16f80eb292bc",
+    "benchmarks/affinity_exchange/results/reference_floor.csv": "d449a66fecab204ea9e33d80ed25f8bf1ed82eca1d3a5dd2274d827f99f16da5",
+    "benchmarks/affinity_exchange/results/summary.csv": "15070c6b7cca37ab0031450d6d436f9790fbefe703b25ce25634da0fe64844bf",
+    "benchmarks/research_rebuild/mgam/anchor/results/cells.csv": "6cf830b1b6e02f5894d9094ef691ca9e8d31ecbc956d16990e6f79bb8bafd632",
+    "benchmarks/research_rebuild/mgam/anchor/results/endpoints.csv": "7f87bafd8eb37d368bea471b1ada14d9d40dd578ad38650ea410c220ac39903c",
+    "benchmarks/research_rebuild/mgam/anchor/results/paired.csv": "1f552c1522ce99ae32becbf86ade00d58a40e83ff6ea6c09306eb0b514c54b5a",
+    "benchmarks/research_rebuild/mgam/anchor/results/proposals.csv.gz": "589febb28339891fda1445b7efaa8cba6427542fbbb27f9788adb167aac4aff3",
+    "benchmarks/research_rebuild/mgam/anchor/results/receipt_hashes.csv": "ca1795d93f257774f8950ea7d0589a67268b812540ae18509550236ba4aa47ec",
+    "benchmarks/research_rebuild/mgam/anchor/results/summary.csv": "f529623c57d40866ba1da00ddd4b7518c1655854ef3b2e051ade99620b7bfc1e",
+    "benchmarks/research_rebuild/physics/results/couplings.csv": "10f51206f8966a75a9b63b74dab5a4fba8006557d78510597076052c3a6550ee",
+    "benchmarks/research_rebuild/physics/results/poses.csv": "4e465b867ccf094627266766a40c066e6e4e324adb28c0641800ae3bf73301b8",
+    "benchmarks/research_rebuild/physics/results/dominance.csv": "e2689ed790f281179d2cb197beb920df8737ca237f96fe8d0d48a6fdb460bcad",
+    "benchmarks/research_rebuild/physics/results/layers.csv": "f38a2352f5eb8f675db87b72b9fe6f4190d6187145f43fcbb2d5cdf44d5ca9c3",
+    "benchmarks/research_rebuild/physics/results/rankings.csv.gz": "d49fc43f490f4a42f06861ca8808a061e3604e1d7b4344cdc7c9869605becef9",
+    "benchmarks/research_rebuild/physics/results/solute_water.csv.gz": "38d5c0b510b36d606a8f9c2f4f7d8ee5e2e31f990332e62a6411d92812a48223"
+  },
+  "water_check": {
+    "openmm": "8.6.1",
+    "platform": "Reference",
+    "whole_system_E": 282,
+    "G": 0,
+    "partial_and_endpoint_masks": [
+      {
+        "mask": 0,
+        "n": 0,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 1.1368683772161603e-13,
+        "winner_abs_error_kJ_mol": 0.0,
+        "max_scaled_error": 2.2172286064565086e-16
+      },
+      {
+        "mask": 1,
+        "n": 1,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 2.2351741790771484e-08,
+        "winner_abs_error_kJ_mol": 2.8194335754960775e-11,
+        "max_scaled_error": 3.4600645551301114e-14
+      },
+      {
+        "mask": 262144,
+        "n": 1,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 1.7285346984863281e-06,
+        "winner_abs_error_kJ_mol": 3.029754225281067e-11,
+        "max_scaled_error": 1.7212471498947952e-13
+      },
+      {
+        "mask": 349525,
+        "n": 10,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 0.178466796875,
+        "winner_abs_error_kJ_mol": 3.7061909097246826e-10,
+        "max_scaled_error": 1.005482536140326e-13
+      },
+      {
+        "mask": 523775,
+        "n": 18,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 2.1171875,
+        "winner_abs_error_kJ_mol": 5.520632839761674e-10,
+        "max_scaled_error": 1.1208009310866519e-13
+      },
+      {
+        "mask": 524287,
+        "n": 19,
+        "n_poses": 47,
+        "max_abs_error_kJ_mol": 2.125,
+        "winner_abs_error_kJ_mol": 5.211404641158879e-10,
+        "max_scaled_error": 1.1028127882059496e-13
+      }
+    ],
+    "all_mask_ranks_identical": true,
+    "split_enum_masks": 24641536,
+    "all_20_layer_ranks_identical": true,
+    "max_split_scaled_error": 6.143552661191834e-16,
+    "convex_competitors": [
+      31,
+      39,
+      41
+    ],
+    "strict_lower_margin_kJ_mol": {
+      "7": 12.02877868417943,
+      "11": 24.457663166269988,
+      "24": 9.99071332519617
+    }
+  },
+  "complete": true
+}
