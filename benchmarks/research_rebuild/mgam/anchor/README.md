@@ -31,3 +31,5 @@ OPENBLAS_NUM_THREADS=1 python "$d/anchor/evaluate.py" /tmp/fd-new-starts /tmp/fd
 ```
 
 新运行的时钟与路径单列；归档包含原轮次各阶段的 CPU、墙钟、最高原生 RSS、每次保留的 PDBQT、全部 8192 个刚体变换及完整局优/精排日志。[原始归档](raw.tar.xz) · [完整性清单](inventory.json)
+
+在远端提交 b1f517f 的干净检出上，以 3L4W→3L4U、410017 为冻结样本独立执行两个生成器和全部 16 个原生局优。1,024 个变换、粗分、16 份筛选起点、16 份终点坐标和固定分均重现，最大坐标误差与分差均为零。第 202 号锚定提议的 1.667774 Å 与粗排第 84 位均重现。[独立原生重放收据](native_replay.json)

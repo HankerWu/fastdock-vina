@@ -1,0 +1,21 @@
+{
+  "proposals": 1024,
+  "matched_rotation_arrays": 1024,
+  "matched_translation_arrays": 1024,
+  "matched_coarse_arrays": 1024,
+  "matched_retained_indices": 16,
+  "identical_serialized_starts": 16,
+  "successful_local_processes": 16,
+  "identical_local_endpoints": 16,
+  "identical_fixed_scores": 16,
+  "identical_fixed_log_outputs": 2,
+  "maximum_absolute_score_difference": 0.0,
+  "maximum_absolute_all_proposal_RMSD_difference_A": 0.0,
+  "maximum_absolute_endpoint_RMSD_difference_A": 0.0,
+  "anchor_oracle_A": 1.6677737594913484,
+  "uniform_oracle_A": 2.856805411805536,
+  "anchor_oracle_proposal_index": 202,
+  "anchor_oracle_coarse_rank": 84,
+  "uniform_oracle_proposal_index": 226,
+  "uniform_oracle_coarse_rank": 114
+}
