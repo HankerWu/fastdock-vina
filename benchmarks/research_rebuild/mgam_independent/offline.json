@@ -1,0 +1,20 @@
+{
+  "check": "Python connect and DNS disabled",
+  "matching_table_bytes": [
+    "cells.csv",
+    "ranks.csv",
+    "summary.csv"
+  ],
+  "source_objects": 17,
+  "changed_preparation_files": [],
+  "full_freeze_equal": true,
+  "python": "3.12.14",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pandas": "2.2.3",
+    "gemmi": "0.7.5",
+    "rdkit": "2026.9.2",
+    "meeko": "0.8.0"
+  }
+}

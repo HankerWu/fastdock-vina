@@ -1,0 +1,7 @@
+{
+  "fit_directions": 4,
+  "trial_rows": 64,
+  "max_coordinate_component_delta_A": 0.00049962091698319,
+  "max_rmsd_delta_A": 2.220446049250313e-16,
+  "max_rounded_CLI_delta_kcal_mol": 0.0004549492600451899
+}

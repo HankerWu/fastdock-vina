@@ -1,0 +1,95 @@
+{
+  "archive_sha256": "f734e3ff6709b135e457e6cd5e538a99be5765a58f8d998e5a912436c75690fb",
+  "archived_files": 139,
+  "chemical_graphs": {
+    "3L4U": {
+      "component": "DSK",
+      "charge": 1,
+      "heavy_atoms": 22,
+      "complete_graph_mappings": 1,
+      "ccd_stereo": {
+        "CAN": "S",
+        "CAO": "S",
+        "CAP": "S",
+        "CAQ": "R",
+        "CAR": "S",
+        "CAS": "R",
+        "CAT": "S",
+        "CAU": "R",
+        "SAV": "S"
+      },
+      "crystal_CIP": {
+        "CAN": "S",
+        "CAO": "S",
+        "CAP": "S",
+        "CAQ": "R",
+        "CAR": "S",
+        "CAS": "R",
+        "CAT": "S",
+        "CAU": "R",
+        "SAV": "R"
+      },
+      "sulfur_detail": {
+        "neighbors": [
+          "CAL",
+          "CAM",
+          "CAU"
+        ],
+        "signed_volumes_A3": {
+          "deposited": 5.410697240000002,
+          "ccd_ideal": 5.736714893999999,
+          "prepared_input": 5.776506427999999
+        },
+        "legacy_CIP": "S",
+        "prepared_graph_CIP": "R"
+      },
+      "ccd_stereo_mismatches": {
+        "SAV": [
+          "S",
+          "R"
+        ]
+      }
+    },
+    "3L4W": {
+      "component": "MIG",
+      "charge": 0,
+      "heavy_atoms": 14,
+      "complete_graph_mappings": 1,
+      "ccd_stereo": {
+        "CAJ": "S",
+        "CAK": "R",
+        "CAL": "R",
+        "CAM": "R"
+      },
+      "crystal_CIP": {
+        "CAJ": "S",
+        "CAK": "R",
+        "CAL": "R",
+        "CAM": "R"
+      },
+      "sulfur_detail": {},
+      "ccd_stereo_mismatches": {}
+    }
+  },
+  "receptor_transforms": {
+    "MGAM_3L4U_3L4W": {
+      "raw_CA_count": 50,
+      "ca_RMSD_A": 0.1922650179574959,
+      "determinant": 0.9999999999999998,
+      "mapped_centroid_separation_A": 3.4900928005896774
+    },
+    "MGAM_3L4W_3L4U": {
+      "raw_CA_count": 50,
+      "ca_RMSD_A": 0.1922650179574947,
+      "determinant": 0.9999999999999998,
+      "mapped_centroid_separation_A": 3.4900928005896596
+    }
+  },
+  "complete_pools": 40,
+  "complete_modes": 335,
+  "pose_chirality_checks": 2160,
+  "mapped_rank_errors_A": 1.4210854715202004e-14,
+  "nearest_heavy_distance_error_A": 0.0,
+  "summary_rows": 15,
+  "comparison_tolerance": 2e-09
+}

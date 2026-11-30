@@ -1,0 +1,10 @@
+{
+  "byte_identical_after_full_archive_extract": {
+    "scores.csv": "71b8dc4d67c4ce15661054bb38f0ebb0725b7c108d6f224d3bde6f57b6da46be",
+    "members.csv": "27f244cad42463d6ce9a689c28593dc00e938ea2dbcddafe07f9849727c8bfe4",
+    "cli.csv": "86f371953e16a37dee67af6acaca62cdc1830f89bb7f9820b006d5c1f595c31c",
+    "topology.csv": "bbd2b7a957d6bb5c3151d21321a1e1a645160eac69e9a1d42edcc304e24ea039",
+    "manifold/directions.csv": "5236ce1e7616eb2ebace32b850ad6e49cc5a8ba6848bb175160df03f92f183c9",
+    "manifold/fits.csv": "fd6aec872153c6050337832ba00ad1a887be278403819dee152c8e7198deddc2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replayed_pools": 40,
+  "rows": 335,
+  "unique_blind": 263,
+  "probed_coords": 271,
+  "max_cli_abs_delta_kcal_mol": 0.00046964818798667096,
+  "max_rmsd_delta_A": 3.552713678800501e-15,
+  "max_probe_log_delta": 0.0,
+  "changed_native_winner": 0,
+  "local_reference_wins_count": 34,
+  "raw_reference_wins_count": 21
+}
