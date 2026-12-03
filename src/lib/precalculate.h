@@ -412,8 +412,15 @@ private:
             std::uint64_t charge;
             static_assert(sizeof(charge) == sizeof(a.charge), "Double-precision charge required");
             std::memcpy(&charge, &a.charge, sizeof(charge));
+#if defined(__FMA__)
+            // Use the first atom as the representative, including for either sign of zero charge.
+            if (a.charge == 0) charge = 0;
+            signatures.push_back(atom_types.emplace(atom_signature(a.ad, a.xs, charge),
+                                                    signatures.size()).first->second);
+#else
             signatures.push_back(atom_types.emplace(atom_signature(a.ad, a.xs, charge),
                                                     atom_types.size()).first->second);
+#endif
         }
         const auto& ligands = m.ligands;
         std::vector<ligand_distance_bounds> bounds;
@@ -448,10 +455,9 @@ private:
                 const sz index = requests.size();
                 tables.emplace_hint(found, key, index);
 #if defined(__FMA__)
-                // Upstream builds each table in first-seen signature order.
+                // Upstream builds each table from the first representatives in signature order.
                 // Fusing the solvation sum can make its rounding depend on this order.
-                const bool reverse = signatures[pair.a] > signatures[pair.b];
-                requests.push_back({reverse ? pair.b : pair.a, reverse ? pair.a : pair.b, distance});
+                requests.push_back({key.first, key.second, distance});
 #else
                 requests.push_back({pair.a, pair.b, distance});
 #endif
