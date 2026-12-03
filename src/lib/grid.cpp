@@ -572,8 +572,17 @@ fl grid::evaluate_reference(const vec& location, fl slope, fl v, vec* deriv) con
 		return f + penalty;
 	}
 #else
-	return deriv ? interpolate<true>(locate<true>(location, slope), slope, v, deriv)
+	return deriv ? evaluate_derivative(location, slope, v, *deriv)
 	             : interpolate<false>(locate<false>(location, slope), slope, v, nullptr);
+#endif
+}
+
+fl grid::evaluate_derivative(const vec& location, fl slope, fl v, vec& deriv) const {
+#if defined(__FMA__)
+	// A generic cache object can be linked to an FMA grid object.
+	return evaluate_reference(location, slope, v, &deriv);
+#else
+	return interpolate<true>(locate<true>(location, slope), slope, v, &deriv);
 #endif
 }
 

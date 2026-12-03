@@ -87,6 +87,7 @@ private:
 	}
 
 	fl evaluate_reference(const vec& location, fl slope, fl v, vec* deriv) const;
+	fl evaluate_derivative(const vec& location, fl slope, fl v, vec& deriv) const;
 
 	struct interpolation_point {
 		vec fraction;

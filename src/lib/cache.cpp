@@ -149,8 +149,14 @@ fl cache::eval_deriv(model& m, fl v) const { // needs m.coords, sets m.minus_for
 	if (!m.m_xs_map_atoms) return e;
 	for (sz i : m.m_xs_map_atoms->unmapped)
 		m.minus_forces[i].assign(0);
-	for (const auto& entry : m.m_xs_map_atoms->mapped)
-		e += m_grids[entry.map_type].evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+	for (const auto& entry : m.m_xs_map_atoms->mapped) {
+		const auto& map = m_grids[entry.map_type];
+#if defined(__FMA__)
+		e += map.evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+#else
+		e += map.evaluate_derivative(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+#endif
+	}
 	return e;
 }
 
