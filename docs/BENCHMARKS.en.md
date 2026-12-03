@@ -39,3 +39,9 @@ out=$(mktemp -d) &&
   test -s "$out/fastdock.hex" &&
   cmp "$out/fastdock.hex" "$out/vina.hex"
 ```
+
+### FMA builds
+
+The `grid_samples` mode evaluates 10,000 positions inside and outside a seeded synthetic map. It prints two energies and three gradient components per row in hexadecimal. With GCC 11.4 and `-mfma`, all five columns of the full driver agree bit for bit with and without LTO. Use the same driver source and matching build and link options for comparison. With LTO, linking the same official grid object into a driver that runs only the grid probe changes the low bits of the x or y gradient at 3,239 positions.
+
+Full searches were compared against official develop revision `bb64e5e` on Linux x86-64 with GCC 11.4, Boost 1.67 and `-mfma`. For each LTO setting, 1IEP used seed 42 for one and eight Vina trajectories and one Vinardo trajectory. The 1UW6 AD4 case used seed 43 for one trajectory. All eight PDBQT pairs were byte-identical. With `-mfma -ffp-contract=off` and no LTO, the 1IEP Vina and 1UW6 AD4 single-trajectory full searches also matched. [Official comparison source](https://github.com/forlilab/AutoDock-Vina/tree/bb64e5e26b520569a86360d69248069b5e665b3f)

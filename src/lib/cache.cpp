@@ -354,13 +354,21 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 					// Each point still accumulates atoms in receptor order.
 					for (sz i : receptor_index.possibilities(span.cell, point.cell, z_cell)) {
 						const atom& a = receptor[i];
+#if !defined(__FMA__)
 						const fl dy2 = sqr(a.coords[1] - point.coord);
 						const fl dz2 = sqr(a.coords[2] - z_coord);
 						if (dy2 + dz2 > cutoff_sqr) continue;
+#endif
 						const sz middle = (std::min)((std::max)(atom_x_split[i], start), span.end);
 						const fl* samples = tables[a.xs].data();
 						const auto accumulate = [&](sz x) {
+#if defined(__FMA__)
+							// Fuse at the same points as the original distance before
+							// selecting the discrete pair-energy sample.
+							const fl r2 = vec_distance_sqr(a.coords, vec(x_coords[x], point.coord, z_coord));
+#else
 							const fl r2 = sqr(a.coords[0] - x_coords[x]) + dy2 + dz2;
+#endif
 							if (!(r2 <= cutoff_sqr)) return false;
 							if (single_map) {
 								row[x - start] += samples[p.fast_index(r2)];

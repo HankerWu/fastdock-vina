@@ -62,8 +62,12 @@ public:
 	bool initialized() const {
 		return m_data.dim0() > 0 && m_data.dim1() > 0 && m_data.dim2() > 0;
 	}
-	fl evaluate(const vec& location, fl slope, fl c) const;
-	fl evaluate(const vec& location, fl slope, fl c, vec& deriv) const;
+	[[gnu::used]] fl evaluate(const vec& location, fl slope, fl v) const {
+		return evaluate_reference(location, slope, v, nullptr);
+	}
+	[[gnu::used]] fl evaluate(const vec& location, fl slope, fl v, vec& deriv) const {
+		return evaluate_reference(location, slope, v, &deriv);
+	}
 private:
     vec m_factor;
     vec m_dim_fl_minus_1;
@@ -81,6 +85,8 @@ private:
 			miss[i] = (std::max)((std::max)(-s[i], s[i] - m_dim_fl_minus_1[i]), fl(0));
 		return slope * (miss * m_factor_inv);
 	}
+
+	fl evaluate_reference(const vec& location, fl slope, fl v, vec* deriv) const;
 
 	struct interpolation_point {
 		vec fraction;

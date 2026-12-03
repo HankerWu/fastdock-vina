@@ -458,12 +458,123 @@ inline fl grid::interpolate(const interpolation_point& point, fl slope, fl v, ve
 	return f + point.penalty;
 }
 
-fl grid::evaluate(const vec& location, fl slope, fl v) const {
-	return interpolate<false>(locate<false>(location, slope), slope, v, nullptr);
-}
+// Keep the original scalar expression tree where multiply-adds can fuse.
+fl grid::evaluate_reference(const vec& location, fl slope, fl v, vec* deriv) const {
+#if defined(__FMA__)
+	vec s  = elementwise_product(location - m_init, m_factor);
 
-fl grid::evaluate(const vec& location, fl slope, fl v, vec& deriv) const {
-	return interpolate<true>(locate<true>(location, slope), slope, v, &deriv);
+	vec miss(0, 0, 0);
+	boost::array<int, 3> region;
+	boost::array<sz, 3> a;
+
+	VINA_FOR(i, 3) {
+		if (s[i] < 0) {
+			miss[i] = -s[i];
+			region[i] = -1;
+			a[i] = 0;
+			s[i] = 0;
+		}
+		else if (s[i] >= m_dim_fl_minus_1[i]) {
+			miss[i] = s[i] - m_dim_fl_minus_1[i];
+			region[i] = 1;
+			assert(m_data.dim(i) >= 2);
+			a[i] = m_data.dim(i) - 2;
+			s[i] = 1;
+		}
+		else {
+			region[i] = 0;
+			a[i] = sz(s[i]);
+			s[i] -= a[i];
+		}
+		assert(s[i] >= 0);
+		assert(s[i] <= 1);
+		assert(a[i] >= 0);
+		assert(a[i] + 1 < m_data.dim(i));
+	}
+	const fl penalty = slope * (miss * m_factor_inv);
+	assert(penalty > -epsilon_fl);
+
+	const sz x0 = a[0];
+	const sz y0 = a[1];
+	const sz z0 = a[2];
+
+	const sz x1 = x0 + 1;
+	const sz y1 = y0 + 1;
+	const sz z1 = z0 + 1;
+
+	const fl f000 = m_data(x0, y0, z0);
+	const fl f100 = m_data(x1, y0, z0);
+	const fl f010 = m_data(x0, y1, z0);
+	const fl f110 = m_data(x1, y1, z0);
+	const fl f001 = m_data(x0, y0, z1);
+	const fl f101 = m_data(x1, y0, z1);
+	const fl f011 = m_data(x0, y1, z1);
+	const fl f111 = m_data(x1, y1, z1);
+
+	const fl x = s[0], y = s[1], z = s[2];
+
+	const fl mx = 1 - x, my = 1 - y, mz = 1 - z;
+
+	fl f =
+		f000 *  mx * my * mz  +
+		f100 *   x * my * mz  +
+		f010 *  mx *  y * mz  +
+		f110 *   x *  y * mz  +
+		f001 *  mx * my *  z  +
+		f101 *   x * my *  z  +
+		f011 *  mx *  y *  z  +
+		f111 *   x *  y *  z;
+
+	if (deriv) {
+		const fl x_g =
+			f000 * (-1)* my * mz  +
+			f100 *   1 * my * mz  +
+			f010 * (-1)*  y * mz  +
+			f110 *   1 *  y * mz  +
+			f001 * (-1)* my *  z  +
+			f101 *   1 * my *  z  +
+			f011 * (-1)*  y *  z  +
+			f111 *   1 *  y *  z;
+
+		const fl y_g =
+			f000 *  mx *(-1)* mz  +
+			f100 *   x *(-1)* mz  +
+			f010 *  mx *  1 * mz  +
+			f110 *   x *  1 * mz  +
+			f001 *  mx *(-1)*  z  +
+			f101 *   x *(-1)*  z  +
+			f011 *  mx *  1 *  z  +
+			f111 *   x *  1 *  z;
+
+		const fl z_g =
+			f000 *  mx * my *(-1) +
+			f100 *   x * my *(-1) +
+			f010 *  mx *  y *(-1) +
+			f110 *   x *  y *(-1) +
+			f001 *  mx * my *  1  +
+			f101 *   x * my *  1  +
+			f011 *  mx *  y *  1  +
+			f111 *   x *  y *  1;
+
+		vec gradient(x_g, y_g, z_g);
+		curl(f, gradient, v);
+		vec gradient_everywhere;
+
+		VINA_FOR(i, 3) {
+			gradient_everywhere[i] = ((region[i] == 0) ? gradient[i] : 0);
+			(*deriv)[i] = m_factor[i] * gradient_everywhere[i] + slope * region[i];
+		}
+
+		return f + penalty;
+	}
+	else {
+		curl(f, v);
+		return f + penalty;
+	}
+#else
+	return deriv ? interpolate<true>(locate<true>(location, slope), slope, v, deriv)
+	             : interpolate<false>(locate<false>(location, slope), slope, v, nullptr);
+#endif
 }
 
 std::vector<grid::channel_vertex> grid::interleave_channels(const grid& electrostatic, const grid& desolvation) {
@@ -556,6 +667,11 @@ inline std::array<fl, 2> grid::interpolate_channels(const grid& desolvation, con
 std::array<fl, 3> grid::evaluate_channels(const grid& electrostatic, const grid& desolvation,
                                          const channel_vertex* samples,
                                          const vec& location, fl slope, fl v, vec* gradients) const {
+#if defined(__FMA__)
+	return {{evaluate_reference(location, slope, v, gradients),
+	         electrostatic.evaluate_reference(location, slope, v, gradients ? gradients + 1 : nullptr),
+	         desolvation.evaluate_reference(location, slope, v, gradients ? gradients + 2 : nullptr)}};
+#else
 	const auto evaluate = [&](auto derivative_tag) {
 		constexpr bool derivatives = decltype(derivative_tag)::value;
 		const auto point = locate<derivatives>(location, slope);
@@ -573,4 +689,5 @@ std::array<fl, 3> grid::evaluate_channels(const grid& electrostatic, const grid&
 #endif
 	};
 	return gradients ? evaluate(std::true_type{}) : evaluate(std::false_type{});
+#endif
 }

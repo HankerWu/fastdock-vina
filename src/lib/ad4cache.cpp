@@ -132,7 +132,37 @@ fl ad4cache::eval_search_energy(const model& m, fl v) const {
 }
 
 fl ad4cache::eval_deriv(model& m, fl v) const {
+#if defined(__FMA__)
+	// Keep the original channel calls and force updates together. GCC
+	// contracts the final channel's force differently under LTO.
+	fl energy = 0;
+	VINA_FOR(i, m.num_movable_atoms()) {
+		const atom& a = m.atoms()[i];
+		const sz type = ad4_map_type(a.ad);
+		if (type == no_ad4_map) {
+			m.minus_forces[i].assign(0);
+			continue;
+		}
+
+		vec deriv;
+		const grid& affinity = m_grids[type];
+		energy += affinity.evaluate(m.coords[i], m_slope, v, deriv);
+		m.minus_forces[i] = deriv;
+
+		const grid& electrostatic = m_grids[AD_TYPE_SIZE];
+		energy += electrostatic.evaluate(m.coords[i], m_slope, v, deriv) * a.charge;
+		deriv *= a.charge;
+		m.minus_forces[i] += deriv;
+
+		const grid& desolvation = m_grids[AD_TYPE_SIZE + 1];
+		energy += desolvation.evaluate(m.coords[i], m_slope, v, deriv) * std::abs(a.charge);
+		deriv *= std::abs(a.charge);
+		m.minus_forces[i] += deriv;
+	}
+	return energy;
+#else
 	return eval_atoms<atom_subset::all, true>(m, v, m.minus_forces.data());
+#endif
 }
 
 ad4cache::trial_bounds ad4cache::prepare_trial_bounds(const model& m) const {

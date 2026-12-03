@@ -41,3 +41,9 @@ out=$(mktemp -d) &&
   test -s "$out/fastdock.hex" &&
   cmp "$out/fastdock.hex" "$out/vina.hex"
 ```
+
+### 融合乘加构建
+
+`grid_samples` 在同一张固定种子的合成地图上测试 10,000 个盒内和盒外坐标，每行输出两个能量值及三个梯度分量的十六进制浮点数。用 GCC 11.4 和 `-mfma` 运行完整驱动，无论是否开启 LTO，五列均逐位一致。对照时保持驱动源码、编译和链接选项相同。开启 LTO 后，同一份官方格点目标文件链接到只运行格点探针的驱动时，3,239 个位置的 x 或 y 梯度会出现末位变化。
+
+在 Linux x86-64 上用 GCC 11.4、Boost 1.67 和 `-mfma` 对照官方 develop `bb64e5e`。两种 LTO 设置各运行 1IEP 的 Vina 单轨及八轨、Vinardo 单轨（种子 42），以及 1UW6 的 AD4 单轨（种子 43）。使用完整搜索预算，八对 PDBQT 均逐字节一致。另用 `-mfma -ffp-contract=off`、关闭 LTO 核对 1IEP 的 Vina 单轨和 1UW6 的 AD4 单轨，两对完整输出一致。[官方对照源码](https://github.com/forlilab/AutoDock-Vina/tree/bb64e5e26b520569a86360d69248069b5e665b3f)

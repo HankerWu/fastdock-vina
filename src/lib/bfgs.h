@@ -58,10 +58,24 @@ inline void minus_mat_vec_product(const flmat& m, const flv& values, flv& out) {
 		value = -value;
 }
 
+#if defined(__FMA__)
+// Keep this result rounded to a double before the next operation.
+inline fl bfgs_rounding_point(fl value) {
+	__asm__("" : "+x"(value));
+	return value;
+}
+#endif
+
 inline fl scalar_product(const flv& a, const flv& b) {
 	fl sum = 0;
-	VINA_FOR_IN(i, a)
+	VINA_FOR_IN(i, a) {
+#if defined(__FMA__)
+		// A scalar accumulation permits the same contraction as in upstream.
+		sum = bfgs_rounding_point(sum + a[i] * b[i]);
+#else
 		sum += a[i] * b[i];
+#endif
+	}
 	return sum;
 }
 
@@ -81,7 +95,13 @@ inline void bfgs_update(flmat& h, const flv& direction, flv& y, fl alpha, fl yp,
 		const fl pj = direction[j];
 		const fl hyj = minus_hy[j];
 		for (sz i = 0; i <= j; ++i) {
+#if defined(__FMA__)
+			const fl first_product = bfgs_rounding_point(minus_hy[i] * pj);
+			const fl cross = bfgs_rounding_point(cross_scale * (first_product + hyj * direction[i]));
+			h(i, j) += cross + y[i] * pj;
+#else
 			h(i, j) += cross_scale * (minus_hy[i] * pj + hyj * direction[i]) + y[i] * pj;
+#endif
 			h(j, i) = h(i, j);
 		}
 	}
@@ -175,7 +195,11 @@ public:
 				VINA_FOR_IN(i, gradient) {
 					const fl value = gradient[i];
 					direction[i] = -(fl(0) + value);
+#if defined(__FMA__)
+					initial_gradient_sqr = bfgs_rounding_point(initial_gradient_sqr + sqr(value));
+#else
 					initial_gradient_sqr += sqr(value);
+#endif
 				}
 				// Round-to-nearest is symmetric under negation. The
 				// subtraction also preserves +0 when the norm vanishes.
