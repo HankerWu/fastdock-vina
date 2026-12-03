@@ -432,7 +432,7 @@ private:
         std::map<std::pair<sz, sz>, sz> tables;
         const auto register_pairs = [&](atom_pair_list& pairs) {
             pairs.reindex([&](const interacting_pair& pair) {
-                // Only the key is canonicalized. Pair direction and order stay intact.
+                // This key identifies the table shared by all pairs with these signatures.
                 const auto types = std::minmax(signatures[pair.a], signatures[pair.b]);
                 const auto key = std::make_pair(types.first, types.second);
                 const auto found = tables.lower_bound(key);
@@ -447,7 +447,14 @@ private:
                 }
                 const sz index = requests.size();
                 tables.emplace_hint(found, key, index);
+#if defined(__FMA__)
+                // Upstream builds each table in first-seen signature order.
+                // Fusing the solvation sum can make its rounding depend on this order.
+                const bool reverse = signatures[pair.a] > signatures[pair.b];
+                requests.push_back({reverse ? pair.b : pair.a, reverse ? pair.a : pair.b, distance});
+#else
                 requests.push_back({pair.a, pair.b, distance});
+#endif
                 return index;
             });
         };
