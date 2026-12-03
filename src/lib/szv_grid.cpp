@@ -20,6 +20,8 @@
 
 */
 
+// FastDock: reuse per-axis distances when assigning atoms to nearby cells.
+
 #include "szv_grid.h"
 #include "brick.h"
 
@@ -31,54 +33,70 @@ szv_grid::szv_grid(const model& m, const grid_dims& gd, fl cutoff_sqr) : m_data(
 	}
 	m_range = end - m_init;
 
-	const sz nat = num_atom_types(m.atom_typing_used());
-
-	szv relevant_indexes;
-	VINA_FOR_IN(i, m.grid_atoms) {
-		const atom& a = m.grid_atoms[i];
-		if(a.get(m.atom_typing_used()) < nat && brick_distance_sqr(m_init, end, a.coords) < cutoff_sqr)
-			relevant_indexes.push_back(i);
+	boost::array<flv, 3> edges;
+	VINA_FOR_IN(axis, edges) {
+		const sz cells = m_data.dim(axis);
+		edges[axis].resize(cells + 1);
+		VINA_FOR_IN(i, edges[axis])
+			edges[axis][i] = m_init[axis] + m_range[axis] * fl(i) / fl(cells);
 	}
+	boost::array<flv, 3> axis_distances_sqr;
+	const auto& receptor = m.grid_atoms();
+	VINA_FOR_IN(i, receptor) {
+		const atom& a = receptor[i];
+		if (a.xs >= XS_TYPE_SIZE || !(brick_distance_sqr(m_init, end, a.coords) < cutoff_sqr))
+			continue;
+		m_atom_types.set(a.xs);
+		boost::array<sz, 3> first;
+		VINA_FOR_IN(axis, edges) {
+			const fl position = a.coords[axis];
+			const auto& points = edges[axis];
+			// Search both sets of cell edges with the same squared-distance
+			// cutoff as the exact 3D test, including on the cutoff boundary.
+			const auto upper = std::partition_point(points.begin() + 1, points.end(), [&](fl edge) {
+				return edge < position && sqr(edge - position) >= cutoff_sqr;
+			});
+			const auto lower = std::partition_point(points.begin(), points.end() - 1, [&](fl edge) {
+				return edge <= position || sqr(edge - position) < cutoff_sqr;
+			});
+			first[axis] = upper - (points.begin() + 1);
+			const sz last = lower - points.begin();
+			auto& distances_sqr = axis_distances_sqr[axis];
+			distances_sqr.resize(last - first[axis]);
+			VINA_FOR_IN(i, distances_sqr) {
+				const sz cell = first[axis] + i;
+				distances_sqr[i] = sqr(closest_between(points[cell], points[cell + 1], position) - position);
+			}
+		}
 
-	VINA_FOR(x, m_data.dim0())
-	VINA_FOR(y, m_data.dim1())
-	VINA_FOR(z, m_data.dim2()) {
-		VINA_FOR_IN(ri, relevant_indexes) {
-			const sz i = relevant_indexes[ri];
-			const atom& a = m.grid_atoms[i];
-			if(brick_distance_sqr(index_to_coord(x, y, z), index_to_coord(x+1, y+1, z+1), a.coords) < cutoff_sqr)
-				m_data(x, y, z).push_back(i);
+		// Visit adjacent cells in storage order. Each cell still sees atoms
+		// in receptor order and distances are summed as (x + y) + z.
+		VINA_FOR_IN(z, axis_distances_sqr[2]) {
+			const fl dz2 = axis_distances_sqr[2][z];
+			VINA_FOR_IN(y, axis_distances_sqr[1]) {
+				const fl dy2 = axis_distances_sqr[1][y];
+				// The y and z terms alone bound the distance of every cell in this row.
+				if (dy2 + dz2 >= cutoff_sqr) continue;
+				VINA_FOR_IN(x, axis_distances_sqr[0]) {
+					if (axis_distances_sqr[0][x] + dy2 + dz2 < cutoff_sqr)
+						m_data(first[0] + x, first[1] + y, first[2] + z).push_back(i);
+				}
+			}
 		}
 	}
 }
 
-fl szv_grid::average_num_possibilities() const {
-	sz counter = 0;
-	VINA_FOR(x, m_data.dim0())
-	VINA_FOR(y, m_data.dim1())
-	VINA_FOR(z, m_data.dim2()) {
-		counter += m_data(x, y, z).size();
-	}
-	return fl(counter) / (m_data.dim0() * m_data.dim1() * m_data.dim2());
+sz szv_grid::cell_index(sz axis, fl coord) const {
+	assert(coord + epsilon_fl >= m_init[axis]);
+	assert(coord <= m_init[axis] + m_range[axis] + epsilon_fl);
+	const sz cells = m_data.dim(axis);
+	const fl position = (coord - m_init[axis]) * cells / m_range[axis];
+	return fl_to_sz(position, cells - 1);
 }
 
 const szv& szv_grid::possibilities(const vec& coords) const {
-	boost::array<sz, 3> index;
-	VINA_FOR_IN(i, index) {
-		assert(coords[i] + epsilon_fl >= m_init[i]);
-		assert(coords[i] <= m_init[i] + m_range[i] + epsilon_fl);
-		const fl tmp = (coords[i] - m_init[i]) * m_data.dim(i) / m_range[i];
-		index[i] = fl_to_sz(tmp, m_data.dim(i) - 1);
-	}
-	return m_data(index[0], index[1], index[2]);
-}
-
-vec szv_grid::index_to_coord(sz i, sz j, sz k) const {
-	vec index(i, j, k);
-	vec tmp;
-	VINA_FOR_IN(n, tmp) 
-		tmp[n] = m_init[n] + m_range[n] * index[n] / m_data.dim(n);
-	return tmp;
+	return possibilities(cell_index(0, coords[0]), cell_index(1, coords[1]),
+	                     cell_index(2, coords[2]));
 }
 
 grid_dims szv_grid_dims(const grid_dims& gd) {

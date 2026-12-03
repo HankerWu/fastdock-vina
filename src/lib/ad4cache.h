@@ -20,9 +20,12 @@
 
 */
 
+// Modified for FastDock Vina: use one AD4 energy pass for ligand and flex atoms.
+
 #ifndef VINA_AD4CACHE_H
 #define VINA_AD4CACHE_H
 
+#include <bitset>
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -46,19 +49,57 @@ public:
 	fl eval      (const model& m, fl v) const; // needs m.coords // clean up
 	fl eval_intra(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
 	fl eval_deriv(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
+	fl eval_search_energy(const model& m, fl v) const;
+	// Reuse while the loaded maps and the model's atom order and charges are fixed.
+	class trial_bounds {
+		friend struct ad4cache;
+		struct atom_bound {
+			sz atom;
+			const grid* map;
+			fl charge;
+			fl abs_charge;
+			fl atom_lower;
+			fl electrostatic_limit;
+			fl desolvation_lower;
+
+			fl accumulate(fl lower, fl penalty) const {
+				// Keep the channels in the same order as eval_atoms().
+				lower += atom_lower + penalty;
+				lower += (electrostatic_limit + penalty) * charge;
+				lower += (desolvation_lower + penalty) * abs_charge;
+				return lower;
+			}
+		};
+		std::vector<atom_bound> atoms;
+		fl zero_penalty_lower = 0;
+		bool has_zero_penalty_lower = false;
+		bool valid = false;
+	};
+	trial_bounds prepare_trial_bounds(const model& m) const;
+	// Returns -infinity when the trial needs ordinary evaluation.
+	fl trial_lower_bound(const model& m, const trial_bounds& bounds) const;
     grid_dims gd() const { return m_gd; }
     vec corner1() const { vec corner(m_gd[0].begin, m_gd[1].begin, m_gd[2].begin); return corner; }
     vec corner2() const { vec corner(m_gd[0].end, m_gd[1].end, m_gd[2].end); return corner; }
     bool is_in_grid(const model &m, fl margin=0.0001) const;
     bool is_atom_type_grid_initialized(sz t) const { return m_grids[t].initialized(); }
-    bool are_atom_types_grid_initialized(szv atom_types) const;
-    void read(const std::string& str);
+    bool are_atom_types_grid_initialized(const szv& atom_types) const;
+    static std::vector<path> map_paths(const std::string& prefix);
+    void read(const std::string& str, const szv* atom_types = nullptr, bool extend = false);
     void write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename="NULL",
-               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL");
+               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
+               const std::vector<path>& protected_paths = {});
 private:
+	std::array<fl, 3> evaluate_channels(sz type, const vec& coords, fl v, vec* gradients = nullptr) const;
+	std::bitset<AD_TYPE_SIZE> m_shared_lattice;
+	bool m_shared_desolvation = false;
+	enum class atom_subset { ligand, flex, all };
+	template<atom_subset Atoms, bool Forces>
+	fl eval_atoms(const model& m, fl v, vec* forces = nullptr) const;
 	grid_dims m_gd;
 	fl m_slope; // does not get (de-)serialized
 	std::vector<grid> m_grids;
+	std::vector<grid::channel_vertex> m_interleaved_channels;
 };
 
 #endif

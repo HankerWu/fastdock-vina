@@ -20,55 +20,129 @@
 
 */
 
-#include "parallel.h"
+// FastDock: reuse one model per search worker and merge by trajectory index.
+
+#include <condition_variable>
+#include <exception>
+#include <mutex>
+#include <future>
+
 #include "parallel_mc.h"
 #include "coords.h"
 #include "parallel_progress.h"
-
-struct parallel_mc_task {
-	model m;
-	output_container out;
-	rng generator;
-	parallel_mc_task(const model& m_, int seed) : m(m_), generator(static_cast<rng::result_type>(seed)) {}
-};
-
-typedef boost::ptr_vector<parallel_mc_task> parallel_mc_task_container;
-
-struct parallel_mc_aux {
-	const monte_carlo* mc;
-	const precalculate_byatom* p;
-	const igrid* ig;
-	const vec* corner1;
-	const vec* corner2;
-	parallel_progress* pg;
-	parallel_mc_aux(const monte_carlo* mc_, const precalculate_byatom* p_, const igrid* ig_, const vec* corner1_, const vec* corner2_, parallel_progress* pg_)
-		: mc(mc_), p(p_), ig(ig_), corner1(corner1_), corner2(corner2_), pg(pg_) {}
-	void operator()(parallel_mc_task& t) const {
-		(*mc)(t.m, t.out, *p, *ig, *corner1, *corner2, pg, t.generator);
-	}
-};
-
-void merge_output_containers(const output_container& in, output_container& out, fl min_rmsd, sz max_size) {
-	VINA_FOR_IN(i, in)
-		add_to_output_container(out, in[i], min_rmsd, max_size);
-}
-
-void merge_output_containers(const parallel_mc_task_container& many, output_container& out, fl min_rmsd, sz max_size) {
-	min_rmsd = 2; // FIXME? perhaps it's necessary to separate min_rmsd during search and during output?
-	VINA_FOR_IN(i, many)
-		merge_output_containers(many[i].out, out, min_rmsd, max_size);
-	out.sort();
-}
+#include "quasi_newton.h"
 
 void parallel_mc::operator()(const model& m, output_container& out, const precalculate_byatom& p, const igrid& ig, const vec& corner1, const vec& corner2, rng& generator, std::function<void(double)>* progress_callback) const {
-	parallel_progress pp (progress_callback);
-	parallel_mc_aux parallel_mc_aux_instance(&mc, &p, &ig, &corner1, &corner2, (display_progress ? (&pp) : NULL));
-	parallel_mc_task_container task_container;
-	VINA_FOR(i, num_tasks)
-		task_container.push_back(new parallel_mc_task(m, random_int(0, 1000000, generator)));
-	if(display_progress) 
-		pp.init(num_tasks * mc.global_steps);
-	parallel_iter<parallel_mc_aux, parallel_mc_task_container, parallel_mc_task, true> parallel_iter_instance(&parallel_mc_aux_instance, num_threads);
-	parallel_iter_instance.run(task_container);
-	merge_output_containers(task_container, out, mc.min_rmsd, mc.num_saved_mins);
+	VINA_CHECK(num_tasks > 0 && num_threads > 0);
+	parallel_progress pp(num_tasks * mc.global_steps, display_progress, progress_callback);
+	incrementable* progress = display_progress || progress_callback ? &pp : nullptr;
+
+	const sz workers = std::min(num_threads, num_tasks);
+	const auto merge = [&](output_container& merged, output_container& trajectory) {
+		// Preserve trajectory order, the historical merge distance and ties.
+		for (auto& pose : trajectory)
+			add_to_output_container(merged, std::move(pose), 2, mc.num_saved_mins);
+	};
+	const auto run = [&](model& working, quasi_newton& minimize, output_container& poses,
+	                     rng::result_type seed) {
+		rng task_generator(seed);
+		mc.run(working, poses, corner1, corner2, progress, task_generator, minimize);
+	};
+	const auto next_seed = [&] {
+		return static_cast<rng::result_type>(random_int(0, 1000000, generator));
+	};
+
+	output_container merged(out);
+	if (workers == 1) {
+		model working(m);
+		quasi_newton minimize(working, p, ig, mc.local_steps);
+		for (sz task = 0; task < num_tasks; ++task) {
+			if (task != 0)
+				working.reset_search_state(m);
+			output_container poses;
+			run(working, minimize, poses, next_seed());
+			merge(merged, poses);
+		}
+	} else {
+		struct completed_trajectory {
+			output_container poses;
+			bool ready = false;
+		};
+		// Two trajectories per worker leave room for later completions
+		// while the next trajectory in merge order is still running.
+		std::vector<completed_trajectory> window(std::min(num_tasks, 2 * workers));
+		sz assigned = 0, consumed = 0;
+		std::mutex mutex;
+		std::condition_variable available;
+		std::exception_ptr error;
+		const auto cancel = [&] {
+			std::lock_guard<std::mutex> lock(mutex);
+			if (!error)
+				error = std::current_exception();
+			available.notify_all();
+		};
+
+		const auto worker = [&] {
+			try {
+				model working(m);
+				quasi_newton minimize(working, p, ig, mc.local_steps);
+				bool first = true;
+				for (;;) {
+					sz task;
+					rng::result_type seed;
+					{
+						std::unique_lock<std::mutex> lock(mutex);
+						available.wait(lock, [&] {
+							return error || assigned == num_tasks || assigned - consumed < window.size();
+						});
+						if (error || assigned == num_tasks)
+							return;
+						task = assigned++;
+						seed = next_seed();
+					}
+					if (!first)
+						working.reset_search_state(m);
+					first = false;
+					output_container poses;
+					run(working, minimize, poses, seed);
+
+					std::lock_guard<std::mutex> lock(mutex);
+					if (error)
+						return;
+					auto& result = window[task % window.size()];
+					result.poses.swap(poses);
+					result.ready = true;
+					while (consumed < assigned) {
+						auto& next = window[consumed % window.size()];
+						if (!next.ready)
+							break;
+						merge(merged, next.poses);
+						next.poses.clear();
+						next.ready = false;
+						++consumed;
+					}
+					available.notify_all();
+				}
+			} catch (...) {
+				cancel();
+			}
+		};
+
+		std::vector<std::future<void>> background;
+		background.reserve(workers - 1);
+		try {
+			for (sz i = 1; i < workers; ++i)
+				background.push_back(std::async(std::launch::async, worker));
+		} catch (...) {
+			cancel();
+		}
+		worker();
+		for (auto& task : background)
+			task.get();
+		if (error)
+			std::rethrow_exception(error);
+	}
+
+	merged.sort();
+	out.swap(merged);
 }

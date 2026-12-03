@@ -20,11 +20,15 @@
 
 */
 
+// Modified for FastDock Vina: keep the local optimizer alive across a worker's trajectories.
+
 #ifndef VINA_MONTE_CARLO_H
 #define VINA_MONTE_CARLO_H
 
 #include "incrementable.h"
 #include "model.h"
+
+class quasi_newton;
 
 struct monte_carlo {
     unsigned max_evals;
@@ -43,6 +47,11 @@ struct monte_carlo {
 	// out is sorted
 	void operator()(model& m, output_container& out, const precalculate_byatom& p, const igrid& ig,
                     const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator) const;
+private:
+	friend struct parallel_mc;
+	void run(model& m, output_container& out,
+	         const vec& corner1, const vec& corner2, incrementable* progress, rng& generator,
+	         quasi_newton& minimize) const;
 };
 
 #endif

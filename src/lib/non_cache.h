@@ -20,6 +20,8 @@
 
 */
 
+// FastDock: the explicit receptor owns its index, tables and shared energy pass.
+
 #ifndef VINA_NON_CACHE_H
 #define VINA_NON_CACHE_H
 
@@ -28,17 +30,26 @@
 #include "precalculate.h"
 
 struct non_cache : public igrid {
-    non_cache() {}
-	non_cache(const model& m, const grid_dims& gd_, const precalculate* p_, fl slope_);
+	non_cache() = default;
+	non_cache(const model& receptor, const grid_dims& bounds,
+	          std::shared_ptr<const ScoringFunction> scoring, fl slope);
+	bool has_receptor() const { return static_cast<bool>(scoring); }
+	void prepare_for_model(const model& m);
+	void populate_maps(cache& maps, const model& receptor, const std::bitset<XS_TYPE_SIZE>& types,
+	                   bool retain_tables, sz cpu = 1);
 	virtual fl eval      (const model& m, fl v) const; // needs m.coords // clean up
 	virtual fl eval_intra(      model& m, fl v) const;
+	pr eval_components(model& m, fl v) const override;
 	virtual fl eval_deriv(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
 	bool within(const model& m, fl margin = 0.0001) const;
-	fl slope;
+	fl slope = 0;
 private:
+	template<bool Forces>
+	fl eval_atoms(const model& m, fl v, bool flex_only, fl* flex_energy, vec* forces) const;
 	szv_grid sgrid;
 	grid_dims gd;
-	const precalculate* p;
+	precalculate p;
+	std::shared_ptr<const ScoringFunction> scoring;
 };
 
 #endif

@@ -20,109 +20,105 @@
 
 */
 
-/* Modified for FastDock Vina (selected D): column-major symmetric BFGS storage
-   and two-double CPU SIMD, preserving each output accumulation order.
+/* Modified for FastDock Vina: symmetric BFGS storage in column order.
+   Matrix products preserve each output's accumulation order.
    See docs/PROVENANCE.md for upstream and experimental source identities. */
 
 #ifndef VINA_BFGS_H
 #define VINA_BFGS_H
 
-#include "matrix.h"
-#include <cstring>
+#include <cfenv>
+
+#include "conf.h"
 
 // Only the local BFGS inverse Hessian uses this full symmetric storage.
 class flmat {
 	flv m_data;
 	sz m_dim;
 public:
-	flmat() : m_dim(0) {}
-	flmat(sz n, fl filler) : m_data(n * n, filler), m_dim(n) {}
+	explicit flmat(sz n) : m_data(n * n), m_dim(n) {}
+	void clear() { std::fill(m_data.begin(), m_data.end(), 0); }
 	sz dim() const { return m_dim; }
 	sz index(sz i, sz j) const { return i + j * m_dim; }
-	sz index_permissive(sz i, sz j) const { return index(i, j); }
-	const fl& operator()(sz i) const { return m_data[i]; }
-	fl& operator()(sz i) { return m_data[i]; }
+	const fl* column(sz j) const { return m_data.data() + j * m_dim; }
 	const fl& operator()(sz i, sz j) const { return m_data[index(i, j)]; }
 	fl& operator()(sz i, sz j) { return m_data[index(i, j)]; }
 };
 
-typedef fl bfgs_lane2 __attribute__((vector_size(16)));
-
-template<typename Change>
-void minus_mat_vec_product(const flmat& m, const Change& in, Change& out) {
+inline void minus_mat_vec_product(const flmat& m, const flv& values, flv& out) {
 	const sz n = m.dim();
-	flv values(n);
-	VINA_FOR(j, n) values[j] = in(j);
-	sz i = 0;
-	for(; i + 1 < n; i += 2) {
-		bfgs_lane2 sums = {0, 0};
-		VINA_FOR(j, n) {
-			bfgs_lane2 coefficients;
-			std::memcpy(&coefficients, &m(i + j * n), sizeof(coefficients));
-			const bfgs_lane2 input = {values[j], values[j]};
-			sums += coefficients * input;
-		}
-		fl lanes[2];
-		std::memcpy(lanes, &sums, sizeof(sums));
-		out(i) = -lanes[0];
-		out(i + 1) = -lanes[1];
+	std::fill(out.begin(), out.end(), 0);
+	VINA_FOR(j, n) {
+		const fl* column = m.column(j);
+		const fl value = values[j];
+		VINA_FOR(i, n)
+			out[i] += column[i] * value;
 	}
-	for(; i < n; ++i) {
-		fl sum = 0;
-		VINA_FOR(j, n)
-			sum += m(i + j * n) * values[j];
-		out(i) = -sum;
-	}
+	for (fl& value : out)
+		value = -value;
 }
 
-template<typename Change>
-inline fl scalar_product(const Change& a, const Change& b, sz n) {
-	fl tmp = 0;
-	VINA_FOR(i, n)
-		tmp += a(i) * b(i);
-	return tmp;
+inline fl scalar_product(const flv& a, const flv& b) {
+	fl sum = 0;
+	VINA_FOR_IN(i, a)
+		sum += a[i] * b[i];
+	return sum;
 }
 
-template<typename Change>
-inline bool bfgs_update(flmat& h, const Change& p, const Change& y, const fl alpha) {
-	const fl yp  = scalar_product(y, p, h.dim());
-	if(alpha * yp < epsilon_fl) return false; // FIXME?
-	Change minus_hy(y); minus_mat_vec_product(h, y, minus_hy);
-	const fl yhy = - scalar_product(y, minus_hy, h.dim());
-	const fl r = 1 / (alpha * yp); // 1 / (s^T * y) , where s = alpha * p // FIXME   ... < epsilon
-	const sz n = p.num_floats();
-	flv p_values(n), hy_values(n);
-	VINA_FOR(i, n) {
-		p_values[i] = p(i);
-		hy_values[i] = minus_hy(i);
-	}
-	VINA_FOR(j, n)
-		for(sz i = 0; i <= j; ++i) {
-			h(i, j) +=   alpha * r * (hy_values[i] * p_values[j]
-	                                + hy_values[j] * p_values[i]) +
-			           + alpha * alpha * (r*r * yhy  + r) * p_values[i] * p_values[j]; // s * s == alpha * alpha * p * p
+inline void bfgs_update(flmat& h, const flv& direction, flv& y, fl alpha, fl yp, flv& minus_hy) {
+	const fl step_dot_y = alpha * yp;
+	if (step_dot_y < epsilon_fl) return;
+	minus_mat_vec_product(h, y, minus_hy);
+	const fl yhy = -scalar_product(y, minus_hy);
+	const fl r = 1 / step_dot_y;
+	const fl cross_scale = alpha * r;
+	const fl rank_one_scale = alpha * alpha * (r*r * yhy + r);
+	// After yHy, reuse y's buffer for the row factor of the rank-one term.
+	VINA_FOR_IN(i, y)
+		y[i] = rank_one_scale * direction[i];
+
+	VINA_FOR(j, h.dim()) {
+		const fl pj = direction[j];
+		const fl hyj = minus_hy[j];
+		for (sz i = 0; i <= j; ++i) {
+			h(i, j) += cross_scale * (minus_hy[i] * pj + hyj * direction[i]) + y[i] * pj;
 			h(j, i) = h(i, j);
 		}
-	return true;
+	}
 }
 
-template<typename F, typename Conf, typename Change>
-fl line_search(F& f, sz n, const Conf& x, const Change& g, const fl f0, const Change& p, Conf& x_new, Change& g_new, fl& f1, int& evalcount) { // returns alpha
+struct trial_budget {
+	fl f0;
+	fl armijo_rhs;
+	bool energy_only_allowed;
+	// A proven rejection may return +infinity when the search can try again.
+	bool can_prune;
+};
+
+template<typename F>
+fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, bool first_step,
+               bool will_terminate, bool preserve_force_timing, conf& x_new, flv& g_new, fl& f1, int& evalcount) {
 	const fl c0 = 0.0001;
 	const unsigned max_trials = 10;
 	const fl multiplier = 0.5;
 	fl alpha = 1;
 
-	const fl pg = scalar_product(p, g, n);
-
 	VINA_U_FOR(trial, max_trials) {
-		x_new = x; x_new.increment(p, alpha);
-		f1 = f(x_new, g_new);
+		x_new.set_incremented(x, p, alpha);
+		// Retain the last trial even if it fails. When later calls reuse the
+		// model's forces, keep the original writes on the first and last trial.
+		const bool last_trial = trial + 1 == max_trials;
+		const bool energy_only_allowed = preserve_force_timing ? !last_trial && trial != 0 :
+		    will_terminate || (!last_trial && (first_step || trial != 0));
+		const trial_budget budget{f0, c0 * alpha * pg, energy_only_allowed, !last_trial && !preserve_force_timing};
+		f1 = f(x_new, g_new, budget);
 		evalcount++;
-		if(f1 - f0 < c0 * alpha * pg) // FIXME check - div by norm(p) ? no?
+		if (f1 - f0 < budget.armijo_rhs)
 			break;
 		alpha *= multiplier;
 	}
+	// Upstream retains the last evaluated pose even after ten failed trials,
+	// with alpha halved once more for the Hessian update.
 	return alpha;
 }
 
@@ -131,59 +127,99 @@ inline void set_diagonal(flmat& m, fl x) {
 		m(i, i) = x;
 }
 
-template<typename Change>
-void subtract_change(Change& b, const Change& a, sz n) { // b -= a
-	VINA_FOR(i, n)
-		b(i) -= a(i);
-}
+struct bfgs_result {
+	fl energy;
+	bool reverted;
+};
 
-template<typename F, typename Conf, typename Change>
-fl bfgs(F& f, Conf& x, Change& g, const unsigned max_steps, const fl average_required_improvement, const sz over,
-		int& evalcount) { // x is I/O, final value is returned
-	sz n = g.num_floats();
-	flmat h(n, 0);
-	set_diagonal(h, 1);
+// Each search or refinement loop owns a workspace for its fixed conformation
+// layout. Every minimization starts with a fresh identity inverse Hessian.
+class bfgs_workspace {
+	conf trial, original;
+	flv gradient, trial_gradient, direction, minus_hy;
+	flmat h;
 
-	Change g_new(g);
-	Conf x_new(x);
-	fl f0 = f(x, g);
-	evalcount++;
+public:
+	explicit bfgs_workspace(const conf_size& size)
+		: trial(size), original(size), gradient(size.num_degrees_of_freedom()),
+		  trial_gradient(gradient.size()), direction(gradient.size()),
+		  minus_hy(gradient.size()), h(gradient.size()) {}
 
-	fl f_orig = f0;
-	Change g_orig(g);
-	Conf x_orig(x);
+	template<typename F>
+	bfgs_result minimize(F& f, conf& x, unsigned max_steps, int& evalcount) {
+		return minimize(f, [](flv&) {}, x, max_steps, evalcount);
+	}
 
-	Change p(g);
+	template<typename F, typename Project>
+	bfgs_result minimize(F& f, const Project& project, conf& x, unsigned max_steps, int& evalcount) {
+		auto evaluate_trial = [&](const conf& c, flv& g, const trial_budget&) { return f(c, g); };
+		return minimize(f, evaluate_trial, project, x, max_steps, evalcount);
+	}
 
-	flv f_values; f_values.reserve(max_steps+1);
-	f_values.push_back(f0);
+	template<typename F, typename Trial, typename Project>
+	bfgs_result minimize(F& f, Trial& evaluate_trial, const Project& project, conf& x,
+	                     unsigned max_steps, int& evalcount, bool preserve_force_timing = false) {
+		original = x;
+		fl energy = f(x, gradient);
+		project(gradient);
+		++evalcount;
+		const fl initial_energy = energy;
+		VINA_U_FOR(step, max_steps) {
+			const bool starts_at_identity = step == 0 && std::fegetround() == FE_TONEAREST &&
+			    std::all_of(gradient.begin(), gradient.end(), [](fl value) { return std::isfinite(value); });
+			fl initial_gradient_sqr = 0;
+			fl pg;
+			if (starts_at_identity) {
+				// The first inverse Hessian is the identity. Starting the
+				// sum at +0 preserves the dense product's signed zero.
+				VINA_FOR_IN(i, gradient) {
+					const fl value = gradient[i];
+					direction[i] = -(fl(0) + value);
+					initial_gradient_sqr += sqr(value);
+				}
+				// Round-to-nearest is symmetric under negation. The
+				// subtraction also preserves +0 when the norm vanishes.
+				pg = fl(0) - initial_gradient_sqr;
+			} else {
+				if (step == 0) {
+					h.clear();
+					set_diagonal(h, 1);
+				}
+				minus_mat_vec_product(h, gradient, direction);
+				pg = scalar_product(direction, gradient);
+			}
+			const bool will_terminate = step + 1 == max_steps ||
+				!(std::sqrt(starts_at_identity ? initial_gradient_sqr : scalar_product(gradient, gradient)) >= 1e-5);
+			fl trial_energy = 0;
+			const fl alpha = line_search(evaluate_trial, x, energy, direction, pg, step == 0,
+			                             will_terminate, preserve_force_timing, trial, trial_gradient, trial_energy, evalcount);
+			energy = trial_energy;
+			std::swap(x, trial);
+			// The inverse Hessian is only used by subsequent steps.
+			if (will_terminate) break;
+			// Only the retained trial supplies a gradient to the next step.
+			project(trial_gradient);
+			gradient.swap(trial_gradient);
+			// The previous gradient is now scratch until the next trial.
+			flv& y = trial_gradient;
+			VINA_FOR_IN(i, y)
+				y[i] = gradient[i] - y[i];
 
-	VINA_U_FOR(step, max_steps) {
-		minus_mat_vec_product(h, g, p);
-		fl f1 = 0;
-		const fl alpha = line_search(f, n, x, g, f0, p, x_new, g_new, f1, evalcount);
-		Change y(g_new); subtract_change(y, g, n);
-
-		f_values.push_back(f1);
-		f0 = f1;
-		x = x_new;
-		if(!(std::sqrt(scalar_product(g, g, n)) >= 1e-5)) break; // breaks for nans too // FIXME !!?? 
-		g = g_new; // ?
-
-		if(step == 0) {
-			const fl yy = scalar_product(y, y, n);
-			if(std::abs(yy) > epsilon_fl)
-				set_diagonal(h, alpha * scalar_product(y, p, n) / yy);
+			const fl yp = scalar_product(y, direction);
+			if (step == 0) {
+				h.clear();
+				const fl yy = scalar_product(y, y);
+				set_diagonal(h, std::abs(yy) > epsilon_fl ? alpha * yp / yy : 1);
+			}
+			bfgs_update(h, direction, y, alpha, yp, minus_hy);
 		}
 
-		bool h_updated = bfgs_update(h, p, y, alpha);
+		if (!(energy <= initial_energy)) { // also reverts when the comparison is unordered
+			std::swap(x, original);
+			return {initial_energy, true};
+		}
+		return {energy, false};
 	}
-	if(!(f0 <= f_orig)) { // succeeds for nans too
-		f0 = f_orig;
-		x = x_orig;
-		g = g_orig;
-	}
-	return f0;
-}
+};
 
 #endif

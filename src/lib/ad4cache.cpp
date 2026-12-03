@@ -20,12 +20,14 @@
 
 */
 
-#include "ad4cache.h"
+// Modified for FastDock Vina: share map I/O and reuse the AD4 channel mapping.
 
+#include "ad4cache.h"
+#include "trial_bounds.h"
 
 namespace fs = boost::filesystem;
 
-std::string get_adtype_str(sz& t) {
+static std::string get_adtype_str(sz t) {
 	switch(t) {
 		case AD_TYPE_C : return "C";
 		case AD_TYPE_A : return "A";
@@ -50,136 +52,157 @@ std::string get_adtype_str(sz& t) {
 		case AD_TYPE_Si: return "Si";
 		case AD_TYPE_At: return "At";
 		case AD_TYPE_W : return "W";
+		case AD_TYPE_SIZE: return "e";
+		case AD_TYPE_SIZE + 1: return "d";
 		default: VINA_CHECK(false);
 	}
 }
 
-fl ad4cache::eval(const model& m, fl v) const {
-	fl e = 0;
-	sz nat = num_atom_types(atom_type::AD);
+// Ring closure carbons share the carbon map. Glue atoms have no receptor field.
+constexpr sz no_ad4_map = AD_TYPE_SIZE + 2;
 
-	VINA_FOR(i, m.num_movable_atoms()) {
-		if(!m.is_atom_in_ligand(i)) continue; // we only want ligand interaction
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::AD);
-
-		switch (t)
-		{
-			case AD_TYPE_G0:
-			case AD_TYPE_G1:
-			case AD_TYPE_G2:
-			case AD_TYPE_G3:
-				continue;
-			case AD_TYPE_CG0:
-			case AD_TYPE_CG1:
-			case AD_TYPE_CG2:
-			case AD_TYPE_CG3:
-				t = AD_TYPE_C;
-				break;
-		}
-
-		// HB + vdW
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v);
-
-		// elec
-		const grid& ge = m_grids[AD_TYPE_SIZE];
-		e += ge.evaluate(m.coords[i], m_slope, v) * a.charge;
-
-		// desolv
-		const grid& gd = m_grids[AD_TYPE_SIZE + 1];
-		e += gd.evaluate(m.coords[i], m_slope, v) * std::abs(a.charge);
+static sz ad4_map_type(sz type) {
+	switch (type) {
+		case AD_TYPE_G0: case AD_TYPE_G1: case AD_TYPE_G2: case AD_TYPE_G3:
+			return no_ad4_map;
+		case AD_TYPE_CG0: case AD_TYPE_CG1: case AD_TYPE_CG2: case AD_TYPE_CG3:
+			return AD_TYPE_C;
+		default:
+			return type;
 	}
-	return e;
+}
+
+fl ad4cache::eval(const model& m, fl v) const {
+	return eval_atoms<atom_subset::ligand, false>(m, v);
 }
 
 fl ad4cache::eval_intra(model& m, fl v) const {
+	return m.num_flex() == 0 ? 0 : eval_atoms<atom_subset::flex, false>(m, v);
+}
+
+std::array<fl, 3> ad4cache::evaluate_channels(sz type, const vec& coords, fl v, vec* gradients) const {
+	const grid& atom_map = m_grids[type];
+	const grid& electrostatic = m_grids[AD_TYPE_SIZE];
+	const grid& desolvation = m_grids[AD_TYPE_SIZE + 1];
+	if (m_shared_lattice[type])
+		return atom_map.evaluate_channels(electrostatic, desolvation, m_interleaved_channels.data(),
+		                                  coords, m_slope, v, gradients);
+	if (gradients)
+		return {{atom_map.evaluate(coords, m_slope, v, gradients[0]),
+		         electrostatic.evaluate(coords, m_slope, v, gradients[1]),
+		         desolvation.evaluate(coords, m_slope, v, gradients[2])}};
+	return {{atom_map.evaluate(coords, m_slope, v), electrostatic.evaluate(coords, m_slope, v),
+	         desolvation.evaluate(coords, m_slope, v)}};
+}
+
+template<ad4cache::atom_subset Atoms, bool Forces>
+fl ad4cache::eval_atoms(const model& m, fl v, vec* forces) const {
 	fl e = 0;
-	sz nat = num_atom_types(atom_type::AD);
-
+	const atom* atoms = m.atoms().data();
 	VINA_FOR(i, m.num_movable_atoms()) {
-		if(m.is_atom_in_ligand(i)) continue; // we only want flex-rigid interaction
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::AD);
-
-		switch (t)
-		{
-			case AD_TYPE_G0:
-			case AD_TYPE_G1:
-			case AD_TYPE_G2:
-			case AD_TYPE_G3:
-				continue;
-			case AD_TYPE_CG0:
-			case AD_TYPE_CG1:
-			case AD_TYPE_CG2:
-			case AD_TYPE_CG3:
-				t = AD_TYPE_C;
-				break;
+		if (Atoms != atom_subset::all && m.is_atom_in_ligand(i) != (Atoms == atom_subset::ligand))
+			continue;
+		const atom& a = atoms[i];
+		const sz t = ad4_map_type(a.ad);
+		if (t == no_ad4_map) {
+			if (Forces) forces[i].assign(0);
+			continue;
 		}
 
-		// HB + vdW
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v);
-
-		// elec
-		const grid& ge = m_grids[AD_TYPE_SIZE];
-		e += ge.evaluate(m.coords[i], m_slope, v) * a.charge;
-
-		// desolv
-		const grid& gd = m_grids[AD_TYPE_SIZE + 1];
-		e += gd.evaluate(m.coords[i], m_slope, v) * std::abs(a.charge);
+		vec gradients[3];
+		const auto energies = evaluate_channels(t, m.coords[i], v, Forces ? gradients : nullptr);
+		const fl charge = a.charge;
+		const fl absolute_charge = std::abs(charge);
+		e += energies[0];
+		e += energies[1] * charge;
+		e += energies[2] * absolute_charge;
+		if (Forces) {
+			forces[i] = gradients[0];
+			gradients[1] *= charge;
+			forces[i] += gradients[1];
+			gradients[2] *= absolute_charge;
+			forces[i] += gradients[2];
+		}
 	}
 	return e;
 }
 
-fl ad4cache::eval_deriv(model& m, fl v) const { // sets m.minus_forces
-	fl e = 0;
-	sz nat = num_atom_types(atom_type::AD);
+fl ad4cache::eval_search_energy(const model& m, fl v) const {
+	return eval_atoms<atom_subset::all, false>(m, v);
+}
 
+fl ad4cache::eval_deriv(model& m, fl v) const {
+	return eval_atoms<atom_subset::all, true>(m, v, m.minus_forces.data());
+}
+
+ad4cache::trial_bounds ad4cache::prepare_trial_bounds(const model& m) const {
+	trial_bounds bounds;
+	if (!trial_bounds_supported || !(m_slope >= 0 && m_slope <= 1e10)) return bounds;
+	const auto& electrostatic = m_grids[AD_TYPE_SIZE];
+	const auto& desolvation = m_grids[AD_TYPE_SIZE + 1];
+	if (!std::isfinite(electrostatic.m_trial_minimum) ||
+	    !std::isfinite(desolvation.m_trial_minimum)) return bounds;
+
+	bounds.has_zero_penalty_lower = trial_bounds_rounding_supported();
+	bounds.atoms.reserve(m.num_movable_atoms());
 	VINA_FOR(i, m.num_movable_atoms()) {
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::AD);
+		const auto& atom = m.get_atom(i);
+		const sz t = ad4_map_type(atom.ad);
+		if (t == no_ad4_map) continue;
+		const fl abs_charge = std::abs(atom.charge);
+		if (t >= AD_TYPE_SIZE || !m_shared_lattice[t] || !(abs_charge <= 1e10)) return bounds;
+		const grid& map = m_grids[t];
+		if (!std::isfinite(map.m_trial_minimum)) return bounds;
+		const fl electrostatic_limit = atom.charge < 0
+			? electrostatic.m_trial_maximum : electrostatic.m_trial_minimum;
+		bounds.atoms.push_back({i, &map, atom.charge, abs_charge, map.m_trial_minimum,
+		                        electrostatic_limit, desolvation.m_trial_minimum});
+		if (bounds.has_zero_penalty_lower)
+			bounds.zero_penalty_lower = bounds.atoms.back().accumulate(bounds.zero_penalty_lower, 0);
+	}
+	bounds.valid = true;
+	return bounds;
+}
 
-		switch (t)
-		{
-			case AD_TYPE_G0:
-			case AD_TYPE_G1:
-			case AD_TYPE_G2:
-			case AD_TYPE_G3:
-				m.minus_forces[i].assign(0);
-				continue;
-			case AD_TYPE_CG0:
-			case AD_TYPE_CG1:
-			case AD_TYPE_CG2:
-			case AD_TYPE_CG3:
-				t = AD_TYPE_C;
+fl ad4cache::trial_lower_bound(const model& m, const trial_bounds& bounds) const {
+	constexpr fl unavailable = -std::numeric_limits<fl>::infinity();
+	if (!bounds.valid || !trial_bounds_sse_mode_supported()) return unavailable;
+	fl lower = 0;
+	const auto begin = bounds.atoms.begin();
+	const auto end = bounds.atoms.end();
+#if defined(__x86_64__)
+	if (bounds.has_zero_penalty_lower && begin != end) {
+		// The valid trial maps share this geometry. Closed, ordered tests
+		// exclude NaN and infinity and include the zero-penalty upper face.
+		const grid& lattice = m_grids[AD_TYPE_SIZE];
+		const __m128d origin = _mm_loadu_pd(lattice.m_init.data);
+		const __m128d scale = _mm_loadu_pd(lattice.m_factor.data);
+		const __m128d top = _mm_loadu_pd(lattice.m_dim_fl_minus_1.data);
+		const __m128d zero = _mm_setzero_pd();
+		auto entry = begin;
+		for (; entry != end; ++entry) {
+			const vec& location = m.coords[entry->atom];
+			const __m128d xy = _mm_mul_pd(_mm_sub_pd(_mm_loadu_pd(location.data), origin), scale);
+			const fl z = (location[2] - lattice.m_init[2]) * lattice.m_factor[2];
+			const __m128d inside_xy = _mm_and_pd(_mm_cmple_pd(zero, xy), _mm_cmple_pd(xy, top));
+			if (_mm_movemask_pd(inside_xy) != 3 || !(0 <= z && z <= lattice.m_dim_fl_minus_1[2]))
 				break;
 		}
-
-		// HB + vdW
-		vec deriv;
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v, deriv);
-		m.minus_forces[i] = deriv;
-
-		// elec
-		const grid& ge = m_grids[AD_TYPE_SIZE];
-		e += ge.evaluate(m.coords[i], m_slope, v, deriv) * a.charge;
-		deriv *= a.charge;
-		m.minus_forces[i] += deriv;
-
-		// desolv
-		const grid& gd = m_grids[AD_TYPE_SIZE + 1];
-		e += gd.evaluate(m.coords[i], m_slope, v, deriv) * std::abs(a.charge);
-		deriv *= std::abs(a.charge);
-		m.minus_forces[i] += deriv;
+		if (entry == end) return bounds.zero_penalty_lower;
 	}
-	return e;
+#endif
+	for (auto entry = begin; entry != end; ++entry) {
+		const fl penalty = entry->map->trial_penalty(m.coords[entry->atom], m_slope);
+		if (!(penalty <= 1e100)) return unavailable;
+		lower = entry->accumulate(lower, penalty);
+	}
+	return lower;
 }
 
 bool ad4cache::is_in_grid(const model& m, fl margin) const {
+	const atom* atoms = m.atoms().data();
 	VINA_FOR(i, m.num_movable_atoms()) {
-		if(m.atoms[i].is_hydrogen()) continue;
+		if(atoms[i].is_hydrogen()) continue;
 
 		const vec& a_coords = m.coords[i];
 		VINA_FOR_IN(j, m_gd) {
@@ -191,25 +214,10 @@ bool ad4cache::is_in_grid(const model& m, fl margin) const {
 	return true;
 }
 
-bool ad4cache::are_atom_types_grid_initialized(szv atom_types) const {
-	VINA_FOR_IN(i, atom_types) {
-		sz t = atom_types[i];
-
-		switch (t)
-		{
-			case AD_TYPE_G0:
-			case AD_TYPE_G1:
-			case AD_TYPE_G2:
-			case AD_TYPE_G3:
-				continue;
-			case AD_TYPE_CG0:
-			case AD_TYPE_CG1:
-			case AD_TYPE_CG2:
-			case AD_TYPE_CG3:
-				t = AD_TYPE_C;
-				break;
-		}
-
+bool ad4cache::are_atom_types_grid_initialized(const szv& atom_types) const {
+	for (sz type : atom_types) {
+		const sz t = ad4_map_type(type);
+		if (t == no_ad4_map) continue;
 		if (!is_atom_type_grid_initialized(t)) {
 			std::cerr << "ERROR: Affinity map for atom type " << get_adtype_str(t) << " is not present.\n";
 			return false;
@@ -229,200 +237,93 @@ bool ad4cache::are_atom_types_grid_initialized(szv atom_types) const {
 	return true;
 }
 
-std::vector<std::string> split(std::string str) {
-	std::vector<std::string> fields;
-	std::string field;
-	std::istringstream iss(str);
-	while(std::getline(iss, field, ' '))
-	{
-		fields.push_back(field);
-	};
-	return fields;
-}
-
-void read_ad4_map(path& filename, std::vector<grid_dims>& gds, grid& g) {
-	sz line_counter = 0;
-	sz pt_counter = 0;
-	sz x = 0;
-	sz y = 0;
-	sz z = 0;
-	grid_dims gd;
-	std::string line;
-	fl spacing, center, halfspan;
-
-	ifile in(filename);
-
-	while(std::getline(in, line)) {
-		line_counter++;
-		if (line_counter == 4) {
-			std::vector<std::string> fields = split(line);
-			spacing = std::atof(fields[1].c_str());
-		}
-		if (line_counter == 5) {
-			std::vector<std::string> fields = split(line);
-			VINA_FOR(i, 3) {
-				// n_voxels must be EVEN
-				// because the number of sampled points in the grid is always ODD
-				// (number of sampled points == n_voxels + 1)
-				gd[i].n_voxels = std::atoi(fields[i + 1].c_str());
-				if (gd[i].n_voxels % 2 == 1) {
-					std::cerr << "ERROR: number of voxels (NELEMENTS) must be even\n";
-					exit(EXIT_FAILURE);
-				}
-			}
-		}
-		if (line_counter == 6) {
-			std::vector<std::string> fields = split(line);
-			VINA_FOR(i, 3) {
-				center = std::atof(fields[i+1].c_str());
-				halfspan = (gd[i].n_voxels) * spacing / 2.0;
-				gd[i].begin = center - halfspan;
-				gd[i].end = center + halfspan;
-				// std::cout << center << " " << halfspan << " " << gd[i].begin << " " << gd[i].end << "\n";
-			}
-			gds.push_back(gd);
-			g.init(gd);
-		}
-		if (line_counter > 6) {
-			// std::cout << pt_counter << " " << x << " " << y << " " << z << " " << std::atof(line.c_str()) << "\n";
-			g.m_data(x, y, z) = std::atof(line.c_str());
-			y += sz(x == (gd[0].n_voxels + 1));
-			z += sz(y == (gd[1].n_voxels + 1));
-			x = x % (gd[0].n_voxels + 1);
-			y = y % (gd[1].n_voxels + 1);
-			pt_counter++;
-			x++;
-		}
-	} // line loop
-}
-
-void ad4cache::read(const std::string& map_prefix) {
-
-	std::string type, filename;
-	std::vector<grid_dims> gds; // to check all maps have same dims (TODO)
-
-	bool got_C_already = false;
-
-	VINA_FOR(atom_type, AD_TYPE_SIZE){
-		sz t = atom_type;
-
-		switch (t)
-	{
-		case AD_TYPE_G0:
-		case AD_TYPE_G1:
-		case AD_TYPE_G2:
-		case AD_TYPE_G3:
-			continue;
-		case AD_TYPE_CG0:
-		case AD_TYPE_CG1:
-		case AD_TYPE_CG2:
-		case AD_TYPE_CG3:
-			if (got_C_already) continue;
-			t = AD_TYPE_C;
-			got_C_already = true;
-			break;
+static bool identical_lattice(const grid_dims& a, const grid_dims& b) {
+	// Dimensions can differ within the import tolerance. Preserve each map's
+	// original interpolation and require bitwise-equivalent bounds for reuse.
+	const auto same = [](fl x, fl y) { return x == y && std::signbit(x) == std::signbit(y); };
+	VINA_FOR_IN(i, a) {
+		if (a[i].n_voxels != b[i].n_voxels ||
+		    !same(a[i].begin, b[i].begin) || !same(a[i].end, b[i].end))
+			return false;
 	}
+	return true;
+}
 
-		type = get_adtype_str(t);
-		filename = map_prefix + "." + type + ".map";
-		path p(filename);
-		if (fs::exists(p)) {
-			read_ad4_map(p, gds, m_grids[t]);
+static path map_path(const std::string& prefix, sz type) {
+	return path(prefix + "." + get_adtype_str(type) + ".map");
+}
 
-		} // if file exists
-	} // map loop
+std::vector<path> ad4cache::map_paths(const std::string& prefix) {
+	std::vector<path> files;
+	VINA_FOR(t, AD_TYPE_SIZE + 2)
+		if (ad4_map_type(t) == t)
+			files.push_back(map_path(prefix, t));
+	return files;
+}
 
-	//  elec map
-	filename = map_prefix + ".e.map";
-	path pe(filename);
-	read_ad4_map(pe, gds, m_grids[AD_TYPE_SIZE]);
-
-	//  dsolv map
-	filename = map_prefix + ".d.map";
-	path pd(filename);
-	read_ad4_map(pd, gds, m_grids[AD_TYPE_SIZE + 1]);
-
-	// Store in Ad4cache object
-	m_gd = gds[0];
+void ad4cache::read(const std::string& map_prefix, const szv* atom_types, bool extend) {
+	std::bitset<AD_TYPE_SIZE> selected;
+	if (atom_types) {
+		for (sz type : *atom_types) {
+			const sz t = ad4_map_type(type);
+			if (t < AD_TYPE_SIZE) selected.set(t);
+		}
+	} else {
+		selected.set();
+	}
+	if (extend) {
+		VINA_FOR(t, AD_TYPE_SIZE)
+			if (m_grids[t].initialized())
+				selected.reset(t);
+		if (selected.none()) return;
+	}
+	std::vector<grid> loaded(m_grids.size());
+	grid_dims reference = m_gd;
+	bool same_desolvation = m_shared_desolvation;
+	if (!extend) {
+		reference = loaded[AD_TYPE_SIZE].read_map(map_path(map_prefix, AD_TYPE_SIZE));
+		const auto desolvation = loaded[AD_TYPE_SIZE + 1].read_map(map_path(map_prefix, AD_TYPE_SIZE + 1), &reference);
+		loaded[AD_TYPE_SIZE].prepare_trial_range();
+		loaded[AD_TYPE_SIZE + 1].prepare_trial_range();
+		same_desolvation = identical_lattice(reference, desolvation);
+	}
+	std::bitset<AD_TYPE_SIZE> shared_lattice;
+	VINA_FOR(t, AD_TYPE_SIZE) {
+		if (!selected[t] || ad4_map_type(t) != t) continue;
+		const auto filename = map_path(map_prefix, t);
+		if (fs::exists(filename)) {
+			const auto dimensions = loaded[t].read_map(filename, &reference);
+			loaded[t].prepare_trial_range();
+			shared_lattice[t] = same_desolvation && identical_lattice(reference, dimensions);
+		}
+	}
+	if (extend) {
+		VINA_FOR(t, AD_TYPE_SIZE)
+			if (loaded[t].initialized())
+				m_grids[t] = std::move(loaded[t]);
+		m_shared_lattice |= shared_lattice;
+	} else {
+		auto interleaved = same_desolvation
+			? grid::interleave_channels(loaded[AD_TYPE_SIZE], loaded[AD_TYPE_SIZE + 1])
+			: std::vector<grid::channel_vertex>();
+		m_grids.swap(loaded);
+		m_interleaved_channels.swap(interleaved);
+		m_shared_lattice = shared_lattice;
+		m_shared_desolvation = same_desolvation;
+		m_gd = reference;
+	}
 }
 
 void ad4cache::write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename,
-					      const std::string& fld_filename, const std::string& receptor_filename) {
-	std::string atom_type;
-	std::string filename;
-	bool got_C_already = false;
-
-	VINA_FOR_IN(i, atom_types) {
-		sz t = atom_types[i];
-
-		switch (t)
-		{
-			case AD_TYPE_G0:
-			case AD_TYPE_G1:
-			case AD_TYPE_G2:
-			case AD_TYPE_G3:
-				continue;
-			case AD_TYPE_CG0:
-			case AD_TYPE_CG1:
-			case AD_TYPE_CG2:
-			case AD_TYPE_CG3:
-				t = AD_TYPE_C;
-				break;
-		}
-
-		if (t == AD_TYPE_C && got_C_already)
-			continue;
-		if (t == AD_TYPE_C)
-			got_C_already = true;
-
-		if (m_grids[t].initialized()) {
-			if (t < AD_TYPE_SIZE)
-				atom_type = get_adtype_str(t);
-			else if (t == AD_TYPE_SIZE)
-				atom_type = "e";
-			else if (t == AD_TYPE_SIZE + 1)
-				atom_type = "d";
-
-			filename = out_prefix + "." + atom_type + ".map";
-
-			path p(filename);
-			ofile out(p);
-
-			// write header
-			out << "GRID_PARAMETER_FILE " << gpf_filename << "\n";
-			out << "GRID_DATA_FILE " << fld_filename << "\n";
-			out << "MACROMOLECULE " << receptor_filename << "\n";
-
-			// m_factor_inv is spacing
-			// check that it's the same in every dimension (it must be)
-			// check that == operator is OK
-			if ((m_grids[t].m_factor_inv[0] != m_grids[t].m_factor_inv[1]) & (m_grids[t].m_factor_inv[0] != m_grids[t].m_factor_inv[2])) {
-				printf("m_factor_inv x=%f, y=%f, z=%f\n", m_grids[t].m_factor_inv[0], m_grids[t].m_factor_inv[1], m_grids[t].m_factor_inv[2]);
-				return;
-			}
-
-			out << "SPACING " << m_grids[t].m_factor_inv[0] << "\n";
-
-			// The number of elements in the grid is an odd number. But NELEMENTS has to be an even number.
-			int size_x = (m_grids[t].m_data.dim0() % 2 == 0) ? m_grids[t].m_data.dim0() : m_grids[t].m_data.dim0() - 1;
-			int size_y = (m_grids[t].m_data.dim1() % 2 == 0) ? m_grids[t].m_data.dim1() : m_grids[t].m_data.dim1() - 1;
-			int size_z = (m_grids[t].m_data.dim2() % 2 == 0) ? m_grids[t].m_data.dim2() : m_grids[t].m_data.dim2() - 1;
-			out << "NELEMENTS " << size_x << " " << size_y  << " " << size_z << "\n";
-
-			// center
-			fl cx = m_grids[t].m_init[0] + m_grids[t].m_range[0] * 0.5;
-			fl cy = m_grids[t].m_init[1] + m_grids[t].m_range[1] * 0.5;
-			fl cz = m_grids[t].m_init[2] + m_grids[t].m_range[2] * 0.5;
-			out << "CENTER " << cx << " " << cy << " " << cz << "\n";
-
-			// write data
-			VINA_FOR(z, m_grids[t].m_data.dim2()) {
-				VINA_FOR(y, m_grids[t].m_data.dim1()) {
-					VINA_FOR(x, m_grids[t].m_data.dim0()) {
-						out << std::setprecision(4) << m_grids[t].m_data(x, y, z) << "\n"; // slow?
-					} // x
-				} // y
-			} // z
-		} // map initialized
-	} // map atom type
-} // cache::write
+                     const std::string& fld_filename, const std::string& receptor_filename,
+                     const std::vector<path>& protected_paths) {
+	map_output_files files;
+	std::bitset<AD_TYPE_SIZE + 2> written;
+	for (sz type : atom_types) {
+		const sz t = ad4_map_type(type);
+		if (t == no_ad4_map || written[t] || !m_grids[t].initialized()) continue;
+		files.emplace_back(map_path(out_prefix, t), &m_grids[t]);
+		written.set(t);
+	}
+	write_grid_maps(files, protected_paths, gpf_filename, fld_filename, receptor_filename);
+}

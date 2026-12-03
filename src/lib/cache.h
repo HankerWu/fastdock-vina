@@ -20,9 +20,12 @@
 
 */
 
+// FastDock: affinity grid construction shares the receptor spatial index.
+
 #ifndef VINA_CACHE_H
 #define VINA_CACHE_H
 
+#include <bitset>
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -40,6 +43,7 @@
 
 
 struct precalculate;
+class ScoringFunction;
 struct model;
 
 struct cache : public igrid {
@@ -48,18 +52,43 @@ public:
 	cache(const grid_dims& gd, fl slope=1e6) : m_gd(gd), m_slope(slope), m_grids(XS_TYPE_SIZE) {}
 	fl eval      (const model& m, fl v) const; // needs m.coords // clean up
 	fl eval_intra(      model& m, fl v) const; // needs m.coords // clean up
+	pr eval_components(model& m, fl v) const override;
 	fl eval_deriv(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
+	// Reuse while the maps and the model's mapped atom order are unchanged.
+	class trial_bounds {
+		friend struct cache;
+		struct atom_bound {
+			sz atom;
+			const grid* map;
+			fl minimum;
+		};
+		std::vector<atom_bound> atoms;
+		bool valid = false;
+		bool shared_lattice = true;
+	};
+	trial_bounds prepare_trial_bounds(const model& m) const;
+	// Returns -infinity when the trial needs ordinary evaluation.
+	fl trial_lower_bound(const model& m, const trial_bounds& bounds) const;
     grid_dims gd() const { return m_gd; }
     vec corner1() const { vec corner(m_gd[0].begin, m_gd[1].begin, m_gd[2].begin); return corner; }
     vec corner2() const { vec corner(m_gd[0].end, m_gd[1].end, m_gd[2].end); return corner; }
     bool is_in_grid(const model &m, fl margin=0.0001) const;
     bool is_atom_type_grid_initialized(sz t) const { return m_grids[t].initialized(); }
-    bool are_atom_types_grid_initialized(szv atom_types) const;
-    void read(const std::string& str);
+    bool are_atom_types_grid_initialized(const szv& atom_types) const;
+	static std::bitset<XS_TYPE_SIZE> map_types(const szv& atom_types);
+	std::bitset<XS_TYPE_SIZE> missing_map_types(std::bitset<XS_TYPE_SIZE> types) const;
+    static std::vector<path> map_paths(const std::string& prefix);
+    void read(const std::string& str, const szv* atom_types = nullptr, bool extend = false);
     void write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename="NULL",
-               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL");
-	void populate(const model& m, const precalculate& p, const szv& atom_types_needed);
+               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
+               const std::vector<path>& protected_paths = {});
+	void populate(const model& m, const precalculate& p, const ScoringFunction& scoring,
+	              const szv_grid& receptor_index,
+	              const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu = 1);
 private:
+	friend struct model;
+	static sz map_type(sz type);
+	fl eval_energy(const model& m, fl v, bool flex_only, fl* flex_energy = nullptr) const;
 	grid_dims m_gd;
 	fl m_slope; // does not get (de-)serialized
 	std::vector<grid> m_grids;

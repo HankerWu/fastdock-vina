@@ -20,14 +20,26 @@
 
 */
 
+// Modified for FastDock Vina: own affinity-map input and output.
+
 #ifndef VINA_GRID_H
 #define VINA_GRID_H
+
+#include <array>
+#include <limits>
 
 #include "array3d.h"
 #include "grid_dim.h"
 #include "curl.h"
 #include "file.h"
 
+
+class grid;
+using map_output_files = std::vector<std::pair<path, const grid*>>;
+
+void write_grid_maps(const map_output_files& files, const std::vector<path>& protected_paths,
+                     const std::string& gpf_filename, const std::string& fld_filename,
+                     const std::string& receptor_filename);
 
 class grid { // FIXME rm 'm_', consistent with my new style
 public:
@@ -38,6 +50,10 @@ public:
 	grid() : m_init(0, 0, 0), m_range(1, 1, 1), m_factor(1, 1, 1), m_dim_fl_minus_1(-1, -1, -1), m_factor_inv(1, 1, 1) {} // not private
 	grid(const grid_dims& gd) { init(gd); }
     void init(const grid_dims& gd);
+	grid_dims read_map(const path& filename, const grid_dims* reference = nullptr);
+	static grid_dims read_map_dimensions(const path& filename);
+	void write_map(const path& filename, const std::string& gpf_filename,
+	               const std::string& fld_filename, const std::string& receptor_filename) const;
 	vec index_to_argument(sz x, sz y, sz z) const {
 		return vec(m_init[0] + m_factor_inv[0] * x,
 		           m_init[1] + m_factor_inv[1] * y,
@@ -46,13 +62,50 @@ public:
 	bool initialized() const {
 		return m_data.dim0() > 0 && m_data.dim1() > 0 && m_data.dim2() > 0;
 	}
-	fl evaluate(const vec& location, fl slope, fl c)             const { return evaluate_aux(location, slope, c, NULL);   }
-	fl evaluate(const vec& location, fl slope, fl c, vec& deriv) const { return evaluate_aux(location, slope, c, &deriv); } // sets deriv
+	fl evaluate(const vec& location, fl slope, fl c) const;
+	fl evaluate(const vec& location, fl slope, fl c, vec& deriv) const;
 private:
     vec m_factor;
     vec m_dim_fl_minus_1;
+	void init_geometry(const grid_dims& gd);
 
-	fl evaluate_aux(const vec& location, fl slope, fl v, vec* deriv) const; // sets *deriv if not NULL
+	friend struct cache;
+	fl m_trial_minimum = -std::numeric_limits<fl>::infinity();
+	fl m_trial_maximum = std::numeric_limits<fl>::infinity();
+	void prepare_trial_range();
+	bool same_lattice(const grid& other) const;
+	fl trial_penalty(const vec& location, fl slope) const {
+		const vec s = elementwise_product(location - m_init, m_factor);
+		vec miss;
+		VINA_FOR(i, 3)
+			miss[i] = (std::max)((std::max)(-s[i], s[i] - m_dim_fl_minus_1[i]), fl(0));
+		return slope * (miss * m_factor_inv);
+	}
+
+	struct interpolation_point {
+		vec fraction;
+		boost::array<int, 3> region;
+		sz offset;
+		fl penalty;
+	};
+	template<bool Derivatives>
+	interpolation_point locate(const vec& location, fl slope) const;
+	template<bool Derivatives>
+	fl interpolate(const interpolation_point& point, fl slope, fl v, vec* deriv) const;
+
+	friend struct ad4cache;
+	struct alignas(16) channel_vertex {
+		fl electrostatic;
+		fl desolvation;
+	};
+	static std::vector<channel_vertex> interleave_channels(const grid& electrostatic, const grid& desolvation);
+	template<bool Derivatives>
+	std::array<fl, 2> interpolate_channels(const grid& desolvation, const channel_vertex* samples,
+	                                      const interpolation_point& point, fl slope, fl v, vec* gradients) const;
+	// The caller has checked that all three maps have identical lattice geometry.
+	std::array<fl, 3> evaluate_channels(const grid& electrostatic, const grid& desolvation,
+	                                   const channel_vertex* samples,
+	                                   const vec& location, fl slope, fl v, vec* gradients) const;
 	friend class boost::serialization::access;
 	template<class Archive>
 	void serialize(Archive& ar, const unsigned version) {

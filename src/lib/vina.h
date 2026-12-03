@@ -20,9 +20,12 @@
 
 */
 
+// FastDock: share receptor data and defer affinity maps.
+
 #ifndef VINA_H
 #define VINA_H
 
+#include <array>
 #include <iostream>
 #include <string>
 #include <stdlib.h>
@@ -51,6 +54,7 @@
 #include "utils.h"
 #include "scoring_function.h"
 #include "precalculate.h"
+#include <exception>
 #include <memory>
 
 
@@ -83,13 +87,9 @@ public:
 		if (cpu <= 0) {
 			unsigned num_cpus = boost::thread::hardware_concurrency();
 
-			if (num_cpus > 0) {
-				m_cpu = num_cpus;
-			} else {
-				std::cerr << "WARNING: Could not determined the number of concurrent thread supported on this machine. ";
-				std::cerr << "You might need to set it manually using cpu argument or fix the issue.\n";
-				exit(EXIT_FAILURE);
-			}
+			if (num_cpus == 0)
+				throw vina_runtime_error("Could not detect the CPU count. Specify a positive CPU count.");
+			m_cpu = num_cpus;
 		} else {
 			m_cpu = cpu;
 		}
@@ -118,6 +118,12 @@ public:
 	void set_ligand_from_string(const std::vector<std::string> &ligand_string);
 	void set_ligand_from_file(const std::string& ligand_name);
 	void set_ligand_from_file(const std::vector<std::string>& ligand_name);
+	// Visit the input order with a loaded ligand, or an input error and no change to the active ligand.
+	void visit_batch_ligands(const std::vector<std::string>& ligands, bool prebuild_maps,
+	                         const std::function<void(sz, std::exception_ptr)>& visit,
+	                         const std::string* map_prefix = nullptr);
+	// Configure the Vina/Vinardo cutoff before loading ligands or maps.
+	void set_interaction_cutoff(double cutoff);
 	//void set_ligand(OpenBabel::OBMol* mol);
 	//void set_ligand(std::vector<OpenBabel::OBMol*> mol);
 	void set_vina_weights(double weight_gauss1=-0.035579, double weight_gauss2=-0.005156,
@@ -132,10 +138,17 @@ public:
 						      double weight_ad4_elec=0.1406, double weight_ad4_dsolv=0.1322,
 						      double weight_glue=50, double weight_ad4_rot=0.2983);
 	std::vector<double> grid_dimensions_from_ligand(double buffer_size=4);
+	// Deferred setup builds the receptor index and affinity maps on demand.
 	void compute_vina_maps(double center_x, double center_y, double center_z,
 								  double size_x, double size_y, double size_z,
-								  double granularity=0.5, bool force_even_voxels=false);
+								  double granularity=0.5, bool force_even_voxels=false,
+								  bool defer_population=false);
+	// Prepare one shared box for batch ligands.
+	void initialize_vina_batch_maps(double center_x, double center_y, double center_z,
+	                               double size_x, double size_y, double size_z, double granularity);
 	void load_maps(std::string maps);
+	// Import only channels required by the current ligand(s) and flexible residues.
+	void load_maps_for_ligand(const std::string& maps);
 	void randomize(const int max_steps=10000);
 	std::vector<double> score();
 	std::vector<double> score(double intramolecular_energy);
@@ -147,7 +160,8 @@ public:
 	void write_pose(const std::string &output_name, const std::string &remark = std::string());
 	void write_poses(const std::string &output_name, int how_many=9, double energy_range=3.0);
 	void write_maps(const std::string& map_prefix="receptor", const std::string& gpf_filename="NULL",
-					    const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL");
+	                const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
+	                const std::vector<path>& protected_paths = {});
 	void show_score(const std::vector<double> energies);
 
 private:
@@ -158,16 +172,18 @@ private:
 	//OpenBabel::OBMol m_mol;
 	bool m_receptor_initialized;
 	bool m_ligand_initialized;
+	bool m_ligand_scoring_ready = false;
+	conf_independent_inputs m_conf_independent;
 	// scoring function
 	scoring_function_choice m_sf_choice;
-	flv m_weights;
 	std::shared_ptr<ScoringFunction> m_scoring_function;
 	precalculate_byatom m_precalculated_byatom;
-	precalculate m_precalculated_sf;
+
 	// maps
 	cache m_grid;
 	ad4cache m_ad4grid;
 	non_cache m_non_cache;
+	bool m_deferred_map_population = false;
 	bool m_map_initialized;
 	// global search
 	int m_cpu;
@@ -178,9 +194,34 @@ private:
 	std::function<void(double)>* m_progress_callback;
 
 	std::string vina_remarks(output_type& pose, fl lb, fl ub);
-	output_container remove_redundant(const output_container& in, fl min_rmsd);
+	sz selected_pose_count(int how_many, double energy_range) const;
+	void write_pose_models(std::ostream& out, int how_many, double energy_range);
+	output_container remove_redundant(output_container&& poses, fl min_rmsd);
 
-	void set_forcefield();
+	model new_ligand_model() const;
+	void set_ligands(const std::string* ligands, sz count, model (*parse)(const std::string&, atom_type::t));
+	void finish_ligand_setup(model next_model);
+	enum class map_import { all, selected, extend };
+	void read_maps(const std::string& maps, const model* ligand, map_import mode);
+	bool use_explicit_receptor() const {
+		return !m_no_refine && (m_deferred_map_population || m_non_cache.has_receptor());
+	}
+	bool pose_in_grid() const;
+	void check_score_initialized() const;
+	struct pose_components;
+	pose_components evaluate_pose_components(const igrid& receptor, const precalculate_byatom& pairs,
+	                                          const igrid* unbound_receptor = nullptr);
+	std::array<double, 8> finalize_pose_score(const pose_components& terms, double unbound,
+	                                           const conf_independent_inputs& conf_inputs) const;
+	std::vector<double> score_pose(boost::optional<double> intramolecular_energy);
+	const igrid& scoring_receptor();
+	void ensure_ligand_scoring();
+	non_cache& ensure_receptor_index();
+	void ensure_vina_maps();
+	void populate_vina_maps(const std::bitset<XS_TYPE_SIZE>& types);
+	void build_vina_maps(const vec& center, const vec& span, fl granularity,
+	                     bool force_even_voxels, bool defer_population);
+	void set_forcefield(const flv& weights);
 	std::vector<double> optimize(output_type& out, const int max_steps=0);
 	int generate_seed(const int seed=0);
 };

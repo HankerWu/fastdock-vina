@@ -20,17 +20,29 @@
 
 */
 
+// Modified for FastDock Vina: reuse the BFGS workspace across local minimizations.
+
 #ifndef VINA_QUASI_NEWTON_H
 #define VINA_QUASI_NEWTON_H
 
-#include "model.h"
+#include "bfgs.h"
+#include "ad4cache.h"
+#include "cache.h"
 
-struct quasi_newton {
+class quasi_newton {
+    model& m;
+    const precalculate_byatom& p;
+    const igrid& ig;
+    const cache* maps;
+    const ad4cache* ad4_maps;
+    cache::trial_bounds grid_bounds;
+    ad4cache::trial_bounds ad4_bounds;
+    bfgs_workspace workspace;
     unsigned max_steps;
-    fl average_required_improvement;
-    quasi_newton() : max_steps(1000), average_required_improvement(0.0) {}
-    // clean up
-    void operator()(model& m, const precalculate_byatom& p, const igrid& ig, output_type& out, change& g, const vec& v, int& evalcount) const; // g must have correct size
+
+public:
+    quasi_newton(model& m, const precalculate_byatom& p, const igrid& ig, unsigned steps);
+    void operator()(output_type& out, const vec& v, int& evalcount, bool may_refine_with_explicit_receptor = false);
 };
 
 #endif

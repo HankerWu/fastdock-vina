@@ -20,12 +20,26 @@
 
 */
 
+#include <array>
+#include <cstring>
 #include <random>
+#include <streambuf>
 
 #include "model.h"
+#include "ad4cache.h"
+#include "atom_mobility.h"
+#include "brick.h"
+#include "cache.h"
 #include "file.h"
 #include "curl.h"
+#include "coords.h"
 #include "precalculate.h"
+
+// XS table indices depend only on types. AD4 assigns its table indices
+// after merging all ligands, when charges and the complete pair list are known.
+static sz pair_table_index(atom_type::t typing, const atom& a, const atom& b) {
+	return typing == atom_type::XS ? triangular_matrix_index_permissive(XS_TYPE_SIZE, a.xs, b.xs) : 0;
+}
 
 template<typename T>
 atom_range get_atom_range(const T& t) {
@@ -39,35 +53,27 @@ atom_range get_atom_range(const T& t) {
 }
 
 struct branch_metrics {
-	sz length;
-	sz corner2corner;
-	branch_metrics() : length(0), corner2corner(0) {}
+    sz length = 0;
+    sz corner2corner = 0;
 };
 
 template<typename T>
 branch_metrics get_branch_metrics(const T& t) {
-	branch_metrics tmp;
-	if(!t.children.empty()) {
-		sz corner2corner_max = 0;
-		szv lengths;
-		VINA_FOR_IN(i, t.children) {
-			branch_metrics res = get_branch_metrics(t.children[i]);
-			if(corner2corner_max < res.corner2corner)
-				corner2corner_max = res.corner2corner;
-			lengths.push_back(res.length + 1); // FIXME? weird compiler warning (sz -> unsigned)
-		}
-		std::sort(lengths.begin(), lengths.end());
-
-		tmp.length = lengths.back();
-
-		tmp.corner2corner = tmp.length;
-		if(lengths.size() >= 2)
-			tmp.corner2corner += lengths[lengths.size() - 1];
-
-		if(tmp.corner2corner < corner2corner_max)
-			tmp.corner2corner = corner2corner_max;
-	}
-	return tmp;
+    branch_metrics metrics;
+    sz second_longest = 0;
+    for (const auto& child : t.children) {
+        const auto child_metrics = get_branch_metrics(child);
+        const sz length = child_metrics.length + 1;
+        if (length >= metrics.length) {
+            second_longest = metrics.length;
+            metrics.length = length;
+        } else {
+            second_longest = (std::max)(second_longest, length);
+        }
+        metrics.corner2corner = (std::max)(metrics.corner2corner, child_metrics.corner2corner);
+    }
+    metrics.corner2corner = (std::max)(metrics.corner2corner, metrics.length + second_longest);
+    return metrics;
 }
 
 sz model::ligand_longest_branch(sz ligand_number) const {
@@ -93,7 +99,7 @@ struct appender_info {
 	sz m_num_movable_atoms;
 	sz atoms_size;
 
-	appender_info(const model& m) : grid_atoms_size(m.grid_atoms.size()), m_num_movable_atoms(m.m_num_movable_atoms), atoms_size(m.atoms.size()) {}
+	appender_info(const model& m) : grid_atoms_size(m.grid_atoms().size()), m_num_movable_atoms(m.num_movable_atoms()), atoms_size(m.num_atoms()) {}
 };
 
 class appender {
@@ -102,10 +108,14 @@ class appender {
 	sz new_grid_index(sz x) const {
 		return (is_a ? x : (a_info.grid_atoms_size + x)); // a-grid_atoms spliced before b-grid_atoms
 	}
+	bool remaps_existing_atoms() const {
+		return b_info.m_num_movable_atoms != 0 && a_info.m_num_movable_atoms != a_info.atoms_size;
+	}
 public:
 	bool is_a;
 
-	appender(const model& a, const model& b) : a_info(a), b_info(b), is_a(true) {}
+	appender(const model& a, const model& b)
+		: a_info(a), b_info(b), is_a(true) {}
 
 	sz operator()(sz x) const { // transform coord index
 		if(is_a) {
@@ -125,22 +135,22 @@ public:
 	}
 
 	// type-directed old -> new transformations
-	void update(interacting_pair& ip) const {
-		ip.a = operator()(ip.a);
-		ip.b = operator()(ip.b);
-	}
 	void update(vec& v) const { // coordinates & forces - do nothing
 	}
 	void update(ligand& lig) const {
 		lig.transform(*this); // ligand as an atom_range subclass
 		transform_ranges(lig, *this);
-		VINA_FOR_IN(i, lig.pairs)
-			this->update(lig.pairs[i]);
-		VINA_FOR_IN(i, lig.cont)
-			this->update(lig.cont[i]); // parsed_line update, below
+		if (remaps_existing_atoms() || !is_a) lig.pairs.remap_atoms(*this);
+		if (is_a ? remaps_existing_atoms() : a_info.atoms_size != 0)
+			update(lig.cont);
 	}
 	void update(residue& r) const {
 		transform_ranges(r, *this);
+	}
+	void update(pdbqt_context& ctx) const {
+		if (ctx.empty()) return;
+		for (auto& line : ctx.edit())
+			update(line);
 	}
 	void update(parsed_line& p) const {
 		if(p.second)
@@ -153,53 +163,132 @@ public:
 		}
 	}
 
-	// ligands, flex, flex_context, atoms; also used for other_pairs
+	// Ligands, flex, flex_context and grid atoms.
 	template<typename T>
 	void append(std::vector<T>& a, const std::vector<T>& b) { // first arg becomes aaaaaaaabbbbbbbbbbbbbbb
 		sz a_sz = a.size();
 		vector_append(a, b);
 
-		is_a = true;
-		VINA_FOR(i, a_sz)
-			update(a[i]);
+		if (remaps_existing_atoms()) {
+			is_a = true;
+			VINA_FOR(i, a_sz)
+				update(a[i]);
+		}
 
 		is_a = false;
 		VINA_RANGE(i, a_sz, a.size())
 			update(a[i]);
 	}
 
+	void append(pdbqt_context& existing, const pdbqt_context& added) {
+		if (existing.empty()) {
+			existing = added;
+			if (a_info.atoms_size != 0) {
+				is_a = false;
+				update(existing);
+			}
+		} else if (!added.empty() || remaps_existing_atoms()) {
+			append(existing.edit(), added.lines());
+		}
+	}
+
+	void append(atom_pair_list& existing, const atom_pair_list& added) {
+		if (remaps_existing_atoms()) {
+			is_a = true;
+			existing.remap_atoms(*this);
+		}
+		is_a = false;
+		existing.append(added, *this);
+	}
+
 	//  coords, minus_forces, atoms
 	template<typename T>
 	void coords_append(std::vector<T>& a, const std::vector<T>& b) { // first arg becomes aaaaaaaabbbbbbbbbaab
-		std::vector<T> b_copy(b); // more straightforward to make a copy of b and transform that than to do piecewise transformations of the result
+		if (remaps_existing_atoms()) {
+			is_a = true;
+			for (auto& item : a)
+				update(item);
+		}
 
-		is_a = true;
-		VINA_FOR_IN(i, a)
-			update(a[i]);
+		const auto b_split = b.begin() + b_info.m_num_movable_atoms;
+		a.insert(a.begin() + a_info.m_num_movable_atoms, b.begin(), b_split);
+		a.insert(a.end(), b_split, b.end());
 
 		is_a = false;
-		VINA_FOR_IN(i, b_copy)
-			update(b_copy[i]);
-
-		// interleave 
-		typedef typename std::vector<T>::const_iterator const cci;
-		cci b1 = b_copy.begin();
-		cci b2 = b_copy.begin() + b_info.m_num_movable_atoms;
-		cci b3 = b_copy.end();
-
-		a.insert(a.begin() + a_info.m_num_movable_atoms , b1 , b2);
-		a.insert(a.end()                                , b2 , b3);
+		VINA_RANGE(i, a_info.m_num_movable_atoms, a_info.m_num_movable_atoms + b_info.m_num_movable_atoms)
+			update(a[i]);
+		VINA_RANGE(i, a_info.atoms_size + b_info.m_num_movable_atoms, a.size())
+			update(a[i]);
 	}
 };
+
+namespace {
+
+enum class pair_kind { ordinary, excluded, glue };
+
+// A closure group depends on an atom and its immediate non-grid neighbors.
+// Compute each mask once before enumerating candidate interaction pairs.
+class pair_rules {
+	const atomv& atoms;
+	std::vector<unsigned> closure_neighbors;
+
+	static unsigned closure_mask(sz type) {
+		return type >= AD_TYPE_CG0 && type <= AD_TYPE_CG3
+			? 1u << (type - AD_TYPE_CG0) : 0;
+	}
+	static bool is_dummy(sz type) {
+		return type >= AD_TYPE_G0 && type <= AD_TYPE_G3;
+	}
+
+public:
+	explicit pair_rules(const atomv& input) : atoms(input) {
+		if (std::none_of(atoms.begin(), atoms.end(), [](const atom& a) { return closure_mask(a.ad) != 0; }))
+			return;
+		closure_neighbors.resize(atoms.size());
+		VINA_FOR_IN(i, atoms) {
+			unsigned mask = closure_mask(atoms[i].ad);
+			for (const auto& bond : atoms[i].bonds) {
+				const auto& neighbor = bond.connected_atom_index;
+				if (!neighbor.in_grid)
+					mask |= closure_mask(atoms[neighbor.i].ad);
+			}
+			closure_neighbors[i] = mask;
+		}
+	}
+
+	pair_kind classify(sz i, sz j) const {
+		const sz a = atoms[i].ad;
+		const sz b = atoms[j].ad;
+		if (is_dummy(a))
+			return b == AD_TYPE_CG0 + (a - AD_TYPE_G0) ? pair_kind::glue : pair_kind::excluded;
+		if (is_dummy(b))
+			return a == AD_TYPE_CG0 + (b - AD_TYPE_G0) ? pair_kind::glue : pair_kind::excluded;
+		return !closure_neighbors.empty() && (closure_neighbors[i] & closure_neighbors[j])
+			? pair_kind::excluded : pair_kind::ordinary;
+	}
+};
+
+} // namespace
+
+void model::append(model&& m) {
+	if (num_atoms() != 0 || !flex_context.empty() || !m.grid_atoms().empty()) {
+		append(m);
+		return;
+	}
+	VINA_CHECK(atom_typing_used() == m.atom_typing_used());
+	// A rigid receptor adds only its shared grid atoms. No movable indices change.
+	m.m_grid_atoms = std::move(m_grid_atoms);
+	*this = std::move(m);
+}
 
 void model::append(const model& m) {
 	VINA_CHECK(atom_typing_used() == m.atom_typing_used());
 
 	appender t(*this, m);
 
-	t.append(other_pairs, m.other_pairs);
-	t.append(inter_pairs, m.inter_pairs);
-	t.append(glue_pairs, m.glue_pairs);
+	t.append(m_other_pairs, m.m_other_pairs);
+	t.append(m_inter_pairs, m.m_inter_pairs);
+	t.append(m_glue_pairs, m.m_glue_pairs);
 
 	VINA_CHECK(minus_forces.size() == coords.size());
 	VINA_CHECK(m.minus_forces.size() == m.coords.size());
@@ -211,44 +300,43 @@ void model::append(const model& m) {
 	t.append(flex, m.flex);
 	t.append(flex_context, m.flex_context);
 
-	t.append(grid_atoms, m.grid_atoms);
-	t.coords_append(atoms, m.atoms);
+	// Grid bonds can target inflexible atoms, whose indices shift when
+	// new movable atoms are inserted. Rigid-only receptors can stay shared.
+	const auto& grid = grid_atoms();
+	const auto& added_grid = m.grid_atoms();
+	if (!added_grid.empty() || (!grid.empty() && num_atoms() > m_num_movable_atoms && m.m_num_movable_atoms > 0)) {
+		auto remapped = std::make_shared<atomv>(grid);
+		t.append(*remapped, added_grid);
+		m_grid_atoms = std::move(remapped);
+	}
+	const auto& added_atoms = m.atoms();
+	if (!added_atoms.empty())
+		t.coords_append(edit_atoms(), added_atoms);
+	const auto& atoms = this->atoms();
 
-	// Add interaction pairs between previously added atoms and (very likely) ligand atoms
-	/* Interactions:
-	- flex     - ligand   : YES (inter_pairs)
-	- flex_i   - flex_j   : YES (other_pairs) but append is used mostly for adding ligand
-	- ligand_i - ligand_j : YES (inter_pairs)
-	- macrocycle closure interactions: NO (1-2, 1-3, 1-4)
-	*/
+	const auto typing = atom_typing_used();
+	const sz num_types = num_atom_types(typing);
+	const sz appended_end = m_num_movable_atoms + m.m_num_movable_atoms;
+	const pair_rules rules(atoms);
+
+	const auto add_pair = [&](sz i, sz j, atom_pair_list& ordinary) {
+		const auto& a = atoms[i];
+		const auto& b = atoms[j];
+		if (a.get(typing) >= num_types || b.get(typing) >= num_types) return;
+		const auto kind = rules.classify(i, j);
+		if (kind == pair_kind::excluded) return;
+		auto& pairs = kind == pair_kind::glue ? m_glue_pairs : ordinary;
+		pairs.emplace_back(pair_table_index(typing, a, b), i, j);
+	};
+
 	VINA_FOR(i, m_num_movable_atoms) {
-		VINA_RANGE(j, m_num_movable_atoms, m_num_movable_atoms + m.m_num_movable_atoms) {
-			if (is_closure_clash(i, j) || is_unmatched_closure_dummy(i, j)) continue;
-
-			const atom& a = atoms[i];
-			const atom& b = atoms[j];
-
-			sz t1 = a.get(atom_typing_used());
-			sz t2 = b.get(atom_typing_used());
-			sz n = num_atom_types(atom_typing_used());
-
-			if (t1 < n && t2 < n) {
-				sz type_pair_index = triangular_matrix_index_permissive(n, t1, t2);
-				
-				if (is_glue_pair(i, j)) {
-					glue_pairs.push_back(interacting_pair(type_pair_index, i, j)); // glue_i - glue_j
-				} else if (is_atom_in_ligand(i) && is_atom_in_ligand(j)) {
-					inter_pairs.push_back(interacting_pair(type_pair_index, i, j)); // INTER: ligand_i - ligand_j
-				} else if (is_atom_in_ligand(i) || is_atom_in_ligand(j)) {
-					inter_pairs.push_back(interacting_pair(type_pair_index, i, j)); // INTER: flex - ligand
-				} else {
-					other_pairs.push_back(interacting_pair(type_pair_index, i, j)); // INTRA: flex_i - flex_j
-				}
-			}
-		}
+		const bool ligand_atom = is_atom_in_ligand(i);
+		VINA_RANGE(j, m_num_movable_atoms, appended_end)
+			add_pair(i, j, ligand_atom || is_atom_in_ligand(j) ? m_inter_pairs : m_other_pairs);
 	}
 
 	m_num_movable_atoms += m.m_num_movable_atoms;
+	prepare_xs_map_atoms();
 }
 
 ///////////////////  end  MODEL::APPEND /////////////////////////
@@ -256,50 +344,57 @@ void model::append(const model& m) {
 
 /////////////////// begin MODEL::INITIALIZE /////////////////////////
 
-atom_index model::sz_to_atom_index(sz i) const {
-	if(i < grid_atoms.size()) return atom_index(i                    ,  true);
-	else                      return atom_index(i - grid_atoms.size(), false);
+const atomv& model::grid_atoms() const {
+	static const atomv empty;
+	return m_grid_atoms ? *m_grid_atoms : empty;
 }
 
-distance_type model::distance_type_between(const distance_type_matrix& mobility, const atom_index& i, const atom_index& j) const {
-	if(i.in_grid && j.in_grid) return DISTANCE_FIXED;
-	if(i.in_grid) return (j.i < m_num_movable_atoms) ? DISTANCE_VARIABLE : DISTANCE_FIXED;
-	if(j.in_grid) return (i.i < m_num_movable_atoms) ? DISTANCE_VARIABLE : DISTANCE_FIXED;
-	assert(!i.in_grid);
-	assert(!j.in_grid);
-	assert(i.i < atoms.size());
-	assert(j.i < atoms.size());
-	sz a = i.i;
-	sz b = j.i;
-	if(a == b) return DISTANCE_FIXED;
-	return (a < b) ? mobility(a, b) : mobility(b, a);
+atomv& model::edit_atoms() {
+	if (!m_atoms)
+		m_atoms = std::make_shared<atomv>();
+	else if (!m_atoms.unique())
+		m_atoms = std::make_shared<atomv>(*m_atoms);
+	return *m_atoms;
+}
+
+namespace {
+
+atom& initializing_atom(const atom_index& index, atomv& rigid_atoms, atomv& atoms) {
+	return index.in_grid ? rigid_atoms[index.i] : atoms[index.i];
+}
+
+} // namespace
+
+atom_index model::sz_to_atom_index(sz i) const {
+	const sz rigid_count = grid_atoms().size();
+	if(i < rigid_count) return atom_index(i, true);
+	else                return atom_index(i - rigid_count, false);
+}
+
+bool model::atoms_move_independently(const atom_mobility& mobility, const atom_index& a, const atom_index& b) const {
+	if (a.in_grid) return !b.in_grid && b.i < m_num_movable_atoms;
+	if (b.in_grid) return a.i < m_num_movable_atoms;
+	if (a.i == b.i) return false;
+	const auto ordered = std::minmax(a.i, b.i);
+	return mobility.variable(ordered.first, ordered.second);
 }
 
 const vec& model::atom_coords(const atom_index& i) const {
-	return i.in_grid ? grid_atoms[i.i].coords : coords[i.i];
+	return i.in_grid ? (*m_grid_atoms)[i.i].coords : coords[i.i];
 }
 
 fl model::distance_sqr_between(const atom_index& a, const atom_index& b) const {
 	return vec_distance_sqr(atom_coords(a), atom_coords(b));
 }
 
-struct bond_less { // FIXME rm!?
-	bool operator()(const bond& a, const bond& b) const {
-		return a.connected_atom_index.i < b.connected_atom_index.i;
-	}
-};
-
-
-bool model::atom_exists_between(const distance_type_matrix& mobility, const atom_index& a, const atom_index& b, const szv& relevant_atoms) const { // there is an atom closer to both a and b then they are to each other and immobile relative to them
+bool model::atom_exists_between(const atom_mobility& mobility, const atom_index& a, const atom_index& b, const szv& relevant_atoms) const { // there is an atom closer to both a and b then they are to each other and immobile relative to them
 	fl r2 = distance_sqr_between(a, b);
 	VINA_FOR_IN(relevant_atoms_i, relevant_atoms) {
 		sz i = relevant_atoms[relevant_atoms_i];
 		atom_index c = sz_to_atom_index(i);
 		if(a == c || b == c) continue;
-		distance_type ac = distance_type_between(mobility, a, c);
-		distance_type bc = distance_type_between(mobility, b, c);
-		if(ac != DISTANCE_VARIABLE &&
-		   bc != DISTANCE_VARIABLE &&
+		if(!atoms_move_independently(mobility, a, c) &&
+		   !atoms_move_independently(mobility, b, c) &&
 		   distance_sqr_between(a, c) < r2 &&
 		   distance_sqr_between(b, c) < r2)
 			return true;
@@ -307,78 +402,105 @@ bool model::atom_exists_between(const distance_type_matrix& mobility, const atom
 	return false;
 }
 
-struct beads {
-	fl radius_sqr;
-	std::vector<std::pair<vec, szv> > data;
-	beads(sz reserve_size, fl radius_sqr_) : radius_sqr(radius_sqr_) { data.reserve(reserve_size); }
+namespace {
+
+struct bond_neighborhood {
+	vec center;
+	vec lower;
+	vec upper;
+	struct projected_atom {
+		fl x;
+		sz index;
+	};
+	std::vector<projected_atom> atoms;
+
+	bond_neighborhood(sz index, const vec& coords)
+		: center(coords), lower(coords), upper(coords), atoms{{coords[0], index}} {}
+
 	void add(sz index, const vec& coords) {
-		VINA_FOR_IN(i, data) {
-			if(vec_distance_sqr(coords, data[i].first) < radius_sqr) {
-				data[i].second.push_back(index);
-				return;
-			}
+		atoms.push_back({coords[0], index});
+		VINA_FOR(axis, 3) {
+			lower[axis] = (std::min)(lower[axis], coords[axis]);
+			upper[axis] = (std::max)(upper[axis], coords[axis]);
 		}
-		// not found
-		std::pair<vec, szv> tmp;
-		tmp.first = coords;
-		tmp.second.push_back(index);
-		data.push_back(tmp);
 	}
 };
 
-void model::assign_bonds(const distance_type_matrix& mobility) { // assign bonds based on relative mobility, distance and covalent length
-	const fl bond_length_allowance_factor = 1.1;
-	sz n = grid_atoms.size() + atoms.size();
+} // namespace
 
-	// construct beads
-	const fl bead_radius = 15;
-	beads beads_instance(n, sqr(bead_radius));
+void model::assign_bonds(const atom_mobility& mobility, atomv& rigid_atoms, atomv& atoms) {
+	const fl bond_length_allowance_factor = 1.1;
+	sz n = rigid_atoms.size() + atoms.size();
+
+	// Keep the original neighborhood and atom order used by bond traversal.
+	constexpr fl bead_radius = 15;
+	std::vector<bond_neighborhood> neighborhoods;
 	VINA_FOR(i, n) {
-		atom_index i_atom_index = sz_to_atom_index(i);
-		beads_instance.add(i, atom_coords(i_atom_index));
+		const auto& coords = atom_coords(sz_to_atom_index(i));
+		auto bead = std::find_if(neighborhoods.begin(), neighborhoods.end(), [&](const bond_neighborhood& b) {
+			return vec_distance_sqr(coords, b.center) < sqr(bead_radius);
+		});
+		if (bead == neighborhoods.end())
+			neighborhoods.emplace_back(i, coords);
+		else
+			bead->add(i, coords);
 	}
+	for (auto& bead : neighborhoods)
+		std::sort(bead.atoms.begin(), bead.atoms.end(), [](const auto& a, const auto& b) { return a.x < b.x; });
+	const fl max_covalent_r = max_covalent_radius();
+
 	// assign bonds
+	szv relevant_atoms;
 	VINA_FOR(i, n) {
 		atom_index i_atom_index = sz_to_atom_index(i);
 		const vec& i_atom_coords = atom_coords(i_atom_index);
-		atom& i_atom = get_atom(i_atom_index);
+		atom& i_atom = initializing_atom(i_atom_index, rigid_atoms, atoms);
 
-		const fl max_covalent_r = max_covalent_radius(); // FIXME mv to atom_constants
 		fl i_atom_covalent_radius = max_covalent_r;
 		if(i_atom.ad < AD_TYPE_SIZE)
 			i_atom_covalent_radius = ad_type_property(i_atom.ad).covalent_radius;
 
 		//find relevant atoms
-		szv relevant_atoms;
-		const fl bead_cutoff_sqr = sqr(bead_radius + bond_length_allowance_factor * (i_atom_covalent_radius + max_covalent_r));
-		VINA_FOR_IN(b, beads_instance.data) {
-			if(vec_distance_sqr(beads_instance.data[b].first, i_atom_coords) > bead_cutoff_sqr) continue;
-			const szv& bead_elements = beads_instance.data[b].second;
-			VINA_FOR_IN(bead_elements_i, bead_elements) {
-				sz j = bead_elements[bead_elements_i];
-				atom_index j_atom_index = sz_to_atom_index(j);
-				atom& j_atom = get_atom(j_atom_index);
-				const fl bond_length = i_atom.optimal_covalent_bond_length(j_atom);
-				distance_type dt = distance_type_between(mobility, i_atom_index, j_atom_index);
-				if(dt != DISTANCE_VARIABLE && i != j) {
-					fl r2 = distance_sqr_between(i_atom_index, j_atom_index);
-					//if(r2 < sqr(bond_length_allowance_factor * bond_length))
-					if(r2 < sqr(bond_length_allowance_factor * (i_atom_covalent_radius + max_covalent_r)))
-						relevant_atoms.push_back(j);
-				}
+		relevant_atoms.clear();
+		const fl max_bond_distance = bond_length_allowance_factor * (i_atom_covalent_radius + max_covalent_r);
+		const fl max_bond_distance_sqr = sqr(max_bond_distance);
+		const fl bead_cutoff_sqr = sqr(bead_radius + max_bond_distance);
+		for (const auto& bead : neighborhoods) {
+			if (vec_distance_sqr(bead.center, i_atom_coords) > bead_cutoff_sqr ||
+			    brick_distance_sqr(bead.lower, bead.upper, i_atom_coords) >= max_bond_distance_sqr)
+				continue;
+			// Find the x range using the same squared cutoff as the 3D test.
+			const auto first = std::partition_point(bead.atoms.begin(), bead.atoms.end(), [&](const auto& a) {
+				const fl dx = a.x - i_atom_coords[0];
+				return dx < 0 && sqr(dx) >= max_bond_distance_sqr;
+			});
+			const auto last = std::partition_point(first, bead.atoms.end(), [&](const auto& a) {
+				const fl dx = a.x - i_atom_coords[0];
+				return dx <= 0 || sqr(dx) < max_bond_distance_sqr;
+			});
+			const auto offset = relevant_atoms.size();
+			for (auto a = first; a != last; ++a) {
+				const sz j = a->index;
+				if (i == j) continue;
+				const auto index = sz_to_atom_index(j);
+				if (distance_sqr_between(i_atom_index, index) < max_bond_distance_sqr &&
+				    !atoms_move_independently(mobility, i_atom_index, index))
+					relevant_atoms.push_back(j);
 			}
+			// Restore the insertion order within each neighborhood.
+			std::sort(relevant_atoms.begin() + offset, relevant_atoms.end());
 		}
 		// find bonded atoms
 		VINA_FOR_IN(relevant_atoms_i, relevant_atoms) {
 			sz j = relevant_atoms[relevant_atoms_i];
 			if(j <= i) continue; // already considered
 			atom_index j_atom_index = sz_to_atom_index(j);
-			atom& j_atom = get_atom(j_atom_index);
+			atom& j_atom = initializing_atom(j_atom_index, rigid_atoms, atoms);
 			const fl bond_length = i_atom.optimal_covalent_bond_length(j_atom);
-			distance_type dt = distance_type_between(mobility, i_atom_index, j_atom_index);
 			fl r2 = distance_sqr_between(i_atom_index, j_atom_index);
 			if(r2 < sqr(bond_length_allowance_factor * bond_length) && !atom_exists_between(mobility, i_atom_index, j_atom_index, relevant_atoms)) {
-				bool rotatable = (dt == DISTANCE_ROTOR);
+				const bool rotatable = !i_atom_index.in_grid && !j_atom_index.in_grid &&
+				                       mobility.rotor(i_atom_index.i, j_atom_index.i);
 				fl length = std::sqrt(r2);
 				i_atom.bonds.push_back(bond(j_atom_index, length, rotatable));
 				j_atom.bonds.push_back(bond(i_atom_index, length, rotatable));
@@ -406,10 +528,10 @@ bool model::bonded_to_heteroatom(const atom& a) const {
 	return false;
 }
 
-void model::assign_types() {
-	VINA_FOR(i, grid_atoms.size() + atoms.size()) {
+void model::assign_types(atomv& rigid_atoms, atomv& atoms) {
+	VINA_FOR(i, rigid_atoms.size() + atoms.size()) {
 		const atom_index ai = sz_to_atom_index(i);
-		atom& a = get_atom(ai);
+		atom& a = initializing_atom(ai, rigid_atoms, atoms);
 		a.assign_el();
 		sz& x = a.xs;
 
@@ -452,128 +574,65 @@ void model::assign_types() {
 	}
 }
 
-void model::bonded_to(sz a, sz n, szv& out) const {
-	if(!has(out, a)) { // not found
-		out.push_back(a);
-		if(n > 0) 
-			VINA_FOR_IN(i, atoms[a].bonds) {
-				const bond& b = atoms[a].bonds[i];
-				if(!b.connected_atom_index.in_grid)
-					bonded_to(b.connected_atom_index.i, n-1, out);
-			}
-	}
+void model::mark_bonded(sz atom, sz depth, sz origin, szv& visited) const {
+	if (visited[atom] == origin) return;
+	visited[atom] = origin;
+	if (depth == 0) return;
+	for (const auto& b : get_atom(atom).bonds)
+		if (!b.connected_atom_index.in_grid)
+			mark_bonded(b.connected_atom_index.i, depth - 1, origin, visited);
 }
 
-szv model::bonded_to(sz a, sz n) const {
-	szv tmp;
-	bonded_to(a, n, tmp);
-	return tmp;
-}
-
-// remove 1-2, 1-3 and 1-4 interactions around CG-CG bond
-bool model::is_closure_clash(sz i, sz j) const {
-	sz t1 = atoms[i].get(atom_type::AD);
-	sz t2 = atoms[j].get(atom_type::AD);
-    if ((t1==AD_TYPE_CG0 && t2==AD_TYPE_G0) || (t2==AD_TYPE_CG0 && t1==AD_TYPE_G0) ||
-        (t1==AD_TYPE_CG1 && t2==AD_TYPE_G1) || (t2==AD_TYPE_CG1 && t1==AD_TYPE_G1) ||
-        (t1==AD_TYPE_CG2 && t2==AD_TYPE_G2) || (t2==AD_TYPE_CG2 && t1==AD_TYPE_G2) ||
-        (t1==AD_TYPE_CG3 && t2==AD_TYPE_G3) || (t2==AD_TYPE_CG3 && t1==AD_TYPE_G3))
-            return false; // it's a G-CG pair, not a clash
-	szv neighbors_of_i = bonded_to(i, 1); // up to 1-2 interactions
-	szv neighbors_of_j = bonded_to(j, 1); // up to 1-2 interactions
-	bool i_has_CG0 = false;
-	bool i_has_CG1 = false;
-	bool i_has_CG2 = false;
-	bool i_has_CG3 = false;
-	VINA_FOR_IN(index, neighbors_of_i) {
-		sz type_i = atoms[neighbors_of_i[index]].get(atom_type::AD);
-			if      (type_i==AD_TYPE_CG0) i_has_CG0=true;
-			else if (type_i==AD_TYPE_CG1) i_has_CG1=true;
-			else if (type_i==AD_TYPE_CG2) i_has_CG2=true;
-			else if (type_i==AD_TYPE_CG3) i_has_CG3=true;
-	}
-	VINA_FOR_IN(index, neighbors_of_j) {
-		sz type_j = atoms[neighbors_of_j[index]].get(atom_type::AD);
-		if ((type_j==AD_TYPE_CG0 && i_has_CG0) ||
-			(type_j==AD_TYPE_CG1 && i_has_CG1) ||
-			(type_j==AD_TYPE_CG2 && i_has_CG2) ||
-			(type_j==AD_TYPE_CG3 && i_has_CG3))
-			return true;
-	}
-	return false;
-}
-
-bool model::is_glue_pair(sz i, sz j) const {
-	sz t1 = atoms[i].get(atom_type::AD);
-	sz t2 = atoms[j].get(atom_type::AD);
-
-	if ((t1 == AD_TYPE_CG0 && t2 == AD_TYPE_G0) || (t2 == AD_TYPE_CG0 && t1 == AD_TYPE_G0) ||
-		(t1 == AD_TYPE_CG1 && t2 == AD_TYPE_G1) || (t2 == AD_TYPE_CG1 && t1 == AD_TYPE_G1) ||
-		(t1 == AD_TYPE_CG2 && t2 == AD_TYPE_G2) || (t2 == AD_TYPE_CG2 && t1 == AD_TYPE_G2) ||
-		(t1 == AD_TYPE_CG3 && t2 == AD_TYPE_G3) || (t2 == AD_TYPE_CG3 && t1 == AD_TYPE_G3))
-		return true;
-	else
-		return false;
-}
-
-// exclude pair if one atom is G0 but the other atom is not CG0
-bool model::is_unmatched_closure_dummy(sz i, sz j) const {
-	sz t1 = atoms[i].get(atom_type::AD);
-	sz t2 = atoms[j].get(atom_type::AD);
-	if ((t1==AD_TYPE_G0 && t2!=AD_TYPE_CG0) || (t2==AD_TYPE_G0 && t1!=AD_TYPE_CG0) ||
-    	(t1==AD_TYPE_G1 && t2!=AD_TYPE_CG1) || (t2==AD_TYPE_G1 && t1!=AD_TYPE_CG1) ||
-    	(t1==AD_TYPE_G2 && t2!=AD_TYPE_CG2) || (t2==AD_TYPE_G2 && t1!=AD_TYPE_CG2) ||
-    	(t1==AD_TYPE_G3 && t2!=AD_TYPE_CG3) || (t2==AD_TYPE_G3 && t1!=AD_TYPE_CG3))
-		return true;
-	else
-		return false;
-}
-
-void model::initialize_pairs(const distance_type_matrix& mobility) {
-	/* Interactions:
-	- ligand_i - ligand_i : YES (1-4 only) (ligand.pairs)
-	- flex_i   - flex_i   : YES (1-4 only) (other_pairs)
-	- flex_i   - flex_j   : YES (other_pairs)
-	- intra macrocycle closure interactions: NO (1-2, 1-3, 1-4)
-	*/
-	VINA_FOR_IN(i, atoms) {
-		sz i_lig = find_ligand(i);
-		szv bonded_atoms = bonded_to(i, 3);   // up to 1-4
-
-		VINA_RANGE(j, i + 1, atoms.size()) {
-			if (mobility(i, j) == DISTANCE_VARIABLE && !has(bonded_atoms, j)) {
-				if (is_closure_clash(i, j) || is_unmatched_closure_dummy(i, j)) continue;
-				
-				sz t1 = atoms[i].get(atom_typing_used());
-				sz t2 = atoms[j].get(atom_typing_used());
-				sz n  = num_atom_types(atom_typing_used());
-
-				if (t1 < n && t2 < n) { // exclude, say, Hydrogens
-					sz type_pair_index = triangular_matrix_index_permissive(n, t1, t2);
-					interacting_pair ip(type_pair_index, i, j);
-					
-					if (is_glue_pair(i, j)) {
-						// Add glue_i - glue_i interaction pair
-						glue_pairs.push_back(ip);
-					} else if (i_lig < ligands.size() && find_ligand(j) == i_lig) {
-						// Add INTRAmolecular ligand_i - ligand_i
-						ligands[i_lig].pairs.push_back(ip);
-					} else if (!is_atom_in_ligand(i) && !is_atom_in_ligand(j)) {
-						// Add INTRAmolecular flex_i  - flex_i but also flex_i - flex_j
-						other_pairs.push_back(ip);
-					}
-				}
-			}
+void model::initialize_pairs(const atom_mobility& mobility) {
+	const auto typing = atom_typing_used();
+	const sz num_types = num_atom_types(typing);
+	const auto& atoms = this->atoms();
+	const pair_rules rules(atoms);
+	// A parsed model contains either one ligand or flexible receptor atoms.
+	auto& ordinary_pairs = ligands.empty() ? m_other_pairs : ligands.front().pairs;
+	szv bonded_to_current(atoms.size(), max_sz);
+	VINA_FOR(i, m_num_movable_atoms) {
+		const sz first = mobility.end_of_fragment(i);
+		if (first == atoms.size() || atoms[i].get(typing) >= num_types) continue;
+		mark_bonded(i, 3, i, bonded_to_current);
+		VINA_RANGE(j, first, atoms.size()) {
+			if (atoms[j].get(typing) >= num_types || bonded_to_current[j] == i ||
+			    !mobility.variable(i, j)) continue;
+			const auto kind = rules.classify(i, j);
+			if (kind == pair_kind::excluded) continue;
+			auto& pairs = kind == pair_kind::glue ? m_glue_pairs : ordinary_pairs;
+			pairs.emplace_back(pair_table_index(typing, atoms[i], atoms[j]), i, j);
 		}
 	}
 }
 
-void model::initialize(const distance_type_matrix& mobility) {
+void model::prepare_xs_map_atoms() {
+	if (m_num_movable_atoms == 0) return;
+	auto maps = std::make_shared<xs_map_atoms>();
+	VINA_FOR(i, m_num_movable_atoms) {
+		const sz type = cache::map_type(get_atom(i).xs);
+		if (type < XS_TYPE_SIZE)
+			maps->mapped.push_back({i, type});
+		else
+			maps->unmapped.push_back(i);
+	}
+	m_xs_map_atoms = std::move(maps);
+}
+
+void model::initialize(const atom_mobility& mobility, atomv rigid_atoms) {
+	std::shared_ptr<atomv> initializing_grid;
+	if (!rigid_atoms.empty())
+		initializing_grid = std::make_shared<atomv>(std::move(rigid_atoms));
+	m_grid_atoms = initializing_grid;
+	auto& grid = initializing_grid ? *initializing_grid : rigid_atoms;
 	VINA_FOR_IN(i, ligands)
 		ligands[i].set_range();
-	assign_bonds(mobility);
-	assign_types();
+	atomv empty_atoms;
+	auto& atoms = m_atoms ? edit_atoms() : empty_atoms;
+	assign_bonds(mobility, grid, atoms);
+	assign_types(grid, atoms);
 	initialize_pairs(mobility);
+	prepare_xs_map_atoms();
 }
 
 ///////////////////  end  MODEL::INITIALIZE /////////////////////////
@@ -590,7 +649,7 @@ szv model::get_movable_atom_types(atom_type::t atom_typing_used_) const {
 	szv tmp;
 	sz n = num_atom_types(atom_typing_used_);
 	VINA_FOR(i, m_num_movable_atoms) {
-		const atom& a = atoms[i];
+		const atom& a = get_atom(i);
 		sz t = a.get(atom_typing_used_);
 		if(t < n && !has(tmp, t))
 			tmp.push_back(t);
@@ -636,14 +695,19 @@ std::vector<double> model::get_ligand_coords() {
 	return tmp;
 }
 
-vecv model::get_heavy_atom_movable_coords() const { // FIXME mv
-	vecv tmp;
-
+void model::get_heavy_atom_movable_coords(vecv& out) const {
+	out.clear();
+	out.reserve(num_movable_atoms());
 	VINA_FOR(i, num_movable_atoms()) {
-		if (atoms[i].el != EL_TYPE_H)
-			tmp.push_back(coords[i]);
+		if (get_atom(i).el != EL_TYPE_H)
+			out.push_back(coords[i]);
 	}
-	return tmp;
+}
+
+vecv model::get_heavy_atom_movable_coords() const {
+	vecv result;
+	get_heavy_atom_movable_coords(result);
+	return result;
 }
 
 sz model::find_ligand(sz a) const {
@@ -685,68 +749,49 @@ std::vector<double> model::center() const {
 	return center;
 }
 
-void string_write_coord(sz i, fl x, std::string& str) {
-	VINA_CHECK(i > 0);
-	--i;
-	std::ostringstream out;
-	out.setf(std::ios::fixed, std::ios::floatfield);
-	out.setf(std::ios::showpoint);
-	out << std::setw(8) << std::setprecision(3) << x;
-	VINA_CHECK(out.str().size() == 8); 
-	VINA_CHECK(str.size() > i + 8);
-	VINA_FOR(j, 8)
-		str[i+j] = out.str()[j];
-}
+namespace {
 
-std::string coords_to_pdbqt_string(const vec& coords, const std::string& str) {
-	std::string tmp(str);
-	string_write_coord(31, coords[0], tmp);
-	string_write_coord(39, coords[1], tmp);
-	string_write_coord(47, coords[2], tmp);
-	return tmp;
-}
+constexpr sz coordinate_offset = 30;
+constexpr sz coordinate_width = 3 * 8;
 
-void model::write_context(const context& c, ofile& out) const {
-	verify_bond_lengths();
-	VINA_FOR_IN(i, c) {
-		const std::string& str = c[i].first;
-		if(c[i].second) {
-			out << coords_to_pdbqt_string(coords[c[i].second.get()], str) << '\n';
+class pdbqt_coordinate_buffer : public std::streambuf {
+	char buffer[coordinate_width];
+public:
+	void reset() { setp(buffer, buffer + sizeof(buffer)); }
+	bool full() const { return pptr() == epptr(); }
+	const char* data() const { return buffer; }
+};
+
+} // namespace
+
+void model::write_context(const context& c, std::ostream& out) const {
+	pdbqt_coordinate_buffer fields;
+	std::ostream format(&fields);
+	format.setf(std::ios::fixed, std::ios::floatfield);
+	format.setf(std::ios::showpoint);
+	format << std::setprecision(3);
+	std::string line;
+	for (const auto& record : c) {
+		const auto& original = record.first;
+		if (!record.second) {
+			out << original << '\n';
+			continue;
 		}
-		else
-			out << str << '\n';
+		fields.reset();
+		const auto& position = coords[record.second.get()];
+		VINA_FOR(i, 3)
+			format << std::setw(8) << position[i];
+		// setw sets a minimum width. Reject coordinates that overflow the columns.
+		VINA_CHECK(format && fields.full());
+		VINA_CHECK(original.size() > coordinate_offset + coordinate_width);
+		line.assign(original);
+		line.replace(coordinate_offset, coordinate_width, fields.data(), coordinate_width);
+		out << line << '\n';
 	}
-}
-
-void model::write_context(const context &c, std::ostringstream& out) const {
-	verify_bond_lengths();
-
-	VINA_FOR_IN(i, c) {
-		const std::string &str = c[i].first;
-		if (c[i].second)
-			out << coords_to_pdbqt_string(coords[c[i].second.get()], str) << '\n';
-		else
-			out << str << '\n';
-	}
-}
-
-std::string model::write_model(sz model_number, const std::string &remark) {
-	std::ostringstream out;
-
-	out << "MODEL " << model_number << '\n';
-	out << remark;
-
-	VINA_FOR_IN(i, ligands)
-		write_context(ligands[i].cont, out);
-	if (num_flex() > 0) // otherwise remark is written in vain
-		write_context(flex_context, out);
-
-	out << "ENDMDL\n";
-
-	return out.str();
 }
 
 void model::set         (const conf& c) {
+	const auto& atoms = this->atoms();
 	ligands.set_conf(atoms, coords, c.ligands);
 	flex   .set_conf(atoms, coords, c.flex);
 }
@@ -757,7 +802,7 @@ fl model::gyration_radius(sz ligand_number) const {
 	fl acc = 0;
 	unsigned counter = 0;
 	VINA_RANGE(i, lig.begin, lig.end) {
-		if(atoms[i].el != EL_TYPE_H) { // only heavy atoms are used
+		if(get_atom(i).el != EL_TYPE_H) { // only heavy atoms are used
 			acc += vec_distance_sqr(coords[i], lig.node.get_origin()); // FIXME? check!
 			++counter;
 		}
@@ -766,59 +811,166 @@ fl model::gyration_radius(sz ligand_number) const {
 }
 
 
-fl eval_interacting_pairs(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, const bool with_max_cutoff) { // clean up
-	fl e = 0;
-	fl cutoff_sqr = p.cutoff_sqr();
-
-	if (with_max_cutoff) {
-		cutoff_sqr = p.max_cutoff_sqr();
-	}
-
-	VINA_FOR_IN(i, pairs) {
-		const interacting_pair& ip = pairs[i];
-		fl r2 = vec_distance_sqr(coords[ip.a], coords[ip.b]);
-		if(r2 < cutoff_sqr) {
-			fl tmp = p.eval_fast(ip.a, ip.b, r2);
-			curl(tmp, v);
-			e += tmp;
+template<typename Accumulate>
+static void for_each_pair_energy(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                                 const vecv& coords, fl cutoff_sqr, Accumulate accumulate) {
+	pairs.for_each([&](const interacting_pair& pair) {
+		const fl r2 = vec_distance_sqr(coords[pair.a], coords[pair.b]);
+		if (r2 < cutoff_sqr) {
+			fl energy = p.eval_fast(pair, r2);
+			curl(energy, v);
+			accumulate(energy);
 		}
+	});
+}
+
+static fl eval_interacting_pairs(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                                 const vecv& coords) {
+	fl energy = 0;
+	for_each_pair_energy(p, v, pairs, coords, p.cutoff_sqr(), [&](fl term) { energy += term; });
+	return energy;
+}
+
+static inline fl pair_curl_factor(fl energy, fl v) {
+	return v / (v + energy);
+}
+
+template<bool StandardCurl>
+static inline void curl_pair(fl& energy, fl v) {
+	if (!StandardCurl) return curl(energy, v);
+	if (energy > 0) energy *= pair_curl_factor(energy, v);
+}
+
+template<bool StandardCurl>
+static inline void curl_pair(fl& energy, vec& force, fl v) {
+	if (!StandardCurl) return curl(energy, force, v);
+	if (energy > 0) {
+		const fl factor = pair_curl_factor(energy, v);
+		energy *= factor;
+		force *= sqr(factor);
+	}
+}
+
+template<bool Forces, bool Prune, bool Shortened, bool Unroll = false, bool StandardCurl = false>
+static fl eval_pair_smooth_impl(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                               const vecv& coords, vecv& forces, fl cutoff_sqr,
+                               const std::array<vec, 2>* bounds) {
+	fl e = 0;
+	// Give the lower-bound test room for rounding differences near the cutoff.
+	const fl prune_above = cutoff_sqr * (1 + 8 * epsilon_fl);
+	const auto& storage = pairs.data();
+	const auto* entries = storage.entries.data();
+	const auto* pair = entries;
+	for (const auto& group : storage.groups) {
+		const auto* end = entries + group.end;
+		const sz a = group.atom;
+		const vec a_coords = coords[a];
+		if (Prune && brick_distance_sqr((*bounds)[0], (*bounds)[1], a_coords) > prune_above) {
+			pair = end;
+			continue;
+		}
+		vec a_force = Forces ? forces[a] : zero_vec;
+		const auto accumulate_pair = [&](const atom_pair_list::entry& current, const vec& r, fl r2) {
+			if (Forces) {
+				pr energy_deriv = p.eval_deriv<Shortened>(current.table_index, r2);
+				vec force = energy_deriv.second * r;
+				curl_pair<StandardCurl>(energy_deriv.first, force, v);
+				e += energy_deriv.first;
+				a_force -= force;
+				forces[current.atom] += force;
+			} else {
+				fl energy = p.eval_smooth<Shortened>(current.table_index, r2);
+				curl_pair<StandardCurl>(energy, v);
+				e += energy;
+			}
+		};
+		if (Unroll) {
+			// Compute independent distances together. Keep cutoff, energy
+			// accumulation, and force updates in the original pair order.
+			for (; end - pair >= 4; pair += 4) {
+				const vec r0 = coords[pair[0].atom] - a_coords;
+				const vec r1 = coords[pair[1].atom] - a_coords;
+				const vec r2 = coords[pair[2].atom] - a_coords;
+				const vec r3 = coords[pair[3].atom] - a_coords;
+				const fl d0 = sqr(r0);
+				const fl d1 = sqr(r1);
+				const fl d2 = sqr(r2);
+				const fl d3 = sqr(r3);
+				if (d0 < cutoff_sqr) accumulate_pair(pair[0], r0, d0);
+				if (d1 < cutoff_sqr) accumulate_pair(pair[1], r1, d1);
+				if (d2 < cutoff_sqr) accumulate_pair(pair[2], r2, d2);
+				if (d3 < cutoff_sqr) accumulate_pair(pair[3], r3, d3);
+			}
+		}
+		for (; pair != end; ++pair) {
+			const vec r = coords[pair->atom] - a_coords;
+			const fl r2 = sqr(r);
+			if (r2 < cutoff_sqr) accumulate_pair(*pair, r, r2);
+		}
+		if (Forces) forces[a] = a_force;
 	}
 	return e;
 }
 
-fl eval_interacting_pairs_deriv(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, vecv& forces, const bool with_max_cutoff) { // adds to forces  // clean up
-	fl e = 0;
-	fl cutoff_sqr = p.cutoff_sqr();
+template<bool Forces, bool StandardCurl>
+[[gnu::noinline]] static fl eval_shortened_pairs(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                                               const vecv& coords, vecv& forces, fl cutoff_sqr) {
+	return eval_pair_smooth_impl<Forces, false, true, false, StandardCurl>(
+		p, v, pairs, coords, forces, cutoff_sqr, nullptr);
+}
 
-	if (with_max_cutoff) {
-		cutoff_sqr = p.max_cutoff_sqr();
+template<bool Forces, bool Prune>
+static fl eval_pair_smooth(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                           const vecv& coords, vecv& forces, fl cutoff_sqr,
+                           const std::array<vec, 2>* bounds = nullptr) {
+	if (!Prune && p.has_shortened_tables()) {
+		constexpr fl hunt_cap = 10;
+		constexpr fl refine_cap = 1000;
+		// Byte comparison avoids evaluating an exceptional floating-point cap early.
+		if (std::memcmp(&v, &hunt_cap, sizeof(v)) == 0 || std::memcmp(&v, &refine_cap, sizeof(v)) == 0)
+			return eval_shortened_pairs<Forces, true>(p, v, pairs, coords, forces, cutoff_sqr);
+		return eval_shortened_pairs<Forces, false>(p, v, pairs, coords, forces, cutoff_sqr);
 	}
+	return eval_pair_smooth_impl<Forces, Prune, false>(p, v, pairs, coords, forces, cutoff_sqr, bounds);
+}
 
-	VINA_FOR_IN(i, pairs) {
-		const interacting_pair& ip = pairs[i];
-		vec r = coords[ip.b] - coords[ip.a]; // a -> b
-		fl r2 = sqr(r);
-		if(r2 < cutoff_sqr) {
-			pr tmp = p.eval_deriv(ip.a, ip.b, r2);
-			vec force; force = tmp.second * r;
-			curl(tmp.first, force, v);
-			e += tmp.first;
+template<bool Forces, bool FullRange = false>
+static fl eval_interacting_pairs_smooth(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
+                                        const vecv& coords, vecv& forces, bool with_max_cutoff = false) {
+	const fl cutoff_sqr = with_max_cutoff ? p.max_cutoff_sqr() : p.cutoff_sqr();
+	if (FullRange)
+		return eval_pair_smooth_impl<Forces, false, false>(p, v, pairs, coords, forces, cutoff_sqr, nullptr);
+	return eval_pair_smooth<Forces, false>(p, v, pairs, coords, forces, cutoff_sqr);
+}
 
-			// FIXME inefficient, if using hard curl
-			forces[ip.a] -= force; // we could omit forces on inflex here
-			forces[ip.b] += force;
+template<bool Forces>
+fl model::eval_inter_smooth(const precalculate_byatom& p, fl v) {
+	// Only the Vina and Vinardo cutoffs benefited from pruning in the
+	// dual-ligand benchmark. With no flexible residues, append emits
+	// consecutive pairs from each atom in ligand one to ligand two.
+	constexpr sz minimum_pairs_for_pruning = 128;
+	if (!Forces || m_atom_typing_used != atom_type::XS || m_inter_pairs.size() < minimum_pairs_for_pruning ||
+	    ligands.size() != 2 || !flex.empty())
+		return eval_interacting_pairs_smooth<Forces, true>(p, v, m_inter_pairs, coords, minus_forces);
+
+	const auto& second = ligands[1];
+	std::array<vec, 2> bounds{{coords[second.begin], coords[second.begin]}};
+	VINA_RANGE(i, second.begin + 1, second.end) {
+		VINA_FOR(axis, 3) {
+			bounds[0][axis] = (std::min)(bounds[0][axis], coords[i][axis]);
+			bounds[1][axis] = (std::max)(bounds[1][axis], coords[i][axis]);
 		}
 	}
-	return e;
+	return eval_pair_smooth<Forces, true>(p, v, m_inter_pairs, coords, minus_forces, p.cutoff_sqr(), &bounds);
 }
 
 fl model::evalo(const precalculate_byatom& p, const vec& v) const { // clean up
-	fl e = eval_interacting_pairs(p, v[2], other_pairs, coords);
+	fl e = eval_interacting_pairs(p, v[2], m_other_pairs, coords);
 	return e;
 }
 
 fl model::eval_inter(const precalculate_byatom& p, const vec& v) const { // clean up
-	fl e = eval_interacting_pairs(p, v[2], inter_pairs, coords);
+	fl e = eval_interacting_pairs(p, v[2], m_inter_pairs, coords);
 	return e;
 }
 
@@ -829,83 +981,136 @@ fl model::evali(const precalculate_byatom& p, const vec& v) const { // clean up
 	return e;
 }
 
-fl model::eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, change& g) { // clean up
-	// INTER ligand - grid
-	fl e = ig.eval_deriv(*this, v[1]); // sets minus_forces, except inflex
+fl model::eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, flv& gradient) {
+	const fl energy = eval_forces(p, ig, v);
+	project_forces(gradient);
+	return energy;
+}
 
+fl model::eval_forces(const precalculate_byatom& p, const igrid& ig, const vec& v) {
+	return eval_smooth<true>(p, ig.eval_deriv(*this, v[1]), v);
+}
+
+fl model::eval_grid_energy(const precalculate_byatom& p, const ad4cache& maps, const vec& v) {
+	return eval_smooth_energy(p, maps.eval_search_energy(*this, v[1]), v);
+}
+
+fl model::eval_smooth_energy(const precalculate_byatom& p, fl grid_energy, const vec& v) {
+	return eval_smooth<false>(p, grid_energy, v);
+}
+
+template<bool Forces>
+fl model::eval_smooth(const precalculate_byatom& p, fl e, const vec& v) {
 	// INTRA ligand_i - ligand_i
-	VINA_FOR_IN(i, ligands)
-		e += eval_interacting_pairs_deriv(p, v[0], ligands[i].pairs, coords, minus_forces); // adds to minus_forces
+	VINA_FOR_IN(i, ligands) {
+		const auto& pairs = ligands[i].pairs;
+		if (m_atom_typing_used == atom_type::XS)
+			e += eval_pair_smooth_impl<Forces, false, false, true>(p, v[0], pairs, coords, minus_forces, p.cutoff_sqr(), nullptr);
+		else
+			e += eval_interacting_pairs_smooth<Forces>(p, v[0], pairs, coords, minus_forces);
+	}
 
-	// INTER ligand_i - ligand_j and ligand_i - flex_i
-	if (!inter_pairs.empty()) 
-		e += eval_interacting_pairs_deriv(p, v[2], inter_pairs, coords, minus_forces); // adds to minus_forces
-	// INTRA flex_i - flex_i and flex_i - flex_j
-	if (!other_pairs.empty())
-		e += eval_interacting_pairs_deriv(p, v[2], other_pairs, coords, minus_forces); // adds to minus_forces
-	// glue_i - glue_i and glue_i - glue_j
-	if (!glue_pairs.empty())
-		e += eval_interacting_pairs_deriv(p, v[2], glue_pairs, coords, minus_forces, true); // adds to minus_forces
+	// Ligand–ligand and ligand–flexible receptor interactions.
+	if (!m_inter_pairs.empty())
+		e += eval_inter_smooth<Forces>(p, v[2]);
+	if (!m_other_pairs.empty())
+		e += eval_interacting_pairs_smooth<Forces, true>(p, v[2], m_other_pairs, coords, minus_forces);
+	if (!m_glue_pairs.empty())
+		e += eval_interacting_pairs_smooth<Forces>(p, v[2], m_glue_pairs, coords, minus_forces, true);
 
-	// calculate derivatives
-	ligands.derivative(coords, minus_forces, g.ligands);
-	flex.derivative(coords, minus_forces, g.flex); // inflex forces are ignored
 	return e;
+}
+
+void model::project_forces(flv& gradient) const {
+	auto out = gradient.begin();
+	ligands.derivative(coords, minus_forces, out);
+	flex.derivative(coords, minus_forces, out); // inflex forces are ignored
+	assert(out == gradient.end());
 }
 
 fl model::eval_intramolecular(const precalculate_byatom& p, const igrid& ig, const vec& v) {
-	fl e = 0;
-	const fl cutoff_sqr = p.cutoff_sqr();
-
-	// internal for each ligand
-	VINA_FOR_IN(i, ligands)
-		e += eval_interacting_pairs(p, v[0], ligands[i].pairs, coords); // coords instead of internal coords
-
-	// flex - rigid
-    e += ig.eval_intra(*this, v[1]);
-
-	// flex_i - flex_i and flex_i - flex_j
-	VINA_FOR_IN(i, other_pairs) {
-		const interacting_pair& pair = other_pairs[i];
-		fl r2 = vec_distance_sqr(coords[pair.a], coords[pair.b]);
-		if (r2 < cutoff_sqr) {
-			fl this_e = p.eval_fast(pair.a, pair.b, r2);
-			curl(this_e, v[2]);
-			e += this_e;
-		}
-	}
-
-	return e;
+	const fl ligand = evali(p, v);
+	return unbound_energy(p, v, ligand, ig.eval_intra(*this, v[1]));
 }
 
-fl model::rmsd_lower_bound_asymmetric(const model& x, const model& y) const { // actually static
-	sz n = x.m_num_movable_atoms; 
-	VINA_CHECK(n == y.m_num_movable_atoms);
-	fl sum = 0;
-	unsigned counter = 0;
-	VINA_FOR(i, n) {
-		const atom& a =   x.atoms[i];
-		if(a.el != EL_TYPE_H) {
-			fl r2 = max_fl;
-			VINA_FOR(j, n) {
-				const atom& b = y.atoms[j];
-				if(a.same_element(b) && !b.is_hydrogen()) {
-					fl this_r2 = vec_distance_sqr(x.coords[i], 
-					                              y.coords[j]);
-					if(this_r2 < r2)
-						r2 = this_r2;
-				}
-			}
-			assert(not_max(r2));
-			sum += r2;
-			++counter;
+fl model::unbound_energy(const precalculate_byatom& p, const vec& v, fl ligand, fl flex_receptor) const {
+	fl energy = ligand + flex_receptor;
+	for_each_pair_energy(p, v[2], m_other_pairs, coords, p.cutoff_sqr(), [&](fl term) { energy += term; });
+	return energy;
+}
+
+std::pair<fl, fl> model::eval_flex_and_unbound(const precalculate_byatom& p, const vec& v,
+                                              fl ligand, fl flex_receptor) const {
+	fl flex = 0;
+	fl unbound = ligand + flex_receptor;
+	// Each sum uses the upstream order and its own starting value.
+	for_each_pair_energy(p, v[2], m_other_pairs, coords, p.cutoff_sqr(), [&](fl term) {
+		flex += term;
+		unbound += term;
+	});
+	return {flex, unbound};
+}
+
+namespace {
+
+struct pose_atom_layout {
+	szv elements;
+	std::array<szv, EL_TYPE_SIZE + 1> by_element;
+
+	pose_atom_layout(const atomv& atoms, sz movable_count) {
+		VINA_FOR(i, movable_count) {
+			const sz type = atoms[i].el;
+			if (type == EL_TYPE_H) continue;
+			by_element[type].push_back(elements.size());
+			elements.push_back(type);
 		}
 	}
-	return (counter == 0) ? 0 : std::sqrt(sum / counter);
+};
+
+fl rmsd_lower_bound_between(const vecv& a, const pose_atom_layout& layout_a,
+                            const vecv& b, const pose_atom_layout& layout_b,
+                            flv& closest_for_b) {
+	closest_for_b.assign(b.size(), max_fl);
+	fl sum_a = 0;
+	VINA_FOR_IN(i, a) {
+		fl closest = max_fl;
+		for (sz j : layout_b.by_element[layout_a.elements[i]]) {
+			const fl distance = vec_distance_sqr(a[i], b[j]);
+			closest = (std::min)(closest, distance);
+			closest_for_b[j] = (std::min)(closest_for_b[j], distance);
+		}
+		assert(not_max(closest));
+		sum_a += closest;
+	}
+	// Reduce both sets of distances in atom order, as in the two separate scans.
+	fl sum_b = 0;
+	for (fl closest : closest_for_b) {
+		assert(not_max(closest));
+		sum_b += closest;
+	}
+	return (std::max)(a.empty() ? 0 : std::sqrt(sum_a / a.size()),
+	                  b.empty() ? 0 : std::sqrt(sum_b / b.size()));
+}
+
+} // namespace
+
+void model::set_pose_rmsd_bounds(output_container& poses) const {
+	const pose_atom_layout layout(atoms(), m_num_movable_atoms);
+	const auto& best = poses.front().coords;
+	flv closest;
+	for (auto& pose : poses) {
+		pose.ub = ::rmsd_upper_bound(pose.coords, best);
+		pose.lb = &pose.coords == &best && pose.ub == 0
+			? pose.ub : rmsd_lower_bound_between(pose.coords, layout, best, layout, closest);
+	}
 }
 
 fl model::rmsd_lower_bound(const model& m) const {
-	return (std::max)(rmsd_lower_bound_asymmetric(*this, m), rmsd_lower_bound_asymmetric(m, *this));
+	VINA_CHECK(m_num_movable_atoms == m.m_num_movable_atoms);
+	const pose_atom_layout here(atoms(), m_num_movable_atoms), there(m.atoms(), m.m_num_movable_atoms);
+	const auto a = get_heavy_atom_movable_coords(), b = m.get_heavy_atom_movable_coords();
+	flv closest;
+	return rmsd_lower_bound_between(a, here, b, there, closest);
 }
 
 fl model::rmsd_upper_bound(const model& m) const {
@@ -913,8 +1118,8 @@ fl model::rmsd_upper_bound(const model& m) const {
 	fl sum = 0;
 	unsigned counter = 0;
 	VINA_FOR(i, m_num_movable_atoms) {
-		const atom& a =   atoms[i];
-		const atom& b = m.atoms[i];
+		const atom& a = get_atom(i);
+		const atom& b = m.get_atom(i);
 		assert(a.ad == b.ad);
 		assert(a.xs == b.xs);
 		if(a.el != EL_TYPE_H) {
@@ -935,8 +1140,8 @@ fl model::rmsd_ligands_upper_bound(const model& m) const {
 		VINA_CHECK(lig.begin == m_lig.begin);
 		VINA_CHECK(lig.end   == m_lig.end);
 		VINA_RANGE(i, lig.begin, lig.end) {
-			const atom& a =   atoms[i];
-			const atom& b = m.atoms[i];
+			const atom& a = get_atom(i);
+			const atom& b = m.get_atom(i);
 			assert(a.ad == b.ad);
 			assert(a.xs == b.xs);
 			if(a.el != EL_TYPE_H) {
@@ -950,9 +1155,11 @@ fl model::rmsd_ligands_upper_bound(const model& m) const {
 
 
 void model::verify_bond_lengths() const {
-	VINA_FOR(i, grid_atoms.size() + atoms.size()) {
-		const atom_index ai = sz_to_atom_index(i);
-		const atom& a = get_atom(ai);
+	// Rigid-grid bonds are immutable. Cross bonds are checked from the
+	// non-grid atom, since bond assignment records each bond on both atoms.
+	VINA_FOR(i, num_atoms()) {
+		const atom_index ai(i, false);
+		const atom& a = get_atom(i);
 		VINA_FOR_IN(j, a.bonds) {
 			const bond& b = a.bonds[j];
 			fl d = std::sqrt(distance_sqr_between(ai, b.connected_atom_index));
@@ -969,12 +1176,10 @@ void model::verify_bond_lengths() const {
 void model::check_ligand_internal_pairs() const {
 	VINA_FOR_IN(i, ligands) {
 		const ligand& lig = ligands[i];
-		const interacting_pairs& pairs = lig.pairs;
-		VINA_FOR_IN(j, pairs) {
-			const interacting_pair& ip = pairs[j];
-			VINA_CHECK(ip.a >= lig.begin);
-			VINA_CHECK(ip.b  < lig.end);
-		}
+		lig.pairs.for_each([&](const interacting_pair& pair) {
+			VINA_CHECK(pair.a >= lig.begin);
+			VINA_CHECK(pair.b < lig.end);
+		});
 	}
 }
 
@@ -988,73 +1193,49 @@ void model::about() const {
 }
 
 void model::show_pairs() const {
-
-    std::cout << "INTER PAIRS\n";
-    interacting_pairs inter_pairs = get_inter_pairs();
-    VINA_FOR_IN(i, inter_pairs) {
-        const interacting_pair &ip = inter_pairs[i];
-
-		if (is_atom_in_ligand(ip.a)) {
-			sz lig_i = find_ligand(ip.a);
-			std::cout << "LIGAND (" << lig_i << ") : ";
-		} else {
-			std::cout << "  FLEX     : ";
-		}
-
-		if (is_atom_in_ligand(ip.b)) {
-			sz lig_i = find_ligand(ip.b);
-			std::cout << "LIGAND (" << lig_i << ") ";
-		} else {
+	const auto show_coords = [&](const interacting_pair& pair) {
+		std::cout << " - " << pair.a << " : " << pair.b
+		          << " - " << get_coords(pair.a)[0] << " " << get_coords(pair.a)[1] << " " << get_coords(pair.a)[2]
+		          << " - " << get_coords(pair.b)[0] << " " << get_coords(pair.b)[1] << " " << get_coords(pair.b)[2]
+		          << "\n";
+	};
+	const auto show_atom = [&](sz i) {
+		const sz ligand = find_ligand(i);
+		if (ligand < num_ligands())
+			std::cout << "LIGAND (" << ligand << ") ";
+		else
 			std::cout << "  FLEX     ";
-		}
+	};
 
-		std::cout << " - " << ip.a << " : " << ip.b
-				  << " - " << get_coords(ip.a)[0] << " " << get_coords(ip.a)[1] << " " << get_coords(ip.a)[2]
-				  << " - " << get_coords(ip.b)[0] << " " << get_coords(ip.b)[1] << " " << get_coords(ip.b)[2]
-				  << "\n";
-	}
+	std::cout << "INTER PAIRS\n";
+	m_inter_pairs.for_each([&](const interacting_pair& pair) {
+		show_atom(pair.a);
+		std::cout << ": ";
+		show_atom(pair.b);
+		show_coords(pair);
+	});
 
 	std::cout << "INTRA LIG PAIRS\n";
-    VINA_FOR(i, num_ligands()) {
-        ligand lig = get_ligand(i);
-        VINA_FOR_IN(j, lig.pairs) {
-            const interacting_pair &ip = lig.pairs[j];
-			sz lig_i = find_ligand(ip.a);
-			std::cout << "LIGAND (" << lig_i << ") ";
-			std::cout << " - " << ip.a << " : " << ip.b
-					  << " - " << get_coords(ip.a)[0] << " " << get_coords(ip.a)[1] << " " << get_coords(ip.a)[2]
-					  << " - " << get_coords(ip.b)[0] << " " << get_coords(ip.b)[1] << " " << get_coords(ip.b)[2]
-					  << "\n";
-		}
-    }
+	for (const auto& ligand : ligands)
+		ligand.pairs.for_each([&](const interacting_pair& pair) {
+			show_atom(pair.a);
+			show_coords(pair);
+		});
 
-    std::cout << "INTRA FLEX PAIRS\n";
-    interacting_pairs other_pairs = get_other_pairs();
-    VINA_FOR_IN(i, other_pairs) {
-		const interacting_pair& ip = other_pairs[i];
+	const auto show_flex = [&](const interacting_pair& pair) {
 		std::cout << "FLEX       ";
-		std::cout << " - " << ip.a << " : " << ip.b
-				  << " - " << get_coords(ip.a)[0] << " " << get_coords(ip.a)[1] << " " << get_coords(ip.a)[2]
-				  << " - " << get_coords(ip.b)[0] << " " << get_coords(ip.b)[1] << " " << get_coords(ip.b)[2]
-				  << "\n";
-	}
-
+		show_coords(pair);
+	};
+	std::cout << "INTRA FLEX PAIRS\n";
+	m_other_pairs.for_each(show_flex);
 	std::cout << "GLUE - GLUE PAIRS\n";
-    interacting_pairs glue_pairs = get_glue_pairs();
-    VINA_FOR_IN(i, glue_pairs) {
-		const interacting_pair& ip = glue_pairs[i];
-		std::cout << "FLEX       ";
-		std::cout << " - " << ip.a << " : " << ip.b
-				  << " - " << get_coords(ip.a)[0] << " " << get_coords(ip.a)[1] << " " << get_coords(ip.a)[2]
-				  << " - " << get_coords(ip.b)[0] << " " << get_coords(ip.b)[1] << " " << get_coords(ip.b)[2]
-				  << "\n";
-	}
+	m_glue_pairs.for_each(show_flex);
 }
 
 void model::show_atoms() const {
 	std::cout << "ATOM INFORMATION\n";
-	VINA_FOR_IN(i, atoms) {
-		const atom &a = atoms[i];
+	VINA_FOR(i, num_atoms()) {
+		const atom& a = get_atom(i);
 		if (i < num_movable_atoms()) {
 			std::cout << "     MOVABLE: ";
 		} else {
@@ -1067,7 +1248,7 @@ void model::show_atoms() const {
 
 void model::show_forces() const {
 	std::cout << "ATOM FORCES\n";
-	VINA_FOR_IN(i, atoms) {
+	VINA_FOR_IN(i, minus_forces) {
 		std::cout << i << " " << minus_forces[i][0] << " " << minus_forces[i][1] << " " << minus_forces[i][2] << "\n";
 	}
 }
@@ -1082,8 +1263,8 @@ void model::print_stuff(bool show_coords, bool show_internal, bool show_atoms, b
 
 	if (show_atoms) {
 		std::cout << "atoms:\n";
-		VINA_FOR_IN(i, atoms) {
-			const atom& a = atoms[i];
+		VINA_FOR(i, num_atoms()) {
+			const atom& a = get_atom(i);
 			std::cout << a.el << " " << a.ad << " " << a.xs << " " << a.sy << "    " << a.charge << '\n';
 			std::cout << a.bonds.size() << "  "; printnl(a.coords);
 		}
@@ -1091,8 +1272,7 @@ void model::print_stuff(bool show_coords, bool show_internal, bool show_atoms, b
 
 	if (show_grid) {
 		std::cout << "grid_atoms:\n";
-		VINA_FOR_IN(i, grid_atoms) {
-			const atom& a = grid_atoms[i];
+		for (const atom& a : grid_atoms()) {
 			std::cout << a.el << " " << a.ad << " " << a.xs << " " << a.sy << "    " << a.charge << '\n';
 			std::cout << a.bonds.size() << "  "; printnl(a.coords);
 		}
@@ -1114,14 +1294,13 @@ fl pairwise_clash_penalty(fl r, fl covalent_r) {
 	return 1-x*x/4;
 }
 
-fl model::clash_penalty_aux(const interacting_pairs& pairs) const {
+fl model::clash_penalty_aux(const atom_pair_list& pairs) const {
 	fl e = 0;
-	VINA_FOR_IN(i, pairs) {
-		const interacting_pair& ip = pairs[i];
+	pairs.for_each([&](const interacting_pair& ip) {
 		const fl r = std::sqrt(vec_distance_sqr(coords[ip.a], coords[ip.b]));
-		const fl covalent_r = atoms[ip.a].covalent_radius() + atoms[ip.b].covalent_radius();
+		const fl covalent_r = get_atom(ip.a).covalent_radius() + get_atom(ip.b).covalent_radius();
 		e += pairwise_clash_penalty(r, covalent_r);
-	}
+	});
 	return e;
 }
 
@@ -1129,6 +1308,6 @@ fl model::clash_penalty() const {
 	fl e = 0;
 	VINA_FOR_IN(i, ligands) 
 		e += clash_penalty_aux(ligands[i].pairs);
-	e += clash_penalty_aux(other_pairs);
+	e += clash_penalty_aux(m_other_pairs);
 	return e;
 }

@@ -21,10 +21,15 @@
 */
 
 /* Modified for FastDock Vina: reuse type-pair table pointers during grid
-   population without changing the scoring formula.
+   population, share the atom-type mapping and reuse receptor candidates across grid rows.
    See docs/PROVENANCE.md for upstream and experimental source identities. */
 
+#include <bitset>
+#include <future>
+#include <type_traits>
+
 #include "cache.h"
+#include "trial_bounds.h"
 #include "model.h"
 #include "precalculate.h"
 
@@ -57,121 +62,143 @@ std::string convert_XS_to_string(sz t) {
 	}
 }
 
-fl cache::eval(const model& m, fl v) const { // needs m.coords
-	fl e = 0;
-	sz nat = num_atom_types(atom_type::XS);
-
-	VINA_FOR(i, m.num_movable_atoms()) {
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::XS);
-
-		if (t >= nat) { continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				t = XS_TYPE_C_H;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				t = XS_TYPE_C_P;
-				break;
-		}
-
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v);
+// Ring closure pseudoatoms have no receptor map. The two carbon aliases
+// use the same maps as ordinary hydrophobic and polar carbons.
+sz cache::map_type(sz type) {
+	switch (type) {
+		case XS_TYPE_G0:
+		case XS_TYPE_G1:
+		case XS_TYPE_G2:
+		case XS_TYPE_G3:
+			return XS_TYPE_SIZE;
+		case XS_TYPE_C_H_CG0:
+		case XS_TYPE_C_H_CG1:
+		case XS_TYPE_C_H_CG2:
+		case XS_TYPE_C_H_CG3:
+			return XS_TYPE_C_H;
+		case XS_TYPE_C_P_CG0:
+		case XS_TYPE_C_P_CG1:
+		case XS_TYPE_C_P_CG2:
+		case XS_TYPE_C_P_CG3:
+			return XS_TYPE_C_P;
+		default:
+			return type;
 	}
-	return e;
+}
+
+namespace {
+
+path map_path(const std::string& prefix, sz type) {
+	return path(prefix + "." + convert_XS_to_string(type) + ".map");
+}
+
+} // namespace
+
+std::vector<path> cache::map_paths(const std::string& prefix) {
+	std::vector<path> files;
+	VINA_FOR(t, XS_TYPE_SIZE)
+		if (map_type(t) == t)
+			files.push_back(map_path(prefix, t));
+	return files;
+}
+
+std::bitset<XS_TYPE_SIZE> cache::map_types(const szv& atom_types) {
+	std::bitset<XS_TYPE_SIZE> types;
+	for (sz type : atom_types) {
+		const sz t = map_type(type);
+		if (t < XS_TYPE_SIZE) types.set(t);
+	}
+	return types;
+}
+
+std::bitset<XS_TYPE_SIZE> cache::missing_map_types(std::bitset<XS_TYPE_SIZE> types) const {
+	VINA_FOR(t, XS_TYPE_SIZE)
+		if (m_grids[t].initialized()) types.reset(t);
+	return types;
+}
+
+fl cache::eval(const model& m, fl v) const {
+	return eval_energy(m, v, false);
 }
 
 fl cache::eval_intra(model& m, fl v) const {
+	return m.num_flex() ? eval_energy(m, v, true) : 0;
+}
+
+pr cache::eval_components(model& m, fl v) const {
+	fl flex_energy = 0;
+	const fl total = eval_energy(m, v, false, m.num_flex() ? &flex_energy : nullptr);
+	return {total, flex_energy};
+}
+
+fl cache::eval_energy(const model& m, fl v, bool flex_only, fl* flex_energy) const {
 	fl e = 0;
-	sz nat = num_atom_types(atom_type::XS);
-
-	VINA_FOR(i, m.num_movable_atoms()) {
-		if(m.is_atom_in_ligand(i)) continue; // we only want flex-rigid interaction
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::XS);
-
-		if (t >= nat) { continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				t = XS_TYPE_C_H;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				t = XS_TYPE_C_P;
-				break;
-		}
-
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v);
+	if (!m.m_xs_map_atoms) return e;
+	for (const auto& entry : m.m_xs_map_atoms->mapped) {
+		const bool flex = (flex_only || flex_energy) && !m.is_atom_in_ligand(entry.atom);
+		if (flex_only && !flex) continue;
+		const fl term = m_grids[entry.map_type].evaluate(m.coords[entry.atom], m_slope, v);
+		e += term;
+		if (flex_energy && flex) *flex_energy += term;
 	}
 	return e;
 }
 
 fl cache::eval_deriv(model& m, fl v) const { // needs m.coords, sets m.minus_forces
 	fl e = 0;
-	sz nat = num_atom_types(atom_type::XS);
-
-	VINA_FOR(i, m.num_movable_atoms()) {
-		const atom& a = m.atoms[i];
-		sz t = a.get(atom_type::XS);
-
-		if (t >= nat) { m.minus_forces[i].assign(0); continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				m.minus_forces[i].assign(0);
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				t = XS_TYPE_C_H;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				t = XS_TYPE_C_P;
-				break;
-		}
-
-		vec deriv;
-		const grid& g = m_grids[t];
-		e += g.evaluate(m.coords[i], m_slope, v, deriv);
-		m.minus_forces[i] = deriv;
-	}
+	if (!m.m_xs_map_atoms) return e;
+	for (sz i : m.m_xs_map_atoms->unmapped)
+		m.minus_forces[i].assign(0);
+	for (const auto& entry : m.m_xs_map_atoms->mapped)
+		e += m_grids[entry.map_type].evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
 	return e;
 }
 
+cache::trial_bounds cache::prepare_trial_bounds(const model& m) const {
+	trial_bounds bounds;
+	if (!trial_bounds_supported || !(m_slope >= 0 && m_slope <= 1e100)) return bounds;
+	if (m.m_xs_map_atoms) {
+		std::bitset<XS_TYPE_SIZE> checked;
+		bounds.atoms.reserve(m.m_xs_map_atoms->mapped.size());
+		for (const auto& entry : m.m_xs_map_atoms->mapped) {
+			const auto& map = m_grids[entry.map_type];
+			if (!checked[entry.map_type]) {
+				if (!std::isfinite(map.m_trial_minimum)) return bounds;
+				if (bounds.shared_lattice && !bounds.atoms.empty())
+					bounds.shared_lattice = bounds.atoms.front().map->same_lattice(map);
+				checked.set(entry.map_type);
+			}
+			bounds.atoms.push_back({entry.atom, &map, map.m_trial_minimum});
+		}
+	}
+	bounds.valid = true;
+	return bounds;
+}
+
+fl cache::trial_lower_bound(const model& m, const trial_bounds& bounds) const {
+	constexpr fl unavailable = -std::numeric_limits<fl>::infinity();
+	if (!bounds.valid) return unavailable;
+	if (bounds.atoms.empty()) return 0;
+
+	const auto sum = [&](auto shared_lattice) {
+		const grid& first = *bounds.atoms.front().map;
+		fl lower = 0;
+		for (const auto& entry : bounds.atoms) {
+			const grid& map = shared_lattice ? first : *entry.map;
+			// Match the evaluation order so rounded additions preserve the bound.
+			lower += entry.minimum + map.trial_penalty(m.coords[entry.atom], m_slope);
+		}
+		// Negative contributions are bounded by the sample limit times the
+		// atom count, so this also excludes enormous individual penalties.
+		return std::abs(lower) <= 1e200 ? lower : unavailable;
+	};
+	return bounds.shared_lattice ? sum(std::true_type{}) : sum(std::false_type{});
+}
+
 bool cache::is_in_grid(const model& m, fl margin) const {
+	const atom* atoms = m.atoms().data();
 	VINA_FOR(i, m.num_movable_atoms()) {
-		if (m.atoms[i].is_hydrogen()) continue;
+		if (atoms[i].is_hydrogen()) continue;
 
 		const vec& a_coords = m.coords[i];
 
@@ -187,33 +214,10 @@ bool cache::is_in_grid(const model& m, fl margin) const {
 	return true;
 }
 
-bool cache::are_atom_types_grid_initialized(szv atom_types) const {
-	sz nat = num_atom_types(atom_type::XS);
-
-	VINA_FOR_IN(i, atom_types) {
-		sz t = atom_types[i];
-
-		if (t >= nat) { continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				t = XS_TYPE_C_H;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				t = XS_TYPE_C_P;
-				break;
-		}
+bool cache::are_atom_types_grid_initialized(const szv& atom_types) const {
+	for (sz type : atom_types) {
+		const sz t = map_type(type);
+		if (t >= XS_TYPE_SIZE) continue;
 		if (!is_atom_type_grid_initialized(t)) {
 			std::cerr << "ERROR: Affinity map for atom type " <<  convert_XS_to_string(t) << " is not present.\n";
 			return false;
@@ -223,302 +227,181 @@ bool cache::are_atom_types_grid_initialized(szv atom_types) const {
 	return true;
 }
 
-std::vector<std::string> vina_split(std::string str) {
-	std::vector<std::string> fields;
-	std::string field;
-	std::istringstream iss(str);
-	while (std::getline(iss, field, ' '))
-	{
-		fields.push_back(field);
-	};
-	return fields;
-}
-
-void read_vina_map(path &filename, std::vector<grid_dims> &gds, grid &g) {
-	sz line_counter = 0;
-	sz pt_counter = 0;
-	sz x = 0;
-	sz y = 0;
-	sz z = 0;
-	grid_dims gd;
-	std::string line;
-	fl spacing, center, halfspan;
-
-	ifile in(filename);
-
-	while (std::getline(in, line))
-	{
-		line_counter++;
-		if (line_counter == 4)
-		{
-			std::vector<std::string> fields = vina_split(line);
-			spacing = std::atof(fields[1].c_str());
-		}
-		if (line_counter == 5)
-		{
-			std::vector<std::string> fields = vina_split(line);
-			VINA_FOR(i, 3) {
-				// n_voxels must be EVEN
-				// because the number of sampled points in the grid is always ODD
-				// (number of sampled points == n_voxels + 1)
-				gd[i].n_voxels = std::atoi(fields[i + 1].c_str());
-				if (gd[i].n_voxels % 2 == 1) {
-					std::cerr << "ERROR: number of voxels (NELEMENTS) must be even\n";
-					exit(EXIT_FAILURE);
-				}
-			}
-		}
-		if (line_counter == 6)
-		{
-			std::vector<std::string> fields = vina_split(line);
-			VINA_FOR(i, 3)
-			{
-				center = std::atof(fields[i + 1].c_str());
-				halfspan = (gd[i].n_voxels) * spacing / 2.0;
-				gd[i].begin = center - halfspan;
-				gd[i].end = center + halfspan;
-				// std::cout << center << " " << halfspan << " " << gd[i].begin << " " << gd[i].end << "\n";
-			}
-			gds.push_back(gd);
-			g.init(gd);
-
-		}
-		if (line_counter > 6)
-		{
-			// std::cout << pt_counter << " " << x << " " << y << " " << z << " " << std::atof(line.c_str()) << "\n";
-			g.m_data(x, y, z) = std::atof(line.c_str());
-			y += sz(x == (gd[0].n_voxels + 1));
-			z += sz(y == (gd[1].n_voxels + 1));
-			x = x % (gd[0].n_voxels + 1);
-			y = y % (gd[1].n_voxels + 1);
-			pt_counter++;
-			x++;
-		}
-	} // line loop
-}
-
-void cache::read(const std::string &map_prefix) {
-	sz nat = num_atom_types(atom_type::XS);
-	std::string type, filename;
-	std::vector<grid_dims> gds; // to check all maps have same dims (TODO)
-
-	bool got_C_H_already = false;
-	bool got_C_P_already = false;
-	bool found_at_least_1_map = false;
-
-	VINA_FOR(atom_type, XS_TYPE_SIZE)
-	{
-		sz t = atom_type;
-
-		if (t >= nat) { continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				if (got_C_H_already) continue;
-				t = XS_TYPE_C_H;
-				got_C_H_already = true;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				if (got_C_P_already) continue;
-				t = XS_TYPE_C_P;
-				got_C_P_already = true;
-				break;
-		}
-		type = convert_XS_to_string(t);
-		filename = map_prefix + "." + type + ".map";
-		path p(filename);
-		if (fs::exists(p)) {
-			read_vina_map(p, gds, m_grids[t]);
-			found_at_least_1_map = true;
-		}
-	} // map loop
-
-	if (!found_at_least_1_map){
-		std::cerr << "\nERROR: No *.map files with prefix \"" << map_prefix << "\"\n";
-		exit(EXIT_FAILURE) ;
+void cache::read(const std::string& map_prefix, const szv* atom_types, bool extend) {
+	auto selected = atom_types ? map_types(*atom_types) : std::bitset<XS_TYPE_SIZE>{}.set();
+	if (extend) {
+		selected = missing_map_types(selected);
+		if (selected.none()) return;
 	}
+	std::vector<grid> loaded(m_grids.size());
+	grid_dims reference = extend ? m_gd : grid_dims{};
+	bool have_reference = extend;
+	VINA_FOR(t, XS_TYPE_SIZE) {
+		if (map_type(t) != t || (have_reference && !selected[t])) continue;
+		const auto filename = map_path(map_prefix, t);
+		if (!fs::exists(filename)) continue;
+		if (selected[t]) {
+			const auto dimensions = loaded[t].read_map(filename, have_reference ? &reference : nullptr);
+			loaded[t].prepare_trial_range();
+			if (!have_reference) reference = dimensions;
+		} else {
+			// The first available map supplies the same search box as a full import.
+			reference = grid::read_map_dimensions(filename);
+		}
+		have_reference = true;
+	}
+	if (!have_reference)
+		throw std::runtime_error("No *.map files with prefix \"" + map_prefix + "\"");
 
-	// Store in Cache object
-	m_gd = gds[0];
+	if (extend) {
+		VINA_FOR_IN(t, loaded)
+			if (loaded[t].initialized())
+				m_grids[t] = std::move(loaded[t]);
+	} else {
+		m_grids.swap(loaded);
+		m_gd = reference;
+	}
 }
 
 void cache::write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename,
-				      const std::string& fld_filename, const std::string& receptor_filename) {
-	sz nat = num_atom_types(atom_type::XS);
-	std::string atom_type;
-	std::string filename;
-	bool got_C_H_already = false;
-	bool got_C_P_already = false;
+                  const std::string& fld_filename, const std::string& receptor_filename,
+                  const std::vector<path>& protected_paths) {
+	map_output_files files;
+	std::bitset<XS_TYPE_SIZE> written;
+	for (sz type : atom_types) {
+		const sz t = map_type(type);
+		if (t >= XS_TYPE_SIZE || written[t] || !m_grids[t].initialized()) continue;
+		files.emplace_back(map_path(out_prefix, t), &m_grids[t]);
+		written.set(t);
+	}
+	write_grid_maps(files, protected_paths, gpf_filename, fld_filename, receptor_filename);
+}
 
-	VINA_FOR_IN(i, atom_types) {
-		sz t = atom_types[i];
-
-		if (t >= nat) { continue; }
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				if (got_C_H_already) continue;
-				t = XS_TYPE_C_H;
-				got_C_H_already = true;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				if (got_C_P_already) continue;
-				t = XS_TYPE_C_P;
-				got_C_P_already = true;
-				break;
-		}
-		if (m_grids[t].initialized()) {
-			int nx = m_grids[t].m_data.dim0() - 1;
-			int ny = m_grids[t].m_data.dim1() - 1;
-			int nz = m_grids[t].m_data.dim2() - 1;
-			atom_type = convert_XS_to_string(t);
-
-			// For writing a .map, the number of points in the grid must be odd, which means that the number
-			// of voxels (NELEMENTS) must be even... n_voxels = n_grid_points - 1
-			if (nx % 2 == 1 || ny % 2 == 1 || nz % 2 == 1){
-				std::cerr << "ERROR: Can't write maps. Number of voxels (NELEMENTS) is odd. Use --force_even_voxels.\n";
-				exit(EXIT_FAILURE);
-			} else {
-
-				filename = out_prefix + "." + atom_type + ".map";
-				path p(filename);
-				ofile out(p);
-
-				// write header
-				out << "GRID_PARAMETER_FILE " << gpf_filename << "\n";
-				out << "GRID_DATA_FILE " << fld_filename << "\n";
-				out << "MACROMOLECULE " << receptor_filename << "\n";
-				out << "SPACING " << m_grids[t].m_factor_inv[0] << "\n";
-				
-				out << "NELEMENTS " << nx << " " << ny << " " << nz << "\n";
-
-				// center
-				fl cx = m_grids[t].m_init[0] + m_grids[t].m_range[0] * 0.5;
-				fl cy = m_grids[t].m_init[1] + m_grids[t].m_range[1] * 0.5;
-				fl cz = m_grids[t].m_init[2] + m_grids[t].m_range[2] * 0.5;
-				out << "CENTER " << cx << " " << cy << " " << cz << "\n";
-
-				// write data
-				VINA_FOR(z, m_grids[t].m_data.dim2())
-				{
-					VINA_FOR(y, m_grids[t].m_data.dim1())
-					{
-						VINA_FOR(x, m_grids[t].m_data.dim0())
-						{
-							out << std::setprecision(4) << m_grids[t].m_data(x, y, z) << "\n"; // slow?
-						} // x
-					} // y
-				} // z
-			} // even voxels
-		} // map initialized
-	} // map atom type
-} // cache::write
-
-void cache::populate(const model &m, const precalculate &p, const szv &atom_types_needed) {
+void cache::populate(const model& m, const precalculate& p, const ScoringFunction& scoring,
+                     const szv_grid& receptor_index,
+                     const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu) {
 	szv needed;
-	bool got_C_H_already = false;
-	bool got_C_P_already = false;
-
-	VINA_FOR_IN(i, atom_types_needed) {
-		sz t = atom_types_needed[i];
-		switch (t)
-		{
-			case XS_TYPE_G0:
-			case XS_TYPE_G1:
-			case XS_TYPE_G2:
-			case XS_TYPE_G3:
-				continue;
-			case XS_TYPE_C_H_CG0:
-			case XS_TYPE_C_H_CG1:
-			case XS_TYPE_C_H_CG2:
-			case XS_TYPE_C_H_CG3:
-				if (got_C_H_already) continue;
-				t = XS_TYPE_C_H;
-				got_C_H_already = true;
-				break;
-			case XS_TYPE_C_P_CG0:
-			case XS_TYPE_C_P_CG1:
-			case XS_TYPE_C_P_CG2:
-			case XS_TYPE_C_P_CG3:
-				if (got_C_P_already) continue;
-				t = XS_TYPE_C_P;
-				got_C_P_already = true;
-				break;
-		}
-		if(!m_grids[t].initialized()) {
+	VINA_FOR(t, XS_TYPE_SIZE) {
+		if (map_types_needed[t] && !m_grids[t].initialized())
 			needed.push_back(t);
-			m_grids[t].init(m_gd);
-		}
 	}
 	if(needed.empty())
 		return;
-	flv affinities(needed.size());
+	// Publish these maps only once every new grid has been filled.
+	std::vector<grid> new_grids(needed.size());
+	for (auto& g : new_grids)
+		g.init(m_gd);
+	const sz num_maps = needed.size();
 
-	sz nat = num_atom_types(atom_type::XS);
-
-	grid& g = m_grids[needed.front()];
-
+	const grid& g = new_grids.front();
 	const fl cutoff_sqr = p.cutoff_sqr();
+	const auto tables = p.grid_samples(scoring, receptor_index.atom_types(), needed);
 
-	grid_dims gd_reduced = szv_grid_dims(m_gd);
-	szv_grid ig(m, gd_reduced, cutoff_sqr);
-	std::vector<const precalculate_element*> tables(nat * needed.size());
-	VINA_FOR(t1, nat) {
-		VINA_FOR_IN(j, needed) {
-			assert(needed[j] < nat);
-			tables[t1 * needed.size() + j] = &p.element(
-				triangular_matrix_index_permissive(nat, t1, needed[j]));
-		}
+	struct x_span {
+		sz cell;
+		sz end;
+	};
+	flv x_coords(g.m_data.dim0());
+	std::vector<x_span> spans;
+	VINA_FOR_IN(x, x_coords) {
+		const fl coord = g.index_to_argument(x, 0, 0)[0];
+		const sz cell = receptor_index.cell_index(0, coord);
+		if (spans.empty() || spans.back().cell != cell)
+			spans.push_back({cell, x + 1});
+		else
+			spans.back().end = x + 1;
+		x_coords[x] = coord;
 	}
 
-	VINA_FOR(x, g.m_data.dim0()) {
-		VINA_FOR(y, g.m_data.dim1()) {
-			VINA_FOR(z, g.m_data.dim2()) {
-				std::fill(affinities.begin(), affinities.end(), 0);
-				vec probe_coords; probe_coords = g.index_to_argument(x, y, z);
-				const szv& possibilities = ig.possibilities(probe_coords);
-				VINA_FOR_IN(possibilities_i, possibilities) {
-					const sz i = possibilities[possibilities_i];
-					const atom& a = m.grid_atoms[i];
-					const sz t1 = a.get(atom_type::XS);
-					if(t1 >= nat) continue;
-					const fl r2 = vec_distance_sqr(a.coords, probe_coords);
-					if(r2 <= cutoff_sqr) {
-						const precalculate_element* const* row = tables.data() + t1 * needed.size();
-						assert(r2 <= p.max_cutoff_sqr());
-						VINA_FOR_IN(j, needed) {
-							affinities[j] += row[j]->eval_fast(r2);
-						}
+	struct y_point {
+		fl coord;
+		sz cell;
+	};
+	std::vector<y_point> y_points(g.m_data.dim1());
+	VINA_FOR_IN(y, y_points) {
+		const fl coord = g.index_to_argument(0, y, 0)[1];
+		y_points[y] = {coord, receptor_index.cell_index(1, coord)};
+	}
+
+	const auto& receptor = m.grid_atoms();
+	// Project the same full-row split into each spatial cell's x span.
+	szv atom_x_split(receptor.size());
+	VINA_FOR_IN(i, receptor) {
+		const auto split = std::lower_bound(x_coords.begin(), x_coords.end(), receptor[i].coords[0]);
+		atom_x_split[i] = split - x_coords.begin();
+	}
+
+	// Each worker owns distinct z layers and its own interleaved row scratch.
+	// Small grids stay serial to amortize thread startup.
+	constexpr sz points_per_worker = 16 * 1024;
+	const sz layers = g.m_data.dim2();
+	const sz grid_points = x_coords.size() * y_points.size() * layers;
+	const sz workers = (std::min)({cpu, layers, (std::max)(sz(1), grid_points / points_per_worker)});
+	const auto fill_layers = [&](sz first, sz stride, auto single_map) {
+		flv affinities;
+		for (sz z = first; z < layers; z += stride) {
+			const fl z_coord = g.index_to_argument(0, 0, z)[2];
+			const sz z_cell = receptor_index.cell_index(2, z_coord);
+			VINA_FOR_IN(y, y_points) {
+				const auto& point = y_points[y];
+				sz start = 0;
+				for (const x_span& span : spans) {
+					fl* row = single_map ? &new_grids[0].m_data(start, y, z) : nullptr;
+					if (!single_map) {
+						affinities.resize((span.end - start) * num_maps);
+						std::fill(affinities.begin(), affinities.end(), 0);
 					}
-				}
-				VINA_FOR_IN(j, needed) {
-					sz t = needed[j];
-					assert(t < nat);
-					m_grids[t].m_data(x, y, z) = affinities[j];
+					// Each point still accumulates atoms in receptor order.
+					for (sz i : receptor_index.possibilities(span.cell, point.cell, z_cell)) {
+						const atom& a = receptor[i];
+						const fl dy2 = sqr(a.coords[1] - point.coord);
+						const fl dz2 = sqr(a.coords[2] - z_coord);
+						if (dy2 + dz2 > cutoff_sqr) continue;
+						const sz middle = (std::min)((std::max)(atom_x_split[i], start), span.end);
+						const fl* samples = tables[a.xs].data();
+						const auto accumulate = [&](sz x) {
+							const fl r2 = sqr(a.coords[0] - x_coords[x]) + dy2 + dz2;
+							if (!(r2 <= cutoff_sqr)) return false;
+							if (single_map) {
+								row[x - start] += samples[p.fast_index(r2)];
+							} else {
+								const fl* energies = samples + p.fast_index(r2) * num_maps;
+								fl* point = affinities.data() + (x - start) * num_maps;
+								VINA_FOR(j, num_maps) point[j] += energies[j];
+							}
+							return true;
+						};
+						for (sz x = middle; x < span.end && accumulate(x); ++x) {}
+						for (sz x = middle; x > start && accumulate(x - 1); --x) {}
+					}
+					if (!single_map)
+						VINA_FOR_IN(j, needed)
+							VINA_RANGE(x, start, span.end)
+								new_grids[j].m_data(x, y, z) = affinities[(x - start) * num_maps + j];
+					start = span.end;
 				}
 			}
 		}
+	};
+	const auto fill = [&](auto single_map) {
+		if (workers == 1) {
+			fill_layers(0, 1, single_map);
+			return;
+		}
+		std::vector<std::future<void>> background;
+		background.reserve(workers - 1);
+		for (sz i = 1; i < workers; ++i)
+			background.push_back(std::async(std::launch::async, fill_layers, i, workers, single_map));
+		fill_layers(0, workers, single_map);
+		for (auto& worker : background)
+			worker.get();
+	};
+	if (num_maps == 1)
+		fill(std::true_type{});
+	else
+		fill(std::false_type{});
+	VINA_FOR_IN(j, needed) {
+		new_grids[j].prepare_trial_range();
+		m_grids[needed[j]] = std::move(new_grids[j]);
 	}
 }

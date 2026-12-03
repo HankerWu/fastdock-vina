@@ -1,0 +1,29 @@
+# Implementation and numerical behavior
+
+[简体中文](IMPLEMENTATION.md)
+
+## From inputs to poses
+
+| Stage | Implementation |
+| --- | --- |
+| Command line and batch inputs | Parse arguments and configuration, dispatch single, simultaneous and batch ligand jobs, and guard against input/output path collisions. [CLI](../src/main/main.cpp) · [Paths](../src/lib/file.h) |
+| PDBQT and splitting | Parse ligand, receptor and flexible residues, including rigid fragments and torsion trees. The standalone split tool writes individual poses. [Parser](../src/lib/parse_pdbqt.cpp) · [Splitter](../src/split/split.cpp) |
+| Scoring and output | The C++ interface owns the receptor, ligands, maps and search results and writes scores and poses. [Interface](../src/lib/vina.h) · [Implementation](../src/lib/vina.cpp) |
+| Receptors and maps | Load or build layers by atom type. Grid construction and explicit scoring share the receptor spatial index. Adjacent grid points reuse candidate atoms while retaining their original accumulation order. [Vina/Vinardo maps](../src/lib/cache.cpp) · [AD4 maps](../src/lib/ad4cache.cpp) · [Explicit receptor](../src/lib/non_cache.cpp) |
+| Intramolecular scoring | Model copies share read-only topology and pair lists. AD4 tables account for type and charge. Torsion geometry can limit the distance range needed for intraligand pairs. [Model](../src/lib/model.h) · [Pair tables](../src/lib/precalculate.h) |
+| Search | Assign a seed to each trajectory. Each worker reuses its model and optimization buffers. Results merge in trajectory order. [Workers](../src/lib/parallel_mc.cpp) · [Monte Carlo](../src/lib/monte_carlo.cpp) · [Local optimizer](../src/lib/quasi_newton.cpp) |
+
+## Numerical behavior
+
+The engine uses double precision. The BFGS line search tests the difference between the trial and starting energies against a strict Armijo threshold. Equality rejects the trial. For grid-based optimization with Vina, Vinardo or AD4, conservative grid and pair-energy bounds can establish rejection early. Once an energy-only trial has its actual grid energy, the optimizer can apply the pair bound again. The final trial uses the actual energy, and every trial counts toward the evaluation budget. [Line search](../src/lib/bfgs.h) · [Trial evaluation](../src/lib/quasi_newton.cpp)
+
+Bound and score terms accumulate in the same order. Early rejection requires a supported x86-64 build, round-to-nearest and gradual underflow. The compile-time checks exclude FMA, fast-math, finite-only assumptions and excess expression precision. When bounds are unavailable, evaluation continues normally. AD4 selects the electrostatic bound by charge sign. Channels on slightly different lattices, within the accepted header tolerance, are interpolated separately. [Floating-point guards](../src/lib/trial_bounds.h) · [AD4 interpolation](../src/lib/ad4cache.cpp)
+
+When a retained grid-search trial needs a gradient, the optimizer can compute the forces at that point. If a macrocycle with closure pairs undergoes local optimization followed by explicit receptor refinement in the same engine, the optimizer preserves the timing of the closure forces. [Optimizer](../src/lib/quasi_newton.cpp) · [Numerical checks](BENCHMARKS.en.md)
+
+## CLI and API details
+
+- Batch runs reuse the receptor index, box and grids. A ligand that cannot be opened or parsed is reported individually. A batch with an invalid ligand can continue with valid inputs. An empty batch or a batch with no loadable ligands fails.
+- For single-system receptor input, `--score_only` infers a box when all six box fields are omitted. Use `--autobox` explicitly for `--local_only`. `--no_refine` selects grid scoring. Flexible residues can require maps for the default unbound reference even in score-only mode.
+- With `--maps`, multi-item batches can load needed layers on first use with `--load_needed_maps`. Layers must be finite and on a compatible grid. A missing or corrupt required layer stops the batch. Earlier outputs remain available. Map export with `--write_maps` needs an even voxel count per axis. `--force_even_voxels` rounds odd counts up. Export and on-demand import cannot be requested together.
+- Set scoring weights and the interaction cutoff before loading ligands or preparing maps. A C++ progress callback receives notifications at `verbosity=0`. A callback exception stops other workers at their next progress check and propagates to the caller. [C++ API](../src/lib/vina.h)

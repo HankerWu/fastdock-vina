@@ -1,120 +1,99 @@
 #!/usr/bin/env python3
-"""Render the README performance figure from the published benchmark CSV.
+"""Plot seed-43 paired wall times and speedups for the public FastDock benchmark."""
 
-Requires Python 3.8+ and Matplotlib (python3 -m pip install matplotlib).
-Run from any directory:
-    python3 tools/plot_speedup.py
-"""
-from pathlib import Path
-import csv
-import json
+import argparse
 import math
-import statistics
-import os
-import tempfile
+from pathlib import Path
 
-os.environ.setdefault("MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "fastdock-matplotlib"))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
+from matplotlib.ticker import MultipleLocator, NullLocator
 
-ROOT = Path(__file__).resolve().parents[1]
-TEAL = "#087f8c"
-ORANGE = "#cf731d"
-INK = "#26343b"
-MUTED = "#5d6a70"
+from summarize_target_benchmark import DEFAULT_CSV, read_rows, summarize
 
 
-def load_data():
-    with (ROOT / "benchmarks/benchmark.csv").open(newline="") as source:
-        rows = list(csv.DictReader(source))
-    assert len(rows) == 25
-    for row in rows:
-        assert int(row["repeats_per_variant"]) == 3
-        for variant in ("baseline", "v2"):
-            samples = json.loads(row[f"{variant}_wall_seconds_raw"])
-            assert len(samples) == 3
-            median = statistics.median(samples)
-            assert math.isclose(median, float(row[f"{variant}_wall_seconds"]), rel_tol=1e-12)
-            row[variant] = median
-        row["speedup"] = row["baseline"] / row["v2"]
-    return rows
+OUTPUT = Path(__file__).resolve().parents[1] / "docs/figures"
+INK = "#172b3d"
+MUTED = "#4c6276"
+GRID = "#dfe7ee"
+POINTS = "#2469a7"
+ACCENT = "#05766e"
 
 
-def case_label(case):
-    labels = {
-        "basic-vina-dock-cpu1": "Basic / Vina / 1 thread",
-        "basic-vina-dock-seed20261013": "Basic / Vina / alternate seed",
-    }
-    if case in labels:
-        return labels[case]
-    parts = case.split("-")
-    return " / ".join(p.upper() if p == "ad4" else p.capitalize() for p in parts if p != "dock")
+def plot(rows, output):
+    summary = summarize(rows)
+    official = [float(row["official_wall_s"]) for row in rows]
+    fastdock = [float(row["fastdock_wall_s"]) for row in rows]
+    ratios = sorted(ref / trial for ref, trial in zip(official, fastdock))
+    count = len(ratios)
+    midpoint = summary["wall_geomean_speedup"]
+    lower, upper = summary["wall_ci95"]
 
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 10, "text.color": INK,
+        "axes.labelcolor": INK, "axes.titleweight": "semibold",
+        "xtick.color": MUTED, "ytick.color": MUTED,
+        "svg.hashsalt": "fastdock-vina-target100", "svg.fonttype": "none",
+    })
 
-def panel(ax, rows, color, title, xmax, ticks):
-    y = list(range(len(rows)))
-    values = [r["speedup"] for r in rows]
-    ax.axvline(1, color="#839197", linewidth=1.3, linestyle=(0, (3, 3)), zorder=1)
-    ax.hlines(y, 1, values, color=color, linewidth=3, alpha=0.75, zorder=2)
-    ax.scatter(values, y, s=49, color=color, edgecolors="white", linewidths=0.8, zorder=3)
-    for i, value in enumerate(values):
-        ax.annotate(f"{value:.3f}×", (value, i), xytext=(8, 0), textcoords="offset points",
-                    va="center", fontsize=11, color=INK, weight="normal")
-    ax.set_yticks(y, [case_label(r["case"]) for r in rows], fontsize=11, color=INK)
-    ax.set_ylim(len(rows) - 0.45, -0.65)
-    ax.set_xlim(0.99 if xmax < 1.5 else 0.95, xmax)
-    ax.set_xticks(ticks)
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}×"))
-    ax.tick_params(axis="both", length=0, pad=8, labelcolor=MUTED)
-    ax.grid(axis="x", color="#e7edef", linewidth=0.8)
-    ax.set_axisbelow(True)
-    for spine in ax.spines.values():
-        spine.set_visible(False)
-    ax.set_title(title, loc="left", fontsize=15, color=INK, weight="bold", pad=19)
-    ax.set_xlabel("Wall-time speedup · baseline / FastDock Vina", color=MUTED, fontsize=11, labelpad=14)
+    fig = plt.figure(figsize=(10.8, 4.65))
+    left = fig.add_axes([0.085, 0.17, 0.275, 0.57])
+    right = fig.add_axes([0.485, 0.17, 0.485, 0.57])
+    fig.text(0.085, 0.929, "FastDock vs. AutoDock Vina 1.2.7", fontsize=23, weight="bold")
+    fig.text(0.085, 0.857, f"{count} human proteins · Vina scoring · 4 threads · seed {rows[0]['seed']}",
+             fontsize=11, color=MUTED)
+
+    for axis in (left, right):
+        axis.set_axisbelow(True)
+        axis.grid(axis="y", color=GRID, linewidth=0.75)
+        axis.tick_params(length=0, pad=6)
+        for spine in axis.spines.values():
+            spine.set_visible(False)
+
+    min_time = min(min(official), min(fastdock)) * 0.85
+    max_time = max(max(official), max(fastdock)) * 1.20
+    left.set(xscale="log", yscale="log", xlim=(min_time, max_time), ylim=(min_time, max_time),
+             xlabel="AutoDock Vina wall time (s)", ylabel="FastDock wall time (s)")
+    left.set_aspect("equal", adjustable="box", anchor="W")
+    left.set_title("Paired wall times", loc="left", pad=10, fontsize=13)
+    ticks = [v for v in (0.5, 1, 2, 5, 10, 20, 40, 80) if min_time <= v <= max_time]
+    left.set_xticks(ticks, [f"{v:g}" for v in ticks])
+    left.set_yticks(ticks, [f"{v:g}" for v in ticks])
+    left.xaxis.set_minor_locator(NullLocator())
+    left.yaxis.set_minor_locator(NullLocator())
+    left.plot([min_time, max_time], [min_time, max_time], "--", color=MUTED, lw=1, alpha=0.72)
+    left.scatter(official, fastdock, color=POINTS, s=25, alpha=0.73, linewidths=0, zorder=3)
+    left.text(0.05, 0.94, "Equal wall time", transform=left.transAxes, va="top", color=MUTED)
+
+    right.set(xlim=(-2, count + 3), ylim=(0.9, math.ceil(max(ratios) * 2) / 2 + 0.15),
+              xlabel="Target rank by speedup", ylabel="Wall-clock speedup (×)")
+    right.set_title("Speedup across targets", loc="left", pad=10, fontsize=13)
+    right.yaxis.set_major_locator(MultipleLocator(0.5))
+    right.set_xticks([1, count // 4, count // 2, 3 * count // 4, count])
+    right.axhline(1, color=MUTED, linestyle="--", linewidth=1, alpha=0.72)
+    right.axhspan(lower, upper, color=ACCENT, alpha=0.14, label="95% bootstrap interval")
+    right.axhline(midpoint, color=ACCENT, linewidth=1.7, label=f"{midpoint:.3f}× geometric mean")
+    right.plot(range(1, count + 1), ratios, linestyle="none", marker=".", markersize=5.4,
+               color=POINTS, zorder=3)
+    handles, labels = right.get_legend_handles_labels()
+    right.legend(handles[::-1], labels[::-1], loc="upper left", frameon=False,
+                 labelcolor=INK, fontsize=9, handlelength=1.8, borderaxespad=0.2)
+
+    output.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output / "speedup-summary.png", dpi=170, facecolor="white")
+    svg = output / "speedup-summary.svg"
+    fig.savefig(svg, facecolor="white", metadata={"Date": None})
+    svg.write_text("".join(line.rstrip() + "\n" for line in svg.read_text().splitlines()))
+    plt.close(fig)
 
 
 def main():
-    rows = load_data()
-    full = [r for r in rows if r["group"] == "full-search"]
-    local = [r for r in rows if r["group"] == "score/local"]
-    assert (len(full), len(local)) == (19, 6)
-    geometric = statistics.geometric_mean(r["speedup"] for r in rows)
-    baseline_total = sum(r["baseline"] for r in full)
-    fastdock_total = sum(r["v2"] for r in full)
-    reduction = (1 - fastdock_total / baseline_total) * 100
-    aggregate = baseline_total / fastdock_total
-    assert math.isclose(geometric, 1.2283158586567096, rel_tol=1e-12)
-    assert math.isclose(reduction, 7.811626341647571, rel_tol=1e-12)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "path", "font.size": 12})
-    fig = plt.figure(figsize=(14, 11.2), facecolor="white")
-    fig.text(0.055, 0.955, "FastDock Vina performance", fontsize=25, color=INK, weight="bold")
-    fig.text(0.055, 0.922, "CPU-only  ·  25 configurations  ·  median wall time of n = 3 runs per variant", fontsize=12.5, color=MUTED)
-    fig.text(0.055, 0.868, f"{geometric:.3f}×", fontsize=28, color=TEAL, weight="bold")
-    fig.text(0.055, 0.839, "Equal-weight geometric mean", fontsize=13, color=INK, weight="bold")
-    fig.text(0.055, 0.815, "All 25 configurations, including score/local", fontsize=11.5, color=MUTED)
-    fig.text(0.55, 0.868, f"{reduction:.2f}% less time", fontsize=28, color=TEAL, weight="bold")
-    fig.text(0.55, 0.839, "Full docking: summed median wall times", fontsize=13, color=INK, weight="bold")
-    fig.text(0.55, 0.815, f"19 configurations  ·  {aggregate:.3f}× aggregate speedup", fontsize=11.5, color=MUTED)
-    fig.add_artist(plt.Line2D([0.055, 0.955], [0.79, 0.79], transform=fig.transFigure, color="#dce5e8", linewidth=1))
-    left = fig.add_axes([0.25, 0.105, 0.255, 0.625])
-    right = fig.add_axes([0.735, 0.475, 0.215, 0.255])
-    panel(left, full, TEAL, "Full docking · 19 configurations", 1.285, [1, 1.1, 1.2])
-    panel(right, local, ORANGE, "Score / local · 6 configurations", 2.58, [1, 1.5, 2])
-    fig.text(0.61, 0.345, "Reading the figure", color=INK, fontsize=13, weight="bold")
-    fig.text(0.61, 0.311, "1× = same wall time as baseline\nGreater than 1× = faster\n\nPanels use different horizontal scales.\nScore/local runs are specialized operations;\nfull docking is reported separately above.", color=MUTED, fontsize=11.5, linespacing=1.7, va="top")
-    fig.text(0.055, 0.035, "Source: benchmarks/benchmark.csv  ·  Ratios computed from per-configuration medians  ·  No error bars shown", color=MUTED, fontsize=10.5)
-    output = ROOT / "docs/figures"
-    output.mkdir(parents=True, exist_ok=True)
-    for extension in ("png", "svg"):
-        fig.savefig(output / f"speedup-summary.{extension}", dpi=160, facecolor="white", metadata={"Creator": "FastDock Vina benchmark plotting script"})
-    plt.close(fig)
-    print(f"25-config geometric mean: {geometric:.16f}x")
-    print(f"19 full-docking totals: baseline={baseline_total:.6f}s, FastDock Vina={fastdock_total:.6f}s")
-    print(f"19 full-docking aggregate: {aggregate:.16f}x; wall-time reduction={reduction:.15f}%")
-    print("Wrote docs/figures/speedup-summary.png and docs/figures/speedup-summary.svg")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results-csv", type=Path, default=DEFAULT_CSV)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
+    args = parser.parse_args()
+    plot(read_rows(args.results_csv), args.output_dir)
 
 
 if __name__ == "__main__":

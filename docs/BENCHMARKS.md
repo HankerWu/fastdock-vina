@@ -1,65 +1,43 @@
-# 基准结果与证据范围
+# 基准与验证
 
-本页记录选定最终 D 版本的历史服务器测量。它区分相对上游的累计改进，以及 D 相对第一阶段优化 v1 的新增改进。本仓库只发布最终 D 源码，基线与 v1 用于解释比较结果。
+[English](BENCHMARKS.en.md) · [Vina 百靶对照](TARGET100.md) · [AD4 地图对照](AD4.md)
 
-## 实验方法
+## 性能怎么量
 
-| 项目 | 设置 |
-| --- | --- |
-| CPU | Intel Xeon Platinum 8362 |
-| CPU affinity | 逻辑 CPU 16–19；共享服务器，未声明独占 |
-| 工具链 | GCC 11.4、Boost 1.82 |
-| 重复次数 | 每个案例、每个版本 3 次 |
-| 执行方式 | 串行执行，轮换版本顺序，无预热 |
-| 搜索设置 | 完整对接 `exhaustiveness=32`、`max_evals=0`，显式指定 `cpu=1` 或 `cpu=4`，固定随机种子 |
-| 汇总方式 | 每个案例先取 3 次墙钟时间中位数；完整对接汇总为 19 个中位数之和 |
+比较版本时，记录两边的源码提交、构建方式和运行参数。使用相同的受体、配体、搜索盒或输入地图，以及相同的评分参数、种子、线程数、搜索轨迹数和求值预算。固定可用 CPU，在同一台机器上交替运行版本并重复测量，降低运行顺序和系统负载对结果的影响。
 
-25 个案例的原始重复数据见 [`benchmark.csv`](../benchmarks/benchmark.csv)，执行记录见 [`runs.csv`](../benchmarks/runs.csv)，汇总见 [`summary.json`](../benchmarks/summary.json)。来源及文件对应关系见 [`source-manifest.json`](../benchmarks/source-manifest.json) 和 [PROVENANCE](PROVENANCE.md)。
+- CLI 的端到端墙钟时间从进程启动计到结束，包含读入、建表或建图、搜索、精修和写出。若测量排除了某一步，单独注明计时范围。进程 CPU 时间和峰值 RSS 分别报告。
+- 明确区分完整搜索和限次搜索。`--max_evals 0` 表示不另设求值上限，仍使用引擎的搜索步数。正值为每条 Monte Carlo 轨迹的求值限制，在轨迹内的外层搜索步之间检查。`--exhaustiveness` 决定轨迹数，`--cpu` 控制可用线程数。
+- 加速比为基线耗时除以候选耗时，大于 1 表示候选更快。说明比值来自每对测量还是两版各自的中位数。跨用例汇总时，等权几何平均计算的是各用例加速比，延迟总和与它回答不同的问题。保留逐次数据和输出核对结果。
 
-这些结果描述上述固定环境；没有据此推断其他处理器、编译器、线程数或未测分子上的加速幅度。README 的 `exhaustiveness=8` 示例用于演示，参数与本节历史基准不同。
+两个基准的编译条件、输入来源和逐项结果见各自报告。[源码与数据来源](PROVENANCE.md)
 
-## 完整对接时间
+## 数值怎么核对
 
-| 版本 | 19 个案例中位数之和（秒） | 相对上游耗时降低 | 相对 v1 耗时降低 |
-| --- | ---: | ---: | ---: |
-| 上游基线 | 3242.524748 | — | — |
-| v1 | 3074.107266 | 5.19% | — |
-| 最终 D | 2989.230831 | 7.81% | 2.76% |
+在两版以相同模式和参数运行后，先检查是否成功生成结果，再比较每个模式的排名、能量和坐标。文件逐字节一致覆盖输出文本及其舍入精度。需要核对引擎的双精度结果时，比较 C++ 接口的十六进制浮点输出，并记录多配体坐标来自 API 还是 PDBQT。将测试覆盖的输入、平台和模式与结论一起报告。 [数值行为与适用条件](IMPLEMENTATION.md#数值行为)
 
-耗时降低按 `1 − 新版本耗时 / 参照版本耗时` 计算。以这些合计值计算，D 相对上游的加速比约为 1.085 倍；7.81% 是耗时降低比例，不是加速比增加比例。这里也未将逐案例加速比做几何平均。
+### 命令行回归
 
-![逐案例墙钟加速比](figures/wall-speedup.svg)
+在仓库根目录构建时加上 `--with-split`，即可用下列回归检查批处理、输出路径冲突和 PDBQT 拆分。 [编译说明](../README.md#编译)
 
-D 在 19/19 个完整对接案例上快于上游，在 18/19 个案例上快于 v1；`basic-ad4-dock` 相对 v1 约慢 0.36%。3 次重复有助于降低单次波动的影响，但不能替代更多重复或跨机器验证。
+```bash
+python3 benchmarks/check_batch_inputs.py build/vina
+python3 benchmarks/check_map_output_paths.py build/vina
+python3 benchmarks/check_split_output.py build/vina_split
+```
 
-另有 6 个只评分／局部优化配置，单独统计，没有并入上述 19 项完整对接汇总。其中 `basic-vina-score`、`basic-vinardo-score`、`basic-ad4-score`、`basic-ad4-local` 相对 v1 略慢；所有原始值和回退项均保留在 CSV 与 `summary.json` 中。该共享服务器上的三次重复属于描述统计，未作统计显著性结论。
+### C++ 精度对照
 
-## 峰值内存
+将同一个 `check_upstream_parity.cpp` 分别与 FastDock 和官方库对象链接。FastDock 默认将对象保存在 `build/obj/`。在 GNU/Linux x86-64 上用 GCC 构建时，链接这些 Vina 对象的驱动应使用相同 GCC 和匹配的 LTO 参数，默认四个编译任务对应 `-flto=4`。对每个版本使用其 `src/lib` 头文件及库对象，排除 `main.o` 和 `split.o`。各版使用与其库对象匹配的编译器、编译选项与 Boost 参数。测试驱动的 `search` 和 `grid` 使用四条轨迹及 `max_evals=12000`，`full` 使用八条轨迹和完整预算。`optimize_search` 在同一引擎上先做一步局部优化，再用一条轨迹和 `max_evals=12000` 搜索，可用于检查宏环精修是否读到了正确的闭环原子力。 [对照程序与参数](../benchmarks/check_upstream_parity.cpp) · [官方源码版本](PROVENANCE.md#版本标识)
 
-![逐案例峰值 RSS](figures/peak-rss.svg)
+在 Bash 中将 `FASTDOCK_PARITY` 和 `VINA_PARITY` 设为两份对照程序的路径。两份程序都应成功运行，生成的 1IEP 限次搜索输出应非空且完全一致。
 
-在 19 个完整对接案例上，D 的峰值 RSS 相对上游降低 28.71%–73.27%。这是包含 v1 已有查表共享、减少复制等修改的累计结果，不能全部归因于 D 的 BFGS 修改。
-
-相对 v1，在全部 25 个案例上，D 的峰值 RSS 为 12 个更低、11 个更高、2 个相同，差值范围为 −0.21875 至 +0.265625 MiB。D 为 BFGS 使用完整对称矩阵和临时缓冲区，本身增加局部存储需求；这组小幅 RSS 变化不支持“D 持续降低内存”的结论。
-
-## 等价性检查
-
-| 检查 | 历史证据 |
-| --- | --- |
-| CLI | 225 次执行：PDBQT 逐字节一致，日志结果等价 |
-| API | 75 次检查：十六进制 double 能量值、可获取的坐标完全一致 |
-
-CLI 和 API 检查提供不同层次的证据：CLI 输出一致可验证实际文件结果；API 的十六进制 double 比较可检查打印舍入掩盖的差异。检查范围以记录中的输入和配置为限。
-
-边界如下：
-
-- 多配体、柔性受体和局部搜索场景的坐标 getter 覆盖不完整；“可获取的坐标一致”不代表已穷尽内部所有坐标。
-- Python binding 和 `--write_maps` 未测试。
-- 历史非有限值案例出现过 NaN 符号差异，不宣称所有 IEEE 浮点特殊值逐位一致。
-- 已测案例的等价性不构成所有输入、平台、编译器或优化选项的普遍证明。
-
-## 复测时保持的条件
-
-复测应使用同一输入集、种子、搜索参数、CPU affinity 和线程数，并为各版本采用一致的工具链与编译参数。先检查输出等价性，再比较完整对接时间。请保留每次执行的原始时间、峰值 RSS、命令和输出，而不仅记录汇总百分比。
-
-本仓库的构建脚本保留双精度与搜索逻辑，不启用 `fast-math` 等浮点数学改写。历史服务器测量与本仓库发布构建的实际验证应分别记录；历史结果不能自动视为在新机器上复现成功。
+```bash
+args=(vina search 1 42 examples/basic/1iep_receptor.pdbqt ''
+      examples/basic/1iep_ligand.pdbqt examples/basic/1iep_receptor.box.txt)
+out=$(mktemp -d) &&
+  "$FASTDOCK_PARITY" "${args[@]}" > "$out/fastdock.hex" &&
+  "$VINA_PARITY" "${args[@]}" > "$out/vina.hex" &&
+  test -s "$out/fastdock.hex" &&
+  cmp "$out/fastdock.hex" "$out/vina.hex"
+```

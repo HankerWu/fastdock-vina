@@ -20,297 +20,643 @@
 
 */
 
-/* Modified for FastDock Vina: share ordered XS type-pair lookup tables
-   while preserving the original scoring operations.
+/* Modified for FastDock Vina: build lookup tables for the type pairs used
+   by the receptor index and molecular interaction lists, and share the
+   distance-to-sample scale across each set of tables.
    See docs/PROVENANCE.md for upstream and experimental source identities. */
 
 #ifndef VINA_PRECALCULATE_H
 #define VINA_PRECALCULATE_H
 
-#include <utility>
+#include <array>
+#include <bitset>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <map>
+#include <memory>
+#include <tuple>
 
+#include "model.h"
 #include "scoring_function.h"
-#include "matrix.h"
+#include "trial_bounds.h"
 
+constexpr sz xs_pair_count = XS_TYPE_SIZE * (XS_TYPE_SIZE + 1) / 2;
 
-//Forward declaration
-struct model;
+inline fl sample_distance(sz index, fl factor) {
+    return std::sqrt(index / factor);
+}
+
+inline flv sample_distances(fl factor, fl cutoff_sqr) {
+    // Interpolation and centered derivatives need the two samples above the cutoff.
+    flv distances(sz(factor * cutoff_sqr) + 3);
+    VINA_FOR_IN(i, distances)
+        distances[i] = sample_distance(i, factor);
+    return distances;
+}
+
+inline fl fast_sample_average(fl lower, fl upper) {
+    return (upper + lower) / 2;
+}
+
+inline flv centered_difference_denominators(const flv& distances) {
+    flv denominators(distances.size());
+    for (sz i = 1; i + 1 < distances.size(); ++i)
+        denominators[i] = (distances[i + 1] - distances[i - 1]) * distances[i];
+    return denominators;
+}
+
+struct derivative_samples {
+    flv distances;
+    flv denominators;
+
+    void init(fl factor, fl cutoff_sqr) {
+        distances = sample_distances(factor, cutoff_sqr);
+        denominators = centered_difference_denominators(distances);
+    }
+};
 
 struct precalculate_element
 {
 public:
-    precalculate_element(sz n, fl factor_) : fast(n, 0), smooth(n, pr(0, 0)), factor(factor_) { }
-    fl eval_fast(fl r2) const{
-        assert(r2 * factor < fast.size());
-        sz i = sz(factor * r2); // r2 is expected < cutoff_sqr, and cutoff_sqr * factor + 1 < n, so no overflow
-        assert(i < fast.size());
-        return fast[i];
-    };
-    pr eval_deriv(fl r2) const{
-        fl r2_factored = factor * r2;
-        assert(r2_factored + 1 < smooth.size());
-        sz i1 = sz(r2_factored);
-        sz i2 = i1 + 1; // r2 is expected < cutoff_sqr, and cutoff_sqr * factor + 1 < n, so no overflow
-        assert(i1 < smooth.size());
-        assert(i2 < smooth.size());
-        fl rem = r2_factored - i1;
+    precalculate_element() = default;
+
+    template<typename Evaluate>
+    precalculate_element(const flv& denominators, fl cap, const Evaluate& evaluate,
+                         sz stored = 0, fl* energy_lower_bound = nullptr)
+        : size(stored ? stored : denominators.size()), smooth(new sample[size]) {
+        auto* data = smooth.get();
+        const auto energy = [&](sz i) { return (std::min)(cap, evaluate(i)); };
+        const auto include_interval = [&](fl lower, fl upper) {
+            if (!energy_lower_bound) return;
+            const fl delta = upper - lower;
+            // The rounded interpolation is monotone in its fraction on [0, 1].
+            // A decreasing interval can round below the stored upper sample.
+            const fl minimum = delta < 0 ? lower + delta : lower;
+            *energy_lower_bound = std::isfinite(delta) && std::isfinite(minimum)
+                ? (std::min)(*energy_lower_bound, minimum)
+                : -std::numeric_limits<fl>::infinity();
+        };
+        fl lower = energy(0);
+        fl current = energy(1);
+        include_interval(lower, current);
+        data[0] = sample{lower, 0};
+
+        // Write each energy and its centered derivative together. The
+        // endpoint derivatives are zero, and energies are evaluated in order.
+        for (sz i = 1; i + 1 < size; ++i) {
+            const fl upper = energy(i + 1);
+            include_interval(current, upper);
+            data[i] = sample{current, (upper - lower) / denominators[i]};
+            lower = current;
+            current = upper;
+        }
+        // A shortened table ends at an interior sample of the full table.
+        const fl last_derivative = size < denominators.size()
+            ? (energy(size) - lower) / denominators[size - 1] : 0;
+        data[size - 1] = sample{current, last_derivative};
+    }
+
+    bool covers(sz samples) const { return size >= samples; }
+    fl fast_sample(sz i) const {
+        assert(i + 1 < size);
+        const auto* data = smooth.get();
+        return fast_sample_average(data[i][0], data[i + 1][0]);
+    }
+    fl eval_smooth(fl r2_factored) const {
+        return interpolate(r2_factored, [](sample value) { return value[0]; });
+    }
+
+    pr eval_deriv(fl r2_factored) const {
+        const sample result = interpolate(r2_factored, [](sample value) { return value; });
+        return pr(result[0], result[1]);
+    }
+
+private:
+    typedef fl sample __attribute__((vector_size(16)));
+
+    template<typename Read>
+    auto interpolate(fl r2_factored, const Read& read) const -> decltype(read(sample{})) {
+        assert(r2_factored + 1 < size);
+        // Valid sample offsets fit the signed difference type of the vector.
+        const auto i = static_cast<std::ptrdiff_t>(r2_factored);
+        const fl rem = r2_factored - i;
         assert(rem >= -epsilon_fl);
         assert(rem < 1 + epsilon_fl);
-        const pr &p1 = smooth[i1];
-        const pr &p2 = smooth[i2];
-        fl e = p1.first + rem * (p2.first - p1.first);
-        fl dor = p1.second + rem * (p2.second - p1.second);
-        return pr(e, dor);
-    };
-    void init_from_smooth_fst(const flv &rs){
-        sz n = smooth.size();
-        VINA_CHECK(rs.size() == n);
-        VINA_CHECK(fast.size() == n);
-        VINA_FOR(i, n) {
-            // calculate dor's
-            fl &dor = smooth[i].second;
-            if (i == 0 || i == n - 1)
-                dor = 0;
-            else {
-                fl delta = rs[i + 1] - rs[i - 1];
-                fl r = rs[i];
-                dor = (smooth[i + 1].first - smooth[i - 1].first) / (delta * r);
-            }
-            // calculate fast's from smooth.first's
-            fl f1 = smooth[i].first;
-            fl f2 = (i + 1 >= n) ? 0 : smooth[i + 1].first;
-            fast[i] = (f2 + f1) / 2;
-        }
-    };
-    sz min_smooth_fst() const{
-        sz tmp = 0; // returned if smooth.empty()
-        VINA_FOR_IN(i_inv, smooth) {
-            sz i = smooth.size() - i_inv - 1; // i_inv < smooth.size()  => i_inv + 1 <= smooth.size()
-            if (i_inv == 0 || smooth[i].first < smooth[tmp].first)
-                tmp = i;
-        }
-        return tmp;
-    };
-    void widen_smooth_fst(const flv &rs, fl left, fl right){
-        flv tmp(smooth.size(), 0); // the new smooth[].first's
-        sz min_index = min_smooth_fst();
-        VINA_CHECK(min_index < rs.size()); // won't hold for n == 0
-        VINA_CHECK(rs.size() == smooth.size());
-        fl optimal_r = rs[min_index];
-        VINA_FOR_IN(i, smooth)
-        {
-            fl r = rs[i];
-            if (r < optimal_r - left)
-                r += left;
-            else if (r > optimal_r + right)
-                r -= right;
-            else
-                r = optimal_r;
-
-            if (r < 0)
-                r = 0;
-            if (r > rs.back())
-                r = rs.back();
-
-            tmp[i] = eval_deriv(sqr(r)).first;
-        }
-        VINA_FOR_IN(i, smooth)
-        smooth[i].first = tmp[i];
-    };
-    void widen(const flv &rs, fl left, fl right){
-        widen_smooth_fst(rs, left, right);
-        init_from_smooth_fst(rs);
-    };
-    prv smooth; // [(e, dor)]
-private:
-    flv fast;
-    fl factor;
-};
-
-struct precalculate 
-{
-public:
-    precalculate() { }
-    precalculate(const ScoringFunction& sf, fl v=max_fl, fl factor=32){
-        m_factor = factor;
-        m_cutoff_sqr = sqr(sf.get_cutoff());
-        m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
-        m_n = sz(m_factor * m_max_cutoff_sqr) + 3; // sz(factor * r^2) + 1 <= sz(factor * max_cutoff_sqr) + 2 <= n-1 < n  // see assert below
-        //std::cout << "-- DEBUG -- sf.cutoff^2 in precalculate = " << m_max_cutoff_sqr << "\n";
-        triangular_matrix<precalculate_element> data(num_atom_types(sf.get_atom_typing()), precalculate_element(m_n, m_factor));
-
-        VINA_CHECK(m_factor > epsilon_fl);
-        VINA_CHECK(sz(m_max_cutoff_sqr * m_factor) + 1 < m_n); // max_cutoff_sqr * factor is the largest float we may end up converting into sz, then 1 can be added to the result
-        VINA_CHECK(m_max_cutoff_sqr * m_factor + 1 < m_n);
-
-        flv rs = calculate_rs();
-
-        VINA_FOR(t1, data.dim())
-        {
-            VINA_RANGE(t2, t1, data.dim())
-            {
-                precalculate_element &p = data(t1, t2);
-                // init smooth[].first
-                VINA_FOR_IN(i, p.smooth)
-                {
-                    p.smooth[i].first = (std::min)(v, sf.eval(t1, t2, rs[i]));
-                }
-
-                // init the rest
-                p.init_from_smooth_fst(rs);
-            }
-        }
-
-        m_data = std::move(data);
-    };
-    fl eval_fast(sz type_pair_index, fl r2) const{
-        assert(r2 <= m_max_cutoff_sqr);
-        return m_data(type_pair_index).eval_fast(r2);
-    };
-    const precalculate_element& element(sz type_pair_index) const {
-        return m_data(type_pair_index);
+        const auto* data = smooth.get();
+        const auto lower = read(data[i]);
+        return lower + rem * (read(data[i + 1]) - lower);
     }
-    pr eval_deriv(sz type_pair_index, fl r2) const{
-        assert(r2 <= m_max_cutoff_sqr);
-        return m_data(type_pair_index).eval_deriv(r2);
-    };
-    sz index_permissive(sz t1, sz t2) const { return m_data.index_permissive(t1, t2); }
-    fl cutoff_sqr() const { return m_cutoff_sqr; }
-    fl max_cutoff_sqr() const { return m_max_cutoff_sqr; }
-    void widen(fl left, fl right){
-        flv rs = calculate_rs();
-        VINA_FOR(t1, m_data.dim())
-        VINA_RANGE(t2, t1, m_data.dim())
-        m_data(t1, t2).widen(rs, left, right);
-    };
-private:
-    flv calculate_rs() const{
-        flv tmp(m_n, 0);
-        VINA_FOR(i, m_n)
-            tmp[i] = std::sqrt(i / m_factor);
-        return tmp;
-    };
 
-    fl m_cutoff_sqr;
-    fl m_max_cutoff_sqr;
-    sz m_n;
-    fl m_factor;
-
-    triangular_matrix<precalculate_element> m_data;
+    sz size = 0;
+    std::unique_ptr<sample[]> smooth;
 };
 
-struct precalculate_byatom
-{
-public:
-    precalculate_byatom() { }
-    precalculate_byatom(const ScoringFunction &sf, const model &model, fl v=max_fl, fl factor=32){
-        // sf should not be discontinuous, even near cutoff, for the sake of the derivatives
-        m_factor = factor;
-        m_cutoff_sqr = sqr(sf.get_cutoff());
-        m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
-        m_n = sz(m_factor * m_max_cutoff_sqr) + 3; // sz(factor * r^2) + 1 <= sz(factor * cutoff_sqr) + 2 <= n-1 < n  // see assert below
-        // std::cout << "-- DEBUG -- sf.cutoff^2 in precalculate = " << m_cutoff_sqr << "\n";
-        sz n_atoms = model.num_atoms();
-        atomv atoms = model.get_atoms();
+struct precalculate {
+    precalculate() = default;
 
-        // XS potentials depend only on the original types, including glue and
-        // sentinel types. Keep the atom overload and operand order unchanged.
-        m_use_type_tables = sf.get_atom_typing() == atom_type::XS;
-        if (m_use_type_tables) {
-            VINA_CHECK(m_factor > epsilon_fl);
-            VINA_CHECK(sz(m_max_cutoff_sqr * m_factor) + 1 < m_n);
-            VINA_CHECK(m_max_cutoff_sqr * m_factor + 1 < m_n);
-            m_atom_pair_tables = triangular_matrix<sz>(n_atoms, 0);
-            std::map<std::pair<sz, sz>, sz> type_pairs;
-            flv rs = calculate_rs();
-            VINA_FOR(i, n_atoms) {
-                VINA_RANGE(j, i, n_atoms) {
-                    const std::pair<sz, sz> key(atoms[i].xs, atoms[j].xs);
-                    auto inserted = type_pairs.emplace(key, m_type_data.size());
-                    const sz table = inserted.first->second;
-                    m_atom_pair_tables(i, j) = table;
-                    if (!inserted.second) continue;
-                    m_type_data.emplace_back(m_n, m_factor);
-                    precalculate_element& p = m_type_data.back();
-                    VINA_FOR_IN(k, p.smooth) {
-                        p.smooth[k].first = (std::min)(v, sf.eval(atoms[i], atoms[j], rs[k]));
+    explicit precalculate(fl cutoff) : m_cutoff_sqr(sqr(cutoff)) {}
+
+    void populate(const ScoringFunction& sf, const std::bitset<XS_TYPE_SIZE>& receptor_types,
+                  const std::bitset<XS_TYPE_SIZE>& ligand_types) {
+        if (receptor_types.none() || ligand_types.none()) return;
+        if (m_data.empty())
+            m_data.resize(xs_pair_count);
+        derivative_samples samples;
+        VINA_FOR(t2, XS_TYPE_SIZE) {
+            VINA_RANGE(t1, 0, t2 + 1) {
+                const bool used = (receptor_types[t1] && ligand_types[t2]) ||
+                                  (receptor_types[t2] && ligand_types[t1]);
+                if (!used) continue;
+                auto& table = m_data[triangular_matrix_index(XS_TYPE_SIZE, t1, t2)];
+                if (table.covers(1)) continue;
+                if (samples.distances.empty()) samples.init(m_factor, m_cutoff_sqr);
+                table = precalculate_element(samples.denominators, max_fl,
+                    [&](sz i) { return sf.eval(t1, t2, samples.distances[i]); });
+            }
+        }
+    }
+
+    // Interleave the energies used at one grid point. With no derivative
+    // tables, evaluate each canonical type pair once and emit its averages
+    // directly into the requested receptor rows.
+    std::vector<flv> grid_samples(const ScoringFunction& sf,
+                                  const std::bitset<XS_TYPE_SIZE>& receptor_types,
+                                  const szv& ligand_types) const {
+        std::vector<flv> rows(XS_TYPE_SIZE);
+        if (receptor_types.none()) return rows;
+
+        const sz columns = ligand_types.size();
+        const sz count = fast_index(m_cutoff_sqr) + 1;
+        std::array<sz, XS_TYPE_SIZE> column;
+        column.fill(columns);
+        VINA_FOR_IN(i, ligand_types)
+            column[ligand_types[i]] = i;
+        VINA_FOR(t, XS_TYPE_SIZE)
+            if (receptor_types[t]) rows[t].resize(count * columns);
+
+        const bool have_derivatives = !m_data.empty();
+        const flv distances = have_derivatives ? flv{} : sample_distances(m_factor, m_cutoff_sqr);
+        VINA_FOR(t2, XS_TYPE_SIZE) {
+            VINA_RANGE(t1, 0, t2 + 1) {
+                fl* forward = receptor_types[t1] && column[t2] < columns
+                    ? rows[t1].data() + column[t2] : nullptr;
+                fl* reverse = t1 != t2 && receptor_types[t2] && column[t1] < columns
+                    ? rows[t2].data() + column[t1] : nullptr;
+                if (!forward && !reverse) continue;
+
+                const auto store = [&](sz index, fl value) {
+                    if (forward) forward[index] = value;
+                    if (reverse) reverse[index] = value;
+                };
+                if (have_derivatives) {
+                    const auto& pair = element(triangular_matrix_index(XS_TYPE_SIZE, t1, t2));
+                    VINA_FOR(i, count)
+                        store(i * columns, pair.fast_sample(i));
+                } else {
+                    const auto energy = [&](sz i) { return (std::min)(max_fl, sf.eval(t1, t2, distances[i])); };
+                    fl lower = energy(0);
+                    VINA_FOR(i, count) {
+                        const fl upper = energy(i + 1);
+                        store(i * columns, fast_sample_average(lower, upper));
+                        lower = upper;
                     }
-                    p.init_from_smooth_fst(rs);
                 }
             }
-            return;
         }
-        triangular_matrix<precalculate_element> data(n_atoms, precalculate_element(m_n, m_factor));
+        return rows;
+    }
 
-        VINA_CHECK(m_factor > epsilon_fl);
-        VINA_CHECK(sz(m_max_cutoff_sqr * m_factor) + 1 < m_n); // cutoff_sqr * factor is the largest float we may end up converting into sz, then 1 can be added to the result
-        VINA_CHECK(m_max_cutoff_sqr * m_factor + 1 < m_n);
+    fl eval_fast(sz type_pair_index, fl r2) const {
+        return element(type_pair_index).fast_sample(fast_index(r2));
+    }
+    sz fast_index(fl r2) const {
+        assert(r2 <= m_cutoff_sqr);
+        return sz(m_factor * r2);
+    }
+    const precalculate_element& element(sz type_pair_index) const {
+        assert(m_data[type_pair_index].covers(1));
+        return m_data[type_pair_index];
+    }
+    pr eval_deriv(sz type_pair_index, fl r2) const {
+        assert(r2 <= m_cutoff_sqr);
+        return element(type_pair_index).eval_deriv(m_factor * r2);
+    }
+    fl cutoff_sqr() const { return m_cutoff_sqr; }
 
-        flv rs = calculate_rs();
+private:
+    fl m_cutoff_sqr = 0;
+    static constexpr fl m_factor = 32;
+    std::vector<precalculate_element> m_data;
+};
 
-        VINA_FOR(i, data.dim())
-        {
-            VINA_RANGE(j, i, data.dim())
-            {
-                precalculate_element &p = data(i, j);
-                // init smooth[].first
-                VINA_FOR_IN(k, p.smooth)
-                {
-                    p.smooth[k].first = (std::min)(v, sf.eval(atoms[i], atoms[j], rs[k]));
-                }
+struct precalculate_byatom {
+    precalculate_byatom() = default;
 
-                // init the rest
-                p.init_from_smooth_fst(rs);
+    precalculate_byatom(const ScoringFunction& sf, model& m, fl cap = max_fl, fl factor = 32)
+        : m_factor(factor), m_cap(cap) {
+        VINA_CHECK(factor > epsilon_fl);
+        populate(sf, m);
+    }
+
+private:
+    friend class Vina;
+
+    // Keep full-table validation for charges that can overflow AD4 terms at
+    // distances the input pose never visits.
+    static bool supports_direct_ad4(const model& m) {
+        const fl charge_limit = std::sqrt(max_fl) * 0.001;
+        const auto& atoms = m.atoms();
+        return std::all_of(atoms.begin(), atoms.end(), [&](const atom& a) {
+            return std::abs(a.charge) <= charge_limit;
+        });
+    }
+
+    // The scoring function and atoms are borrowed for this fixed pose only.
+    static precalculate_byatom for_ad4_score(const ScoringFunction& sf, const model& m) {
+        precalculate_byatom result;
+        result.m_cutoff_sqr = sqr(sf.get_cutoff());
+        result.m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
+        result.m_direct_scoring = &sf;
+        result.m_direct_atoms = &m.atoms();
+        return result;
+    }
+
+    // Consecutive torsion pivots share a rigid fragment, so their separation
+    // is fixed. Follow the pivots to bound the distance between two atoms.
+    class ligand_distance_bounds {
+        struct fragment {
+            sz parent;
+            sz depth;
+            vec pivot_in_parent;
+        };
+        const atomv& atoms;
+        const sz atom_begin;
+        std::vector<fragment> fragments;
+        szv atom_fragment;
+
+        void add(const atom_range& range, sz index) {
+            std::fill(atom_fragment.begin() + (range.begin - atom_begin),
+                      atom_fragment.begin() + (range.end - atom_begin), index);
+        }
+
+        void add_children(const branches& children, sz parent) {
+            for (const auto& child : children) {
+                const sz index = fragments.size();
+                fragments.push_back({parent, fragments[parent].depth + 1, child.node.origin_in_parent()});
+                add(child.node, index);
+                add_children(child.children, index);
             }
         }
-        m_data = std::move(data);
+
+    public:
+        ligand_distance_bounds(const ligand& body, const atomv& atoms_)
+            : atoms(atoms_), atom_begin(body.begin), fragments{{0, 0, zero_vec}},
+              atom_fragment(body.end - body.begin) {
+            add(body.node, 0);
+            add_children(body.children, 0);
+        }
+
+        fl operator()(sz a, sz b) const {
+            sz left = atom_fragment[a - atom_begin], right = atom_fragment[b - atom_begin];
+            vec left_point = atoms[a].coords, right_point = atoms[b].coords;
+            fl distance = 0;
+            while (left != right) {
+                if (fragments[left].depth < fragments[right].depth) {
+                    std::swap(left, right);
+                    std::swap(left_point, right_point);
+                }
+                const auto& child = fragments[left];
+                distance += left_point.norm();
+                left_point = child.pivot_in_parent;
+                left = child.parent;
+            }
+            // Both endpoints are now expressed in the same rigid fragment.
+            return distance + (left_point - right_point).norm();
+        }
     };
-    fl eval_fast(sz i, sz j, fl r2) const{
-        assert(r2 <= m_max_cutoff_sqr);
-        if (m_use_type_tables)
-            return m_type_data[m_atom_pair_tables(i, j)].eval_fast(r2);
-        return m_data(i, j).eval_fast(r2);
+
+    // An unstored sample uses the original double-precision energy expression.
+    // Own the scoring parameters so lookup tables remain independent of the
+    // lifetime of the ScoringFunction passed to the constructor.
+    struct ad4_tail {
+        ScoringFunction scoring;
+        derivative_samples samples;
+        std::vector<ScoringFunction::ad4_terms> factors;
+        std::vector<ScoringFunction::ad4_pair> pairs;
+        fl short_zero;
+
+        ad4_tail(const ScoringFunction& sf, derivative_samples&& samples_,
+                 std::vector<ScoringFunction::ad4_terms>&& factors_,
+                 std::vector<ScoringFunction::ad4_pair>&& pairs_, fl short_zero_)
+            : scoring(SF_AD42, sf.get_weights()), samples(std::move(samples_)),
+              factors(std::move(factors_)), pairs(std::move(pairs_)), short_zero(short_zero_) {}
+
+        fl energy(sz table, sz i, fl cap) const {
+            return (std::min)(cap, scoring.eval_ad4(short_zero, samples.distances[i], pairs[table], factors[i]));
+        }
+
+        [[gnu::noinline]] fl interpolate_energy(sz table, std::ptrdiff_t i, fl scaled, fl cap) const {
+            const fl lower = energy(table, i, cap);
+            const fl upper = energy(table, i + 1, cap);
+            return lower + (scaled - i) * (upper - lower);
+        }
+
+        [[gnu::noinline]] pr derivative(sz table, std::ptrdiff_t i, fl rem, fl cap) const {
+            using sample = fl __attribute__((vector_size(16)));
+            const fl lower = energy(table, i, cap);
+            const fl upper = energy(table, i + 1, cap);
+            const sample a{lower, (upper - energy(table, i - 1, cap)) / samples.denominators[i]};
+            const fl next = i + 2 < static_cast<std::ptrdiff_t>(samples.distances.size())
+                ? (energy(table, i + 2, cap) - lower) / samples.denominators[i + 1] : 0;
+            const sample b{upper, next};
+            const sample result = a + rem * (b - a);
+            return {result[0], result[1]};
+        }
     };
-    pr eval_deriv(sz i, sz j, fl r2) const{
-        assert(r2 <= m_max_cutoff_sqr);
-        if (m_use_type_tables)
-            return m_type_data[m_atom_pair_tables(i, j)].eval_deriv(r2);
-        return m_data(i, j).eval_deriv(r2);
-    };
-    sz index_permissive(sz t1, sz t2) const {
-        return m_use_type_tables ? m_atom_pair_tables.index_permissive(t1, t2) : m_data.index_permissive(t1, t2);
+
+    fl ad4_tail_energy_lower_bound(const ScoringFunction& sf, fl short_zero,
+                                   const ScoringFunction::ad4_pair& pair,
+                                   ScoringFunction::ad4_terms max_factors) const {
+        const auto& weights = sf.get_weights();
+        fl lower = short_zero;
+        fl upper = short_zero;
+        // Beyond the short cutoff, each distance factor ranges from zero to
+        // its shared maximum. Keep the coefficient and weight multiplications
+        // in the scoring order before choosing the endpoint by sign.
+        for (fl term : {weights[2] * (pair.coefficients.electrostatic * max_factors.electrostatic),
+                        weights[3] * (pair.coefficients.solvation * max_factors.solvation),
+                        weights[4] * (pair.glued ? macrocycle_glue_cutoff : 0)}) {
+            if (!std::isfinite(term)) return -std::numeric_limits<fl>::infinity();
+            lower += (std::min)(fl(0), term);
+            upper += (std::max)(fl(0), term);
+        }
+        if (!std::isfinite(lower) || !std::isfinite(upper))
+            return -std::numeric_limits<fl>::infinity();
+        const fl magnitude = (std::max)({fl(1), std::abs(lower), std::abs(upper)});
+        lower = (std::min)(m_cap, lower);
+        upper = (std::min)(m_cap, upper);
+        if (!std::isfinite(upper - lower))
+            return -std::numeric_limits<fl>::infinity();
+        // The subtraction and addition in interpolation can round below the
+        // smaller sample. Allow for rounding across the endpoint range.
+        return lower - (16 * epsilon_fl) * magnitude;
+    }
+
+    void populate_ad4(const ScoringFunction& sf, model& m, bool prepare_bounds) {
+        using atom_signature = std::tuple<sz, sz, std::uint64_t>;
+        std::map<atom_signature, sz> atom_types;
+        szv signatures;
+        signatures.reserve(m.num_atoms());
+        for (const atom& a : m.atoms()) {
+            std::uint64_t charge;
+            static_assert(sizeof(charge) == sizeof(a.charge), "Double-precision charge required");
+            std::memcpy(&charge, &a.charge, sizeof(charge));
+            signatures.push_back(atom_types.emplace(atom_signature(a.ad, a.xs, charge),
+                                                    atom_types.size()).first->second);
+        }
+        const auto& ligands = m.ligands;
+        std::vector<ligand_distance_bounds> bounds;
+        szv ligand_of_atom(m.num_atoms(), ligands.size());
+        if (supports_direct_ad4(m)) {
+            bounds.reserve(ligands.size());
+            VINA_FOR_IN(i, ligands) {
+                const auto& ligand = ligands[i];
+                bounds.emplace_back(ligand, m.atoms());
+                std::fill(ligand_of_atom.begin() + ligand.begin, ligand_of_atom.begin() + ligand.end, i);
+            }
+        }
+
+        struct table_request { sz a, b; fl max_distance; };
+        std::vector<table_request> requests;
+        std::map<std::pair<sz, sz>, sz> tables;
+        const auto register_pairs = [&](atom_pair_list& pairs) {
+            pairs.reindex([&](const interacting_pair& pair) {
+                // Only the key is canonicalized. Pair direction and order stay intact.
+                const auto types = std::minmax(signatures[pair.a], signatures[pair.b]);
+                const auto key = std::make_pair(types.first, types.second);
+                const auto found = tables.lower_bound(key);
+                const sz body = ligand_of_atom[pair.a];
+                const fl cutoff = sf.get_cutoff();
+                const fl distance = body < bounds.size() && body == ligand_of_atom[pair.b]
+                    ? bounds[body](pair.a, pair.b) : cutoff;
+                if (found != tables.end() && found->first == key) {
+                    auto& max_distance = requests[found->second].max_distance;
+                    max_distance = (std::max)(max_distance, distance);
+                    return found->second;
+                }
+                const sz index = requests.size();
+                tables.emplace_hint(found, key, index);
+                requests.push_back({pair.a, pair.b, distance});
+                return index;
+            });
+        };
+        register_pairs(m.m_glue_pairs);
+        for (auto& ligand : m.ligands)
+            register_pairs(ligand.pairs);
+        register_pairs(m.m_inter_pairs);
+        register_pairs(m.m_other_pairs);
+        if (requests.empty()) return;
+
+        derivative_samples samples;
+        samples.init(m_factor, m_cutoff_sqr);
+        std::vector<ScoringFunction::ad4_terms> factors;
+        factors.reserve(samples.distances.size());
+        for (fl r : samples.distances)
+            factors.push_back(sf.ad4_distance_factors(r));
+        constexpr fl short_cutoff = ScoringFunction::ad4_potentials::short_cutoff;
+        const sz short_count = std::lower_bound(samples.distances.begin(), samples.distances.end(),
+                                                short_cutoff) - samples.distances.begin();
+        const fl short_zero = sf.sum_ad4_short(0, 0);
+        const sz full_size = samples.distances.size();
+        bool shortened = false;
+        ScoringFunction::ad4_terms max_tail_factors{};
+        std::map<std::pair<sz, sz>, flv> short_tables;
+        std::vector<ScoringFunction::ad4_pair> coefficients;
+        if (!bounds.empty()) coefficients.reserve(requests.size());
+        m_data.reserve(requests.size());
+        if (prepare_bounds) m_table_energy_lower_bounds.resize(requests.size(), 0);
+        VINA_FOR_IN(t, requests) {
+            const auto& request = requests[t];
+            const auto& a = m.get_atom(request.a);
+            const auto& b = m.get_atom(request.b);
+            const auto types = std::minmax(a.ad, b.ad);
+            auto& short_samples = short_tables[{types.first, types.second}];
+            if (short_samples.empty()) {
+                short_samples.reserve(short_count);
+                for (sz i = 0; i < short_count; ++i)
+                    short_samples.push_back(sf.ad4_short_energy(a, b, samples.distances[i]));
+            }
+            sz stored = full_size;
+            if (request.max_distance < sf.get_cutoff()) {
+                // Keep all short-range samples and the neighbors required by
+                // centered differences when the first unstored interval is visited.
+                stored = (std::max)(short_count + 2, sz(m_factor * sqr(request.max_distance)) + 3);
+                if (prepare_bounds && !shortened && stored < full_size) {
+                    for (sz i = short_count; i < full_size; ++i) {
+                        max_tail_factors.electrostatic = (std::max)(max_tail_factors.electrostatic, factors[i].electrostatic);
+                        max_tail_factors.solvation = (std::max)(max_tail_factors.solvation, factors[i].solvation);
+                    }
+                }
+                shortened |= stored < full_size;
+            }
+            const auto pair = sf.prepare_ad4_pair(a, b);
+            if (!bounds.empty()) coefficients.push_back(pair);
+            fl* lower_bound = prepare_bounds ? &m_table_energy_lower_bounds[t] : nullptr;
+            if (lower_bound && stored < full_size)
+                *lower_bound = (std::min)(fl(0), ad4_tail_energy_lower_bound(sf, short_zero, pair, max_tail_factors));
+            m_data.emplace_back(samples.denominators, m_cap, [&](sz i) {
+                const fl short_energy = i < short_count ? short_samples[i] : short_zero;
+                return sf.eval_ad4(short_energy, samples.distances[i], pair, factors[i]);
+            }, stored, lower_bound);
+        }
+        if (shortened)
+            m_ad4_tail = std::make_unique<ad4_tail>(sf, std::move(samples), std::move(factors),
+                                                   std::move(coefficients), short_zero);
+    }
+
+    void populate_xs(const ScoringFunction& sf, model& m, bool prepare_bounds) {
+        derivative_samples ordinary_samples, long_samples;
+        const auto build_tables = [&](const atom_pair_list& pairs, bool long_range = false) {
+            if (pairs.empty()) return;
+            if (m_data.empty()) {
+                m_data.resize(xs_pair_count);
+                m_table_energy_lower_bounds.resize(xs_pair_count);
+            }
+            const fl cutoff_sqr = long_range ? m_max_cutoff_sqr : m_cutoff_sqr;
+            const sz sample_count = sz(m_factor * cutoff_sqr) + 3;
+            auto& samples = long_range ? long_samples : ordinary_samples;
+            pairs.for_each([&](const interacting_pair& pair) {
+                auto& table = m_data[pair.table_index];
+                if (table.covers(sample_count)) return;
+                if (samples.distances.empty()) samples.init(m_factor, cutoff_sqr);
+                const auto& a = m.get_atom(pair.a);
+                const auto& b = m.get_atom(pair.b);
+                // Include zero for pairs outside the cutoff and positive
+                // energies reduced by curl.
+                fl& lower_bound = m_table_energy_lower_bounds[pair.table_index];
+                lower_bound = prepare_bounds ? 0 : -std::numeric_limits<fl>::infinity();
+                table = precalculate_element(samples.denominators, m_cap,
+                    [&](sz i) { return sf.eval(a, b, samples.distances[i]); },
+                    0, prepare_bounds ? &lower_bound : nullptr);
+            });
+        };
+
+        // Build long-range tables first so any shared pair has sufficient samples.
+        build_tables(m.m_glue_pairs, m_max_cutoff_sqr > m_cutoff_sqr);
+        for (const auto& ligand : m.ligands)
+            build_tables(ligand.pairs);
+        build_tables(m.m_inter_pairs);
+        build_tables(m.m_other_pairs);
+    }
+
+    void populate_pair_energy_lower_bounds(const model& m) {
+        m_has_pair_energy_lower_bound = true;
+        const auto bound_list = [&](const atom_pair_list& pairs) {
+            fl lower_bound = 0;
+            // Preserve the entry order used by the smooth evaluator, which
+            // starts each list at zero and adds it separately to the grid.
+            for (const auto& entry : pairs.data().entries)
+                lower_bound += m_table_energy_lower_bounds[entry.table_index];
+            if (!std::isfinite(lower_bound))
+                m_has_pair_energy_lower_bound = false;
+            else if (lower_bound < 0)
+                m_pair_energy_lower_bounds.push_back(lower_bound);
+        };
+        for (const auto& ligand : m.ligands)
+            bound_list(ligand.pairs);
+        bound_list(m.m_inter_pairs);
+        bound_list(m.m_other_pairs);
+        bound_list(m.m_glue_pairs);
+    }
+
+    // Vina extends the XS tables only while the scoring function is unchanged.
+    // AD4 always prepares a new set for the model being loaded.
+    void populate(const ScoringFunction& sf, model& m) {
+        m_cutoff_sqr = sqr(sf.get_cutoff());
+        m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
+        m_pair_energy_lower_bounds.clear();
+        m_has_pair_energy_lower_bound = false;
+        const bool prepare_bounds = trial_bounds_rounding_supported();
+        if (sf.get_atom_typing() == atom_type::AD)
+            populate_ad4(sf, m, prepare_bounds);
+        else
+            populate_xs(sf, m, prepare_bounds);
+        if (prepare_bounds)
+            populate_pair_energy_lower_bounds(m);
+    }
+
+public:
+    bool has_pair_energy_lower_bound() const { return m_has_pair_energy_lower_bound; }
+
+    // Use with the same floating-point mode as preparation and a lower bound
+    // on the complete grid sum.
+    fl search_energy_lower_bound(fl grid_lower_bound) const {
+        assert(has_pair_energy_lower_bound());
+        for (fl lower_bound : m_pair_energy_lower_bounds)
+            grid_lower_bound += lower_bound;
+        return grid_lower_bound;
+    }
+
+    fl eval_fast(const interacting_pair& pair, fl r2) const {
+        const sz i = sz(m_factor * r2);
+        if (!m_direct_scoring) {
+            const auto& table = element(pair.table_index);
+            if (table.covers(i + 2)) return table.fast_sample(i);
+            return fast_sample_average(m_ad4_tail->energy(pair.table_index, i, m_cap),
+                                       m_ad4_tail->energy(pair.table_index, i + 1, m_cap));
+        }
+        const auto& a = (*m_direct_atoms)[pair.a];
+        const auto& b = (*m_direct_atoms)[pair.b];
+        const auto energy = [&](sz index) {
+            return (std::min)(m_cap, m_direct_scoring->eval(a, b, sample_distance(index, m_factor)));
+        };
+        const fl lower = energy(i);
+        const fl upper = energy(i + 1);
+        return fast_sample_average(lower, upper);
+    }
+    // Search selects the dense path once per list. Checked lookups are the
+    // default for callers that do not know how the tables were stored.
+    bool has_shortened_tables() const { return bool(m_ad4_tail); }
+
+    template<bool Shortened = true>
+    fl eval_smooth(sz table_index, fl r2) const {
+        const fl scaled = m_factor * r2;
+        const auto i = static_cast<std::ptrdiff_t>(scaled);
+        const auto& table = element(table_index);
+        if (!Shortened || table.covers(i + 2)) return table.eval_smooth(scaled);
+        return m_ad4_tail->interpolate_energy(table_index, i, scaled, m_cap);
+    }
+    template<bool Shortened = true>
+    pr eval_deriv(sz table_index, fl r2) const {
+        const fl scaled = m_factor * r2;
+        const auto i = static_cast<std::ptrdiff_t>(scaled);
+        const auto& table = element(table_index);
+        if (!Shortened || table.covers(i + 2)) return table.eval_deriv(scaled);
+        return m_ad4_tail->derivative(table_index, i, scaled - i, m_cap);
     }
     fl cutoff_sqr() const { return m_cutoff_sqr; }
     fl max_cutoff_sqr() const { return m_max_cutoff_sqr; }
-    sz get_factor() const { return m_factor; }
-    void widen(fl left, fl right){
-        flv rs = calculate_rs();
-        if (m_use_type_tables) {
-            for (auto& table : m_type_data) table.widen(rs, left, right);
-            return;
-        }
-        VINA_FOR(t1, m_data.dim())
-        VINA_RANGE(t2, t1, m_data.dim())
-        m_data(t1, t2).widen(rs, left, right);
-    };
+
 private:
-    flv calculate_rs() const{
-        flv tmp(m_n, 0);
-        VINA_FOR(i, m_n)
-            tmp[i] = std::sqrt(i / m_factor);
-        return tmp;
-    };
+    const precalculate_element& element(sz table_index) const {
+        assert(m_data[table_index].covers(1));
+        return m_data[table_index];
+    }
 
-    fl m_cutoff_sqr;
-    fl m_max_cutoff_sqr;
-    sz m_n;
-    fl m_factor;
-
-    triangular_matrix<precalculate_element> m_data;
-    bool m_use_type_tables = false;
-    triangular_matrix<sz> m_atom_pair_tables;
-    std::vector<precalculate_element> m_type_data;
+    fl m_cutoff_sqr = 0;
+    fl m_max_cutoff_sqr = 0;
+    fl m_factor = 32;
+    fl m_cap = max_fl;
+    const ScoringFunction* m_direct_scoring = nullptr;
+    const atomv* m_direct_atoms = nullptr;
+    std::unique_ptr<ad4_tail> m_ad4_tail;
+    std::vector<precalculate_element> m_data;
+    // XS tables survive ligand replacement. Refresh the ordered list sums
+    // for the new model using the minima of any reused tables.
+    flv m_table_energy_lower_bounds;
+    flv m_pair_energy_lower_bounds;
+    bool m_has_pair_energy_lower_bound = false;
 };
 
 #endif

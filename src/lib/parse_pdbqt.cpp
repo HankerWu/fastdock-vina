@@ -20,6 +20,8 @@
 
 */
 
+// Modified for FastDock Vina: use the same streaming parser for file and string inputs.
+
 #include <string>
 #include <fstream> // for getline ?
 #include <sstream> // in parse_two_unsigneds
@@ -33,8 +35,8 @@
 //#include <openbabel/obconversion.h>
 #include "model.h"
 #include "atom_constants.h"
+#include "atom_mobility.h"
 #include "file.h"
-#include "convert_substring.h"
 #include "utils.h"
 #include "parse_pdbqt.h"
 #include "parse_error.h"
@@ -49,47 +51,51 @@ struct parsed_atom : public atom {
     }
 };
 
-void add_context(context& c, std::string& str) {
-    c.push_back(parsed_line(str, boost::optional<sz>()));
+void add_context(context& c, const std::string& str) {
+    constexpr sz remark_prefix_size = 7;
+    if (str.compare(0, remark_prefix_size, "REMARK ") == 0) {
+        // These fields describe a previous run. Pose output writes fresh scores.
+        for (const char* field : {"VINA RESULT:", "INTER + INTRA:", "INTER:",
+                                 "INTRA:", "CONF_INDEPENDENT:", "UNBOUND:"})
+            if (str.compare(remark_prefix_size, std::char_traits<char>::length(field), field) == 0)
+                return;
+    }
+    c.emplace_back(str, boost::none);
 }
 
-std::string omit_whitespace(const std::string& str, sz i, sz j) {
-    if(i < 1) i = 1;
-    if(j < i-1) j = i-1; // i >= 1
-    if(j < str.size()) j = str.size();
+static bool pdbqt_space(char character) {
+    return std::isspace(static_cast<unsigned char>(character)) != 0;
+}
 
-    // omit leading whitespace
-    while(i <= j && std::isspace(str[i-1]))
-        ++i;
-
-    // omit trailing whitespace
-    while(i <= j && std::isspace(str[j-1]))
-        --j;
-
-    VINA_CHECK(i-1 < str.size());
-    VINA_CHECK(j-i+1 < str.size());
-
-    return str.substr(i-1, j-i+1);
+static std::string atom_type_field(const std::string& line) {
+    // Preserve the existing convention of accepting padding after the type.
+    constexpr sz offset = 77;
+    if (line.size() <= offset)
+        throw pdbqt_parse_error("This line is too short.", line);
+    sz begin = offset, end = line.size();
+    while (begin < end && pdbqt_space(line[begin]))
+        ++begin;
+    while (begin < end && pdbqt_space(line[end - 1]))
+        --end;
+    return line.substr(begin, end - begin);
 }
 
 template<typename T>
-T checked_convert_substring(const std::string& str, sz i, sz j, const std::string& dest_nature) {
-    VINA_CHECK(i >= 1);
-    VINA_CHECK(i <= j+1);
-
-    if(j > str.size()) 
+T checked_convert_substring(const std::string& str, sz first, sz last,
+                            const char* field, bool allow_blank = false) {
+    if (last > str.size())
         throw pdbqt_parse_error("This line is too short.", str);
 
-    // omit leading whitespace
-    while(i <= j && std::isspace(str[i-1]))
-        ++i;
-
-    const std::string substr = str.substr(i-1, j-i+1);
+    sz begin = first - 1;
+    while (begin < last && pdbqt_space(str[begin]))
+        ++begin;
+    if (allow_blank && begin == last)
+        return T{};
     try {
-        return boost::lexical_cast<T>(substr);
-    }
-    catch(...) {
-        throw pdbqt_parse_error(dest_nature + std::string(" \"") + substr + "\" is not valid.", str);
+        return boost::lexical_cast<T>(str.data() + begin, last - begin);
+    } catch (const boost::bad_lexical_cast&) {
+        throw pdbqt_parse_error(std::string(field) + " \"" + str.substr(begin, last - begin)
+                                + "\" is not valid.", str);
     }
 }
 
@@ -98,10 +104,13 @@ parsed_atom parse_pdbqt_atom_string(const std::string& str) {
     vec coords(checked_convert_substring<fl>(str, 31, 38, "Coordinate"),
                checked_convert_substring<fl>(str, 39, 46, "Coordinate"),
                checked_convert_substring<fl>(str, 47, 54, "Coordinate"));
-    fl charge = 0;
-    if(!substring_is_blank(str, 69, 76))
-        charge = checked_convert_substring<fl>(str, 69, 76, "Charge");
-    std::string name = omit_whitespace(str, 78, 79);
+    for (sz i = 0; i < 3; ++i)
+        if (!std::isfinite(coords[i]))
+            throw pdbqt_parse_error("Coordinates must be finite.", str);
+    const fl charge = checked_convert_substring<fl>(str, 69, 76, "Charge", true);
+    if (!std::isfinite(charge))
+        throw pdbqt_parse_error("Charge must be finite.", str);
+    const auto name = atom_type_field(str);
     sz ad = string_to_ad_type(name);
     parsed_atom tmp(ad, charge, coords, number);
 
@@ -139,14 +148,26 @@ struct non_rigid_parsed {
     mav atoms;
     atomv inflex;
 
-    distance_type_matrix atoms_atoms_bonds;
-    matrix<distance_type> atoms_inflex_bonds;
-    distance_type_matrix inflex_inflex_bonds;
+    struct fragment {
+        atom_range range;
+        boost::optional<atom_reference> axis_begin, axis_end;
+    };
+    std::vector<fragment> fragments;
 
-    distance_type_matrix mobility_matrix() const {
-        distance_type_matrix tmp(atoms_atoms_bonds);
-        tmp.append(atoms_inflex_bonds, inflex_inflex_bonds);
-        return tmp;
+    atom_mobility mobility() const {
+        const sz movable = atoms.size();
+        atom_mobility result(movable);
+        const auto index = [&](const boost::optional<atom_reference>& a) {
+            return a ? (a->inflex ? movable + a->index : a->index) : max_sz;
+        };
+
+        for (const auto& f : fragments) {
+            if (f.axis_begin && f.axis_end)
+                VINA_CHECK(!f.axis_end->inflex || f.axis_begin->inflex);
+            result.add_fragment(f.range.begin, f.range.end, index(f.axis_begin), index(f.axis_end));
+        }
+        result.finish();
+        return result;
     }
 };
 
@@ -273,6 +294,8 @@ void parse_pdbqt_rigid(const path& name, rigid& r) {
         else 
             throw pdbqt_parse_error("Unknown or inappropriate tag found in rigid receptor.", str);
     }
+    if (in.bad())
+        throw file_error(name, true, false);
 }
 
 void parse_pdbqt_root_aux(std::istream& in, parsing_struct& p, context& c) {
@@ -294,6 +317,8 @@ void parse_pdbqt_root_aux(std::istream& in, parsing_struct& p, context& c) {
         else 
             throw pdbqt_parse_error("Unknown or inappropriate tag found in flex residue or ligand.", str);
     }
+    if (!in.bad())
+        throw pdbqt_parse_error("Missing ENDROOT keyword.");
 }
 
 void parse_pdbqt_root(std::istream& in, parsing_struct& p, context& c) {
@@ -361,44 +386,8 @@ void parse_pdbqt_aux(std::istream& in, parsing_struct& p, context& c, boost::opt
         else 
             throw pdbqt_parse_error("Unknown or inappropriate tag found in flex residue or ligand.", str);
     }
-}
-
-void add_bonds(non_rigid_parsed& nr, boost::optional<atom_reference> atm, const atom_range& r) {
-    if(atm)
-        VINA_RANGE(i, r.begin, r.end) {
-            atom_reference& ar = atm.get();
-            if(ar.inflex) 
-                nr.atoms_inflex_bonds(i, ar.index) = DISTANCE_FIXED; //(max_unsigned); // first index - atoms, second index - inflex
-            else
-                nr.atoms_atoms_bonds(ar.index, i) = DISTANCE_FIXED; // (max_unsigned);
-        }
-}
-
-void set_rotor(non_rigid_parsed& nr, boost::optional<atom_reference> axis_begin, boost::optional<atom_reference> axis_end) {
-    if(axis_begin && axis_end) {
-        atom_reference& r1 = axis_begin.get();
-        atom_reference& r2 = axis_end  .get();
-        if(r2.inflex) {
-            VINA_CHECK(r1.inflex); // no atom-inflex rotors
-            nr.inflex_inflex_bonds(r1.index, r2.index) = DISTANCE_ROTOR;
-        }
-        else
-            if(r1.inflex)
-                nr.atoms_inflex_bonds(r2.index, r1.index) = DISTANCE_ROTOR; // (atoms, inflex)
-            else
-                nr.atoms_atoms_bonds(r1.index, r2.index) = DISTANCE_ROTOR;
-    }
-}
-
-typedef std::pair<sz, sz> axis_numbers;
-typedef boost::optional<axis_numbers> axis_numbers_option;
-
-void nr_update_matrixes(non_rigid_parsed& nr) {
-    // atoms with indexes p.axis_begin and p.axis_end can not move relative to [b.node.begin, b.node.end)
-
-    nr.atoms_atoms_bonds.resize(nr.atoms.size(), DISTANCE_VARIABLE);  
-    nr.atoms_inflex_bonds.resize(nr.atoms.size(), nr.inflex.size(), DISTANCE_VARIABLE); // first index - inflex, second index - atoms
-    nr.inflex_inflex_bonds.resize(nr.inflex.size(), DISTANCE_FIXED); // FIXME?
+    if (residue && !in.bad())
+        throw pdbqt_parse_error("Missing END_RES keyword.");
 }
 
 template<typename B> // B == branch or main_branch or flexible_body 
@@ -412,36 +401,28 @@ void postprocess_branch(non_rigid_parsed& nr, parsing_struct& p, context& c, B& 
     }
     b.node.end = nr.atoms.size();
 
-    nr_update_matrixes(nr);
-    add_bonds(nr, p.axis_begin, b.node); // b.node is used as atom_range
-    add_bonds(nr, p.axis_end  , b.node); // b.node is used as atom_range
-    set_rotor(nr, p.axis_begin, p.axis_end);
-
-    VINA_RANGE(i, b.node.begin, b.node.end)
-        VINA_RANGE(j, i+1, b.node.end)
-            nr.atoms_atoms_bonds(i, j) = DISTANCE_FIXED; // FIXME
-
+    nr.fragments.push_back({b.node, p.axis_begin, p.axis_end});
 
     VINA_FOR_IN(i, p.atoms) {   // postprocess children
         parsing_struct::node& p_node = p.atoms[i];
         VINA_FOR_IN(j, p_node.ps) {
             parsing_struct& ps = p_node.ps[j];
             if(!ps.essentially_empty()) { // immobile already inserted // FIXME ?!
-                b.children.push_back(segment(ps.immobile_atom_coords(), 0, 0, p_node.a.coords, b.node)); // postprocess_branch will assign begin and end
+                VINA_CHECK(ps.axis_end && !ps.axis_end->inflex);
+                const sz axis_end = ps.axis_end->index;
+                VINA_CHECK(b.node.begin <= axis_end && axis_end < b.node.end);
+                b.children.push_back(segment(ps.immobile_atom_coords(), 0, 0, p_node.a.coords,
+                                             b.node, axis_end - b.node.begin));
                 postprocess_branch(nr, ps, c, b.children.back());
             }
         }
     }
-    VINA_CHECK(nr.atoms_atoms_bonds.dim() == nr.atoms.size());
-    VINA_CHECK(nr.atoms_inflex_bonds.dim_1() == nr.atoms.size());
-    VINA_CHECK(nr.atoms_inflex_bonds.dim_2() == nr.inflex.size());
 }
 
 void postprocess_ligand(non_rigid_parsed& nr, parsing_struct& p, context& c, unsigned torsdof) {
     VINA_CHECK(!p.atoms.empty());
     nr.ligands.push_back(ligand(flexible_body(rigid_body(p.atoms[0].a.coords, 0, 0)), torsdof)); // postprocess_branch will assign begin and end
     postprocess_branch(nr, p, c, nr.ligands.back());
-    nr_update_matrixes(nr); // FIXME ?
 }
 
 void postprocess_residue(non_rigid_parsed& nr, parsing_struct& p, context& c) {
@@ -460,44 +441,19 @@ void postprocess_residue(non_rigid_parsed& nr, parsing_struct& p, context& c) {
             }
         }
     }
-    nr_update_matrixes(nr); // FIXME ?
-    VINA_CHECK(nr.atoms_atoms_bonds.dim() == nr.atoms.size());
-    VINA_CHECK(nr.atoms_inflex_bonds.dim_1() == nr.atoms.size());
-    VINA_CHECK(nr.atoms_inflex_bonds.dim_2() == nr.inflex.size());
 }
 
-//dkoes, stream version
 void parse_pdbqt_ligand(std::istream& in, non_rigid_parsed& nr, context& c) {
     parsing_struct p;
     boost::optional<unsigned> torsdof;
-
     parse_pdbqt_aux(in, p, c, torsdof, false);
-
-    if(p.atoms.empty()) 
+    if (in.bad())
+        throw pdbqt_parse_error("Could not read ligand input.");
+    if (p.atoms.empty())
         throw pdbqt_parse_error("No atoms in this ligand.");
-    if(!torsdof)
+    if (!torsdof)
         throw pdbqt_parse_error("Missing TORSDOF keyword.");
-
-    postprocess_ligand(nr, p, c, unsigned(torsdof.get())); // bizarre size_t -> unsigned compiler complaint
-
-    VINA_CHECK(nr.atoms_atoms_bonds.dim() == nr.atoms.size());
-}
-
-void parse_pdbqt_ligand(const path& name, non_rigid_parsed& nr, context& c) {
-    ifile in(name);
-    parsing_struct p;
-    boost::optional<unsigned> torsdof;
-
-    parse_pdbqt_aux(in, p, c, torsdof, false);
-
-    if(p.atoms.empty()) 
-        throw pdbqt_parse_error("No atoms in this ligand.");
-    if(!torsdof)
-        throw pdbqt_parse_error("Missing TORSDOF keyword in this ligand.");
-
-    postprocess_ligand(nr, p, c, unsigned(torsdof.get())); // bizarre size_t -> unsigned compiler complaint
-
-    VINA_CHECK(nr.atoms_atoms_bonds.dim() == nr.atoms.size());
+    postprocess_ligand(nr, p, c, torsdof.get());
 }
 
 void parse_pdbqt_residue(std::istream& in, parsing_struct& p, context& c) { 
@@ -527,7 +483,8 @@ void parse_pdbqt_flex(const path& name, non_rigid_parsed& nr, context& c) {
             throw pdbqt_parse_error("Unknown or inappropriate tag found in flex residue.", str);
     }
 
-    VINA_CHECK(nr.atoms_atoms_bonds.dim() == nr.atoms.size());
+    if (in.bad())
+        throw file_error(name, true, false);
 }
 
 void parse_pdbqt_branch(std::istream& in, parsing_struct& p, context& c, unsigned from, unsigned to) {
@@ -561,46 +518,40 @@ void parse_pdbqt_branch(std::istream& in, parsing_struct& p, context& c, unsigne
         else 
             throw pdbqt_parse_error("Unknown or inappropriate tag found in flex residue or ligand.", str);
     }
+    if (!in.bad())
+        throw pdbqt_parse_error("Missing ENDBRANCH keyword for branch " +
+                                std::to_string(from) + " " + std::to_string(to) + ".");
 }
 
 
 //////////// new stuff //////////////////
 struct pdbqt_initializer {
 
-    atom_type::t atom_typing_used;
     model m;
-    //pdbqt_initializer(): atom_typing_used(atom_type::XS), m(atom_type::XS) {}
-    pdbqt_initializer(atom_type::t atype): atom_typing_used(atype), m(atype) {}
-    void initialize_from_rigid(const rigid& r) { // static really
-        VINA_CHECK(m.grid_atoms.empty());
-        m.grid_atoms = r.atoms;
-    }
-    void initialize_from_nrp(const non_rigid_parsed& nrp, const context& c, bool is_ligand) { // static really
+    explicit pdbqt_initializer(atom_type::t atype) : m(atype) {}
+    void initialize_from_nrp(non_rigid_parsed& nrp, context&& c, bool is_ligand) {
         VINA_CHECK(m.ligands.empty());
         VINA_CHECK(m.flex   .empty());
 
-        m.ligands = nrp.ligands;
-        m.flex    = nrp.flex;
+        m.ligands = std::move(nrp.ligands);
+        m.flex = std::move(nrp.flex);
 
-        VINA_CHECK(m.atoms.empty());
+        VINA_CHECK(m.num_atoms() == 0);
 
         sz n = nrp.atoms.size() + nrp.inflex.size();
-        m.atoms.reserve(n);
+        auto& atoms = m.edit_atoms();
+        atoms.reserve(n);
         m.coords.reserve(n);
 
-        VINA_FOR_IN(i, nrp.atoms) {
-            const movable_atom& a = nrp.atoms[i];
-            atom b = static_cast<atom>(a);
-            b.coords = a.relative_coords;
-            m.atoms.push_back(b);
+        for (auto& a : nrp.atoms) {
             m.coords.push_back(a.coords);
+            a.coords = a.relative_coords;
+            atoms.push_back(std::move(a));
         }
-        VINA_FOR_IN(i, nrp.inflex) {
-            const atom& a = nrp.inflex[i];
-            atom b = a;
-            b.coords = zero_vec; // to avoid any confusion; presumably these will never be looked at
-            m.atoms.push_back(b);
+        for (auto& a : nrp.inflex) {
             m.coords.push_back(a.coords);
+            atoms.push_back(std::move(a));
+            atoms.back().coords = zero_vec;
         }
         VINA_CHECK(m.coords.size() == n);
 
@@ -609,50 +560,40 @@ struct pdbqt_initializer {
 
         if(is_ligand) {
             VINA_CHECK(m.ligands.size() == 1);
-            m.ligands.front().cont = c;
+            m.ligands.front().cont = pdbqt_context(std::move(c));
         }
         else
-            m.flex_context = c;
+            m.flex_context = pdbqt_context(std::move(c));
 
     }
-    void initialize(const distance_type_matrix& mobility) {
-        m.initialize(mobility);
+    void initialize(const atom_mobility& mobility, atomv rigid_atoms = {}) {
+        m.initialize(mobility, std::move(rigid_atoms));
     }
 };
 
 
-model parse_ligand_pdbqt_from_file(const std::string& name, atom_type::t atype) { // can throw parse_error
+static model parse_ligand(std::istream& in, atom_type::t atype) {
     non_rigid_parsed nrp;
     context c;
-    parse_pdbqt_ligand(make_path(name), nrp, c);
+    parse_pdbqt_ligand(in, nrp, c);
 
     pdbqt_initializer tmp(atype);
-    tmp.initialize_from_nrp(nrp, c, true);
-    tmp.initialize(nrp.mobility_matrix());
-    return tmp.m;
+    tmp.initialize_from_nrp(nrp, std::move(c), true);
+    tmp.initialize(nrp.mobility());
+    return std::move(tmp.m);
 }
 
-model parse_ligand_pdbqt_from_string(const std::string& string_name, atom_type::t atype) { // can throw parse_error
-    non_rigid_parsed nrp;
-    context c;
+model parse_ligand_pdbqt_from_file(const std::string& name, atom_type::t atype) {
+    ifile in(make_path(name));
+    return parse_ligand(in, atype);
+}
 
-    std::stringstream molstream(string_name);
-    parse_pdbqt_ligand(molstream, nrp, c);
-
-    pdbqt_initializer tmp(atype);
-    tmp.initialize_from_nrp(nrp, c, true);
-    tmp.initialize(nrp.mobility_matrix());
-    return tmp.m;
+model parse_ligand_pdbqt_from_string(const std::string& ligand, atom_type::t atype) {
+    std::istringstream in(ligand);
+    return parse_ligand(in, atype);
 }
 
 model parse_receptor_pdbqt(const std::string& rigid_name, const std::string& flex_name, atom_type::t atype) { 
-    // Parse PDBQT receptor with flex residues
-    //if (rigid_name.empty() && flex_name.empty()) {
-    //    // CONDITION 1
-    //    std::cerr << "ERROR: No (rigid) receptor or flexible residues were specified.\n";
-    //    exit(EXIT_FAILURE);
-    //}
-
     rigid r;
     non_rigid_parsed nrp;
     context c;
@@ -666,18 +607,11 @@ model parse_receptor_pdbqt(const std::string& rigid_name, const std::string& fle
         parse_pdbqt_flex(make_path(flex_name), nrp, c);
     }
 
-    if (!rigid_name.empty()) {
-        tmp.initialize_from_rigid(r);
-        if (flex_name.empty()) {
-            distance_type_matrix mobility_matrix;
-            tmp.initialize(mobility_matrix);
-        }
-    }
-
     if (!flex_name.empty()) {
-        tmp.initialize_from_nrp(nrp, c, false);
-        tmp.initialize(nrp.mobility_matrix());
-    }
+        tmp.initialize_from_nrp(nrp, std::move(c), false);
+        tmp.initialize(nrp.mobility(), std::move(r.atoms));
+    } else if (!rigid_name.empty())
+        tmp.initialize(atom_mobility(), std::move(r.atoms));
 
-    return tmp.m;
+    return std::move(tmp.m);
 }

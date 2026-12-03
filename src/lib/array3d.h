@@ -20,6 +20,8 @@
 
 */
 
+// Modified for FastDock Vina: expose contiguous samples for map output.
+
 #ifndef VINA_ARRAY3D_H
 #define VINA_ARRAY3D_H
 
@@ -53,6 +55,10 @@ class array3d {
 public:
 	array3d() : m_i(0), m_j(0), m_k(0) {}
 	array3d(sz i, sz j, sz k) : m_i(i), m_j(j), m_k(k), m_data(checked_multiply(i, j, k)) {}
+	array3d(sz i, sz j, sz k, std::vector<T>&& data)
+		: m_i(i), m_j(j), m_k(k), m_data(std::move(data)) {
+		assert(m_data.size() == checked_multiply(i, j, k));
+	}
 	sz dim0() const { return m_i; }
 	sz dim1() const { return m_j; }
 	sz dim2() const { return m_k; }
@@ -65,11 +71,15 @@ public:
 		}
 	}
 	void resize(sz i, sz j, sz k) { // data is essentially garbled
+		m_data.resize(checked_multiply(i, j, k));
 		m_i = i;
 		m_j = j;
 		m_k = k;
-		m_data.resize(checked_multiply(i, j, k));
 	}
+	typename std::vector<T>::iterator begin() { return m_data.begin(); }
+	typename std::vector<T>::iterator end() { return m_data.end(); }
+	typename std::vector<T>::const_iterator begin() const { return m_data.begin(); }
+	typename std::vector<T>::const_iterator end() const { return m_data.end(); }
 	T&       operator()(sz i, sz j, sz k)       { return m_data[i + m_i*(j + m_j*k)]; }
 	const T& operator()(sz i, sz j, sz k) const { return m_data[i + m_i*(j + m_j*k)]; }
 };

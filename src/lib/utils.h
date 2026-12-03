@@ -20,6 +20,8 @@
 
 */
 
+// Modified for FastDock Vina: leave ligand file reading to the PDBQT parser.
+
 #ifndef VINA_UTILS_H
 #define VINA_UTILS_H
 
@@ -38,6 +40,5 @@ std::string default_output(const std::string& input_name, const std::string& dir
 std::string default_output(const std::string& input_name, const std::string& directory_pathname, int i);
 bool is_directory(const std::string& directory_pathname);
 std::string get_filename(const std::string& s);
-std::string get_file_contents(const std::string& filename);
 
 #endif

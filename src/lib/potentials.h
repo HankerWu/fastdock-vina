@@ -19,7 +19,7 @@
            The Scripps Research Institute
 
 */
-
+/* FastDock factors AD4 electrostatics and desolvation for pair-table construction. */
 #ifndef VINA_POTENTIALS_H
 #define VINA_POTENTIALS_H
 
@@ -356,22 +356,31 @@ private:
 class ad4_electrostatic : public Potential {
 public:
     ad4_electrostatic(fl cap_, fl cutoff_) : cap(cap_), cutoff(cutoff_) { }
-    //~ad4_electrostatic() { }
     fl eval(const atom& a, const atom& b, fl r) {
         if (r >= cutoff)
             return 0.0;
-        fl q1q2 = a.charge * b.charge * 332.0;
-        fl B = 78.4 + 8.5525;
-        fl lB = -B * 0.003627;
-        fl diel = -8.5525 + (B / (1 + 7.7839 * std::exp(lB * r)));
-        if (r < epsilon_fl)
-            return q1q2 * cap / diel;
-        else {
-            return q1q2 * (std::min)(cap, 1.0 / (r * diel));
-        }
+        return eval_prepared(pair_coefficient(a, b), r, distance_factor(r));
     };
     fl eval(sz t1, sz t2, fl r) { return 0; }
     fl get_cutoff() { return cutoff; }
+
+    static fl pair_coefficient(const atom& a, const atom& b) {
+        return a.charge * b.charge * 332.0;
+    }
+    fl distance_factor(fl r) const {
+        fl B = 78.4 + 8.5525;
+        fl lB = -B * 0.003627;
+        fl diel = -8.5525 + (B / (1 + 7.7839 * std::exp(lB * r)));
+        return r < epsilon_fl ? diel : (std::min)(cap, 1.0 / (r * diel));
+    }
+    fl eval_prepared(fl q1q2, fl r, fl factor) const {
+        if (r >= cutoff)
+            return 0.0;
+        // Preserve the multiply before the division at zero separation.
+        if (r < epsilon_fl)
+            return q1q2 * cap / factor;
+        return q1q2 * factor;
+    }
 private:
     fl cap;
     fl cutoff;
@@ -380,10 +389,15 @@ private:
 class ad4_solvation : public Potential {
 public:
     ad4_solvation(fl desolvation_sigma_, fl solvation_q_, bool charge_dependent_, fl cutoff_) : solvation_q(solvation_q_), charge_dependent(charge_dependent_), desolvation_sigma(desolvation_sigma_), cutoff(cutoff_) { }
-    //~ad4_solvation() { }
     fl eval(const atom& a, const atom& b, fl r) {
         if (r >= cutoff)
             return 0.0;
+        return eval_prepared(pair_coefficient(a, b), r, distance_factor(r));
+    };
+    fl eval(sz t1, sz t2, fl r) { return 0; }
+    fl get_cutoff() { return cutoff; }
+
+    fl pair_coefficient(const atom& a, const atom& b) const {
         fl q1 = a.charge;
         fl q2 = b.charge;
         VINA_CHECK(not_max(q1));
@@ -393,13 +407,19 @@ public:
         fl volume1 = volume(a);
         fl volume2 = volume(b);
         fl my_solv = charge_dependent ? solvation_q : 0;
-        fl tmp = ((solv1 + my_solv * std::abs(q1)) * volume2 + 
-                  (solv2 + my_solv * std::abs(q2)) * volume1) * std::exp(-0.5 * sqr(r / desolvation_sigma));
+        return (solv1 + my_solv * std::abs(q1)) * volume2 +
+               (solv2 + my_solv * std::abs(q2)) * volume1;
+    }
+    fl distance_factor(fl r) const {
+        return std::exp(-0.5 * sqr(r / desolvation_sigma));
+    }
+    fl eval_prepared(fl coefficient, fl r, fl factor) const {
+        if (r >= cutoff)
+            return 0.0;
+        const fl tmp = coefficient * factor;
         VINA_CHECK(not_max(tmp));
         return tmp;
-    };
-    fl eval(sz t1, sz t2, fl r) { return 0; }
-    fl get_cutoff() { return cutoff; }
+    }
 private:
     fl desolvation_sigma;
     fl solvation_q;
@@ -495,22 +515,13 @@ private:
 class linearattraction : public Potential {
 public:
     linearattraction(fl cutoff_): cutoff(cutoff_) { }
-    fl eval(const atom& a, const atom& b, fl r) {
-        if (r >= cutoff)
-            return 0.0;
-        if (is_glued(a.xs, b.xs))
-            return r;
-        else 
-            return 0.0;
-    };
+    fl eval(const atom& a, const atom& b, fl r) { return eval(a.xs, b.xs, r); }
     fl eval(sz t1, sz t2, fl r) {
-        if (r >= cutoff)
-            return 0.0;
-        if (is_glued(t1, t2))
-            return r;
-        else
-            return 0.0;
-    };
+        return r >= cutoff ? 0.0 : eval_prepared(is_glued(t1, t2), r);
+    }
+    fl eval_prepared(bool glued, fl r) const {
+        return r >= cutoff || !glued ? 0.0 : r;
+    }
     fl get_cutoff() { return cutoff; }
 private:
     fl cutoff;

@@ -20,13 +20,12 @@
 
 */
 
+// Modified for FastDock Vina: buffer each model and check output destinations before writing.
+
 #include <iostream>
 #include <string>
 #include <exception>
-#include <vector> // ligand paths
-#include <list>
-#include <fstream> //  getline?
-#include <cmath> // for ceila
+#include <vector>
 #include <boost/program_options.hpp>
 #include <boost/filesystem.hpp>
 
@@ -49,14 +48,12 @@ struct usage_error : public std::runtime_error {
 	usage_error(const std::string& message) : std::runtime_error(message) {}
 };
 
-typedef std::list<std::string> strl;
-
 struct model {
-	strl ligand;
-	strl flex;
+	std::string ligand;
+	std::string flex;
 };
 
-typedef std::list<model> models;
+using models = std::vector<model>;
 
 models parse_multimodel_pdbqt(const std::string& input) {
 	const path p = make_path(input);
@@ -72,7 +69,7 @@ models parse_multimodel_pdbqt(const std::string& input) {
 		if(starts_with(str, "MODEL")) {
 			if(parsing_model == true || parsing_ligand == false) 
 				throw pdbqt_parse_error("Misplaced MODEL tag at line " + std::to_string(count) + ".");
-			tmp.push_back(model());
+			tmp.emplace_back();
 			parsing_model = true;
 		}
 		else if(starts_with(str, "ENDMDL")) {
@@ -80,57 +77,63 @@ models parse_multimodel_pdbqt(const std::string& input) {
 				throw pdbqt_parse_error("Misplaced ENDMDL tag at line " + std::to_string(count) + ".");
 			parsing_model = false;
 		}
-		else if(starts_with(str, "BEGIN_RES")) {
-			if(parsing_model == false || parsing_ligand == false)
-				throw pdbqt_parse_error("Misplaced BEGIN_RES tag at line " + std::to_string(count) + ".");
-			parsing_ligand = false;
-			tmp.back().flex.push_back(str);
-		}
-		else if(starts_with(str, "END_RES")) {
-			if(parsing_model == false || parsing_ligand == true)
-				throw pdbqt_parse_error("Misplaced END_RES tag at line " + std::to_string(count) + ".");
-			parsing_ligand = true;
-			tmp.back().flex.push_back(str);
-		}
 		else {
-			if(parsing_model == false)
+			const bool begin_residue = starts_with(str, "BEGIN_RES");
+			const bool end_residue = starts_with(str, "END_RES");
+			if (begin_residue && (!parsing_model || !parsing_ligand))
+				throw pdbqt_parse_error("Misplaced BEGIN_RES tag at line " + std::to_string(count) + ".");
+			if (end_residue && (!parsing_model || parsing_ligand))
+				throw pdbqt_parse_error("Misplaced END_RES tag at line " + std::to_string(count) + ".");
+			if (!parsing_model)
 				throw pdbqt_parse_error("Input occurs outside MODEL at line " + std::to_string(count) + ".");
-			if(parsing_ligand) {
-				tmp.back().ligand.push_back(str);
-			}
-			else {
-				tmp.back().flex.push_back(str);
-			}
+
+			if (begin_residue) parsing_ligand = false;
+			auto& text = parsing_ligand ? tmp.back().ligand : tmp.back().flex;
+			text.append(str);
+			text.push_back('\n');
+			if (end_residue) parsing_ligand = true;
 		}
 	}
+	if (in.bad())
+		throw file_error(p, true, false);
 	if(parsing_model == true)
 		throw pdbqt_parse_error("Missing ENDMDL tag at line " + std::to_string(count + 1) + ".");
 	return tmp;
 }
 
-void write_pdbqt(const strl& lines, const std::string& name) {
-	if(lines.size() > 0) {
-		ofile out(make_path(name));
-		for(strl::const_iterator it = lines.begin(); it != lines.end(); ++it)
-			out << *it << '\n';
-	}
-}
+void write_multimodel_pdbqt(const models& m, const path& input,
+                           const std::string& ligand_prefix, const std::string& flex_prefix) {
+	struct output_file {
+		path name;
+		const std::string* text;
+	};
+	std::vector<output_file> outputs;
+	file_destinations destinations;
+	const auto add_output = [&](const std::string& text, const std::string& name) {
+		if (text.empty()) return;
+		const path requested(name);
+		if (!destinations.insert(requested))
+			throw usage_error("Multiple outputs would write to " + name);
+		outputs.push_back({requested, &text});
+	};
 
-void write_multimodel_pdbqt(const models& m, const std::string& ligand_prefix, const std::string& flex_prefix) {
-	sz how_many = m.size();
-	std::streamsize w = static_cast<std::streamsize>(to_string(how_many).size());
-	sz counter = 0;
-	for(models::const_iterator it = m.begin(); it != m.end(); ++it) {
-		++counter;
-		const std::string add = to_string(counter, w, '0') + ".pdbqt";
-		write_pdbqt(it->ligand, ligand_prefix + add);
-		write_pdbqt(it->flex,   flex_prefix   + add);
+	const auto width = static_cast<std::streamsize>(to_string(m.size()).size());
+	VINA_FOR_IN(i, m) {
+		const std::string suffix = to_string(i + 1, width, '0') + ".pdbqt";
+		add_output(m[i].ligand, ligand_prefix + suffix);
+		add_output(m[i].flex, flex_prefix + suffix);
+	}
+	if (destinations.contains_existing(input))
+		throw usage_error("An output file would overwrite the input PDBQT");
+	for (const auto& output : outputs) {
+		ofile out(output.name);
+		out << *output.text;
+		out.finish();
 	}
 }
 
 int main(int argc, char* argv[]) {
 	using namespace boost::program_options;
-	const bool advanced = false;
 	const std::string git_version = VERSION;
 	const std::string version_string = "AutoDock Vina PDBQT Split " + git_version;
 
@@ -187,9 +190,7 @@ Thank you!\n";
 			std::cout << desc << '\n';
 			return 0;
 		}
-		if(version) {
-			return 0;
-		}
+		if(version) return 0;
 
 		if(vm.count("input") <= 0) {
 			std::cerr << "Missing input.\n" << "\nCorrect usage:\n" << desc << '\n';
@@ -204,10 +205,10 @@ Thank you!\n";
 			std::cout << "Prefix for flexible side chains will be " << flex_prefix << '\n';
 		}
 		const models tmp = parse_multimodel_pdbqt(input_name);
-		write_multimodel_pdbqt(tmp, ligand_prefix, flex_prefix);
+		write_multimodel_pdbqt(tmp, make_path(input_name), ligand_prefix, flex_prefix);
 	}
 	catch(file_error& e) {
-		std::cerr << "\n\nError: could not open \"" << e.name.string() << "\" for " << (e.in ? "reading" : "writing") << ".\n";
+		e.describe(std::cerr);
 		return 1;
 	}
 	catch(boost::filesystem::filesystem_error& e) {

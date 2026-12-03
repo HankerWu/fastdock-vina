@@ -1,0 +1,110 @@
+"""Check that a failed ligand load does not stop a mixed batch."""
+
+import argparse
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("binary", type=Path)
+    options = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    basic = root / "examples" / "basic"
+    ligand = basic / "1iep_ligand.pdbqt"
+    with TemporaryDirectory() as temporary:
+        directory = Path(temporary)
+        second = directory / "second.pdbqt"
+        missing = directory / "missing.pdbqt"
+        malformed = directory / "malformed.pdbqt"
+        truncated = directory / "truncated.pdbqt"
+        second.write_text(
+            "REMARK VINA RESULT: -8.733 0.000 0.000\n"
+            "REMARK INTER + INTRA: -9.015\n"
+            "REMARK INTER: -10.015\n"
+            "REMARK INTRA: 1.000\n"
+            "REMARK CONF_INDEPENDENT: 0.282\n"
+            "REMARK UNBOUND: 0.000\n" + ligand.read_text()
+        )
+        malformed.write_text("INVALID\n")
+        atom = next(line for line in ligand.read_text().splitlines() if line.startswith("ATOM"))
+        truncated.write_text(f"ROOT\n{atom[:77]}\nENDROOT\nTORSDOF 0\n")
+        command = [
+            str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
+            "--config", str(basic / "1iep_receptor.box.txt"), "--dir", str(directory),
+            "--score_only", "--cpu", "1", "--seed", "42", "--verbosity", "0", "--batch",
+        ]
+        mixed = subprocess.run([*command, *map(str, (ligand, missing, malformed, truncated, second))],
+                               capture_output=True, text=True, timeout=30)
+        assert mixed.returncode == 0, mixed.stderr
+        assert [line for line in mixed.stdout.splitlines() if line.startswith("Ligand: ")] == [
+            f"Ligand: {ligand}", f"Ligand: {second}",
+        ]
+        scores = [line for line in mixed.stdout.splitlines() if line.startswith("Estimated Free Energy of Binding")]
+        assert len(scores) == 2 and scores[0] == scores[1], scores
+        assert "Failed to parse 3 ligands." in mixed.stdout
+        assert "PDBQT parsing error: This line is too short." in mixed.stderr
+        failed = subprocess.run([*command, str(missing)], capture_output=True, text=True, timeout=30)
+        assert failed.returncode == 1, failed.stdout
+        assert "Failed to parse 1 ligands." in failed.stdout
+
+        ring = root / "benchmarks" / "fixtures" / "cyclododecane.pdbqt"
+        third = directory / "third.pdbqt"
+        shutil.copyfile(ligand, third)
+        search = [*command[:5], "--cpu", "1", "--seed", "42", "--verbosity", "0",
+                  "--exhaustiveness", "1", "--max_evals", "1000"]
+        docking = subprocess.run(
+            [*search, "--dir", str(directory), "--batch",
+             *map(str, (ligand, missing, ring, malformed, second, truncated, third))],
+            capture_output=True, text=True, timeout=30)
+        assert docking.returncode == 0, docking.stderr
+        assert "Failed to parse 3 ligands." in docking.stdout
+        assert not any((directory / f"{path.stem}_out.pdbqt").exists()
+                       for path in (missing, malformed, truncated))
+        for path in (ligand, ring, second, third):
+            single = directory / "independent.pdbqt"
+            result = subprocess.run([*search, "--ligand", str(path), "--out", str(single)],
+                                    capture_output=True, text=True, timeout=30)
+            assert result.returncode == 0, result.stderr
+            assert (directory / f"{path.stem}_out.pdbqt").read_bytes() == single.read_bytes()
+
+        assert (directory / f"{ligand.stem}_out.pdbqt").read_bytes() == (
+            directory / f"{second.stem}_out.pdbqt"
+        ).read_bytes(), "An input Vina result remark changed the newly scored poses"
+
+        truncated.write_text(atom[:76] + "\n")
+        receptor_command = [command[0], "--receptor", str(truncated), *command[3:], str(ligand)]
+        bad_receptor = subprocess.run(receptor_command, capture_output=True, text=True, timeout=30)
+        assert bad_receptor.returncode == 1
+        assert "PDBQT parsing error: This line is too short." in bad_receptor.stderr
+
+        # An incomplete branch can still contain all atoms and a torsion count.
+        ligand_lines = ligand.read_text().splitlines(keepends=True)
+        torsions = ligand_lines.pop()
+        truncated.write_text("".join(ligand_lines[:-1]).replace("ENDROOT\n", "ENDROOT\n" + torsions, 1))
+        bad_branch = subprocess.run([*command, str(truncated)], capture_output=True, text=True, timeout=30)
+        assert bad_branch.returncode == 1
+        assert "Missing ENDBRANCH keyword" in bad_branch.stderr
+
+        flex = directory / "flex.pdbqt"
+        flex_score = [*command[:5], "--flex", str(flex), "--ligand", str(ligand),
+                      "--score_only", "--cpu", "1", "--seed", "42", "--verbosity", "0"]
+        flex_root = f"BEGIN_RES ALA A 1\nROOT\n{atom}\n"
+        flex.write_text(flex_root + "ENDROOT\nEND_RES ALA A 1\n")
+        valid_flex = subprocess.run(flex_score, capture_output=True, text=True, timeout=30)
+        assert valid_flex.returncode == 0, valid_flex.stderr
+        flex.write_text(flex_root + "ENDROOT\n")
+        bad_flex = subprocess.run(flex_score, capture_output=True, text=True, timeout=30)
+        assert bad_flex.returncode == 1
+        assert "Missing END_RES keyword" in bad_flex.stderr
+        flex.write_text(flex_root)
+        bad_root = subprocess.run(flex_score, capture_output=True, text=True, timeout=30)
+        assert bad_root.returncode == 1
+        assert "Missing ENDROOT keyword" in bad_root.stderr
+    print("Mixed batches preserve valid entries, and empty results fail")
+
+
+if __name__ == "__main__":
+    main()

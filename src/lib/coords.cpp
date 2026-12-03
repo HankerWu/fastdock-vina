@@ -22,37 +22,73 @@
 
 #include "coords.h"
 
+#include <utility>
+
+static fl sum_squared_displacements(const vecv& a, const vecv& b, sz begin, sz end, fl sum) {
+	for (; begin < end; ++begin)
+		sum += vec_distance_sqr(a[begin], b[begin]);
+	return sum;
+}
+
 fl rmsd_upper_bound(const vecv& a, const vecv& b) {
 	VINA_CHECK(a.size() == b.size());
-	fl acc = 0;
-	VINA_FOR_IN(i, a) 
-		acc += vec_distance_sqr(a[i], b[i]);
-	return (a.size() > 0) ? std::sqrt(acc / a.size()) : 0;
+	return a.empty() ? 0 : std::sqrt(sum_squared_displacements(a, b, 0, a.size(), 0) / a.size());
 }
 
 std::pair<sz, fl> find_closest(const vecv& a, const output_container& b) {
-	std::pair<sz, fl> tmp(b.size(), max_fl);
+	std::pair<sz, fl> closest(b.size(), max_fl);
+	constexpr sz check_interval = 8;
+	fl closest_sum = 0;
 	VINA_FOR_IN(i, b) {
-		fl res = rmsd_upper_bound(a, b[i].coords);
-		if(i == 0 || res < tmp.second)
-			tmp = std::pair<sz, fl>(i, res);
-	}
-	return tmp;
-}
-
-void add_to_output_container(output_container& out, const output_type& t, fl min_rmsd, sz max_size) {
-	std::pair<sz, fl> closest_rmsd = find_closest(t.coords, out);
-	if(closest_rmsd.first < out.size() && closest_rmsd.second < min_rmsd) { // have a very similar one
-		if(t.e < out[closest_rmsd.first].e) { // the new one is better, apparently
-			out[closest_rmsd.first] = t; // FIXME? slow
+		const auto& other = b[i].coords;
+		VINA_CHECK(a.size() == other.size());
+		fl sum = 0;
+		sz offset = 0;
+		if (i != 0) {
+			// The remaining squared distances are nonnegative. A tie
+			// cannot displace the current result, so skip the rest.
+			for (; a.size() - offset > check_interval && sum < closest_sum; offset += check_interval)
+				sum = sum_squared_displacements(a, other, offset, offset + check_interval, sum);
+			if (sum >= closest_sum) continue;
+		}
+		sum = sum_squared_displacements(a, other, offset, a.size(), sum);
+		const fl rmsd = a.empty() ? 0 : std::sqrt(sum / a.size());
+		if (i == 0 || rmsd < closest.second) {
+			closest = {i, rmsd};
+			closest_sum = sum;
 		}
 	}
-	else { // nothing similar
-		if(out.size() < max_size)
-			out.push_back(new output_type(t)); // the last one had the worst energy - replacing 
-		else
-			if(!out.empty() && t.e < out.back().e) // FIXME? - just changed
-				out.back() = t; // FIXME? slow
+	return closest;
+}
+
+namespace {
+
+template<typename Pose>
+void store_pose(output_container& out, Pose&& pose, fl min_rmsd, sz max_size) {
+	// In a full sorted archive, a pose no better than the worst entry
+	// cannot replace any entry, regardless of its RMSD.
+	const bool cannot_enter = !out.empty() && out.size() >= max_size && pose.e >= out.back().e;
+	if (!cannot_enter) {
+		const auto closest = find_closest(pose.coords, out);
+		if (closest.first < out.size() && closest.second < min_rmsd) {
+			if (pose.e < out[closest.first].e)
+				out[closest.first] = std::forward<Pose>(pose);
+		} else if (out.size() < max_size) {
+			out.push_back(new output_type(std::forward<Pose>(pose)));
+		} else if (!out.empty() && pose.e < out.back().e) {
+			out.back() = std::forward<Pose>(pose);
+		}
 	}
+	// Keep the historical ordering of equal energies, even after rejection.
 	out.sort();
+}
+
+} // namespace
+
+void add_to_output_container(output_container& out, const output_type& pose, fl min_rmsd, sz max_size) {
+	store_pose(out, pose, min_rmsd, max_size);
+}
+
+void add_to_output_container(output_container& out, output_type&& pose, fl min_rmsd, sz max_size) {
+	store_pose(out, std::move(pose), min_rmsd, max_size);
 }
