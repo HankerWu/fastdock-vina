@@ -20,6 +20,8 @@
 
 */
 
+// Modified for FastDock Vina: initialize the torsion descriptor on construction.
+
 #include "conf_independent.h"
 #include "model.h"
 
@@ -67,7 +69,7 @@ unsigned conf_independent_inputs::atom_rotors(const model& m, const atom_index& 
 }
 
 conf_independent_inputs::conf_independent_inputs() : 
-    num_tors(0), num_rotors(0), num_heavy_atoms(0), 
+    torsdof(0), num_tors(0), num_rotors(0), num_heavy_atoms(0),
     num_hydrophobic_atoms(0), ligand_max_num_h_bonds(0), num_ligands(0), 
     ligand_lengths_sum(0) { }
 

@@ -32,7 +32,7 @@ signature topology(const model& ligand_model) {
 				result.bonds.emplace(serial[i], other);
 		}
 	}
-	for (const auto& pair : ligand.pairs) {
+	for (const auto& pair : ligand.pairs.snapshot()) {
 		const auto a = serial[pair.a], b = serial[pair.b];
 		result.internal.emplace(std::min(a, b), std::max(a, b), pair.table_index);
 	}

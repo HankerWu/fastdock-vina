@@ -20,6 +20,8 @@
 
 */
 
+// Modified for FastDock Vina: leave ligand file reading to the PDBQT parser.
+
 #include "utils.h"
 
 
@@ -100,19 +102,4 @@ std::string get_filename(const std::string& s) {
     }
 
     return(s);
-}
-
-std::string get_file_contents(const std::string& filename) {   
-    ifile in(make_path(filename));
-
-    if (in) {
-        std::string contents;
-        in.seekg(0, std::ios::end);
-        contents.resize(in.tellg());
-        in.seekg(0, std::ios::beg);
-        in.read(&contents[0], contents.size());
-        in.close();
-        return (contents);
-    }
-    throw file_error(filename, true);
 }

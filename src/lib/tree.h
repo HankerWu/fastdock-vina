@@ -114,15 +114,19 @@ protected:
 };
 
 struct segment : public axis_frame {
-	segment(const vec& origin_, sz begin_, sz end_, const vec& axis_root, const frame& parent) : axis_frame(origin_, begin_, end_, axis_root) {
+	segment(const vec& origin_, sz begin_, sz end_, const vec& axis_root, const frame& parent,
+	        sz parent_axis_end_offset_) : axis_frame(origin_, begin_, end_, axis_root),
+	        parent_axis_end_offset(parent_axis_end_offset_) {
 		VINA_CHECK(eq(parent.orientation(), qt_identity)); // the only initial parent orientation this c'tor supports
 		relative_axis = axis;
 		relative_origin = origin - parent.get_origin();
 	}
-	void set_conf(const frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
+	const vec& origin_in_parent() const { return relative_origin; }
+	void set_conf(const atom_frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
 		const fl torsion = *c;
 		++c;
-		origin = parent.local_to_lab(relative_origin);
+		// The parent writes its movable atoms before updating the child branches.
+		origin = coords[parent.begin + parent_axis_end_offset];
 		axis = parent.local_to_lab_direction(relative_axis);
 		qt tmp = angle_to_quaternion(axis, torsion) * parent.orientation();
 		quaternion_normalize_approx(tmp); // normalization added in 1.1.2
@@ -136,6 +140,7 @@ struct segment : public axis_frame {
 private:
 	vec relative_axis;
 	vec relative_origin;
+	sz parent_axis_end_offset;
 };
 
 struct first_segment : public axis_frame {
@@ -151,7 +156,7 @@ struct first_segment : public axis_frame {
 };
 
 template<typename T> // T == branch
-void branches_set_conf(std::vector<T>& b, const frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
+void branches_set_conf(std::vector<T>& b, const atom_frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
 	VINA_FOR_IN(i, b)
 		b[i].set_conf(parent, atoms, coords, c);
 }
@@ -182,7 +187,7 @@ struct tree {
 	T node;
 	std::vector< tree<T> > children;
 	tree(const T& node_) : node(node_) {}
-	void set_conf(const frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
+	void set_conf(const atom_frame& parent, const atomv& atoms, vecv& coords, flv::const_iterator& c) {
 		node.set_conf(parent, atoms, coords, c);
 		branches_set_conf(children, node, atoms, coords, c);
 	}

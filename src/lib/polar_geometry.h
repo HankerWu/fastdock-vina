@@ -13,7 +13,7 @@ public:
 	};
 
 	explicit polar_geometry(const model& m)
-		: ligand(collect(m.atoms, false)), receptor(collect(m.grid_atoms(), true)) {}
+		: ligand(collect(m.atoms(), false)), receptor(collect(m.grid_atoms(), true)) {}
 
 	struct burial_terms {
 		fl burial = 0;

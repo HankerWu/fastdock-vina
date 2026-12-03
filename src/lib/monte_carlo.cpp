@@ -44,7 +44,16 @@ bool metropolis_accept(fl old_f, fl new_f, fl temperature, rng& generator) {
 // out is sorted
 void monte_carlo::operator()(model& m, output_container& out, const precalculate_byatom& p, const igrid& ig, const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator, trajectory_archive* archive, search_trajectory_counters* counters,
                              const boost::optional<vec>& pocket_start, bool prepared_torsions) const {
-    int evalcount = 0;
+	quasi_newton minimize(m, p, ig, local_steps);
+	run(m, out, corner1, corner2, increment_me, generator, minimize, archive,
+	    counters, pocket_start, prepared_torsions);
+}
+
+void monte_carlo::run(model& m, output_container& out, const vec& corner1, const vec& corner2,
+                      incrementable* increment_me, rng& generator, quasi_newton& minimize,
+                      trajectory_archive* archive, search_trajectory_counters* counters,
+                      const boost::optional<vec>& pocket_start, bool prepared_torsions) const {
+	int evalcount = 0;
 	vec authentic_v(1000, 1000, 1000); // FIXME? this is here to avoid max_fl/max_fl
 	const conf_size s = m.get_size();
 	output_type tmp(s, 0);
@@ -70,7 +79,6 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 	output_type candidate(s, 0);
 	fl best_e = max_fl;
 	bool reference_from_save = false;
-	quasi_newton quasi_newton_par(s, local_steps);
 	VINA_U_FOR(step, global_steps) {
 		if(increment_me)
 			++(*increment_me);
@@ -80,7 +88,7 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 		const bool reoriented = mutate_conf(candidate.c, m, mutation_amplitude, generator,
 		                                    mixed_reorientation, separate_hunt_chain, centered_rotation, balanced_torsion);
 		const int before_hunt = evalcount;
-		quasi_newton_par(m, p, ig, candidate, hunt_cap, evalcount, nullptr, 0, hunt_grid_spacing);
+		minimize(candidate, hunt_cap, evalcount, false, nullptr, 0, hunt_grid_spacing);
 		if (counters) {
 			++counters->hunt_calls;
 			counters->hunt_evals += evalcount - before_hunt;
@@ -109,12 +117,12 @@ void monte_carlo::operator()(model& m, output_container& out, const precalculate
 				output_type& saved = separate_hunt_chain ? candidate : tmp;
 				if (separate_hunt_chain)
 					saved.c = tmp.c;
-				quasi_newton_par(m, p, ig, saved, authentic_v, evalcount);
+				minimize(saved, authentic_v, evalcount);
 				if (counters) {
 					++counters->second_calls;
 					counters->second_evals += evalcount - before_second;
 				}
-				saved.coords = m.get_heavy_atom_movable_coords();
+				m.get_heavy_atom_movable_coords(saved.coords);
 				add_to_output_container(out, saved, min_rmsd, num_saved_mins); // 20 - max size
 				reference_from_save = !separate_hunt_chain;
 				if(tmp.e < best_e)

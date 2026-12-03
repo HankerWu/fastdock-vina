@@ -22,25 +22,47 @@
 
 #include "coords.h"
 
+#include <utility>
+
+static fl sum_squared_displacements(const vecv& a, const vecv& b, sz begin, sz end, fl sum) {
+	for (; begin < end; ++begin)
+		sum += vec_distance_sqr(a[begin], b[begin]);
+	return sum;
+}
+
 fl rmsd_upper_bound(const vecv& a, const vecv& b) {
 	VINA_CHECK(a.size() == b.size());
-	fl acc = 0;
-	VINA_FOR_IN(i, a) 
-		acc += vec_distance_sqr(a[i], b[i]);
-	return (a.size() > 0) ? std::sqrt(acc / a.size()) : 0;
+	return a.empty() ? 0 : std::sqrt(sum_squared_displacements(a, b, 0, a.size(), 0) / a.size());
 }
 
 std::pair<sz, fl> find_closest(const vecv& a, const output_container& b) {
-	std::pair<sz, fl> tmp(b.size(), max_fl);
+	std::pair<sz, fl> closest(b.size(), max_fl);
+	constexpr sz check_interval = 8;
+	fl closest_sum = 0;
 	VINA_FOR_IN(i, b) {
-		fl res = rmsd_upper_bound(a, b[i].coords);
-		if(i == 0 || res < tmp.second)
-			tmp = std::pair<sz, fl>(i, res);
+		const auto& other = b[i].coords;
+		VINA_CHECK(a.size() == other.size());
+		fl sum = 0;
+		sz offset = 0;
+		if (i != 0) {
+			// The remaining squared distances are nonnegative. A tie
+			// cannot displace the current result, so skip the rest.
+			for (; a.size() - offset > check_interval && sum < closest_sum; offset += check_interval)
+				sum = sum_squared_displacements(a, other, offset, offset + check_interval, sum);
+			if (sum >= closest_sum) continue;
+		}
+		sum = sum_squared_displacements(a, other, offset, a.size(), sum);
+		const fl rmsd = a.empty() ? 0 : std::sqrt(sum / a.size());
+		if (i == 0 || rmsd < closest.second) {
+			closest = {i, rmsd};
+			closest_sum = sum;
+		}
 	}
-	return tmp;
+	return closest;
 }
 
-void add_to_output_container(output_container& out, const output_type& t, fl min_rmsd, sz max_size) {
+template<typename Pose>
+static void store_pose(output_container& out, Pose&& t, fl min_rmsd, sz max_size) {
 	VINA_CHECK(out.empty() || t.coords.size() == out.front().coords.size());
 	if (max_size == 0 || (out.size() == max_size && !(t.e < out.back().e)))
 		return;
@@ -56,8 +78,10 @@ void add_to_output_container(output_container& out, const output_type& t, fl min
 	}
 	// A new representative can bridge two distinct basins. Remove every
 	// lower-priority neighbour to maintain pairwise separation after insertion.
-	const auto inserted = out.insert(position, new output_type(t));
-	out.erase_if(inserted + 1, out.end(), overlaps);
+	const auto inserted = out.insert(position, new output_type(std::forward<Pose>(t)));
+	out.erase_if(inserted + 1, out.end(), [&](const output_type& resident) {
+		return rmsd_upper_bound(inserted->coords, resident.coords) < min_rmsd;
+	});
 	if (out.size() > max_size) out.pop_back();
 }
 
@@ -91,4 +115,13 @@ output_container select_distinct_poses(const output_container& poses, fl min_rms
 			selected.push_back(new output_type(*pose));
 	}
 	return selected;
+}
+
+
+void add_to_output_container(output_container& out, const output_type& pose, fl min_rmsd, sz max_size) {
+	store_pose(out, pose, min_rmsd, max_size);
+}
+
+void add_to_output_container(output_container& out, output_type&& pose, fl min_rmsd, sz max_size) {
+	store_pose(out, std::move(pose), min_rmsd, max_size);
 }

@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "purpose": "Reproducible 1IEP output-coordinate overlay; this is a release startup/equivalence example, not a performance benchmark or experimental affinity validation.",
+  "purpose": "Reproduce the 1IEP top-ranked pose overlay from independently executed AutoDock Vina 1.2.7 and FastDock Vina searches.",
   "model": 1,
   "parameters": {
     "scoring": "vina",
-    "cpu": 1,
-    "seed": 20261022,
+    "cpu": 4,
+    "seed": 43,
     "exhaustiveness": 8,
     "max_evals": 0,
-    "num_modes": 9
+    "num_modes": 3
   },
   "inputs": {
     "examples/basic/1iep_ligand.pdbqt": "15fb35648d8c18c70317842f3a0631b73a19429c710a037ab07310084d579bb8",
@@ -17,250 +17,266 @@
   },
   "topology": {
     "path": "examples/basic/1iep_topology.json",
-    "sha256": "1669203aa5bb8042f9ed47dae4bceee3873c5854f0278b60844984316d0068a4"
+    "sha256": "d35736b7059a5a7d480769a881b47d491ce6460709de47a63609c6971b6e762e"
   },
   "original": {
-    "label": "AutoDock Vina original",
-    "source_record": "launch-validation/dock-original/1iep_out.pdbqt",
-    "output_sha256": "3d3f8562d3958095ff04b2486fe02d49a99934837d7f4daa2dbfda07f4341a01",
-    "binary_sha256": "de2c5a0e0d3d690f54fe4e2ae3218fdce593f152a9f54601ffdf739d232b43fa",
-    "model1_energy_kcal_mol": -13.264,
+    "label": "AutoDock Vina 1.2.7",
+    "source_commit": "8eb40404f4f45608acb3b01427587ac049f27c1f",
+    "output_sha256": "56bc942b7160c71eaa22270131c23141c1caa711e690080270fee51225aaddc1",
+    "binary_sha256": "eef47f027fc9cbd55178f01fab61c7cfddc2f0ed7792919253a972da0a3aa94b",
+    "model1_energy_kcal_mol": -13.198,
     "model1_xyz": [
       [
-        16.733,
-        51.911,
-        14.85
+        16.688,
+        51.853,
+        14.829
       ],
       [
-        15.729,
-        51.744,
-        15.79
+        15.706,
+        51.725,
+        15.797
       ],
       [
-        14.782,
-        52.503,
-        15.932
+        14.807,
+        52.532,
+        15.98
       ],
       [
-        17.566,
-        51.316,
-        14.968
+        17.491,
+        51.212,
+        14.911
       ],
       [
-        16.755,
-        52.815,
-        13.727
+        16.725,
+        52.774,
+        13.72
       ],
       [
-        15.828,
-        54.711,
-        12.382
+        15.817,
+        54.69,
+        12.391
       ],
       [
-        16.91,
-        54.563,
-        11.401
+        16.913,
+        54.558,
+        11.423
       ],
       [
-        15.761,
-        53.855,
-        13.511
+        15.735,
+        53.817,
+        13.506
       ],
       [
         17.889,
-        53.537,
-        11.621
+        53.528,
+        11.641
       ],
       [
-        17.806,
-        52.676,
-        12.774
+        17.79,
+        52.65,
+        12.78
       ],
       [
-        17.045,
-        55.452,
-        10.143
+        17.065,
+        55.466,
+        10.181
       ],
       [
-        14.848,
-        55.692,
-        12.224
+        14.839,
+        55.675,
+        12.235
       ],
       [
-        13.933,
-        55.439,
-        11.823
+        13.92,
+        55.422,
+        11.842
       ],
       [
-        15.091,
-        57.004,
-        12.6
+        15.09,
+        56.988,
+        12.601
       ],
       [
-        14.261,
-        59.23,
-        12.775
+        14.267,
+        59.217,
+        12.773
       ],
       [
-        15.51,
-        59.679,
-        13.32
+        15.523,
+        59.665,
+        13.301
       ],
       [
-        14.1,
-        57.905,
-        12.437
+        14.099,
+        57.89,
+        12.445
       ],
       [
-        16.531,
-        58.715,
-        13.482
+        16.544,
+        58.7,
+        13.456
       ],
       [
-        16.308,
-        57.404,
-        13.122
+        16.313,
+        57.387,
+        13.106
       ],
       [
-        13.088,
-        60.13,
-        12.541
+        13.093,
+        60.118,
+        12.548
       ],
       [
-        11.826,
-        62.29,
-        12.866
+        11.818,
+        62.263,
+        12.916
       ],
       [
-        12.981,
-        61.461,
-        13.125
+        12.972,
+        61.432,
+        13.167
       ],
       [
-        10.786,
-        61.766,
-        12.021
+        10.791,
+        61.759,
+        12.042
       ],
       [
-        10.9,
-        60.484,
-        11.463
+        10.919,
+        60.494,
+        11.45
       ],
       [
-        12.001,
-        59.664,
-        11.692
+        12.02,
+        59.672,
+        11.672
       ],
       [
-        15.794,
-        50.572,
-        16.716
+        15.735,
+        50.536,
+        16.702
       ],
       [
-        17.047,
+        14.525,
+        50.07,
+        17.384
+      ],
+      [
+        16.989,
         49.844,
-        16.933
+        16.91
       ],
       [
-        14.59,
-        50.151,
-        17.398
+        14.584,
+        48.931,
+        18.265
       ],
       [
-        17.078,
-        48.707,
-        17.819
+        17.043,
+        48.727,
+        17.773
       ],
       [
-        14.624,
-        49.036,
-        18.266
+        15.859,
+        48.247,
+        18.467
       ],
       [
-        15.852,
-        48.292,
-        18.496
+        16.02,
+        47.036,
+        19.405
       ],
       [
-        15.788,
-        47.078,
-        19.441
+        17.311,
+        46.911,
+        20.145
       ],
       [
-        17.044,
-        46.703,
-        20.158
+        17.37,
+        47.903,
+        21.281
       ],
       [
-        17.342,
-        47.691,
-        21.258
+        17.534,
+        45.491,
+        20.674
       ],
       [
-        16.977,
-        45.283,
-        20.728
+        18.715,
+        47.803,
+        22.052
       ],
       [
-        18.657,
-        47.329,
-        22.004
+        18.9,
+        45.373,
+        21.426
       ],
       [
-        18.307,
-        44.899,
-        21.455
+        18.94,
+        46.389,
+        22.569
       ],
       [
-        18.592,
-        45.915,
-        22.562
+        20.198,
+        46.24,
+        23.314
       ],
       [
-        19.811,
-        45.524,
-        23.285
-      ],
-      [
-        17.816,
-        45.917,
-        23.24
+        18.167,
+        46.204,
+        23.225
       ]
     ]
   },
   "fastdock": {
     "label": "FastDock Vina",
-    "source_record": "launch-validation/dock-D/1iep_out.pdbqt",
+    "source_commit": "e9ba9495788d5ce85d97c0126e0927c81f494646",
     "path": "examples/basic/1iep_docked.pdbqt",
-    "output_sha256": "3d3f8562d3958095ff04b2486fe02d49a99934837d7f4daa2dbfda07f4341a01",
-    "binary_sha256": "264c07d3458af214ff2ebf092ae9539e5ea2b7dae228ff5b0c43830932280e32",
-    "model1_energy_kcal_mol": -13.264
+    "output_sha256": "56bc942b7160c71eaa22270131c23141c1caa711e690080270fee51225aaddc1",
+    "binary_sha256": "f083b372c299952041b8d806eb7cb2a63b602c30445424a5815a18f4a987c406",
+    "model1_energy_kcal_mol": -13.198
   },
   "validation": {
     "full_output_bytes_equal": true,
     "original_atom_count": 40,
     "fastdock_atom_count": 40,
     "heavy_atom_count": 37,
-    "model_count": 4,
+    "model_count": 3,
     "atom_identity_equal": true,
     "all_atom_output_coordinate_rmsd_angstrom": 0.0,
     "maximum_output_coordinate_difference_angstrom": 0.0,
     "alignment": "none; atom-identity correspondence in original receptor frame",
-    "precision_note": "RMSD is computed from PDBQT output coordinates rounded to three decimal places (0.001 Angstrom). It is not a claim about unrounded internal coordinates.",
-    "source_status_sha256": "7dc12b81a3126c30f4c5fb4aa5ef52647a32ea6a483cc181bf12196d177e046b",
-    "source_status_record": "launch-validation/status.json; independently executed original and D, both exit_code 0",
-    "export_note": "Original MODEL1 coordinates were extracted from the original output, then compared to the independently executed D output. The byte-identical D file is packaged once; plotting the saved original coordinates against that file is not a new independent docking validation.",
+    "precision_note": "RMSD is calculated at the PDBQT output coordinate precision of 0.001 Angstrom.",
+    "export_note": "Both complete searches exited successfully. The repository includes the common PDBQT output and the MODEL 1 coordinates extracted from the independent official run.",
     "topology_audit": {
-      "source_record": "figure-topology-audit.json",
-      "sha256": "9c138fa16b5cc9319261aa72b881092f1ab603bb4d41681f629274a10042592c",
-      "result": "All 44 ligand bonds, including bond orders and the 3 polar-hydrogen edges, match the mapped original SDF bond table; all 40 current input/output atom identities match.",
+      "result": "The mapped SDF topology supplies 44 bonds, including three polar-hydrogen bonds. All 40 ligand atom identities match across the topology and each saved model.",
       "receptor_atom_count": 2702,
       "receptor_ca_count": 274
-    }
+    },
+    "models": [
+      {
+        "model": 1,
+        "atom_count": 40,
+        "score_kcal_mol": -13.198,
+        "output_coordinate_rmsd_angstrom": 0.0
+      },
+      {
+        "model": 2,
+        "atom_count": 40,
+        "score_kcal_mol": -11.217,
+        "output_coordinate_rmsd_angstrom": 0.0
+      },
+      {
+        "model": 3,
+        "atom_count": 40,
+        "score_kcal_mol": -11.065,
+        "output_coordinate_rmsd_angstrom": 0.0
+      }
+    ]
   },
   "rendering": {
     "projection": "Orthographic projection of real 3D coordinates; same camera for both variants.",
-    "ligand": "Heavy atoms and SDF bond orders; blue original outer sticks and orange FastDock inner sticks. Hydrogen atoms remain in the RMSD calculation but are hidden in the drawing.",
+    "ligand": "Heavy atoms and SDF bond orders. Wide blue marks show AutoDock Vina 1.2.7 and narrow orange marks show FastDock Vina. The coordinate comparison includes hydrogens.",
     "receptor": "Gray heavy-atom point cloud plus C-alpha backbone trace. The trace joins sequential residues only and omits breaks; it is not an all-atom chemical bond model.",
     "pocket_cutoff_angstrom": 5.0,
     "noncovalent_interactions_drawn": false,

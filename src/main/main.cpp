@@ -23,7 +23,6 @@
 // FastDock: prepare affinity maps on demand and validate search box options.
 
 #include <iostream>
-#include <set>
 #include <string>
 #include <vector> // ligand paths
 #include <exception>
@@ -39,13 +38,26 @@ struct usage_error : public std::runtime_error {
 	usage_error(const std::string& message) : std::runtime_error(message) {}
 };
 
+template<class Visit>
+static void visit_input_files(const std::vector<std::string>& ligands,
+                              const std::vector<std::string>& other_inputs,
+                              const std::string& map_prefix, bool use_ad4, Visit visit) {
+	for (const auto& name : ligands) visit(path(name));
+	for (const auto& name : other_inputs)
+		if (!name.empty()) visit(path(name));
+	if (!map_prefix.empty()) {
+		const auto maps = use_ad4 ? ad4cache::map_paths(map_prefix) : cache::map_paths(map_prefix);
+		for (const auto& name : maps) visit(name);
+	}
+}
+
 int main(int argc, char* argv[]) {
 	using namespace boost::program_options;
 	const std::string git_version = VERSION;
 	const std::string version_string = "AutoDock Vina " + git_version;
 	const std::string error_message = "\n\n\
 Please report bugs through the Issue Tracker on GitHub \n\
-(https://github.com/ccsb-scripps/AutoDock-Vina/issues)., so\n\
+(https://github.com/forlilab/AutoDock-Vina/issues), so\n\
 that this problem can be resolved. The reproducibility of the\n\
 error may be vital, so please remember to include the following in\n\
 your problem report:\n\
@@ -78,7 +90,7 @@ Thank you!\n";
 # multithreading, J. Comp. Chem. (2010)                         #\n\
 # DOI 10.1002/jcc.21334                                         #\n\
 #                                                               #\n\
-# Please see https://github.com/ccsb-scripps/AutoDock-Vina for  #\n\
+# Please see https://github.com/forlilab/AutoDock-Vina for  #\n\
 # more information.                                             #\n\
 #################################################################\n";
 
@@ -168,6 +180,7 @@ Thank you!\n";
 		bool score_only = false;
 		bool local_only = false;
 		bool no_refine = false;
+		bool load_needed_maps = false;
 		bool force_even_voxels = false;
 		bool randomize_only = false;
 		bool help = false;
@@ -189,6 +202,7 @@ Thank you!\n";
 		options_description search_area("Search space");
 		search_area.add_options()
 			("maps", value<std::string>(&maps), "affinity maps for the autodock4.2 (ad4) or vina scoring function")
+			("load_needed_maps", bool_switch(&load_needed_maps), "with --batch --maps, read affinity map samples only for types used by the batch")
 			("center_x", value<double>(&center_x), "X coordinate of the center (Angstrom)")
 			("center_y", value<double>(&center_y), "Y coordinate of the center (Angstrom)")
 			("center_z", value<double>(&center_z), "Z coordinate of the center (Angstrom)")
@@ -533,7 +547,7 @@ Thank you!\n";
 		} else if (vm.count("batch") && !vm.count("dir")) {
 			std::cerr << desc_simple << "\n\nERROR: Need to specify an output directory for batch mode.\n";
 			exit(EXIT_FAILURE);
-		} else if (vm.count("dir")) {
+		} else if (vm.count("batch")) {
 			if (!is_directory(out_dir)) {
 				std::cerr << "ERROR: Directory " << out_dir << " does not exist.\n";
 				exit(EXIT_FAILURE);
@@ -541,6 +555,9 @@ Thank you!\n";
 		} else if (vm.count("ligand") && vm.count("dir")) {
 			std::cerr << "WARNING: In ligand mode, --dir argument is ignored.\n";
 		}
+
+		if (load_needed_maps && (!vm.count("batch") || !vm.count("maps") || vm.count("write_maps")))
+			throw usage_error("--load_needed_maps requires --batch and --maps, without --write_maps");
 
 		const bool ligand_autobox = vm.count("ligand") && (score_only || local_only);
 		if (!vm.count("maps")) {
@@ -593,6 +610,60 @@ Thank you!\n";
 				std::cout << "Seed: " << seed << "\n";
 			std::cout << "Verbosity: " << verbosity << "\n";
 			std::cout << "\n";
+		}
+
+		if (vm.count("batch")) {
+			if (batch_ligand_names.size() == 1 && is_directory(batch_ligand_names.front())) {
+				const auto directory = std::move(batch_ligand_names.front());
+				batch_ligand_names.clear();
+				for (const auto& entry : boost::filesystem::directory_iterator(directory)) {
+					if (entry.path().extension() == ".pdbqt" &&
+					    boost::filesystem::is_regular_file(entry.status()))
+						batch_ligand_names.push_back(entry.path().string());
+				}
+			}
+			if (batch_ligand_names.empty())
+				throw usage_error("The batch contains no PDBQT ligands");
+		}
+
+		const bool use_ad4 = sf_name == "ad4";
+		const auto& ligand_inputs = vm.count("batch") ? batch_ligand_names : ligand_names;
+		const std::vector<std::string> other_inputs{rigid_name, flex_name, config_name, ligand_bonds, pose_coordinates, rigid_window_pool, search_anchor_path, rank_amide_path, search_amide_path, pose_template_path, net_polar_waters};
+		std::vector<std::string> batch_outputs;
+		std::size_t repeated_names = 0;
+		const bool writes_poses = randomize_only || !score_only;
+		if (writes_poses) {
+			if (!batch_ligand_names.empty()) {
+				struct name_count { int total = 0, next_instance = 0; };
+				std::unordered_map<std::string, name_count> names;
+				for (const auto& ligand : batch_ligand_names)
+					if (++names[get_filename(ligand)].total == 2) ++repeated_names;
+
+				batch_outputs.reserve(batch_ligand_names.size());
+				for (const auto& ligand : batch_ligand_names) {
+					const auto name = get_filename(ligand);
+					auto& count = names.at(name);
+					auto output = count.total > 1
+						? default_output(name, out_dir, ++count.next_instance)
+						: default_output(name, out_dir);
+					batch_outputs.push_back(std::move(output));
+				}
+			}
+
+			file_destinations destinations;
+			if (!batch_outputs.empty()) {
+				for (const auto& output : batch_outputs)
+					if (!destinations.insert(path(output), batch_outputs.size() > 1))
+						throw usage_error("Batch outputs refer to the same file: " + output);
+			} else {
+				destinations.insert(path(out_name), false);
+			}
+			if (destinations.has_existing()) {
+				visit_input_files(ligand_inputs, other_inputs, maps, use_ad4, [&](const path& name) {
+					if (destinations.contains_existing(name))
+						throw usage_error("Pose output would overwrite an input file: " + name.string());
+				});
+			}
 		}
 
 		Vina v(sf_name, cpu, seed, verbosity, no_refine);
@@ -653,16 +724,52 @@ Thank you!\n";
 		} else {
 			v.set_ad4_weights(weight_ad4_vdw, weight_ad4_hb, weight_ad4_elec,
 							  weight_ad4_dsolv, weight_glue, weight_ad4_rot);
-			v.load_maps(maps);
+		}
+		const auto export_maps = [&] {
+			std::vector<path> protected_paths;
+			visit_input_files(ligand_inputs, other_inputs, maps, use_ad4, [&](const path& name) {
+				protected_paths.push_back(name);
+			});
+			if (writes_poses) {
+				if (batch_outputs.empty())
+					protected_paths.emplace_back(out_name);
+				else
+					protected_paths.insert(protected_paths.end(), batch_outputs.begin(), batch_outputs.end());
+			}
+			v.write_maps(out_maps, "NULL", "NULL", "NULL", protected_paths);
+		};
 
-			// It works, but why would you do this?!
-			if (vm.count("write_maps"))
-				v.write_maps(out_maps);
+		const bool selective_batch_import = vm.count("maps") && !vm.count("write_maps")
+			&& (batch_ligand_names.size() == 1 || load_needed_maps);
+		const bool complete_batch_map_import = vm.count("maps") && vm.count("batch")
+			&& !selective_batch_import;
+		const bool export_imported_maps = vm.count("maps") && vm.count("write_maps");
+		if (complete_batch_map_import || export_imported_maps) {
+			v.load_maps(maps);
+			if (export_imported_maps)
+				export_maps();
 		}
 
-		const auto report_fixed_score = [&] {
-			v.show_score(vm["unbound_energy"].defaulted() ? v.score() : v.score(unbound_energy));
+		const auto run_ligand = [&](const std::string* batch_ligand) {
+			if (randomize_only) {
+				v.randomize();
+				v.write_pose(out_name);
+			} else if (score_only) {
+				if (batch_ligand)
+					std::cout << "Scoring ligand: " << *batch_ligand << '\n';
+				const auto energies = vm["unbound_energy"].defaulted() ? v.score() : v.score(unbound_energy);
+				v.show_score(energies);
+			} else if (local_only) {
+				const auto energies = refinement_optimizer == "native" ? v.optimize() : v.optimize(0, max_evals, rigid_metric);
+				v.write_pose(out_name);
+				if (!batch_ligand)
+					v.show_score(energies);
+			} else {
+				v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates);
+				v.write_poses(out_name, num_modes, energy_range);
+			}
 		};
+
 		if (vm.count("ligand")) {
 			if (vm.count("ligand_bonds"))
 				v.set_ligand_from_file_with_bonds(ligand_names.front(), ligand_bonds);
@@ -683,120 +790,67 @@ Thank you!\n";
 				return 0;
 			}
 
-			if (sf_name.compare("vina") == 0 || sf_name.compare("vinardo") == 0) {
-				if (vm.count("maps")) {
-					v.load_maps(maps);
-				} else {
-					const bool defer_maps = (score_only || randomize_only) && !vm.count("write_maps");
 
-					if (ligand_autobox && autobox) {
-						std::vector<double> dim = v.grid_dimensions_from_ligand(buffer_size);
-						v.compute_vina_maps(dim[0], dim[1], dim[2], dim[3], dim[4], dim[5],
-						                    grid_spacing, force_even_voxels, defer_maps);
-					} else {
-						v.compute_vina_maps(center_x, center_y, center_z, size_x, size_y, size_z,
-						                    grid_spacing, force_even_voxels, defer_maps);
-					}
-
-					if (vm.count("write_maps"))
-						v.write_maps(out_maps);
-				}
-			}
-
-			if (randomize_only) {
-				v.randomize();
-				v.write_pose(out_name);
-			} else if (score_only) {
-				report_fixed_score();
-			} else if (local_only) {
-				const auto energies = refinement_optimizer == "native" ? v.optimize() : v.optimize(0, max_evals, rigid_metric);
-				v.write_pose(out_name);
-				v.show_score(energies);
+			if (vm.count("maps")) {
+				if (!export_imported_maps)
+					v.load_maps_for_ligand(maps);
 			} else {
-				v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates);
-				v.write_poses(out_name, num_modes, energy_range);
-			}
-		} else if (vm.count("batch")) {
-			if (sf_name.compare("vina") == 0 || sf_name.compare("vinardo") == 0) {
-				if (vm.count("maps")) {
-					v.load_maps(maps);
-				} else if (vm.count("write_maps")) {
-					v.compute_vina_maps(center_x, center_y, center_z, size_x, size_y, size_z, grid_spacing);
-					v.write_maps(out_maps);
+				const bool defer_maps = (score_only || local_only || randomize_only) && !vm.count("write_maps");
+
+				if (ligand_autobox && autobox) {
+					std::vector<double> dim = v.grid_dimensions_from_ligand(buffer_size);
+					v.compute_vina_maps(dim[0], dim[1], dim[2], dim[3], dim[4], dim[5],
+					                    grid_spacing, force_even_voxels, defer_maps);
 				} else {
-					v.initialize_vina_batch_maps(center_x, center_y, center_z, size_x, size_y, size_z, grid_spacing);
+					v.compute_vina_maps(center_x, center_y, center_z, size_x, size_y, size_z,
+					                    grid_spacing, force_even_voxels, defer_maps);
 				}
+
+				if (vm.count("write_maps"))
+					export_maps();
 			}
 
-			// Iter all .pdbqt files in the batch input directory
-			if (batch_ligand_names.size() == 1 && is_directory(batch_ligand_names[0])) {
-				std::string in_dir = batch_ligand_names[0];
-				batch_ligand_names.clear();
-				for (const auto& entry : boost::filesystem::directory_iterator(in_dir)) {
-					if (entry.path().extension() == ".pdbqt") {
-						batch_ligand_names.push_back(entry.path().string());
-					}
+			run_ligand(nullptr);
+		} else if (vm.count("batch")) {
+			if (!vm.count("maps")) {
+				if (vm.count("write_maps")) {
+					v.compute_vina_maps(center_x, center_y, center_z, size_x, size_y, size_z,
+					                    grid_spacing, force_even_voxels);
+					export_maps();
+				} else {
+					v.compute_vina_maps(center_x, center_y, center_z, size_x, size_y, size_z,
+					                    grid_spacing, force_even_voxels, true);
 				}
 			}
-
-			std::set<std::string> repeated_names;
-			std::set<std::string> raw_names;
-			std::string name;
-			VINA_RANGE(i, 0, batch_ligand_names.size()) {
-				name = get_filename(batch_ligand_names[i]);
-				if (raw_names.count(name)) {
-					repeated_names.insert(name);
-				}
-				raw_names.insert(name);
-			}
-			std::unordered_map<std::string, int> instance_counter;
 
 			std::size_t failed_ligand_parsing = 0;
 			std::size_t failed_scores = 0;
-			VINA_RANGE(i, 0, batch_ligand_names.size()) {
-				name = get_filename(batch_ligand_names[i]);
-				if (repeated_names.count(name)) {
-					if (instance_counter.count(name)) {
-						instance_counter[name] += 1;
-					} else {
-						instance_counter[name] = 1;
-					}
-					out_name = default_output(name, out_dir, instance_counter[name]);
-				} else {
-					out_name = default_output(name, out_dir);
-				}
-
-				try {
-					v.set_ligand_from_file(batch_ligand_names[i]);
-				}
-				catch(pdbqt_parse_error& e) {
-					std::cerr << e.what();
-					std::cout << "Failed parsing " << batch_ligand_names[i] << ". Skipping it.\n";
-					failed_ligand_parsing++;
-					continue;
-				}
-
-				if (randomize_only) {
-					v.randomize();
-					v.write_pose(out_name);
-				} else if (score_only) {
-					std::cout << "Scoring ligand: " << batch_ligand_names[i] << '\n';
+			const bool prebuild_maps = !score_only && !local_only && !randomize_only;
+			v.visit_batch_ligands(batch_ligand_names, prebuild_maps, [&](sz i, std::exception_ptr error) {
+				if (error) {
 					try {
-						report_fixed_score();
-					} catch (const vina_runtime_error& error) {
-						std::cerr << "Failed scoring " << batch_ligand_names[i] << ": " << error.what();
-						++failed_scores;
+						std::rethrow_exception(error);
+					} catch (const pdbqt_parse_error& e) {
+						std::cerr << e.what();
+					} catch (const file_error& e) {
+						e.describe(std::cerr);
 					}
-				} else if (local_only) {
-					v.optimize();
-					v.write_pose(out_name);
-				} else {
-					v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates);
-					v.write_poses(out_name, num_modes, energy_range);
+					std::cout << "Failed parsing " << batch_ligand_names[i] << ". Skipping it.\n";
+					++failed_ligand_parsing;
+					return;
 				}
-			}
-			if (repeated_names.size()) {
-				std::cout << "Found " << repeated_names.size() << " repeated filenames in the input batch.\n";
+				if (!batch_outputs.empty())
+					out_name = std::move(batch_outputs[i]);
+				try {
+					run_ligand(&batch_ligand_names[i]);
+				} catch (const vina_runtime_error& error) {
+					if (!score_only) throw;
+					std::cerr << "Failed scoring " << batch_ligand_names[i] << ": " << error.what();
+					++failed_scores;
+				}
+			}, selective_batch_import ? &maps : nullptr);
+			if (repeated_names) {
+				std::cout << "Found " << repeated_names << " repeated filenames in the input batch.\n";
 				std::cout << "The corresponding output filenames are suffixed with _instance<n>_out.pdbqt\n";
 			}
 			if (failed_ligand_parsing) {
@@ -806,6 +860,8 @@ Thank you!\n";
 				std::cerr << "Failed to score " << failed_scores << " ligands.\n";
 			if (score_only && (failed_scores || failed_ligand_parsing))
 				return 1;
+			if (failed_ligand_parsing == batch_ligand_names.size())
+				return EXIT_FAILURE;
 		}
 	}
 
@@ -814,7 +870,7 @@ Thank you!\n";
 		return 1;
 	}
 	catch(file_error& e) {
-		std::cerr << "\n\nError: could not open \"" << e.name.string() << "\" for " << (e.in ? "reading" : "writing") << ".\n";
+		e.describe(std::cerr);
 		return 1;
 	}
 	catch(boost::filesystem::filesystem_error& e) {

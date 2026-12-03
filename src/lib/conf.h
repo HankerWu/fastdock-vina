@@ -300,13 +300,13 @@ struct net_polar_pose_score {
 struct output_type {
 	conf c;
 	fl e;
-	fl lb;
-	fl ub;
-	fl intra;
-	fl inter;
-    fl conf_independent;
-    fl unbound;
-    fl total;
+	fl lb = 0;
+	fl ub = 0;
+	fl intra = 0;
+	fl inter = 0;
+    fl conf_independent = 0;
+    fl unbound = 0;
+    fl total = 0;
 	fl native_energy = 0;
 	sz native_rank = 0;
 	fl amide_penalty = -1;

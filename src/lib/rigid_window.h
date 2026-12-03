@@ -126,7 +126,7 @@ struct result {
 class evaluator {
 public:
 	evaluator(const model &m, const ScoringFunction &sf, unsigned count)
-		: nodes(make_samples(count)), radial_bins(sf.get_cutoff()), midpoints(XS_TYPE_SIZE, flv()),
+		: nodes(make_samples(count)), radial_bins(sf.get_cutoff()), midpoints(XS_TYPE_SIZE * (XS_TYPE_SIZE + 1) / 2),
 		  cutoff(sf.get_cutoff()) {
 		std::bitset<XS_TYPE_SIZE> rec, lig;
 		for (const atom &a : m.grid_atoms())
@@ -147,7 +147,7 @@ public:
 				if (!lig[ligand_type])
 					continue;
 				const sz pair = triangular_matrix_index_permissive(XS_TYPE_SIZE, receptor_type, ligand_type);
-				flv &values = midpoints(pair);
+				flv &values = midpoints[pair];
 				if (!values.empty())
 					continue;
 				values.resize(bins + 1, 0);
@@ -188,7 +188,7 @@ public:
 				const fl d2 = vec_distance_sqr(p, b.coords);
 				if (d2 > reach_sqr[0])
 					continue;
-				const neighbor entry{b.coords, midpoints(get_type_pair_index(atom_type::XS, a, b)).data()};
+				const neighbor entry{b.coords, midpoints[get_type_pair_index(atom_type::XS, a, b)].data()};
 				for (sz k = 0; k < scales.size() && d2 <= reach_sqr[k]; ++k)
 					probe.neighbors[k].push_back(entry);
 			}
@@ -233,7 +233,7 @@ public:
 private:
 	std::vector<sample> nodes;
 	precalculate radial_bins; // owns the native cutoff and index rule only
-	triangular_matrix<flv> midpoints;
+	std::vector<flv> midpoints;
 	fl cutoff;
 };
 } // namespace rigid_window

@@ -31,6 +31,10 @@ struct igrid { // grids interface (that cache, etc. conform to)
 	virtual fl eval      (const model& m, fl v) const = 0; // needs m.coords // clean up
 	virtual fl eval_intra(      model& m, fl v) const = 0; // only flexres-grids
 	virtual fl eval_deriv(      model& m, fl v) const = 0; // needs m.coords, sets m.minus_forces // clean up
+	// Return the usual receptor score and its separately accumulated flex score.
+	virtual pr eval_components(model& m, fl v) const {
+		return {eval(m, v), eval_intra(m, v)};
+	}
 };
 
 #endif

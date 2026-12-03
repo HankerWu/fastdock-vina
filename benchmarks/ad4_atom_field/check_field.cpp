@@ -95,6 +95,9 @@ void partitions(const std::string& prefix, const std::string& rigid, const std::
     const auto ad_ligand = parse_ligand_pdbqt_from_string(ligand, atom_type::AD);
     for (int appended = 0; appended < 2; ++appended) {
         ad4.append(ad_ligand);
+        const ScoringFunction scoring(SF_AD42, {0.1662, 0.1209, 0.1406, 0.1322, 50, 0.2983});
+        constexpr fl factor = 32;
+        const precalculate_byatom tables(scoring, ad4, max_fl, factor);
         std::set<std::pair<sz, sz>> expected;
         for (sz i = 0; i < ad4.num_movable_atoms(); ++i) {
             const atom& a = ad4.get_atom(i);
@@ -105,9 +108,16 @@ void partitions(const std::string& prefix, const std::string& rigid, const std::
         if (expected.empty()) throw std::runtime_error("Empty AD4 anchor test");
         for (const auto& pair : ad4.get_inter_pairs()) {
             if (pair.b < ad4.num_movable_atoms()) continue;
-            if (!expected.erase({pair.a, pair.b}) ||
-                pair.table_index != triangular_matrix_index(ad4.num_atoms(), pair.a, pair.b))
+            if (!expected.erase({pair.a, pair.b}))
                 throw std::runtime_error("Duplicate or misindexed ligand--anchor contact");
+            // AD4 indexes the shared table by the two atoms' types and charges.
+            // Check its actual fixed-coordinate energy against the direct potential.
+            const auto& a = ad4.get_atom(pair.a);
+            const auto& b = ad4.get_atom(pair.b);
+            constexpr fl r2 = 16;
+            const fl expected_energy = (scoring.eval(a, b, std::sqrt(r2)) +
+                                        scoring.eval(a, b, std::sqrt(r2 + 1 / factor))) / 2;
+            close(tables.eval_fast(pair, r2), expected_energy);
         }
         if (!expected.empty()) throw std::runtime_error("Missing AD4 ligand--anchor contact");
     }

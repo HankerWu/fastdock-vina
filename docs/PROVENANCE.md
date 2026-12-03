@@ -1,5 +1,7 @@
 # 源码与数据来源
 
+主线 `eb9b7ba` 的构建、批处理和性能基准已合入本分支。主线发布数据使用主线引擎；Pro 的搜索、精修和排序按本分支的评测另计。[主线百靶基准](../docs/TARGET100.md) · [AD4 基准](../docs/AD4.md) · [主线实现说明](../docs/IMPLEMENTATION.md)
+
 本页记录最初发布的 **D_column_simd2**，以 AutoDock Vina 提交
 `3c65c0b3e6c2c1d183f6a175ecb65e3c5ba91645` 为原始基线。
 这里仅保存一套最终计算源码；性能表中的 `baseline` 和 `v1` 是历史实验的对照标签，不是附带的另一套实现。

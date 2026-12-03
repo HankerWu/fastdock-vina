@@ -69,7 +69,11 @@ def load_example():
     assert len(atoms) == record["validation"]["fastdock_atom_count"]
     assert len(record["original"]["model1_xyz"]) == record["validation"]["original_atom_count"]
     assert sum(a["type"] not in ("H", "HD", "HS") for a in atoms) == record["validation"]["heavy_atom_count"]
-    assert sum(line.startswith("MODEL") for line in candidate.read_text().splitlines()) == record["validation"]["model_count"]
+    output_lines = candidate.read_text().splitlines()
+    assert sum(line.startswith("MODEL") for line in output_lines) == record["validation"]["model_count"]
+    assert [float(line.split()[3]) for line in output_lines if line.startswith("REMARK VINA RESULT:")] == [
+        model["score_kcal_mol"] for model in record["validation"]["models"]
+    ]
     input_atoms, _ = read_pdbqt(ROOT / "examples/basic/1iep_ligand.pdbqt")
     for actual, original_input, expected in zip(atoms, input_atoms, topology["atoms"], strict=True):
         for key in ("serial", "name", "residue", "type"):
@@ -162,9 +166,9 @@ def plot(output_dir):
                          "svg.fonttype": "none", "svg.hashsalt": "fastdock-docking-v1",
                          "axes.unicode_minus": True})
     fig = plt.figure(figsize=(15, 8.5), facecolor="white")
-    fig.text(.045, .945, "One docked pose. Identical output coordinates.",
+    fig.text(.045, .945, "1IEP docking pose comparison",
              fontsize=23, fontweight="bold", color=INK)
-    fig.text(.045, .904, "1IEP example · independently executed original and FastDock Vina · orthographic projection",
+    fig.text(.045, .904, "Top-ranked poses shown in the receptor's coordinate frame",
              fontsize=12, color=MUTED)
     left = fig.add_axes([.045, .265, .37, .55])
     right = fig.add_axes([.465, .265, .49, .55])
@@ -184,15 +188,15 @@ def plot(output_dir):
     lo, hi = extent.min(axis=0) - 2.0, extent.max(axis=0) + 2.0
     left.add_patch(Rectangle(lo, *(hi - lo), fill=False, edgecolor=BLUE, lw=1.1,
                              linestyle=(0, (4, 3)), zorder=6))
-    left.text(.02, .99, "A   RECEPTOR CONTEXT", transform=left.transAxes,
-              fontsize=11, color=INK, fontweight="bold", va="top")
+    fig.text(left.get_position().x0, .824, "A   Receptor context",
+             fontsize=11, color=INK, fontweight="bold", va="bottom")
     left.text(.02, -.06, "Gray: receptor heavy atoms + Cα backbone trace",
               transform=left.transAxes, fontsize=9, color=MUTED)
 
     right.scatter(receptor_view[pocket, 0], receptor_view[pocket, 1],
                   s=115, color="#d5dce0", alpha=.29, edgecolors="none", rasterized=True)
     right.add_collection(LineCollection(traces, colors="#c0c9cf", linewidths=2,
-                                        alpha=.30, zorder=1))
+                                        alpha=.30, zorder=1, rasterized=True))
     draw_ligand(right, original_view, atoms, topology["bonds"], BLUE, 5.8, 50, 4, True)
     draw_ligand(right, fastdock_view, atoms, topology["bonds"], ORANGE, 2.6, 15, 5, True)
     for i, atom in enumerate(atoms):
@@ -204,32 +208,30 @@ def plot(output_dir):
                        bbox={"boxstyle": "circle,pad=.16", "facecolor": "white", "edgecolor": BLUE, "linewidth": .8})
     right.set_xlim(lo[0] - .4, hi[0] + .4)
     right.set_ylim(lo[1] - 1.8, hi[1] + 2.0)
-    right.text(0, 1.03, "B   POCKET CLOSE-UP · MODEL 1", transform=right.transAxes,
-               fontsize=11, color=INK, fontweight="bold", va="bottom")
+    fig.text(right.get_position().x0, .824, f"B   Binding pocket · Model {record['model']}",
+             fontsize=11, color=INK, fontweight="bold", va="bottom")
     legend = [Line2D([0], [0], color=BLUE, lw=7, solid_capstyle="round"),
               Line2D([0], [0], color=ORANGE, lw=3, solid_capstyle="round")]
-    right.legend(legend, ["Original · outer sticks", "FastDock · inner sticks"],
-                  loc="upper right", bbox_to_anchor=(1.02, 1.02), frameon=False,
+    right.legend(legend, [record["original"]["label"], record["fastdock"]["label"]],
+                  loc="lower right", bbox_to_anchor=(1, 1.03), frameon=False, ncol=2,
                   labelcolor=INK, fontsize=9, handlelength=1.8)
     scale_bar(right, 5, lo[0] + .1, lo[1] - .6)
     right.text(0, -.06, f"{heavy.sum()} heavy atoms shown · N/O labeled", transform=right.transAxes,
                fontsize=9, color=MUTED)
-    right.text(1, -.06, "Identical coordinates · no alignment", transform=right.transAxes,
-               ha="right", fontsize=9, color=MUTED)
 
     fig.add_artist(Line2D([.045, .955], [.226, .226], transform=fig.transFigure,
                           color="#dce3e7", linewidth=1))
-    cards = [(f"{rmsd:.3f} Å", f"Output-coordinate RMSD · all {len(atoms)} atoms"),
-             (f"{energy:.3f} kcal/mol", "Vina score · both MODEL 1 poses"),
-             ("Byte-for-byte identical", f"Both complete PDBQT outputs · {record['validation']['model_count']} models")]
+    score = f"{energy:.3f}".replace("-", "−")
+    cards = [(f"{rmsd:.3f} Å", f"Coordinate RMSD across all {len(atoms)} atoms"),
+             (f"{score} kcal/mol", "Vina score for both top-ranked poses"),
+             ("Identical PDBQT files", f"{record['validation']['model_count']} models in each file")]
     for x, (number, caption) in zip([.045, .375, .695], cards):
         fig.text(x, .174, number, fontsize=19 if x < .6 else 17, color=BLUE, fontweight="bold")
         fig.text(x, .141, caption, fontsize=9, color=MUTED)
     p = record["parameters"]
-    fig.text(.045, .083, f"PDBQT MODEL 1  ·  scoring {p['scoring']}  ·  seed {p['seed']}  ·  "
-             f"exhaustiveness {p['exhaustiveness']}  ·  CPU {p['cpu']}", fontsize=10, color=INK)
-    fig.text(.045, .045, "Coordinates are rounded to 0.001 Å in PDBQT. "
-             "Docking score is not experimental affinity. No interaction lines are inferred.",
+    fig.text(.045, .083, f"Vina scoring  ·  seed {p['seed']}  ·  {p['cpu']} CPU threads  ·  "
+             f"exhaustiveness {p['exhaustiveness']}  ·  max_evals {p['max_evals']}", fontsize=10, color=INK)
+    fig.text(.045, .045, "PDBQT coordinate precision: 0.001 Å. RMSD uses the saved coordinates directly.",
              fontsize=9, color=MUTED)
     output_dir.mkdir(parents=True, exist_ok=True)
     for suffix in ("png", "svg"):

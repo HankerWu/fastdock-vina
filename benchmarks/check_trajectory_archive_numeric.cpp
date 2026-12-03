@@ -74,7 +74,7 @@ void check_search(const model& original) {
 	szv_grid index(original, szv_grid_dims(dims), scores.cutoff_sqr());
 	const auto types = cache::map_types(original.get_movable_atom_types(atom_type::XS));
 	scores.populate(scoring, index.atom_types(), types);
-	grid.populate(original, scores, index, types);
+	grid.populate(original, scores, scoring, index, types, 1, original.rigid_bond_exclusions());
 
 	monte_carlo search;
 	search.max_evals = 1800;

@@ -14,15 +14,18 @@
    See the License for the specific language governing permissions and
    limitations under the License.
 
-   Author: Dr. Oleg Trott <ot14@columbia.edu>, 
-           The Olson Lab, 
+   Author: Dr. Oleg Trott <ot14@columbia.edu>,
+           The Olson Lab,
            The Scripps Research Institute
 
 */
 
+// Modified for FastDock Vina: use one AD4 energy pass for ligand and flex atoms.
+
 #ifndef VINA_AD4CACHE_H
 #define VINA_AD4CACHE_H
 
+#include <bitset>
 #include <iostream>
 #include <string>
 #include <sstream>
@@ -46,17 +49,34 @@ public:
 	fl eval      (const model& m, fl v) const; // needs m.coords // clean up
 	fl eval_intra(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
 	fl eval_deriv(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
+	fl eval_search_energy(const model& m, fl v) const;
+	class trial_bounds {
+		friend struct ad4cache;
+		struct atom_bound {
+			sz atom;
+			const grid* map;
+			fl minimum;
+		};
+		std::vector<atom_bound> atoms;
+		bool valid = false;
+	};
+	trial_bounds prepare_trial_bounds(const model& m) const;
+	fl trial_lower_bound(const model& m, const trial_bounds& bounds) const;
     grid_dims gd() const { return m_gd; }
     vec corner1() const { vec corner(m_gd[0].begin, m_gd[1].begin, m_gd[2].begin); return corner; }
     vec corner2() const { vec corner(m_gd[0].end, m_gd[1].end, m_gd[2].end); return corner; }
     bool is_in_grid(const model &m, fl margin=0.0001) const;
     bool is_atom_type_grid_initialized(sz t) const { return m_grids[t].initialized(); }
-    bool are_atom_types_grid_initialized(szv atom_types) const;
-    void read(const std::string& str);
+    bool are_atom_types_grid_initialized(const szv& atom_types) const;
+    static std::vector<path> map_paths(const std::string& prefix);
+    void read(const std::string& str, const szv* atom_types = nullptr, bool extend = false);
     void write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename="NULL",
-               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL");
+               const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
+               const std::vector<path>& protected_paths = {});
 private:
-	fl eval_atom(const atom& a, const vec& location, fl cap, vec* gradient) const;
+	enum class atom_subset { ligand, flex, all };
+	template<atom_subset Atoms, bool Forces>
+	fl eval_atoms(const model& m, fl v, vec* forces = nullptr) const;
 	grid_dims m_gd;
 	fl m_slope; // does not get (de-)serialized
 	std::vector<grid> m_grids;

@@ -22,12 +22,15 @@
 
 // FastDock: reuse one model per search worker and merge by trajectory index.
 
-#include <atomic>
+#include <condition_variable>
+#include <exception>
+#include <mutex>
 #include <future>
 
 #include "parallel_mc.h"
 #include "coords.h"
 #include "parallel_progress.h"
+#include "quasi_newton.h"
 #include "trajectory_archive.h"
 
 void parallel_mc::operator()(const model& m, output_container& out, const precalculate_byatom& p, const igrid& ig,
@@ -37,90 +40,152 @@ void parallel_mc::operator()(const model& m, output_container& out, const precal
 	// Different search energies can only be pooled after a common explicit rescore.
 	VINA_CHECK(!alternate || keep_trajectory_minima);
 	VINA_CHECK(num_tasks > 0 && num_threads > 0);
-	parallel_progress pp(progress_callback);
-	incrementable* progress = display_progress ? &pp : nullptr;
-	std::vector<rng::result_type> seeds(num_tasks);
-	VINA_FOR(i, num_tasks)
-		seeds[i] = static_cast<rng::result_type>(random_int(0, 1000000, generator));
-	if(display_progress)
-		pp.init(num_tasks * mc.global_steps);
+	parallel_progress pp(num_tasks * mc.global_steps, display_progress, progress_callback);
+	incrementable* progress = display_progress || progress_callback ? &pp : nullptr;
 
-	std::vector<output_container> poses(num_tasks);
+	const sz workers = std::min(num_threads, num_tasks);
 	if (archives)
 		archives->resize(num_tasks);
 	if (counters)
 		counters->assign(num_tasks, {});
 	const vec box_center = 0.5 * (corner1 + corner2);
-	std::atomic<sz> next_task{0};
-	const auto run_worker = [&] {
-		sz task = next_task.fetch_add(1, std::memory_order_relaxed);
-		if(task >= num_tasks)
+	const fl merge_rmsd = use_min_rmsd_for_merge ? mc.min_rmsd : 2;
+	const auto merge = [&](output_container& merged, output_container& trajectory, sz task) {
+		if (keep_trajectory_minima) {
+			if (keep_support) {
+				auto& archive = (*archives)[task];
+				archive.samples.reserve(trajectory.size() + archive.accepted.size());
+				for (const auto& pose : trajectory)
+					archive.samples.push_back(pose.coords);
+				for (const auto& pose : archive.accepted)
+					archive.samples.push_back(pose.coords);
+			}
+			merged.transfer(merged.end(), trajectory);
 			return;
-		model working(m);
-		for(;;) {
-			rng task_generator(seeds[task]);
-			boost::optional<vec> pocket_start;
-			// Even 1-based trajectories use a separate placement stream.
-			if (pocket_start_radius > 0 && task % 2 == 1) {
-				rng placement_generator(seeds[task] ^ 0xa511e9b3u);
-				pocket_start = box_center + pocket_start_radius * random_inside_sphere(placement_generator);
-			}
-			const bool use_alternate = alternate && task % 2 == 1;
-			const auto& pairs = use_alternate ? alternate->ligand_pairs : p;
-			const auto& grid = use_alternate ? alternate->receptor : ig;
-			mc(working, poses[task], pairs, grid, corner1, corner2, progress, task_generator,
-			   archives ? &(*archives)[task] : nullptr, counters ? &(*counters)[task] : nullptr,
-			   pocket_start, prepared_torsion_starts && task % 2 == 1);
-			// Map-only docking has no subsequent explicit refinement that can
-			// bring an out-of-domain minimum back. Filter before the global
-			// diversity/capacity merge so all remaining eligible minima compete.
-			if (final_map_domain) {
-				poses[task].erase_if([&](const output_type& pose) {
-					working.set(pose.c);
-					return !working.within_grid(*final_map_domain, 0.0001);
-				});
-			}
-			task = next_task.fetch_add(1, std::memory_order_relaxed);
-			if(task >= num_tasks)
-				break;
-			// The first mutation can inspect the starting geometry before evaluation updates it.
-			working.reset_search_state(m);
+		}
+		for (auto& pose : trajectory)
+			add_to_output_container(merged, std::move(pose), merge_rmsd, mc.num_saved_mins);
+	};
+	const auto run = [&](model& working, quasi_newton& minimize, boost::optional<quasi_newton>& alternate_minimize,
+	                     output_container& poses, rng::result_type seed, sz task) {
+		rng task_generator(seed);
+		const bool odd = task % 2 == 1;
+		boost::optional<vec> pocket_start;
+		if (pocket_start_radius > 0 && odd) {
+			rng placement_generator(seed ^ 0xa511e9b3u);
+			pocket_start = box_center + pocket_start_radius * random_inside_sphere(placement_generator);
+		}
+		const bool use_alternate = alternate && odd;
+		if (use_alternate && !alternate_minimize)
+			alternate_minimize.emplace(working, alternate->ligand_pairs, alternate->receptor, mc.local_steps);
+		mc.run(working, poses, corner1, corner2, progress, task_generator, use_alternate ? *alternate_minimize : minimize,
+		       archives ? &(*archives)[task] : nullptr, counters ? &(*counters)[task] : nullptr, pocket_start,
+		       prepared_torsion_starts && odd);
+		if (final_map_domain) {
+			poses.erase_if([&](const output_type& pose) {
+				working.set(pose.c);
+				return !working.within_grid(*final_map_domain, 0.0001);
+			});
 		}
 	};
+	const auto next_seed = [&] {
+		return static_cast<rng::result_type>(random_int(0, 1000000, generator));
+	};
 
-	const sz workers = std::min(num_threads, num_tasks);
-	std::vector<std::future<void>> background;
-	background.reserve(workers - 1);
-	for(sz i = 1; i < workers; ++i)
-		background.push_back(std::async(std::launch::async, run_worker));
-	run_worker();
-	for(auto& worker : background)
-		worker.get();
-
-	if(keep_trajectory_minima) {
-		sz total = 0;
-		for(const auto& trajectory : poses)
-			total += trajectory.size();
-		out.reserve(out.size() + total);
-		if (keep_support) {
-			VINA_FOR(i, num_tasks) {
-				auto& archive = (*archives)[i];
-				archive.samples.reserve(poses[i].size() + archive.accepted.size());
-				for (auto& pose : poses[i])
-					archive.samples.push_back(pose.coords);
-				for (auto& pose : archive.accepted)
-					archive.samples.push_back(pose.coords);
-			}
+	output_container merged(out);
+	if (workers == 1) {
+		model working(m);
+		quasi_newton minimize(working, p, ig, mc.local_steps);
+		boost::optional<quasi_newton> alternate_minimize;
+		for (sz task = 0; task < num_tasks; ++task) {
+			if (task != 0)
+				working.reset_search_state(m);
+			output_container poses;
+			run(working, minimize, alternate_minimize, poses, next_seed(), task);
+			merge(merged, poses, task);
 		}
-		for(auto& trajectory : poses)
-			out.transfer(out.end(), trajectory);
-		return;
+	} else {
+		struct completed_trajectory {
+			output_container poses;
+			bool ready = false;
+		};
+		// Two trajectories per worker leave room for later completions
+		// while the next trajectory in merge order is still running.
+		std::vector<completed_trajectory> window(std::min(num_tasks, 2 * workers));
+		sz assigned = 0, consumed = 0;
+		std::mutex mutex;
+		std::condition_variable available;
+		std::exception_ptr error;
+		const auto cancel = [&] {
+			std::lock_guard<std::mutex> lock(mutex);
+			if (!error)
+				error = std::current_exception();
+			available.notify_all();
+		};
+
+		const auto worker = [&] {
+			try {
+				model working(m);
+				quasi_newton minimize(working, p, ig, mc.local_steps);
+				boost::optional<quasi_newton> alternate_minimize;
+				bool first = true;
+				for (;;) {
+					sz task;
+					rng::result_type seed;
+					{
+						std::unique_lock<std::mutex> lock(mutex);
+						available.wait(lock, [&] {
+							return error || assigned == num_tasks || assigned - consumed < window.size();
+						});
+						if (error || assigned == num_tasks)
+							return;
+						task = assigned++;
+						seed = next_seed();
+					}
+					if (!first)
+						working.reset_search_state(m);
+					first = false;
+					output_container poses;
+					run(working, minimize, alternate_minimize, poses, seed, task);
+
+					std::lock_guard<std::mutex> lock(mutex);
+					if (error)
+						return;
+					auto& result = window[task % window.size()];
+					result.poses.swap(poses);
+					result.ready = true;
+					while (consumed < assigned) {
+						auto& next = window[consumed % window.size()];
+						if (!next.ready)
+							break;
+						merge(merged, next.poses, consumed);
+						next.poses.clear();
+						next.ready = false;
+						++consumed;
+					}
+					available.notify_all();
+				}
+			} catch (...) {
+				cancel();
+			}
+		};
+
+		std::vector<std::future<void>> background;
+		background.reserve(workers - 1);
+		try {
+			for (sz i = 1; i < workers; ++i)
+				background.push_back(std::async(std::launch::async, worker));
+		} catch (...) {
+			cancel();
+		}
+		worker();
+		for (auto& task : background)
+			task.get();
+		if (error)
+			std::rethrow_exception(error);
 	}
 
-	// Preserve the historical trajectory order and ties.
-	const fl merge_rmsd = use_min_rmsd_for_merge ? mc.min_rmsd : 2;
-	for(const auto& trajectory : poses)
-		VINA_FOR_IN(i, trajectory)
-			add_to_output_container(out, trajectory[i], merge_rmsd, mc.num_saved_mins);
-	out.sort();
+	if (!keep_trajectory_minima)
+		merged.sort();
+	out.swap(merged);
 }

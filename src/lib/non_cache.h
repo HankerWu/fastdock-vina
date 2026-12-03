@@ -36,24 +36,26 @@ struct non_cache : public igrid {
 	non_cache() = default;
 	non_cache(const model& receptor, const grid_dims& bounds,
 	          std::shared_ptr<const ScoringFunction> scoring, fl slope);
+	bool has_receptor() const { return static_cast<bool>(scoring); }
 	void prepare_for_model(const model& m);
 	void prepare_for_model(const model& m, const ScoringFunction& sf, precalculate& tables) const;
-	void populate_maps(cache& maps, const model& receptor, const std::bitset<XS_TYPE_SIZE>& types,
-	                   bool retain_tables);
 	void populate_maps_from(cache& maps, const model& receptor, const std::bitset<XS_TYPE_SIZE>& types,
-	                        const ScoringFunction& scoring_function) const;
+	                        const ScoringFunction& scoring_function, sz cpu = 1) const;
+	void populate_maps(cache& maps, const model& receptor, const std::bitset<XS_TYPE_SIZE>& types,
+	                   bool retain_tables, sz cpu = 1);
 	virtual fl eval      (const model& m, fl v) const; // needs m.coords // clean up
 	fl eval(const model& m, fl v, const precalculate& scores) const;
 	fl directional_eval(const model& m, fl v, const ScoringFunction& sf,
 	                    const net_polar& polar, net_polar_terms& terms) const;
 	virtual fl eval_intra(      model& m, fl v) const;
+	pr eval_components(model& m, fl v) const override;
 	virtual fl eval_deriv(      model& m, fl v) const; // needs m.coords, sets m.minus_forces // clean up
 	bool within(const model& m, fl margin = 0.0001) const;
 	fl slope = 0;
 private:
-	template<bool Directional>
-	fl eval_impl(const model& m, fl v, const precalculate& scores, bool flex_only,
-	             const ScoringFunction* sf, const net_polar* polar, net_polar_terms* terms) const;
+	template<bool Forces, bool Directional = false>
+	fl eval_atoms(const model& m, fl v, bool flex_only, fl* flex_energy, vec* forces, const precalculate& scores,
+	              const ScoringFunction* sf = nullptr, const net_polar* polar = nullptr, net_polar_terms* terms = nullptr) const;
 	szv_grid sgrid;
 	std::vector<szv> rigid_exclusions;
 	grid_dims gd;

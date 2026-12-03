@@ -26,9 +26,17 @@
 #define VINA_QUASI_NEWTON_H
 
 #include "bfgs.h"
-#include "model.h"
+#include "ad4cache.h"
+#include "cache.h"
 
 class quasi_newton {
+    model& m;
+    const precalculate_byatom& p;
+    const igrid& ig;
+    const cache* maps;
+    const ad4cache* ad4_maps;
+    cache::trial_bounds grid_bounds;
+    ad4cache::trial_bounds ad4_bounds;
     bfgs_workspace workspace;
     unsigned max_steps;
 
@@ -36,10 +44,9 @@ public:
     bool strict_armijo = false;
     bool geometry_metric = false;
     bool rigid_metric = false;
-    quasi_newton(const conf_size& size, unsigned steps) : workspace(size), max_steps(steps) {}
-    void operator()(model& m, const precalculate_byatom& p, const igrid& ig,
-                    output_type& out, const vec& v, int& evalcount, pose_template* reference = nullptr,
-                    int max_evals = 0, fl final_trial_spacing = 0);
+    quasi_newton(model& m, const precalculate_byatom& p, const igrid& ig, unsigned steps);
+    void operator()(output_type& out, const vec& v, int& evalcount, bool may_refine_with_explicit_receptor = false,
+                    pose_template* reference = nullptr, int max_evals = 0, fl final_trial_spacing = 0);
 };
 
 #endif

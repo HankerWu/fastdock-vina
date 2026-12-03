@@ -157,9 +157,9 @@ void check_optimizer(const std::string& ligand_path) {
 	std::istringstream target("C 2 0 0\n");
 	pose_template guide(target, point.chemical_heavy_atom_elements());
 	output_type result(point.get_initial_conf(), 0);
-	quasi_newton refine(point.get_size(), 15);
+	quasi_newton refine(point, point_pairs, point_grid, 15);
 	int calls = 0;
-	refine(point, point_pairs, point_grid, result, cap, calls, &guide);
+	refine(result, cap, calls, false, &guide);
 	require(std::abs(point.movable_coords(0)[0] - 2) < 1e-5 && std::abs(result.e + 6) < 1e-8 && calls > 1,
 	        "Native BFGS with the template term must reach the attractive minimum");
 }

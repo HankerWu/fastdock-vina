@@ -10,9 +10,9 @@ public:
 	static constexpr fl area_cost() { return 0.02; }
 
 	net_polar(const model& m, const vecv& waters)
-		: polar(m), ligand_site(index_sites(polar.ligand, m.atoms.size())),
+		: polar(m), ligand_site(index_sites(polar.ligand, m.atoms().size())),
 		  receptor_site(index_sites(polar.receptor, m.grid_atoms().size())),
-		  ligand_radii(radii(m.atoms)), receptor_radii(radii(m.grid_atoms())),
+		  ligand_radii(radii(m.atoms())), receptor_radii(radii(m.grid_atoms())),
 		  bridges(prepare_waters(m, waters)) {}
 
 	fl direction(const model& m, sz lig, sz rec, const vec& lig_xyz, const vec& rec_xyz) const {
@@ -21,7 +21,7 @@ public:
 		if (distance == 0)
 			return 1;
 		const vec unit = (1 / distance) * displacement;
-		const auto& a = m.atoms[lig];
+		const auto& a = m.atoms()[lig];
 		const auto& b = m.grid_atoms()[rec];
 		fl gate = 0;
 		if (xs_donor_acceptor(b.xs, a.xs))

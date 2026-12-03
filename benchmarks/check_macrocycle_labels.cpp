@@ -29,9 +29,9 @@ void check_closure_tail(const std::string& ligand) {
             weights[weights.size() - 2] = weight;
             ScoringFunction sf(choice, weights);
             model m = parse_ligand_pdbqt_from_string(ligand, sf.get_atom_typing());
-            const interacting_pairs pair{m.get_glue_pairs().at(0)};
             for (fl table_cap : {max_fl, fl(250)}) {
                 const precalculate_byatom tables(sf, m, table_cap);
+                const interacting_pairs pair{m.get_glue_pairs().at(0)};
                 const sz a = pair[0].a, b = pair[0].b;
                 for (fl cap : {10., 1000.}) {
                     const auto evaluate = [&](fl r) {
@@ -53,7 +53,7 @@ void check_closure_tail(const std::string& ligand) {
                                 std::abs(numeric-ed.second) < 0.002, "Closure energy/gradient at table boundary");
                     }
                     // A real intraligand non-closure pair must never use the tail.
-                    const interacting_pairs ordinary{m.get_ligand(0).pairs.at(0)};
+                    const interacting_pairs ordinary{m.get_ligand(0).pairs.snapshot().at(0)};
                     vecv positions(m.num_atoms(), vec(0,0,0)), forces(positions);
                     positions[ordinary.front().b][0] = 30.;
                     const fl ordinary_energy = eval_interacting_pairs_deriv(tables, cap, ordinary, positions, forces);

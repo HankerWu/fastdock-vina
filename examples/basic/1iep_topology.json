@@ -593,12 +593,12 @@
   "source": {
     "structure": {
       "path": "example/basic_docking/solution/1iep_ligand.sdf",
-      "url": "https://github.com/ccsb-scripps/AutoDock-Vina/blob/3c65c0b3e6c2c1d183f6a175ecb65e3c5ba91645/example/basic_docking/solution/1iep_ligand.sdf",
+      "url": "https://github.com/forlilab/AutoDock-Vina/blob/3c65c0b3e6c2c1d183f6a175ecb65e3c5ba91645/example/basic_docking/solution/1iep_ligand.sdf",
       "sha256": "051b8742c32adc05c07fb486a4e7c9327f84e131cee33ac4e6a568d07553eb38"
     },
     "pdbqt": {
       "path": "examples/basic/1iep_ligand.pdbqt",
-      "url": "https://github.com/ccsb-scripps/AutoDock-Vina/blob/3c65c0b3e6c2c1d183f6a175ecb65e3c5ba91645/example/basic_docking/solution/1iep_ligand.pdbqt",
+      "url": "https://github.com/forlilab/AutoDock-Vina/blob/3c65c0b3e6c2c1d183f6a175ecb65e3c5ba91645/example/basic_docking/solution/1iep_ligand.pdbqt",
       "sha256": "15fb35648d8c18c70317842f3a0631b73a19429c710a037ab07310084d579bb8"
     },
     "mapping_rule": "Unique same-element source PDBQT-to-SDF/MOL2 coordinate identity within 0.002 Angstrom; connectivity and bond order come from structure bond table. Docked coordinates are never used to infer bonds.",

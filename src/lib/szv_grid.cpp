@@ -20,7 +20,7 @@
 
 */
 
-// FastDock: visit only cells each atom can reach, preserving atom order.
+// FastDock: reuse per-axis distances when assigning atoms to nearby cells.
 
 #include "szv_grid.h"
 #include "brick.h"
@@ -40,13 +40,14 @@ szv_grid::szv_grid(const model& m, const grid_dims& gd, fl cutoff_sqr) : m_data(
 		VINA_FOR_IN(i, edges[axis])
 			edges[axis][i] = m_init[axis] + m_range[axis] * fl(i) / fl(cells);
 	}
+	boost::array<flv, 3> axis_distances_sqr;
 	const auto& receptor = m.grid_atoms();
 	VINA_FOR_IN(i, receptor) {
 		const atom& a = receptor[i];
 		if (a.xs >= XS_TYPE_SIZE || !(brick_distance_sqr(m_init, end, a.coords) < cutoff_sqr))
 			continue;
 		m_atom_types.set(a.xs);
-		boost::array<sz, 3> first, last;
+		boost::array<sz, 3> first;
 		VINA_FOR_IN(axis, edges) {
 			const fl position = a.coords[axis];
 			const auto& points = edges[axis];
@@ -59,15 +60,28 @@ szv_grid::szv_grid(const model& m, const grid_dims& gd, fl cutoff_sqr) : m_data(
 				return edge <= position || sqr(edge - position) < cutoff_sqr;
 			});
 			first[axis] = upper - (points.begin() + 1);
-			last[axis] = lower - points.begin();
+			const sz last = lower - points.begin();
+			auto& distances_sqr = axis_distances_sqr[axis];
+			distances_sqr.resize(last - first[axis]);
+			VINA_FOR_IN(i, distances_sqr) {
+				const sz cell = first[axis] + i;
+				distances_sqr[i] = sqr(closest_between(points[cell], points[cell + 1], position) - position);
+			}
 		}
-		VINA_RANGE(x, first[0], last[0])
-		VINA_RANGE(y, first[1], last[1])
-		VINA_RANGE(z, first[2], last[2]) {
-			const vec begin(edges[0][x], edges[1][y], edges[2][z]);
-			const vec end(edges[0][x+1], edges[1][y+1], edges[2][z+1]);
-			if (brick_distance_sqr(begin, end, a.coords) < cutoff_sqr)
-				m_data(x, y, z).push_back(i);
+
+		// Visit adjacent cells in storage order. Each cell still sees atoms
+		// in receptor order and distances are summed as (x + y) + z.
+		VINA_FOR_IN(z, axis_distances_sqr[2]) {
+			const fl dz2 = axis_distances_sqr[2][z];
+			VINA_FOR_IN(y, axis_distances_sqr[1]) {
+				const fl dy2 = axis_distances_sqr[1][y];
+				// The y and z terms alone bound the distance of every cell in this row.
+				if (dy2 + dz2 >= cutoff_sqr) continue;
+				VINA_FOR_IN(x, axis_distances_sqr[0]) {
+					if (axis_distances_sqr[0][x] + dy2 + dz2 < cutoff_sqr)
+						m_data(first[0] + x, first[1] + y, first[2] + z).push_back(i);
+				}
+			}
 		}
 	}
 }

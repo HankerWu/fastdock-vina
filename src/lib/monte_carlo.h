@@ -26,6 +26,7 @@
 #include "incrementable.h"
 #include "model.h"
 
+class quasi_newton;
 struct trajectory_archive;
 
 struct search_trajectory_counters {
@@ -65,6 +66,12 @@ struct monte_carlo {
                     trajectory_archive* archive = nullptr, search_trajectory_counters* counters = nullptr,
                     const boost::optional<vec>& pocket_start = boost::none,
 	                bool prepared_torsions = false) const;
+private:
+	friend struct parallel_mc;
+	void run(model& m, output_container& out, const vec& corner1, const vec& corner2,
+	         incrementable* progress, rng& generator, quasi_newton& minimize, trajectory_archive* archive,
+	         search_trajectory_counters* counters, const boost::optional<vec>& pocket_start,
+	         bool prepared_torsions) const;
 };
 
 #endif

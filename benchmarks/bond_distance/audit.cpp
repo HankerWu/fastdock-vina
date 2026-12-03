@@ -26,7 +26,7 @@ void check(const char* path, bool forces, bool require_valid) {
         for (sz i = 0; i < n; ++i)
             for (sz j = 0; j < n; ++j)
                 distance[i][j] = std::min(distance[i][j], distance[i][k] + distance[k][j]);
-    const interacting_pairs pairs = m.get_ligand(0).pairs;
+    const auto pairs = m.get_ligand(0).pairs.snapshot();
     interacting_pairs spurious;
     for (const auto& p : pairs)
         if (distance[p.a][p.b] <= 3) spurious.push_back(p);

@@ -32,13 +32,27 @@ int main(int argc, char** argv) {
     const vec cap(1000, 1000, 1000);
     const fl first_energy = m.eval_deriv(ligand_tables, receptor, cap, first);
     const fl second_energy = m.eval_deriv(ligand_tables, receptor, cap, second);
-    if (first_energy != second_energy) return 2;
-    for (sz i = 0; i < first.size(); ++i) {
-        if (first[i] != second[i]) {
-            std::cerr << std::setprecision(17) << "Unchanged pose: gradient " << i << " changed from "
-                      << first[i] << " to " << second[i] << '\n';
-            return 1;
-        }
+    if (first_energy != second_energy || first != second) {
+        std::cerr << "Evaluating an unchanged pose twice changed its gradient\n";
+        return 1;
     }
-    std::cout << "Explicit receptor gradient is repeatable\n";
+    // Clamping to the lower X face makes the receptor field constant along X.
+    c.ligands.front().rigid.position[0] -= 30;
+    const auto evaluate = [&](fl delta) {
+        auto outside = c;
+        outside.ligands.front().rigid.position[0] += delta;
+        m.set(outside);
+        return m.eval_deriv(ligand_tables, receptor, cap, second);
+    };
+    constexpr fl step = 1e-4;
+    const fl plus = evaluate(step);
+    const fl minus = evaluate(-step);
+    evaluate(0);
+    const fl finite_difference = (plus - minus) / (2 * step);
+    if (!std::isfinite(second[0]) || std::abs(second[0] - finite_difference) > 1e-5) {
+        std::cerr << "Exterior X gradient " << second[0]
+                  << " differs from finite difference " << finite_difference << '\n';
+        return 1;
+    }
+    std::cout << "Repeatable closure gradient and box-normal finite difference passed\n";
 }

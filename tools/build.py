@@ -3,10 +3,12 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import os
 from pathlib import Path
 import shlex
 import subprocess
+from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +34,8 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=Path("build"))
     parser.add_argument("--with-split", action="store_true",
                         help="also build vina_split")
+    parser.add_argument("--binary-only", action="store_true",
+                        help="publish executables without retaining the new object files")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("--jobs must be positive")
@@ -44,25 +48,25 @@ def main():
             parser.error("--boost-prefix must contain include/boost/version.hpp")
         flags += ["-I" + str(prefix / "include")]
 
-    objects_dir = output / "obj"
-    objects_dir.mkdir(parents=True, exist_ok=True)
     sources = [ROOT / "src/main/main.cpp"]
     sources += [ROOT / "src/lib" / (name + ".cpp") for name in LIB_SOURCES]
+    split_source = ROOT / "src/split/split.cpp"
     if args.with_split:
-        sources.append(ROOT / "src/split/split.cpp")
-
-    def compile_one(source):
-        obj = objects_dir / (source.stem + ".o")
-        run([args.cxx] + flags + ["-c", str(source), "-o", str(obj)])
-        return str(obj)
+        sources.append(split_source)
 
     try:
         probe = [args.cxx] + flags + ["-dM", "-E", "-x", "c++", "-"]
-        macros = subprocess.check_output(probe, input="#include <boost/version.hpp>\n", text=True)
-        boost_version = next((int(line.split()[2]) for line in macros.splitlines()
-                              if line.startswith("#define BOOST_VERSION ")), 0)
+        definitions = subprocess.check_output(probe, input="#include <boost/version.hpp>\n", text=True)
+        macros = {}
+        for line in definitions.splitlines():
+            _, name, *value = line.split(maxsplit=2)
+            macros[name] = value[0] if value else ""
+        boost_version = int(macros.get("BOOST_VERSION", "0"))
         if not boost_version:
             raise ValueError("could not read BOOST_VERSION from boost/version.hpp")
+        vina_flags = flags
+        if {"__GNUC__", "__linux__", "__x86_64__"} <= macros.keys() and "__clang__" not in macros:
+            vina_flags = [f"-flto={args.jobs}", *flags]
         # Boost 1.89 removed the compiled stub for header-only Boost.System.
         names = [name for name in LIBRARIES if name != "system" or boost_version < 108900]
         libraries = ["-lboost_" + name for name in names]
@@ -73,13 +77,38 @@ def main():
                 libraries = [str(path) for path in archives]
             else:
                 libraries = ["-L" + str(libdir), "-Wl,-rpath," + str(libdir)] + libraries
-        # Rebuild all objects so changed headers, flags and dependencies are honored.
-        with ThreadPoolExecutor(max_workers=min(args.jobs, len(sources))) as executor:
-            objects = list(executor.map(compile_one, sources))
-        vina_objects = objects[:-1] if args.with_split else objects
-        run([args.cxx] + flags + vina_objects + libraries + ["-o", str(output / "vina")])
-        if args.with_split:
-            run([args.cxx] + flags + [objects[-1]] + libraries + ["-o", str(output / "vina_split")])
+        output.mkdir(parents=True, exist_ok=True)
+        with (output / ".build.lock").open("a") as lock:
+            # Keep compilations and publication from interleaving in this directory.
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            with TemporaryDirectory(prefix=".compile-", dir=output) as directory:
+                staging = Path(directory)
+
+                def compile_one(source):
+                    obj = staging / (source.stem + ".o")
+                    source_flags = flags if source == split_source else vina_flags
+                    run([args.cxx] + source_flags + ["-c", str(source), "-o", str(obj)])
+                    return obj
+
+                # Rebuild all objects so changed headers, flags and dependencies are honored.
+                with ThreadPoolExecutor(max_workers=min(args.jobs, len(sources))) as executor:
+                    objects = list(executor.map(compile_one, sources))
+                vina_objects = objects[:-1] if args.with_split else objects
+                run([args.cxx] + vina_flags + list(map(str, vina_objects)) + libraries +
+                    ["-o", str(staging / "vina")])
+                if args.with_split:
+                    run([args.cxx] + flags + [str(objects[-1])] + libraries +
+                        ["-o", str(staging / "vina_split")])
+
+                # Publish only after all requested links succeed.
+                if not args.binary_only:
+                    objects_dir = output / "obj"
+                    objects_dir.mkdir(exist_ok=True)
+                    for obj in objects:
+                        obj.replace(objects_dir / obj.name)
+                (staging / "vina").replace(output / "vina")
+                if args.with_split:
+                    (staging / "vina_split").replace(output / "vina_split")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         parser.exit(1, "build failed: " + str(error) + "\n")
     print("Built " + str(output / "vina"))
