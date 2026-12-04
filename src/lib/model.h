@@ -252,6 +252,7 @@ public:
 	fl max_heavy_atom_speed(const conf& base, const flv& direction);
 	flv geometry_inverse_metric(const conf& c);
 	std::vector<std::pair<sz, std::string>> chemical_heavy_atom_elements() const;
+	std::vector<szv> ligand_symmetry_permutations() const;
 	fl template_overlap(pose_template& reference) const;
 	void get_heavy_atom_movable_coords(vecv& out) const;
 	conf_size get_size() const;

@@ -106,6 +106,7 @@ Thank you!\n";
 		std::string maps;
 		std::string sf_name = "vina";
 		std::string pose_selection = "native";
+		bool symmetry_dedup = false;
 		std::string refinement_optimizer = "native";
 		std::string rigid_reorientation = "native";
 		bool separate_hunt_chain = false;
@@ -279,6 +280,8 @@ Thank you!\n";
 			("exhaustiveness", value<int>(&exhaustiveness)->default_value(8), "exhaustiveness of the global search (roughly proportional to time): 1+")
 			("max_evals", value<int>(&max_evals)->default_value(0), "evaluation budget per MC run, or hard gradient limit for local_only with an Armijo optimizer (0 uses heuristics)")
 			("num_modes", value<int>(&num_modes)->default_value(9), "maximum number of binding modes to generate")
+			("symmetry_dedup", bool_switch(&symmetry_dedup),
+			 "Late pose RMSD using chemical automorphisms embedded by prepare_ligand_symmetry.py")
 			("pose_selection", value<std::string>(&pose_selection)->default_value(pose_selection),
 			 "native search merge or late selection using explicit Vina scores before refinement")
 			("use_min_rmsd_for_merge", bool_switch(&use_min_rmsd_for_merge),
@@ -394,7 +397,9 @@ Thank you!\n";
 		if (rerank_gauss2_scale >= 0 && rerank_gauss2_scale < 1 && !regular_rigid_vina)
 			throw usage_error("rerank_gauss2_scale below 1 requires regular Vina docking with a rigid receptor, one ligand per run, and explicit receptor refinement");
 
-		if ((cubic_search_grid || mixed_cutoff_search || soft_receptor_search || vm.count("search_anchor") || vm.count("search_amide") || vm.count("rank_amide")) && vm["pose_selection"].defaulted()) pose_selection = "late";
+		if ((symmetry_dedup || cubic_search_grid || mixed_cutoff_search || soft_receptor_search || vm.count("search_anchor") || vm.count("search_amide") || vm.count("rank_amide")) && vm["pose_selection"].defaulted()) pose_selection = "late";
+		if (symmetry_dedup && (!regular_rigid_vina || ligand_names.size() != 1 || vm.count("batch") || pose_selection != "late"))
+			throw usage_error("symmetry_dedup requires regular rigid single-ligand Late Vina docking");
 		if (vm.count("search_anchor_trajectories") && !vm.count("search_anchor"))
 			throw usage_error("search_anchor_trajectories requires search_anchor");
 		if (vm.count("search_anchor") && (search_anchor_path.empty() || !regular_rigid_vina ||
@@ -774,7 +779,7 @@ Thank you!\n";
 				if (!batch_ligand)
 					v.show_score(energies);
 			} else {
-				v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates);
+				v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates, symmetry_dedup);
 				v.write_poses(out_name, num_modes, energy_range);
 			}
 		};

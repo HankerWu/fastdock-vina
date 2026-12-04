@@ -37,7 +37,10 @@ using pose_indices = boost::container::small_vector<sz, 9>;
 pose_indices ranked_output_indices(const output_container& poses, sz limit, fl min_rmsd, boost::optional<fl> max_energy);
 
 // Keep the lowest-energy poses at least min_rmsd apart, breaking score ties by input order.
-output_container select_distinct_poses(const output_container& poses, fl min_rmsd, sz max_size);
+fl closest_selection_rmsd(const vecv& coords, const output_container& selected,
+                          const std::vector<szv>& permutations);
+output_container select_distinct_poses(const output_container& poses, fl min_rmsd, sz max_size,
+                                       const std::vector<szv>& permutations = {});
 
 
 #endif

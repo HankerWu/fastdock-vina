@@ -22,7 +22,9 @@
 
 #include <array>
 #include <cstring>
+#include <numeric>
 #include <random>
+#include <sstream>
 #include <boost/algorithm/string/trim.hpp>
 #include <streambuf>
 
@@ -963,6 +965,47 @@ std::vector<std::pair<sz, std::string>> model::chemical_heavy_atom_elements() co
 	return result;
 }
 
+static const std::string symmetry_remark = "REMARK FASTDOCK SYMMETRY ";
+
+std::vector<szv> model::ligand_symmetry_permutations() const {
+	// The preparation tool writes permutations in chemical-heavy PDBQT record order.
+	// Late pose coordinates use increasing movable-atom indices instead.
+	const auto atoms = chemical_heavy_atom_elements();
+	szv sorted(atoms.size());
+	std::iota(sorted.begin(), sorted.end(), 0);
+	std::sort(sorted.begin(), sorted.end(), [&](sz a, sz b) { return atoms[a].first < atoms[b].first; });
+	szv coord_index(atoms.size());
+	VINA_FOR_IN(i, sorted) coord_index[sorted[i]] = i;
+
+	std::vector<szv> permutations;
+	bool has_identity = false;
+	for (const auto& line : ligands.front().cont.lines()) {
+		if (line.first.compare(0, symmetry_remark.size(), symmetry_remark) != 0) continue;
+		if (permutations.size() >= 1024)
+			throw std::runtime_error("More than 1024 prepared symmetry permutations");
+		std::istringstream words(line.first.substr(symmetry_remark.size()));
+		szv mapping(atoms.size());
+		std::vector<bool> used(atoms.size());
+		bool identity = true;
+		VINA_FOR_IN(i, atoms) {
+			sz j;
+			if (!(words >> j) || j >= atoms.size() || used[j] || atoms[i].second != atoms[j].second)
+				throw std::runtime_error("Invalid prepared ligand symmetry permutation");
+			used[j] = true;
+			mapping[coord_index[i]] = coord_index[j];
+			identity = identity && i == j;
+		}
+		std::string extra;
+		if (words >> extra) throw std::runtime_error("Extra indices in prepared ligand symmetry permutation");
+		has_identity = has_identity || identity;
+		permutations.push_back(std::move(mapping));
+	}
+	if (!has_identity)
+		throw std::runtime_error("Missing identity permutation; prepare the ligand with tools/prepare_ligand_symmetry.py");
+	if (permutations.size() == 1) permutations.clear();
+	return permutations;
+}
+
 fl model::template_overlap(pose_template& reference) const {
 	return reference.overlap(coords);
 }
@@ -1031,6 +1074,8 @@ void model::write_context(const context& c, std::ostream& out, context_line_filt
 	for (const auto& record : c) {
 		const auto& original = record.first;
 		if (!record.second) {
+			// Per-input preparation data can be regenerated from its SMILES and IDX remarks.
+			if (original.compare(0, symmetry_remark.size(), symmetry_remark) == 0) continue;
 			if (!omit_line || !omit_line(original)) out << original << '\n';
 			continue;
 		}

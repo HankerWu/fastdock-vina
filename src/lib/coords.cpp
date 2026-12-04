@@ -97,7 +97,24 @@ pose_indices ranked_output_indices(const output_container& poses, sz limit, fl m
 	return selected;
 }
 
-output_container select_distinct_poses(const output_container& poses, fl min_rmsd, sz max_size) {
+fl closest_selection_rmsd(const vecv& coords, const output_container& selected,
+                          const std::vector<szv>& permutations) {
+	if (permutations.empty() || selected.empty())
+		return find_closest(coords, selected).second;
+	fl best_squared_sum = max_fl;
+	for (const auto& pose : selected) {
+		for (const auto& order : permutations) {
+			fl sum = 0;
+			for (sz i = 0; i < order.size() && sum < best_squared_sum; ++i)
+				sum += vec_distance_sqr(coords[i], pose.coords[order[i]]);
+			best_squared_sum = std::min(best_squared_sum, sum);
+		}
+	}
+	return std::sqrt(best_squared_sum / coords.size());
+}
+
+output_container select_distinct_poses(const output_container& poses, fl min_rmsd, sz max_size,
+                                       const std::vector<szv>& permutations) {
 	std::vector<const output_type*> by_energy;
 	by_energy.reserve(poses.size());
 	for(const auto& pose : poses)
@@ -111,7 +128,7 @@ output_container select_distinct_poses(const output_container& poses, fl min_rms
 	for(const auto* pose : by_energy) {
 		if(selected.size() == max_size)
 			break;
-		if(find_closest(pose->coords, selected).second >= min_rmsd)
+		if(closest_selection_rmsd(pose->coords, selected, permutations) >= min_rmsd)
 			selected.push_back(new output_type(*pose));
 	}
 	return selected;

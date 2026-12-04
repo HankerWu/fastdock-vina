@@ -292,6 +292,22 @@ PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/check_armijo_refinement.py build/op
 坐标 RMSD，保留共同受体坐标系。氢和 `G0–G3`、`W` 等虚拟原子排除，`CG0` 等真实原子计入，
 等效原子沿用输入序号对应。Monte Carlo 轨迹内、默认跨轨迹合并及输出表中 `l.b.` / `u.b.` 采用 Vina
 原有非氢原子约定，含虚拟原子。
+加 `--symmetry_dedup` 时，Late 在显式精修前后按分子图允许的重原子置换取最小 RMSD。
+用 [配体准备工具](tools/prepare_ligand_symmetry.py) 从单配体 Meeko PDBQT 的原始 SMILES、IDX、
+氢归属和对接原子型生成映射，准备环境需要 RDKit。用新配体文件替换原命令的 `--ligand`。
+例如，在仓库根目录运行：
+
+```bash
+python3 tools/prepare_ligand_symmetry.py examples/basic/1iep_ligand.pdbqt /tmp/1iep-symmetry.pdbqt
+build/vina --receptor examples/basic/1iep_receptor.pdbqt --config examples/basic/1iep_receptor.box.txt \
+    --ligand /tmp/1iep-symmetry.pdbqt --pose_selection late --symmetry_dedup --out /tmp/1iep-poses.pdbqt
+```
+
+准备工具保留键级、所编码的立体化学、同位素、电荷和氢标签。映射嵌入有序配体，供这一次选姿使用。
+目前支持常规刚性受体、单个完整的 Meeko 配体，排除水合虚拟点和断环伪原子，超过 1,024 个图匹配时报告错误。
+只有恒等映射时使用固定序号距离。与 `--trajectory_archive diverse` 合用时，Late 多样性名额也按同一距离分配。
+本选项影响输出中的重复姿势，能量分数、MC 轨迹内距离和输出表中的 l.b./u.b. 沿用原定义。
+
 初筛不调用局部优化，精修沿用原有盒边界重试上限。普通详略级别会报告汇集、送精修、
 实际精修调用及精修后保留数。
 

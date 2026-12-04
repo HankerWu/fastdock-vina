@@ -110,8 +110,9 @@ inline sz archived_trajectory_support(const vecv& coords, const std::vector<traj
 
 // Retain the better half by explicit score and fill the remaining slots
 // with geometrically different candidates within the same energy window.
-inline output_container select_diverse_refinement_poses(const output_container& poses, fl min_rmsd, sz limit) {
-	auto candidates = select_distinct_poses(poses, min_rmsd, poses.size());
+inline output_container select_diverse_refinement_poses(const output_container& poses, fl min_rmsd, sz limit,
+                                                        const std::vector<szv>& permutations = {}) {
+	auto candidates = select_distinct_poses(poses, min_rmsd, poses.size(), permutations);
 	output_container selected;
 	const sz count = std::min(candidates.size(), (limit + 1) / 2);
 	selected.transfer(selected.end(), candidates.begin(), candidates.begin() + count, candidates);
@@ -122,7 +123,7 @@ inline output_container select_diverse_refinement_poses(const output_container& 
 		auto best = candidates.end();
 		fl separation = -1;
 		for (auto candidate = candidates.begin(); candidate != candidates.end() && candidate->e <= maximum; ++candidate) {
-			const fl distance = find_closest(candidate->coords, selected).second;
+			const fl distance = closest_selection_rmsd(candidate->coords, selected, permutations);
 			if (distance > separation) {
 				best = candidate;
 				separation = distance;

@@ -1573,7 +1573,7 @@ void Vina::rank_template_poses(output_container& poses, pose_template& reference
 }
 
 void Vina::global_search(const int exhaustiveness, const int n_poses, const double min_rmsd, const int max_evals,
-                         boost::optional<int> refine_candidates) {
+                         boost::optional<int> refine_candidates, bool symmetry_dedup) {
 	// Vina search (Monte-carlo and local optimization)
 	// Check if ff, box and ligand were initialized
 	if (!m_ligand_initialized) {
@@ -1610,6 +1610,9 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 		throw vina_runtime_error("use_min_rmsd_for_merge requires rigid single-ligand native Vina docking and finite non-negative min_rmsd");
 	if (late_selection && (!m_receptor_initialized || m_model.num_ligands() != 1 || m_model.num_flex() != 0))
 		throw vina_runtime_error("late pose selection requires one ligand and a rigid receptor");
+	if (symmetry_dedup && (!late_selection || m_sf_choice != SF_VINA || !use_explicit_receptor()))
+		throw vina_runtime_error("symmetry_dedup requires rigid single-ligand Late Vina docking");
+	const auto permutations = symmetry_dedup ? m_model.ligand_symmetry_permutations() : std::vector<szv>{};
 	if (late_selection && (n_poses <= 0 || !std::isfinite(min_rmsd) || min_rmsd < 0))
 		throw vina_runtime_error("late pose selection requires positive num_modes and finite non-negative min_rmsd");
 	const bool rerank = m_rerank_gauss2_scale != 1.0;
@@ -1832,9 +1835,9 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 		}
 		const sz refinement_limit = refine_candidates.value_or(n_poses);
 		if (m_trajectory_archive == archive_mode::diverse || m_trajectory_archive == archive_mode::diverse_refinement)
-			poses = select_diverse_refinement_poses(poses, min_rmsd, refinement_limit);
+			poses = select_diverse_refinement_poses(poses, min_rmsd, refinement_limit, permutations);
 		else
-			poses = select_distinct_poses(poses, min_rmsd, refinement_limit);
+			poses = select_distinct_poses(poses, min_rmsd, refinement_limit, permutations);
 	} else {
 		poses = remove_redundant(std::move(poses), min_rmsd);
 	}
@@ -1903,7 +1906,7 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 				if (template_refinement)
 					template_refinement_evals = evalcount;
 				if (late_selection) {
-					poses = select_distinct_poses(poses, min_rmsd, n_poses);
+					poses = select_distinct_poses(poses, min_rmsd, n_poses, permutations);
 					if (m_verbosity > 0)
 						std::cout << "Late pose selection: saved=" << saved_minima
 						          << " refine=" << refinement_inputs << " refinement_calls=" << refinement_calls
