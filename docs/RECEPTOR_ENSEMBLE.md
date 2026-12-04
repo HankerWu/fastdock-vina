@@ -38,6 +38,8 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 
 `exhaustiveness` 默认 8，表示每个配对组的单状态轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。双状态模式只需两份受体和总和为 1 的非负占比。静态重复另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。只做静态与静态重复时，`states` 中只填占比即可。`--workers` 并发执行单 CPU 搜索，默认为 1。
 
+双状态评分默认让每个状态使用相同的主种子。可在任一状态添加 `"search_seeds": [61983, 82219]`，按顶层 `seeds` 的顺序逐个指定该状态的搜索种子。数组须与 `seeds` 等长，元素为互不重复的正 32 位有符号整数。两个状态可以引用同一份 PDBQT，再为第二个状态指定独立种子，以相同总预算比较同一受体的两次独立搜索。`scores.json` 的 `primary_seed` 用于配对，`seed` 和原生收据记录该次搜索的实际种子。这个字段用于亲和力评分分支，静态搜索与 `--static-repeat` 继续使用各自的种子设置。
+
 若某个受体已有与当前配体匹配的软锚，在该状态中加入 `"search_anchor": "state0-anchor.txt"`。路径相对于配置文件，锚坐标与该状态的受体及搜索盒同坐标系。加锚的状态显式采用 `--pose_selection late`，返回 Vina 原生精修后的首位分。无锚状态沿用引擎默认选姿。若要让两个亲和力分支都显式采用 Late，可在配置顶层加 `"affinity_pose_selection": "late"`。独立静态和静态重复沿用引擎默认选姿及各自预算。已解析配置记录锚路径和 SHA-256，对应搜索收据也记录锚摘要和实际选项。[软锚输入与参数](ANCHOR_AND_MICROSTATE_RESEARCH.md)
 
 每种子先从各状态 PDBQT 读取首位原生分 $S_0,S_1$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取较低分。每个方法再对主种子等权平均。`state_fractions` 给出占据软最小中两状态的归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，支持单副本从未访问某一状态的分布。

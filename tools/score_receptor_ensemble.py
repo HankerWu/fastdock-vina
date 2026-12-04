@@ -119,6 +119,13 @@ def load_config(path, mode, repeat_static):
         if run_affinity:
             for state, resolved in zip(states, config["states"]):
                 resolved["receptor"] = input_path("state receptor", state["receptor"])
+                if "search_seeds" in state:
+                    state_seeds = state["search_seeds"]
+                    if (not isinstance(state_seeds, list) or len(state_seeds) != len(seeds)
+                            or any(type(s) is not int or not 1 <= s <= 2147483647 for s in state_seeds)
+                            or len(set(state_seeds)) != len(state_seeds)):
+                        raise ValueError("state search_seeds needs one distinct positive signed 32-bit seed per primary seed")
+                    resolved["search_seeds"] = state_seeds
                 if "search_anchor" in state:
                     resolved["search_anchor"] = input_path(
                         "state search_anchor", state["search_anchor"], "search anchor file"
@@ -142,7 +149,8 @@ def searches(config, mode, repeat_static):
             yield seed, "static_full", config["static_receptor"], seed, 2 * depth, None
         if mode in {"affinity", "both"}:
             for state_index, state in enumerate(config["states"]):
-                yield seed, f"state_{state_index}", state["receptor"], seed, depth, state.get("search_anchor")
+                state_seed = state.get("search_seeds", config["seeds"])[index]
+                yield seed, f"state_{state_index}", state["receptor"], state_seed, depth, state.get("search_anchor")
         if repeat_static:
             yield seed, "static_split_0", config["static_receptor"], seed, depth, None
             yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth, None
