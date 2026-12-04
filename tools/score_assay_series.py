@@ -1,0 +1,291 @@
+"""Predict held-out ligands using measured analogues from one binding assay."""
+
+import argparse
+import csv
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from rdkit import Chem, DataStructs
+from rdkit.Chem import rdFingerprintGenerator
+
+GAS_CONSTANT = 0.00198720425864083  # kcal mol^-1 K^-1
+
+
+def fingerprints(smiles):
+    generator = rdFingerprintGenerator.GetMorganGenerator(
+        radius=2, fpSize=2048, includeChirality=True
+    )
+    return [generator.GetFingerprint(Chem.MolFromSmiles(s)) for s in smiles]
+
+
+def similarity(queries, anchors):
+    return np.array([DataStructs.BulkTanimotoSimilarity(q, anchors) for q in queries])
+
+
+def predict(anchor_kernel, query_kernel, measured, anchor_priors, query_priors):
+    """Each column is a prior in kcal/mol. A common intercept is fitted per column."""
+    n = len(measured)
+    if n == 0:
+        return query_priors.copy()
+    residuals = measured[:, None] - anchor_priors
+    rhs = np.column_stack((np.ones(n), residuals))
+    solution = np.linalg.solve(anchor_kernel + np.eye(n), rhs)
+    offset = solution[:, 1:].sum(axis=0) / solution[:, 0].sum()
+    coefficients = solution[:, 1:] - solution[:, :1] * offset
+    return query_priors + offset + query_kernel @ coefficients
+
+
+def series_estimates(
+    anchor_kernel, query_kernel, measured, anchor_scores, query_scores, rt
+):
+    """Chemical, fixed-weight and donor-weighted energy predictions and fitted slope."""
+    n = len(measured)
+    if n < 2:
+        slope = 1.0
+    else:
+        # Profile the assay intercept out of GLS before estimating the score coefficient.
+        design = np.column_stack((np.ones(n), anchor_scores))
+        solved = np.linalg.solve(anchor_kernel + np.eye(n), design)
+        centered = solved[:, 1] - solved[:, 0] * solved[:, 1].sum() / solved[:, 0].sum()
+        slope = float(
+            np.clip((centered @ measured) / (centered @ anchor_scores + rt**2), 0, 1)
+        )
+    priors = np.column_stack((np.zeros(n), anchor_scores))
+    queries = np.column_stack((np.zeros(len(query_scores)), query_scores))
+    fixed = predict(anchor_kernel, query_kernel, measured, priors, queries)
+    adaptive = fixed[:, 0] + slope * (fixed[:, 1] - fixed[:, 0])
+    return np.column_stack((fixed, adaptive)), slope
+
+
+@lru_cache
+def quadrature(order):
+    nodes, weights = np.polynomial.legendre.leggauss(order)
+    return (nodes + 1) / 2, weights / 2
+
+
+def noise_estimates(kernel, cross, measured, anchor_scores, query_scores, rt, order=24):
+    """Return chemical and averaged predictions, posterior mean slope and signal fraction."""
+    n = len(measured)
+    if not n:
+        # No assay calibration is possible. Only the native difference is available.
+        return np.zeros_like(query_scores), query_scores.copy(), 1.0, np.nan
+    h, weights = quadrature(order)
+    eigenvalues, rotation = np.linalg.eigh(kernel)
+    variance = 1 - h[:, None] + h[:, None] * eigenvalues
+    precision = 1 / variance
+    ones = rotation.sum(axis=0)
+    residuals = np.column_stack((measured, measured - anchor_scores))
+    rotated = rotation.T @ residuals
+    intercept_precision = precision @ (ones**2)
+    offsets = ((precision * ones) @ rotated) / intercept_precision[:, None]
+    centered = rotated[None, :, :] - ones[None, :, None] * offsets[:, None, :]
+    precision_residuals = precision[:, :, None] * centered
+    rss = (precision_residuals * centered).sum(axis=1)
+    # Integrate a flat offset and an inverse-gamma(1/2, (RT)^2/2) noise variance.
+    log_mass = np.log(weights)[:, None] - 0.5 * (
+        np.log(variance).sum(axis=1)[:, None]
+        + np.log(intercept_precision)[:, None]
+        + n * np.log(rt**2 + rss)
+    )
+    conditionals = (
+        np.column_stack((np.zeros_like(query_scores), query_scores))[None, :, :]
+        + offsets[:, None, :]
+        + h[:, None, None] * ((cross @ rotation) @ precision_residuals)
+    )
+    posterior = np.exp(log_mass - np.logaddexp.reduce(log_mass.ravel()))
+    chemistry_weights = np.exp(log_mass[:, 0] - np.logaddexp.reduce(log_mass[:, 0]))
+    chemistry = chemistry_weights @ conditionals[:, :, 0]
+    averaged = np.einsum("qb,qib->i", posterior, conditionals)
+    return chemistry, averaged, posterior[:, 1].sum(), posterior.sum(axis=1) @ h
+
+
+def read_table(path, measured, *, require_native=True):
+    with path.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows:
+        raise ValueError(f"{path} contains no compounds")
+    seen = set()
+    required = ("target", "assay", "endpoint", "cid", "smiles")
+    if require_native:
+        required += ("native",)
+    for row in rows:
+        for key in required:
+            if not row.get(key):
+                raise ValueError(f"{path} requires a value for {key}")
+        mol = Chem.MolFromSmiles(row["smiles"])
+        if mol is None:
+            raise ValueError(f"Invalid SMILES for {row['cid']}")
+        for atom in mol.GetAtoms():
+            atom.SetAtomMapNum(0)
+        row["smiles"] = Chem.MolToSmiles(mol)
+        if row["smiles"] in seen:
+            raise ValueError(f"Repeated molecular graph in {path}: {row['cid']}")
+        seen.add(row["smiles"])
+        if require_native:
+            row["native"] = float(row["native"])
+            if not np.isfinite(row["native"]):
+                raise ValueError("Native scores must be finite")
+        if measured:
+            if row.get("relation", "=") != "=":
+                raise ValueError(
+                    "Measured anchors require an exact (=) concentration"
+                )
+            row["nM"] = float(row["nM"])
+            if not np.isfinite(row["nM"]) or row["nM"] <= 0:
+                raise ValueError("Measured concentration in nM must be finite and positive")
+    return rows
+
+
+def predict_pic50(anchors, queries):
+    """Interpolate pIC50 between chemical analogues measured in a single assay."""
+    groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
+    if len(groups) != 1 or next(iter(groups))[2] != "IC50":
+        raise ValueError("Use one target and one IC50 assay per call")
+    if {r["smiles"] for r in queries} & {r["smiles"] for r in anchors}:
+        raise ValueError("Query and anchor molecular graphs overlap")
+    anchor_fp = fingerprints([r["smiles"] for r in anchors])
+    cross = similarity(fingerprints([r["smiles"] for r in queries]), anchor_fp)
+    observed = 9.0 - np.log10([r["nM"] for r in anchors])
+    estimates = predict(
+        similarity(anchor_fp, anchor_fp), cross, observed,
+        np.zeros((len(anchors), 1)), np.zeros((len(queries), 1)),
+    )
+    for row, estimate, best in zip(queries, estimates[:, 0], cross.max(axis=1)):
+        yield dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
+                   cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
+                   predicted_pIC50=estimate)
+
+
+def reference_target_estimates(anchors, queries, reference, rt):
+    """Transfer measured target differences with common anchors and one reference target."""
+    groups = {(r["target"], r["assay"], r["endpoint"]) for r in reference}
+    if len(groups) != 1:
+        raise ValueError("Use a single reference target and assay")
+    target, assay, endpoint = groups.pop()
+    if target == queries[0]["target"] or endpoint != queries[0]["endpoint"]:
+        raise ValueError("Reference series requires a different target and the same endpoint")
+    by_graph = {r["smiles"]: r for r in reference}
+    common = [(a, by_graph[a["smiles"]]) for a in anchors if a["smiles"] in by_graph]
+    if not common:
+        raise ValueError("The two target assays need a common measured anchor")
+
+    measured = np.array([rt * np.log(a["nM"] / b["nM"]) for a, b in common])
+    scores = np.array([a["native"] - b["native"] for a, b in common])
+    x = scores - scores.mean()
+    y = measured - measured.mean()
+    weight = float(np.clip((x @ y) / (x @ x + rt**2), 0, 1))
+    for query in queries:
+        other = by_graph.get(query["smiles"])
+        if other is None:
+            raise ValueError(f"Missing reference-target measurement for {query['cid']}")
+        base = rt * np.log(other["nM"] * 1e-9) + measured.mean()
+        interaction = query["native"] - other["native"] - scores.mean()
+        yield dict(reference_target=target, reference_assay=assay, shared_anchors=len(common),
+                   reference_additive_kcal=base, reference_cycle_kcal=base + interaction,
+                   reference_weight=weight, reference_weighted_kcal=base + weight * interaction)
+
+
+def score_series(anchors, queries, temperature, assay_noise=False, assay_offset=False, reference=None):
+    groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
+    if len(groups) != 1 or next(iter(groups))[2] not in ("Ki", "Kd"):
+        raise ValueError("Use one target, assay and exact Ki or Kd endpoint per call")
+    if {r["smiles"] for r in queries} & {r["smiles"] for r in anchors}:
+        raise ValueError("Query and anchor molecular graphs overlap")
+    anchor_fp = fingerprints([r["smiles"] for r in anchors])
+    query_fp = fingerprints([r["smiles"] for r in queries])
+    cross = similarity(query_fp, anchor_fp)
+    rt = GAS_CONSTANT * temperature
+    measured = rt * np.log(1.0e-9 * np.array([r["nM"] for r in anchors]))
+    anchor_scores = np.array([r["native"] for r in anchors])
+    args = (
+        similarity(anchor_fp, anchor_fp),
+        cross,
+        measured,
+        anchor_scores,
+        np.array([r["native"] for r in queries]),
+        rt,
+    )
+    predictions, slope = series_estimates(*args)
+    if assay_offset:
+        # The median residual minimizes the anchors' absolute energy error.
+        offset = float(np.median(measured - anchor_scores))
+    if assay_noise:
+        noise_chem, mixture, prob_dock, mean_signal = noise_estimates(*args)
+    if reference is not None:
+        transfer = reference_target_estimates(anchors, queries, reference, rt)
+    for i, (row, (chemistry, calibrated, adaptive), best) in enumerate(
+        zip(queries, predictions, cross.max(axis=1))
+    ):
+        prediction = {
+            "target": row["target"],
+            "assay": row["assay"],
+            "endpoint": row["endpoint"],
+            "cid": row["cid"],
+            "anchors": len(anchors),
+            "best_tanimoto": best,
+            "native": row["native"],
+            "chemistry_kcal": chemistry,
+            "calibrated_kcal": calibrated,
+            "donor_weight": slope,
+            "weighted_kcal": adaptive,
+        }
+        if assay_offset:
+            prediction.update(assay_offset_kcal=offset, offset_native_kcal=row["native"] + offset)
+        if assay_noise:
+            prediction.update(
+                noise_chemistry_kcal=noise_chem[i],
+                noise_mixture_kcal=mixture[i],
+                mixture_prob_docking=prob_dock,
+                mixture_mean_signal=mean_signal,
+            )
+        if reference is not None:
+            prediction.update(next(transfer))
+        yield prediction
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "anchors", type=Path, help="CSV including exact measured concentration in column nM"
+    )
+    parser.add_argument("queries", type=Path, help="query CSV (native scores required in Ki/Kd mode)")
+    parser.add_argument("--ic50", action="store_true",
+                        help="predict pIC50 from structural analogues measured in the same IC50 assay")
+    parser.add_argument(
+        "--temperature", type=float, default=298.15, help="kelvin (default 298.15)"
+    )
+    parser.add_argument(
+        "--assay-offset",
+        action="store_true",
+        help="also align the native energy scale by the median residual on the assay anchors",
+    )
+    parser.add_argument(
+        "--assay-noise",
+        action="store_true",
+        help="add estimates that marginalize the chemical signal fraction within this assay",
+    )
+    parser.add_argument("--reference-series", type=Path,
+                        help="CSV of matched measurements and scores for the same ligands on another target")
+    args = parser.parse_args()
+    if not np.isfinite(args.temperature) or args.temperature <= 0:
+        parser.error("Temperature must be positive and finite")
+    if args.ic50 and (args.assay_noise or args.assay_offset or args.reference_series):
+        parser.error("--ic50 uses same-assay chemical analogues; energy calibration options require Ki/Kd")
+    try:
+        anchors = read_table(args.anchors, True, require_native=not args.ic50)
+        queries = read_table(args.queries, False, require_native=not args.ic50)
+        if args.ic50:
+            rows = list(predict_pic50(anchors, queries))
+        else:
+            rows = list(score_series(
+                anchors, queries, args.temperature, assay_noise=args.assay_noise,
+                assay_offset=args.assay_offset,
+                reference=read_table(args.reference_series, True) if args.reference_series else None,
+            ))
+    except (KeyError, ValueError) as error:
+        parser.error(str(error))
+    writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)

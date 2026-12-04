@@ -27,3 +27,39 @@ OPENBLAS_NUM_THREADS=1 python benchmarks/experimental_affinity/holdouts/verify.p
 ~~~
 
 The verifier checks train/test membership globally by ligand, checks all published test predictions against the independent native compound tables, refits each calibration with Python's linear regression, recalculates rank correlations with SciPy, checks pair directions and denominators, then reproduces the complete output tables in a temporary directory.
+
+## 用同测定的已知配体校准新化合物
+
+在一个靶点、一个测定及一种端点内，给两个 CSV 都提供 `target,assay,endpoint,cid,smiles,native`。其中 `native` 是按相同受体和搜索协议得到的分数（kcal/mol）。参照配体另提供准确的 `nM` 数值；可选的 `relation` 列须为 `=`。端点支持 Ki 和 Kd。每个输入文件内按手性分子图去重，两边的分子图互不重叠。按骨架外推时，调用者还须从参照表排除查询骨架。至少两个有实测值的配体才能估计 docking 权重。
+
+~~~bash
+python tools/score_assay_series.py anchors.csv queries.csv > predictions.csv
+~~~
+
+[同测定预测工具](../../../tools/score_assay_series.py) 同时输出原生分、只用分子结构和实测近邻的估计 `chemistry_kcal`、以原生分为先验的残差校正 `calibrated_kcal`，以及从参照配体估计 docking 权重的 `weighted_kcal`。后面三项估计 $RT\ln(K/1\,\mathrm M)$，默认 298.15 K，可用 `--temperature` 调整。`anchors` 和 `best_tanimoto` 表示该查询的实验支持，`donor_weight` 是整个测定在这批参照配体上拟合的系数。使用半径 2、2048 位手性 Morgan 指纹、Tanimoto 相似度、单位核岭惩罚和自由截距。权重限制在 0 至 1，回归对权重平方施加 $(RT)^2$ 的惩罚。有一个参照配体时，保留原生分差并校正截距。
+
+十靶点回顾性留双配体验证中，估计权重把同测定分差 MAE 从原生的 1.343 降至 1.030 kcal/mol，三倍强弱方向宏平均从 66.3% 升至 76.2%。单用分子结构与实测近邻得到 0.982 kcal/mol 和 72.1%。拟合权重使用了先前比较结果来设计，仍需新系列验证。
+
+### 保留原生分差的绝对值校准
+
+若目的是把原生分换到同一测定的能量尺度，可加 `--assay-offset`。参照配体的 $RT\ln(K/1\,\mathrm M)$ 与原生分之差的中位数写入 `assay_offset_kcal`，查询分数加上这个偏移后写入 `offset_native_kcal`。它使参照配体绝对误差之和最小。对共用一批参照的查询，原生分差和排序均保留。测定温度已知时用 `--temperature` 传入开尔文温度。不同测定应分别运行。仅有一个参照配体时，它的测量误差和对接误差会完整传给待预测的分子。
+
+### 使用同系列在另一靶点上的配对实测值
+
+在同一温度、pH 和测量方法下，可以将另一个靶点的配体测定表作为 `--reference-series reference.csv` 传给上面的命令。表的格式与 `anchors.csv` 相同，包含参考靶点上的原生分和精确 Kd 或 Ki。查询配体在目标靶点上留出，在参考靶点上需要有实测值。程序按规范化的分子图匹配，要求至少一个配体在两个靶点都充当已知参照。
+
+对每个共同参照配体，计算目标与参考靶点之差，记实测能量差为 $dG$、原生分差为 $dS$。查询的 `reference_additive_kcal` 等于它在参考靶点的实测能量加上参照配体的平均 $dG$。`reference_cycle_kcal` 再加上查询配体的 $dS$ 减去参照配体的平均 $dS$。`reference_weighted_kcal` 将最后一项乘以从参照配体拟合、限定在 0 至 1 的斜率，`reference_weight` 给出斜率。单个参照时斜率为零。比较两个未知配体时，两者要从目标靶点的参照表中同时移除。
+
+在一个六种碳酸酐酶亚型的回顾性 FTSA 系列中，按事先划分的化学亚组留出后，结合五个参考亚型预测的中位数，三种方法的分差 MAE 分别为 1.678、1.583 和 1.640 kcal/mol。同一单位系数在历史凝集素和激酶面板上均落后于只用配对实测的估计。工具同时输出各项，条件预测依赖参考靶点已经存在的实验结果。
+
+### 按测定估计化学近邻的权重
+
+在上述命令末尾加 `--assay-noise` 可输出 `noise_chemistry_kcal`（仅化学近邻）和 `noise_mixture_kcal`（在使用与不使用原生 docking 分之间作贝叶斯平均）。两者均对信号与噪声的比例积分。读取两份 CSV 时仅参照配体需要实测值。`mixture_prob_docking` 是两种候选模型中单位 docking 斜率的后验概率；`mixture_mean_signal` 是该混合模型的平均化学信号比例。这两个量描述模型对参照数据的解释，不能直接解读为实验误差或配体的结合概率。
+
+在预先固定模型的 BPTF、EGFR、KEAP1、p38α、FAK、SYK 六靶点检查中，相对原化学近邻预测，`noise_chemistry_kcal` 的逐分子绝对 MAE 由 1.2125 变为 1.2079 kcal/mol，三倍强弱方向均为 64.3%。混合模型的绝对 MAE 为 1.2695 kcal/mol。在更早的七靶点上，噪声自适应化学预测的绝对误差略降，而三倍方向从 65.5% 降到 62.4%。按使用目的选择读数，距离相近的估计值应保留其精度限制。
+
+### 用同一测定的类似物预测 pIC50
+
+`python tools/score_assay_series.py anchors.csv queries.csv --ic50` 在同一靶点、同一项 IC50 测定内预测 `predicted_pIC50`。两表都需要 `target,assay,endpoint,cid,smiles`，`endpoint` 填 `IC50`。参照表另需 `nM`，只收精确的正浓度，若有 `relation` 列应填 `=`。两表请统一盐型、质子化及结构记录，待测分子应从参照中移除。此模式仅使用分子结构和实测参照，无需填写 `native` 或设置温度。
+
+程序用手性 Morgan 指纹和上述带截距的核岭回归估计 $-\log_{10}(\mathrm{IC}_{50}/1\,\mathrm M)$。数值越高，达到半数抑制所需的浓度越低。`anchors` 和 `best_tanimoto` 分别给出参照数和最相近参照的结构相似度。只有一个参照时，所有查询得到该参照的 pIC50。不同底物浓度、读出方法或构建体的数据应分开输入。
