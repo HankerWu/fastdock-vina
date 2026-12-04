@@ -158,6 +158,8 @@ def run_one(task, engine, seed, regime, flags, manifest_lock, inventory, args):
     )
     if "reference" in task:
         signed["reference_sha256"] = inventory[task["reference"]]
+    if "search_anchor" in task:
+        signed["search_anchor_sha256"] = inventory[task["search_anchor"]]
     key = digest(encode(signed))
     relative = Path("jobs") / key[:2] / key
     dest = args.out / relative

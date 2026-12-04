@@ -74,7 +74,7 @@ def load_config(path, mode, repeat_static):
     required = {"ligand", "center_A", "size_A", "seeds"}
     optional = {"static_receptor", "states", "static_repeat_seeds", "sensitivity_populations",
                 "exhaustiveness", "max_evals", "num_modes", "energy_range", "temperature_K",
-                "receptor_preparation"}
+                "receptor_preparation", "affinity_pose_selection"}
     if not required <= raw.keys() or raw.keys() - required - optional:
         raise ValueError("Missing required configuration fields or unexpected keys")
     config = dict(exhaustiveness=8, max_evals=0, num_modes=9,
@@ -96,18 +96,20 @@ def load_config(path, mode, repeat_static):
     if not seeds or any(type(s) is not int or not 1 <= s <= 2147483647 for s in seeds) or len(set(seeds)) != len(seeds):
         raise ValueError("seeds must be distinct positive signed 32-bit integers")
 
-    def input_path(key, value):
+    def input_path(key, value, kind="PDBQT file"):
         if not value:
-            raise ValueError(f"{key} must name a PDBQT file")
+            raise ValueError(f"{key} must name a {kind}")
         target = (path.parent / value).resolve(strict=True)
         if not target.is_file():
-            raise ValueError(f"{key} must name a PDBQT file")
+            raise ValueError(f"{key} must name a {kind}")
         return str(target)
 
     config["ligand"] = input_path("ligand", config["ligand"])
     if mode in {"static", "both"} or repeat_static:
         config["static_receptor"] = input_path("static_receptor", config.get("static_receptor"))
     run_affinity = mode in {"affinity", "both"}
+    if "affinity_pose_selection" in config and config["affinity_pose_selection"] != "late":
+        raise ValueError("affinity_pose_selection must be 'late' when explicitly configured")
     if run_affinity or repeat_static:
         states = config.get("states", [])
         if len(states) != 2:
@@ -117,6 +119,10 @@ def load_config(path, mode, repeat_static):
         if run_affinity:
             for state, resolved in zip(states, config["states"]):
                 resolved["receptor"] = input_path("state receptor", state["receptor"])
+                if "search_anchor" in state:
+                    resolved["search_anchor"] = input_path(
+                        "state search_anchor", state["search_anchor"], "search anchor file"
+                    )
         for values in config.get("sensitivity_populations", {}).values():
             normalized_populations(values)
     if repeat_static:
@@ -133,13 +139,13 @@ def searches(config, mode, repeat_static):
     depth = config["exhaustiveness"]
     for index, seed in enumerate(config["seeds"]):
         if mode in {"static", "both"}:
-            yield seed, "static_full", config["static_receptor"], seed, 2 * depth
+            yield seed, "static_full", config["static_receptor"], seed, 2 * depth, None
         if mode in {"affinity", "both"}:
             for state_index, state in enumerate(config["states"]):
-                yield seed, f"state_{state_index}", state["receptor"], seed, depth
+                yield seed, f"state_{state_index}", state["receptor"], seed, depth, state.get("search_anchor")
         if repeat_static:
-            yield seed, "static_split_0", config["static_receptor"], seed, depth
-            yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth
+            yield seed, "static_split_0", config["static_receptor"], seed, depth, None
+            yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth, None
 
 
 def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
@@ -147,27 +153,39 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
     out.mkdir()
     results_root = out / "data"
     results_root.mkdir()
+    work = list(searches(config, mode, repeat_static))
+    ligand = config["ligand"]
+    inputs = dict.fromkeys([ligand, *(receptor for _, _, receptor, _, _, _ in work)])
+    anchors = {anchor for _, _, _, _, _, anchor in work if anchor}
+    inventory = {name: native_runner.sha(Path(name)) for name in (*inputs, *anchors)}
+    resolved = dict(config, mode=mode, repeat_static=repeat_static, binary=str(binary),
+                    revision=revision, workers=workers, timeout_s=timeout)
+    if anchors:
+        resolved["states"] = [
+            dict(state, search_anchor_sha256=inventory[state["search_anchor"]], pose_selection="late")
+            if "search_anchor" in state else state
+            for state in config["states"]
+        ]
     config_path = out / "resolved_config.json"
-    config_path.write_text(json.dumps(dict(config, mode=mode, repeat_static=repeat_static,
-                                           binary=str(binary), revision=revision, workers=workers,
-                                           timeout_s=timeout), indent=2, allow_nan=False) + "\n")
+    config_path.write_text(json.dumps(resolved, indent=2, allow_nan=False) + "\n")
     resolved_hash = native_runner.sha(config_path)
     specification = dict(path=binary, hash=native_runner.sha(binary), commit=revision, flags=[])
     runner = SimpleNamespace(engines={"fastdock-pro": specification}, data=Path("/"), out=results_root,
                              host=platform.node(), timeout=timeout, protocol_id=resolved_hash)
-    work = list(searches(config, mode, repeat_static))
-    ligand = config["ligand"]
-    inputs = dict.fromkeys([ligand, *(receptor for _, _, receptor, _, _ in work)])
-    inventory = {name: native_runner.sha(Path(name)) for name in inputs}
     box = {f"{field}_{axis}": value for field in ("center", "size")
            for axis, value in zip("xyz", config[f"{field}_A"])}
 
     def execute(item):
-        primary_seed, arm, receptor, seed, depth = item
+        primary_seed, arm, receptor, seed, depth, anchor = item
         flags = ["--scoring", "vina", "--exhaustiveness", str(depth)]
         for key in ("max_evals", "num_modes", "energy_range"):
             flags += [f"--{key}", str(config[key])]
         task = dict(task_id=f"{primary_seed}-{arm}", receptor=receptor, ligand=ligand, **box)
+        if anchor or (arm.startswith("state_") and config.get("affinity_pose_selection") == "late"):
+            flags += ["--pose_selection", "late"]
+        if anchor:
+            flags += ["--search_anchor", anchor]
+            task["search_anchor"] = anchor
         result = native_runner.run_one(task, "fastdock-pro", seed, arm, flags,
                                        resolved_hash, inventory, runner)
         relative_pose = "data/" + result["pose"] if result["pose"] else None
