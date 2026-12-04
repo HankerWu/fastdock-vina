@@ -101,15 +101,19 @@ def noise_estimates(kernel, cross, measured, anchor_scores, query_scores, rt, or
     return chemistry, averaged, posterior[:, 1].sum(), posterior.sum(axis=1) @ h
 
 
-def read_table(path, measured, *, require_native=True):
+def read_table(path, measured, *, require_native=True, score_column=None):
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
     if not rows:
         raise ValueError(f"{path} contains no compounds")
     seen = set()
     required = ("target", "assay", "endpoint", "cid", "smiles")
+    if score_column in (*required, "nM", "relation", "observed_kcal_mol"):
+        raise ValueError(f"{score_column} is reserved for assay data and cannot be a score column")
     if require_native:
         required += ("native",)
+    if score_column and score_column != "native":
+        required += (score_column,)
     for row in rows:
         for key in required:
             if not row.get(key):
@@ -127,6 +131,10 @@ def read_table(path, measured, *, require_native=True):
             row["native"] = float(row["native"])
             if not np.isfinite(row["native"]):
                 raise ValueError("Native scores must be finite")
+        if score_column and score_column != "native":
+            row[score_column] = float(row[score_column])
+            if not np.isfinite(row[score_column]):
+                raise ValueError(f"Scores in {score_column} must be finite")
         if measured:
             if row.get("relation", "=") != "=":
                 raise ValueError(
@@ -141,6 +149,53 @@ def read_table(path, measured, *, require_native=True):
 def native_energy_offset(measured_kcal, native_scores):
     """Fit an assay intercept that minimizes absolute error on the anchors."""
     return float(np.median(measured_kcal - native_scores))
+
+
+def pairwise_l1_scale(measured, scores):
+    """Fit a nonnegative coefficient by minimizing absolute pairwise error."""
+    left, right = np.triu_indices(len(scores), 1)
+    score_diff = scores[right] - scores[left]
+    informative = score_diff != 0
+    if not informative.any():
+        raise ValueError("At least two anchors with distinct scores are required")
+    score_diff = score_diff[informative]
+    ratios = (measured[right] - measured[left])[informative] / score_diff
+    weights = np.abs(score_diff)
+    order = np.argsort(ratios)
+    med = np.searchsorted(weights[order].cumsum(), weights.sum() / 2)
+    return max(0.0, float(ratios[order[med]]))
+
+
+def score_pairwise_series(anchors, queries, temperature, score_column="native",
+                          allow_assay_transfer=False):
+    assay_groups = [
+        {(row["target"], row["assay"], row["endpoint"]) for row in table}
+        for table in (anchors, queries)
+    ]
+    if any(len(groups) != 1 for groups in assay_groups):
+        raise ValueError("Use one anchor assay and one query assay")
+    (target, anchor_assay, endpoint), = assay_groups[0]
+    (query_target, query_assay, query_endpoint), = assay_groups[1]
+    if (target, endpoint) != (query_target, query_endpoint) or endpoint not in ("Ki", "Kd", "IC50"):
+        raise ValueError("Anchor and query series require the same target and Ki, Kd or IC50 endpoint")
+    if anchor_assay != query_assay and not allow_assay_transfer:
+        raise ValueError("Different assays require --allow-assay-transfer")
+    if {row["smiles"] for row in anchors} & {row["smiles"] for row in queries}:
+        raise ValueError("Query and anchor molecular graphs overlap")
+
+    measured = GAS_CONSTANT * temperature * np.log([row["nM"] for row in anchors])
+    scores = np.array([row[score_column] for row in anchors])
+    coefficient = pairwise_l1_scale(measured, scores)
+    reference = queries[0]
+    for query in queries:
+        score = query[score_column]
+        yield dict(
+            target=target, assay=query_assay, endpoint=endpoint, cid=query["cid"],
+            anchor_assay=anchor_assay, anchors=len(anchors), score_column=score_column,
+            native=query["native"], raw_score_kcal_mol=score, pairwise_l1_scale=coefficient,
+            relative_to_query_cid=reference["cid"],
+            relative_score_kcal_mol=coefficient * (score - reference[score_column]),
+        )
 
 
 def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False,
@@ -322,6 +377,18 @@ if __name__ == "__main__":
     )
     parser.add_argument("--reference-series", type=Path,
                         help="CSV of matched measurements and scores for the same ligands on another target")
+    parser.add_argument(
+        "--pairwise-l1-scale", action="store_true",
+        help="fit a nonnegative scale on measured pair differences and output relative query scores",
+    )
+    parser.add_argument(
+        "--score-column",
+        help="computational score column for --pairwise-l1-scale (default native, assay data columns excluded)",
+    )
+    parser.add_argument(
+        "--allow-assay-transfer", action="store_true",
+        help="allow different anchor and query assays with the same target and endpoint in pairwise scale mode",
+    )
     args = parser.parse_args()
     if not np.isfinite(args.temperature) or args.temperature <= 0:
         parser.error("Temperature must be positive and finite")
@@ -329,12 +396,23 @@ if __name__ == "__main__":
         parser.error("--assay-noise requires Ki/Kd")
     if args.assay_residual and not args.ic50:
         parser.error("--assay-residual requires --ic50")
+    if args.pairwise_l1_scale and any(
+        (args.ic50, args.assay_noise, args.assay_offset, args.assay_residual, args.reference_series)
+    ):
+        parser.error("--pairwise-l1-scale is a separate prediction mode")
+    if not args.pairwise_l1_scale and (args.score_column or args.allow_assay_transfer):
+        parser.error("--score-column and --allow-assay-transfer require --pairwise-l1-scale")
     try:
         require_native = not args.ic50 or args.assay_offset or args.assay_residual or args.reference_series is not None
-        anchors = read_table(args.anchors, True, require_native=require_native)
-        queries = read_table(args.queries, False, require_native=require_native)
+        score_column = args.score_column or "native"
+        selected_column = score_column if args.pairwise_l1_scale else None
+        anchors = read_table(args.anchors, True, require_native=require_native, score_column=selected_column)
+        queries = read_table(args.queries, False, require_native=require_native, score_column=selected_column)
         reference = read_table(args.reference_series, True) if args.reference_series else None
-        if args.ic50:
+        if args.pairwise_l1_scale:
+            rows = list(score_pairwise_series(anchors, queries, args.temperature, score_column,
+                                              args.allow_assay_transfer))
+        elif args.ic50:
             rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature,
                                       assay_offset=args.assay_offset, assay_residual=args.assay_residual))
         else:

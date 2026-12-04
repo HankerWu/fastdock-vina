@@ -81,3 +81,15 @@ python tools/score_assay_series.py anchors.csv queries.csv --ic50 --reference-se
 目标靶点的参照和查询须来自同一项 IC50 测定。参考表须来自另一靶点的一项可比较 IC50 测定，并含每个查询和至少一个共同参照配体的精确正浓度。程序用分子图匹配，三个表均需提供原生分 `native`（kcal/mol）。预测时从目标靶点参照表移除查询。评估留出的一对配体时，把两者的骨架组同时留出。
 
 `predicted_pIC50` 仍为仅用目标测定的化学近邻预测。新增 `reference_measured_pIC50` 为参考靶点对查询配体的实测 pIC50。`reference_additive_pIC50` 用共同参照配体的平均实测差校正该值。`reference_docking_delta_pIC50` 再加入共同参照居中后的两靶原生分差，`reference_weighted_pIC50` 按共同参照拟合的 `reference_weight` 缩放这项修正。`reference_target`、`reference_assay` 和 `shared_anchors` 记录实际使用的参考。程序用 `--temperature` 把原生分差换到 pIC50 尺度，默认 298.15 K。输出是给定测定条件下的表观效价。也可同时请求同测定截距，此时两种算法各自输出。`--assay-noise` 适用于 Ki/Kd。
+
+### 用实测分差缩放计算分
+
+```bash
+python tools/score_assay_series.py anchors.csv queries.csv --pairwise-l1-scale
+```
+
+两表均填写 `target,assay,endpoint,cid,smiles,native`，端点可为 Ki、Kd 或 IC50。参照表另填同一测定的精确 `nM` 值。至少两个参照配体的计算分须不同，查询与参照的分子图须分开。默认缩放 `native`，也可用 `--score-column` 指定两表中同一计算协议的 kcal/mol 列。例如将已有的水占位修正分填入 `water_joint`，再传 `--score-column water_joint`。程序会拒绝用标识字段、`nM`、`relation` 或 `observed_kcal_mol` 作计算分。自定义列的含义由调用者确认，查询表可只留下结构、测定标识和计算分。
+
+工具先以 `--temperature` 把实测浓度比换为分差，再用非负斜率最小化参照配体两两分差的绝对误差。IC50 的换算值是效价分差的能量当量。每个查询的 `relative_score_kcal_mol` 以表中首个查询为零点，两个相对值相减得到校准分差。`raw_score_kcal_mol` 保留选择的未缩放分，`native` 保留原生分，`pairwise_l1_scale` 记录拟合斜率。此模式单独调用，输出仅用于比较分差。
+
+两表的 `assay` 默认须相同。同靶、同端点的两个相容测定可显式加 `--allow-assay-transfer`。每张表始终只接收一个测定，系数只由参照表计算。用新测定评价时，先冻结参照和所用的计算分列。
