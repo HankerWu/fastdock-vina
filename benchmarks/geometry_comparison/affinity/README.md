@@ -50,3 +50,26 @@ python "$B/audit.py" "$H" "$W/raw" 89609 89611
 ```
 
 The release includes all 560 raw PDBQT outputs and CLI logs, predicted scores, pair decisions, included and excluded labels, compiled-run inputs and frozen source data. For offline verification, replace the two docking commands with extraction of the corresponding cap's outputs.tar.xz into its work directory, then run both summarizers and audits. The audit reads the source spreadsheet and two ChEMBL records directly and recomputes every reported concordance count from the raw PDBQT energies.
+
+## Crystal-guided search on the Stamford BACE1 series
+
+The 4FRS structure contains 0V6, an exact stereochemical match to CHEMBL2151181 (1.7 nM Ki in CHEMBL2155063). For another member of this protonated six-membered-ring series, the benchmark helper transfers the terminal amidinium nitrogen, tetrahedral ring carbon and carbonyl oxygen from a prepared 0V6 crystal pose in the receptor frame. The general scaffold tool selects a maximum common subgraph. This test uses the same three chemical roles for every ligand so changes in the aryl substituent do not change which constraints enter the search.
+
+From the repository root, supply Meeko PDBQT files with SMILES-to-serial mappings, a single crystal donor pose, and a rigid 4FRS receptor.
+
+```bash
+python benchmarks/geometry_comparison/affinity/series_anchors.py query.pdbqt 0V6-crystal.pdbqt > sites.txt
+vina --receptor 4FRS.pdbqt --ligand query.pdbqt --config 4FRS.box --cpu 1 --seed 89513 \
+    --pose_selection late --search_anchor sites.txt --out guided.pdbqt
+```
+
+For the matched control omit `--search_anchor sites.txt` and use a fresh output. Both arms report the native final affinity. At the default search budget with seeds 89513 and 89527, guided search gave 9/22 correct threefold potency directions versus 4/22 for the matched control on the original eight ligands. On the additional five after excluding the donor, it gave 4/8 versus 3/8. Both groups come from the same published Ki assay. [Deposited donor structure](https://www.rcsb.org/structure/4FRS) · [Original assay publication](https://doi.org/10.1021/ml3001165)
+
+## BACE1 Asp geometry on frozen poses
+
+```bash
+python benchmarks/geometry_comparison/affinity/dyad_distance.py \
+  4DJW.pdbqt ligand.pdbqt poses.pdbqt --chain A --asp 93 289 > dyad.csv
+```
+
+Use a native Vina pose pool and a prepared ligand with the protonated ring amidinium motif. For each Asp, the tool measures the shortest distance from either ligand donor nitrogen to either carboxylate oxygen. Distances above 3.5 Å incur a smooth penalty with a 1 Å width and 1 kcal/mol limit per Asp. The output preserves model order and reports both distance and summed penalty. For 4GID, use residues 80 and 276. On 4DJW, selecting by corrected score recovered two crystal poses within 2 Å and worsened the measured Ki ranking. On 4GID, it improved the original eight Stamford ligands from 8/22 to 13/22 correct directions, with weaker evidence on the six additional ligands. This is a geometry-based option for the specified chemistry; the fixed-pose electrostatic estimate has its own [entry point](../../polar_endpoint/README.md#双天冬氨酸质子化对固定首姿的亲和力修正).
