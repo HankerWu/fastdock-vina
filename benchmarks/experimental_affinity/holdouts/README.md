@@ -70,6 +70,8 @@ python tools/score_assay_series.py anchors.csv queries.csv --ic50 --assay-offset
 
 同一 IC50 测定有对接分时，加 `--assay-offset`，两表都需填写同一对接协议的 `native`（kcal/mol）。参照残差取 $RT\ln(\mathrm{IC}_{50}/1\,\mathrm M)-S$ 的中位数。输出保留 `predicted_pIC50`，另列原生分 `native`、截距 `assay_offset_kcal`、校准后的能量当量 `offset_native_kcal` 和表观效价 `offset_native_pIC50`。比较两个未知配体时，从参照表同时留出两者及各自的骨架，让两者共用该次截距。
 
+有同一对接协议的原生分和同测定的已测配体时，可用 `--ic50 --assay-residual`。工具以固定权重 1 使用原生分，根据 Morgan 指纹的 Tanimoto 相似度拟合锚点实测能量当量与原生分之间的残差。它输出 `assay_residual_kcal` 与 `assay_residual_pIC50`，也保留纯化学的 `predicted_pIC50`。评估两个查询的分差时，将两者放在同一次调用中，并用同时留出其结构组的锚点表。该选项可与 `--assay-offset` 和 `--reference-series` 同时使用，各自的估计分列输出。
+
 ### 有另一靶点实测时估算 pIC50
 
 ```bash

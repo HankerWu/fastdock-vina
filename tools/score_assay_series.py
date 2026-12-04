@@ -143,7 +143,8 @@ def native_energy_offset(measured_kcal, native_scores):
     return float(np.median(measured_kcal - native_scores))
 
 
-def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False):
+def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False,
+                  assay_residual=False):
     """Interpolate pIC50 between chemical analogues measured in a single assay."""
     groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
     if len(groups) != 1 or next(iter(groups))[2] != "IC50":
@@ -152,30 +153,44 @@ def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay
         raise ValueError("Query and anchor molecular graphs overlap")
     anchor_fp = fingerprints([r["smiles"] for r in anchors])
     cross = similarity(fingerprints([r["smiles"] for r in queries]), anchor_fp)
+    kernel = similarity(anchor_fp, anchor_fp)
     observed = 9.0 - np.log10([r["nM"] for r in anchors])
     estimates = predict(
-        similarity(anchor_fp, anchor_fp), cross, observed,
+        kernel, cross, observed,
         np.zeros((len(anchors), 1)), np.zeros((len(queries), 1)),
     )
     rt = GAS_CONSTANT * temperature
     pic50_per_kcal = -1.0 / (rt * np.log(10.0))
-    if assay_offset:
+    if assay_offset or assay_residual:
         measured = rt * np.log(1.0e-9 * np.array([r["nM"] for r in anchors]))
-        offset = native_energy_offset(measured, np.array([r["native"] for r in anchors]))
+        anchor_native = np.array([r["native"] for r in anchors])
+    if assay_offset:
+        offset = native_energy_offset(measured, anchor_native)
+    if assay_residual:
+        query_native = np.array([r["native"] for r in queries])
+        energies, _ = series_estimates(kernel, cross, measured, anchor_native, query_native, rt)
+        fixed_native = energies[:, 1]
     if reference is not None:
         reference_by_graph = {row["smiles"]: row["nM"] for row in reference}
         transfer = reference_target_estimates(anchors, queries, reference, rt)
-    for row, estimate, best in zip(queries, estimates[:, 0], cross.max(axis=1)):
+    for index, (row, estimate, best) in enumerate(zip(queries, estimates[:, 0], cross.max(axis=1))):
         prediction = dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
                           cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
                           predicted_pIC50=estimate)
+        if assay_offset or assay_residual:
+            prediction["native"] = row["native"]
         if assay_offset:
             calibrated = row["native"] + offset
             prediction.update(
-                native=row["native"],
                 assay_offset_kcal=offset,
                 offset_native_kcal=calibrated,
                 offset_native_pIC50=calibrated * pic50_per_kcal,
+            )
+        if assay_residual:
+            predicted_energy = fixed_native[index]
+            prediction.update(
+                assay_residual_kcal=predicted_energy,
+                assay_residual_pIC50=predicted_energy * pic50_per_kcal,
             )
         if reference is not None:
             result = next(transfer)
@@ -283,7 +298,8 @@ if __name__ == "__main__":
     parser.add_argument(
         "anchors", type=Path, help="CSV including exact measured concentration in column nM"
     )
-    parser.add_argument("queries", type=Path, help="query CSV (native scores required for Ki/Kd, assay offsets and reference series)")
+    parser.add_argument("queries", type=Path,
+                        help="query CSV (native scores required for Ki/Kd, offsets, residuals and reference series)")
     parser.add_argument("--ic50", action="store_true",
                         help="predict pIC50 from structural analogues measured in the same IC50 assay")
     parser.add_argument(
@@ -293,6 +309,11 @@ if __name__ == "__main__":
         "--assay-offset",
         action="store_true",
         help="also align the native energy scale by the median residual on the assay anchors",
+    )
+    parser.add_argument(
+        "--assay-residual",
+        action="store_true",
+        help="for IC50, also predict from native scores and chemical interpolation of assay anchor residuals",
     )
     parser.add_argument(
         "--assay-noise",
@@ -306,14 +327,16 @@ if __name__ == "__main__":
         parser.error("Temperature must be positive and finite")
     if args.ic50 and args.assay_noise:
         parser.error("--assay-noise requires Ki/Kd")
+    if args.assay_residual and not args.ic50:
+        parser.error("--assay-residual requires --ic50")
     try:
-        require_native = not args.ic50 or args.assay_offset or args.reference_series is not None
+        require_native = not args.ic50 or args.assay_offset or args.assay_residual or args.reference_series is not None
         anchors = read_table(args.anchors, True, require_native=require_native)
         queries = read_table(args.queries, False, require_native=require_native)
         reference = read_table(args.reference_series, True) if args.reference_series else None
         if args.ic50:
             rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature,
-                                      assay_offset=args.assay_offset))
+                                      assay_offset=args.assay_offset, assay_residual=args.assay_residual))
         else:
             rows = list(score_series(
                 anchors, queries, args.temperature, assay_noise=args.assay_noise,
