@@ -107,15 +107,16 @@ def load_config(path, mode, repeat_static):
     config["ligand"] = input_path("ligand", config["ligand"])
     if mode in {"static", "both"} or repeat_static:
         config["static_receptor"] = input_path("static_receptor", config.get("static_receptor"))
-    if mode in {"affinity", "both"} or repeat_static:
+    run_affinity = mode in {"affinity", "both"}
+    if run_affinity or repeat_static:
         states = config.get("states", [])
         if len(states) != 2:
             raise ValueError("affinity and static repeat require two configured states")
         populations = normalized_populations([state["population"] for state in states])
-        config["states"] = [
-            {"receptor": input_path("state receptor", state["receptor"]), "population": p}
-            for state, p in zip(states, populations)
-        ]
+        config["states"] = [dict(population=p) for p in populations]
+        if run_affinity:
+            for state, resolved in zip(states, config["states"]):
+                resolved["receptor"] = input_path("state receptor", state["receptor"])
         for values in config.get("sensitivity_populations", {}).values():
             normalized_populations(values)
     if repeat_static:
@@ -170,41 +171,46 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
         result = native_runner.run_one(task, "fastdock-pro", seed, arm, flags,
                                        resolved_hash, inventory, runner)
         relative_pose = "data/" + result["pose"] if result["pose"] else None
-        return dict(primary_seed=primary_seed, arm=arm, seed=seed, trajectories_requested=depth,
-                    score_kcal_mol=(parse_top_score(out / relative_pose) if result["status"] == "ok" else None),
-                    pose=relative_pose, receipt=f"data/{Path(result['log']).parent}/receipt.json",
-                    cpu_s=result["cpu_s"], wall_s=result["wall_s"], status=result["status"])
+        row = dict(primary_seed=primary_seed, arm=arm, seed=seed, trajectories_requested=depth,
+                   score_kcal_mol=None, pose=relative_pose,
+                   receipt=f"data/{Path(result['log']).parent}/receipt.json",
+                   cpu_s=result["cpu_s"], wall_s=result["wall_s"], status=result["status"])
+        if result["status"] == "ok":
+            try:
+                row["score_kcal_mol"] = parse_top_score(out / relative_pose)
+            except ValueError as error:
+                row.update(status="invalid_score", error=str(error))
+        return row
 
     start = monotonic()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         rows = list(pool.map(execute, work))
     seeds = []
-    averages = {}
-    if all(row["status"] == "ok" for row in rows):
-        for seed in config["seeds"]:
-            selected = {row["arm"]: row for row in rows if row["primary_seed"] == seed}
-            scores = {}
-            record = dict(seed=seed, scores_kcal_mol=scores)
-            if "static_full" in selected:
-                scores["native"] = selected["static_full"]["score_kcal_mol"]
-                record["static_pose_pool"] = selected["static_full"]["pose"]
-            if "state_0" in selected:
-                energies = [selected[f"state_{index}"]["score_kcal_mol"] for index in range(2)]
-                weights = [state["population"] for state in config["states"]]
-                combined, fractions = summarize_states(energies, weights, config["temperature_K"])
-                scores.update(combined, state_0=energies[0], state_1=energies[1])
-                record["state_fractions"] = fractions
-                record["population_sensitivity_kcal_mol"] = {
-                    name: summarize_states(energies, values, config["temperature_K"])[0]["population"]
-                    for name, values in config.get("sensitivity_populations", {}).items()
-                }
-            if repeat_static:
-                split = [selected[f"static_split_{index}"]["score_kcal_mol"] for index in range(2)]
-                weights = [state["population"] for state in config["states"]]
-                scores["static_repeat"] = summarize_states(split, weights, config["temperature_K"])[0]["population"]
-            seeds.append(record)
-        averages = {method: fmean(record["scores_kcal_mol"][method] for record in seeds)
-                    for method in seeds[0]["scores_kcal_mol"]}
+    weights = [state["population"] for state in config.get("states", [])] if mode != "static" or repeat_static else []
+    for seed in config["seeds"]:
+        selected = {row["arm"]: row for row in rows
+                    if row["primary_seed"] == seed and row["status"] == "ok"}
+        scores = {}
+        record = dict(seed=seed, scores_kcal_mol=scores)
+        if "static_full" in selected:
+            scores["native"] = selected["static_full"]["score_kcal_mol"]
+            record["static_pose_pool"] = selected["static_full"]["pose"]
+        if {"state_0", "state_1"} <= selected.keys():
+            energies = [selected[f"state_{index}"]["score_kcal_mol"] for index in range(2)]
+            combined, fractions = summarize_states(energies, weights, config["temperature_K"])
+            scores.update(combined, state_0=energies[0], state_1=energies[1])
+            record["state_fractions"] = fractions
+            record["population_sensitivity_kcal_mol"] = {
+                name: summarize_states(energies, values, config["temperature_K"])[0]["population"]
+                for name, values in config.get("sensitivity_populations", {}).items()
+            }
+        if {"static_split_0", "static_split_1"} <= selected.keys():
+            split = [selected[f"static_split_{index}"]["score_kcal_mol"] for index in range(2)]
+            scores["static_repeat"] = summarize_states(split, weights, config["temperature_K"])[0]["population"]
+        seeds.append(record)
+    means = {method: fmean(record["scores_kcal_mol"][method] for record in seeds)
+             for method in seeds[0]["scores_kcal_mol"]
+             if all(method in record["scores_kcal_mol"] for record in seeds)}
     groups = {
         name: dict(searches=len(arms), trajectories_requested=sum(row["trajectories_requested"] for row in arms),
                    cpu_s=math.fsum(row["cpu_s"] for row in arms),
@@ -212,14 +218,15 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
         for name, prefix in [("static", "static_full"), ("affinity", "state_"), ("static_repeat", "static_split_")]
         if (arms := [row for row in rows if row["arm"].startswith(prefix)])
     }
-    summary = dict(status="ok" if seeds else "incomplete", scores_kcal_mol=averages,
+    complete = all(row["status"] == "ok" for row in rows)
+    summary = dict(status="ok" if complete else "incomplete", scores_kcal_mol=means,
                    by_seed=seeds, searches=rows, cost_by_arm=groups,
                    elapsed_search_wall_s=monotonic() - start,
                    receptor_preparation=config.get("receptor_preparation"))
     with (out / "scores.json").open("x") as stream:
         json.dump(summary, stream, indent=2, allow_nan=False)
         stream.write("\n")
-    return summary["status"] == "ok"
+    return complete
 
 
 def main():
