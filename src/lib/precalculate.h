@@ -431,8 +431,15 @@ private:
             std::uint64_t charge;
             static_assert(sizeof(charge) == sizeof(a.charge), "Double-precision charge required");
             std::memcpy(&charge, &a.charge, sizeof(charge));
+#if defined(__FMA__)
+            // Use the first atom as the representative, including for either sign of zero charge.
+            if (a.charge == 0) charge = 0;
+            signatures.push_back(atom_types.emplace(atom_signature(a.ad, a.xs, charge),
+                                                    signatures.size()).first->second);
+#else
             signatures.push_back(atom_types.emplace(atom_signature(a.ad, a.xs, charge),
                                                     atom_types.size()).first->second);
+#endif
         }
         const auto& ligands = m.ligands;
         std::vector<ligand_distance_bounds> bounds;
@@ -451,7 +458,7 @@ private:
         std::map<std::pair<sz, sz>, sz> tables;
         const auto register_pairs = [&](atom_pair_list& pairs) {
             pairs.reindex([&](const interacting_pair& pair) {
-                // Only the key is canonicalized. Pair direction and order stay intact.
+                // This key identifies the table shared by all pairs with these signatures.
                 const auto types = std::minmax(signatures[pair.a], signatures[pair.b]);
                 const auto key = std::make_pair(types.first, types.second);
                 const auto found = tables.lower_bound(key);
@@ -466,7 +473,13 @@ private:
                 }
                 const sz index = requests.size();
                 tables.emplace_hint(found, key, index);
+#if defined(__FMA__)
+                // Upstream builds each table from the first representatives in signature order.
+                // Fusing the solvation sum can make its rounding depend on this order.
+                requests.push_back({key.first, key.second, distance});
+#else
                 requests.push_back({pair.a, pair.b, distance});
+#endif
                 return index;
             });
         };

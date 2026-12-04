@@ -173,8 +173,14 @@ fl cache::eval_deriv(model& m, fl v) const { // needs m.coords, sets m.minus_for
 	if (!m.m_xs_map_atoms) return e;
 	for (sz i : m.m_xs_map_atoms->unmapped)
 		m.minus_forces[i].assign(0);
-	for (const auto& entry : m.m_xs_map_atoms->mapped)
-		e += field_for(entry.atom, entry.map_type).evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+	for (const auto& entry : m.m_xs_map_atoms->mapped) {
+		const auto& map = field_for(entry.atom, entry.map_type);
+#if defined(__FMA__)
+		e += map.evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+#else
+		e += map.evaluate_derivative(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
+#endif
+	}
 	return e;
 }
 
@@ -426,13 +432,21 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 					// Each point still accumulates atoms in receptor order.
 					for (sz i : receptor_index.possibilities(span.cell, point.cell, z_cell)) {
 						const atom& a = receptor[i];
+#if !defined(__FMA__)
 						const fl dy2 = sqr(a.coords[1] - point.coord);
 						const fl dz2 = sqr(a.coords[2] - z_coord);
 						if (dy2 + dz2 > cutoff_sqr) continue;
+#endif
 						const sz middle = (std::min)((std::max)(atom_x_split[i], start), span.end);
 						const fl* samples = tables[a.xs].data();
 						const auto accumulate = [&](sz x) {
+#if defined(__FMA__)
+							// Fuse at the same points as the original distance before
+							// selecting the discrete pair-energy sample.
+							const fl r2 = vec_distance_sqr(a.coords, vec(x_coords[x], point.coord, z_coord));
+#else
 							const fl r2 = sqr(a.coords[0] - x_coords[x]) + dy2 + dz2;
+#endif
 							if (!(r2 <= cutoff_sqr)) return false;
 							if (single_map) {
 								row[x - start] += samples[p.fast_index(r2)];

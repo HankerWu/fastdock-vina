@@ -1,9 +1,11 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <random>
 #include <string>
 #include <vector>
 
+#include "grid.h"
 #include "vina.h"
 
 // Hexadecimal output preserves all double-precision bits for comparison.
@@ -13,7 +15,37 @@ void print(const std::vector<double>& values) {
     std::cout << '\n';
 }
 
+void print_grid_samples() {
+    grid_dims dimensions;
+    for (auto& axis : dimensions) {
+        axis.begin = -1.1;
+        axis.end = 1.7;
+        axis.n_voxels = 8;
+    }
+    grid map(dimensions);
+    std::mt19937 generator(11293);
+    std::uniform_real_distribution<double> sample(-8.0, 15.0);
+    std::uniform_real_distribution<double> coord(-1.7, 1.9);
+    for (sz z = 0; z <= dimensions[2].n_voxels; ++z)
+        for (sz y = 0; y <= dimensions[1].n_voxels; ++y)
+            for (sz x = 0; x <= dimensions[0].n_voxels; ++x)
+                map.m_data(x, y, z) = sample(generator);
+
+    for (unsigned i = 0; i < 10000; ++i) {
+        const double x = coord(generator), y = coord(generator), z = coord(generator);
+        const vec location(x, y, z);
+        vec gradient;
+        const double with_gradient = map.evaluate(location, 1e6, 10, gradient);
+        print({with_gradient, map.evaluate(location, 1e6, 10),
+               gradient[0], gradient[1], gradient[2]});
+    }
+}
+
 int main(int argc, char** argv) {
+    if (argc == 2 && std::string(argv[1]) == "grid_samples") {
+        print_grid_samples();
+        return 0;
+    }
     // Run all three searches on the same engine to exercise replacement of
     // per-ligand tables and per-map ranges independently.
     if (argc == 8 && std::string(argv[1]) == "ad4_reload") {
@@ -33,7 +65,8 @@ int main(int argc, char** argv) {
         return 0;
     }
     if (argc < 9) {
-        std::cerr << "Usage: check_upstream_parity SCORING score|local|search|score_search|optimize_search|grid|full CPU SEED "
+        std::cerr << "Usage: check_upstream_parity grid_samples\n"
+                     "       check_upstream_parity SCORING score|local|search|score_search|optimize_search|grid|full CPU SEED "
                      "RECEPTOR_OR_MAPS FLEX LIGAND BOX [LIGAND ...]\n"
                      "       check_upstream_parity ad4_reload CPU SEED MAPS LIGAND NEXT_LIGAND NEXT_MAPS\n";
         return 2;
