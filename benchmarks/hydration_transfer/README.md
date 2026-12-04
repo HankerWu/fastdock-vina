@@ -62,3 +62,16 @@ python "$B/verify.py" "$W" "$W/replay"
 ```
 
 使用含本轮 AD4 修复的最终可执行文件重跑 32 个标准 Vina/Pro 配置，279 个输出姿势对应的全部 PDBQT 文件与分支起点逐字节一致。复核时把上述 PRO 指向当前构建，对接后在工作目录按[逐文件哈希](results/final_vina.sha256)执行 sha256sum 校验。
+
+## 用水探针轨迹估计配体去水合代价
+
+[probe_contacts.py](probe_contacts.py) 可对既有 PDBQT 姿势逐位点计算修正。命令行从 Meeko 的 `REMARK SMILES IDX` 和 `REMARK H PARENT` 重建配体索引。受体保留显式极性氢以及输入中的固定辅因子。代码识别中性吡啶型环氮、二级羧酰胺羰基氧和 NH，分别接收从水中测得的氢键数直方图。需要 NumPy、SciPy、RDKit 和 Python 3.10 或更新版本。
+
+~~~bash
+python benchmarks/hydration_transfer/probe_contacts.py \
+  receptor.pdbqt ligand.pdbqt native-poses.pdbqt water-count-probabilities.json > hydrated.csv
+~~~
+
+默认只计算原生首姿。`--all-poses` 输出原生顺序下各候选的分数，以供重排诊断。`--temperature` 默认 298.15 K。JSON 的 `transfer` 字段须含 `ring_N`、`amide_O` 和 `amide_NH` 三种分布，列表的第 n 项为观测到 n 个氢键水的概率。可在 `transfer` 旁添加同格式的独立副本、时间窗口或固定分布对照。CSV 另输出省略直接氢键替代项的 `burial_only`。
+
+对每个位点，`Receptor.burial` 计算游离配体可及表面在结合后的遮蔽比例，`Receptor.replacement` 计算距离和角度支持的最佳直接氢键，`penalty` 返回该位点的正自由能修正。256 个 Fibonacci 方向随位点的两个化学图锚点转动，交换锚点保持采样点集合不变。三靶点回放中，固定姿势增加水合项后，PDE2A 的 210 个同测定分差 MAE 由 0.987 降至 0.775 kcal/mol，PFKFB3 和 SYK 的分差误差均上升。此模块用于重评分实验。
