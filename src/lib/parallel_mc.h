@@ -38,6 +38,7 @@ struct parallel_mc {
 	bool keep_trajectory_minima = false;
 	boost::optional<grid_dims> final_map_domain;
 	bool use_min_rmsd_for_merge = false;
+	bool mix_hunt_chains = false;
 	bool prepared_torsion_starts = false;
 	fl pocket_start_radius = 0;
 	parallel_mc() : num_tasks(8), num_threads(1), display_progress(true) {}

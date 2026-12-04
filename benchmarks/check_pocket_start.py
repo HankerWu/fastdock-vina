@@ -75,6 +75,22 @@ def main():
                 require(row == native_starts[index] and mixed_steps[index] == native_steps[index],
                         "An untouched trajectory changed its starting coordinates or search work")
 
+        for start_flags, native, separated_indices in [(["--search_counters"], logged, {2, 4}),
+                                                       (flags, mixed, {2, 3})]:
+            separated = search(binary, "separated", start_flags + ["--separate_hunt_chain"])
+            hybrid_flags = start_flags + ["--mix_hunt_chains"]
+            hybrid = search(binary, "hybrid", hybrid_flags)
+            require(hybrid == search(binary, "hybrid-threaded", hybrid_flags, cpu=2),
+                    "Mixed hunt chains depend on worker scheduling")
+            for prefix in ("Hunt chain:", "Search trajectory:", "Pocket start:"):
+                native_rows = telemetry(native[1], prefix)
+                separated_rows = telemetry(separated[1], prefix)
+                expected = {i: separated_rows[i] if i in separated_indices else native_rows[i] for i in native_rows}
+                require(telemetry(hybrid[1], prefix) == expected, f"Incorrect mixed hunt trajectory: {prefix}")
+        conflict = search(binary, "incompatible", ["--mix_hunt_chains", "--separate_hunt_chain"], insist=False)
+        require(conflict.returncode != 0 and "mutually exclusive" in conflict.stderr,
+                "Incompatible hunt modes were accepted")
+
         for invalid in ("-1", "0", "nan", "inf", "11"):
             error = search(binary, f"invalid-{invalid}", ["--pocket_start_radius", invalid], insist=False)
             require(error.returncode != 0 and "pocket_start_radius" in error.stderr,

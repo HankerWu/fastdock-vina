@@ -1167,7 +1167,17 @@ void Vina::set_rigid_reorientation(bool mixed, bool centered) {
 void Vina::set_separate_hunt_chain(bool enabled) {
 	if (enabled && (m_sf_choice != SF_VINA || m_no_refine))
 		throw vina_runtime_error("separate_hunt_chain requires Vina scoring with explicit receptor refinement");
+	if (enabled && m_mix_hunt_chains)
+		throw vina_runtime_error("separate_hunt_chain and mix_hunt_chains are mutually exclusive");
 	m_separate_hunt_chain = enabled;
+}
+
+void Vina::set_mix_hunt_chains(bool enabled) {
+	if (enabled && (m_sf_choice != SF_VINA || m_no_refine))
+		throw vina_runtime_error("mix_hunt_chains requires Vina scoring with explicit receptor refinement");
+	if (enabled && m_separate_hunt_chain)
+		throw vina_runtime_error("separate_hunt_chain and mix_hunt_chains are mutually exclusive");
+	m_mix_hunt_chains = enabled;
 }
 
 void Vina::set_pocket_start_radius(double radius) {
@@ -1471,12 +1481,24 @@ void Vina::set_trajectory_archive(const std::string& mode) {
 		m_trajectory_archive = archive_mode::accepted;
 	else if (mode == "support")
 		m_trajectory_archive = archive_mode::support;
+	else if (mode == "diverse")
+		m_trajectory_archive = archive_mode::diverse;
+	else if (mode == "diverse_trajectory")
+		m_trajectory_archive = archive_mode::diverse_trajectory;
+	else if (mode == "diverse_refinement")
+		m_trajectory_archive = archive_mode::diverse_refinement;
 	else
-		throw vina_runtime_error("trajectory_archive must be accepted or support");
+		throw vina_runtime_error("trajectory_archive must be accepted, support, diverse, diverse_trajectory or diverse_refinement");
 }
 
 const char* Vina::trajectory_archive_name() const {
-	return m_trajectory_archive == archive_mode::support ? "support" : "accepted";
+	switch (m_trajectory_archive) {
+		case archive_mode::support: return "support";
+		case archive_mode::diverse: return "diverse";
+		case archive_mode::diverse_trajectory: return "diverse_trajectory";
+		case archive_mode::diverse_refinement: return "diverse_refinement";
+		default: return "accepted";
+	}
 }
 
 fl Vina::polar_rank_score(const output_type& pose) const {
@@ -1568,6 +1590,8 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 		throw vina_runtime_error("rigid_reorientation requires one ligand and a rigid explicit receptor");
 	if (m_separate_hunt_chain && (!use_explicit_receptor() || m_model.num_ligands() != 1 || m_model.num_flex() != 0))
 		throw vina_runtime_error("separate_hunt_chain requires one ligand and a rigid explicit receptor");
+	if (m_mix_hunt_chains && (!use_explicit_receptor() || m_model.num_ligands() != 1 || m_model.num_flex() != 0))
+		throw vina_runtime_error("mix_hunt_chains requires one ligand and a rigid explicit receptor");
 	if (m_pocket_start_radius > 0) {
 		if (!m_receptor_initialized || m_model.num_ligands() != 1 || m_model.num_flex() != 0)
 			throw vina_runtime_error("pocket_start_radius requires one ligand and a rigid receptor");
@@ -1729,6 +1753,9 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 	parallelmc.mc.separate_hunt_chain = m_separate_hunt_chain;
 	parallelmc.mc.centered_rotation = m_centered_rotation;
 	parallelmc.mc.balanced_torsion = m_balanced_torsion;
+	parallelmc.mc.diverse_archive = m_trajectory_archive == archive_mode::diverse ||
+	                              m_trajectory_archive == archive_mode::diverse_trajectory;
+	parallelmc.mix_hunt_chains = m_mix_hunt_chains;
 	parallelmc.prepared_torsion_starts = m_prepared_torsion_starts;
 	parallelmc.num_tasks = exhaustiveness;
 	parallelmc.num_threads = m_cpu;
@@ -1804,7 +1831,10 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 			}
 		}
 		const sz refinement_limit = refine_candidates.value_or(n_poses);
-		poses = select_distinct_poses(poses, min_rmsd, refinement_limit);
+		if (m_trajectory_archive == archive_mode::diverse || m_trajectory_archive == archive_mode::diverse_refinement)
+			poses = select_diverse_refinement_poses(poses, min_rmsd, refinement_limit);
+		else
+			poses = select_distinct_poses(poses, min_rmsd, refinement_limit);
 	} else {
 		poses = remove_redundant(std::move(poses), min_rmsd);
 	}
@@ -2091,7 +2121,7 @@ void Vina::global_search(const int exhaustiveness, const int n_poses, const doub
 			          << " hunt_calls=" << counts.hunt_calls << " hunt_evals=" << counts.hunt_evals
 			          << " second_calls=" << counts.second_calls << " second_evals=" << counts.second_evals
 			          << " rigid_reorientations=" << counts.rigid_reorientations << '\n';
-			std::cout << "Hunt chain: index=" << i + 1 << " separate=" << int(m_separate_hunt_chain)
+			std::cout << "Hunt chain: index=" << i + 1 << " separate=" << int(counts.separate_hunt_chain)
 			          << " accepted=" << counts.accepted_steps
 			          << " mixed_accept_checks=" << counts.mixed_accept_checks << '\n';
 			if (counts.initial_centroid) {

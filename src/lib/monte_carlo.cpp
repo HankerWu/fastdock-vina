@@ -54,6 +54,8 @@ void monte_carlo::run(model& m, output_container& out, const vec& corner1, const
                       trajectory_archive* archive, search_trajectory_counters* counters,
                       const boost::optional<vec>& pocket_start, bool prepared_torsions) const {
 	int evalcount = 0;
+	if (counters)
+		counters->separate_hunt_chain = separate_hunt_chain;
 	vec authentic_v(1000, 1000, 1000); // FIXME? this is here to avoid max_fl/max_fl
 	const conf_size s = m.get_size();
 	output_type tmp(s, 0);
@@ -105,7 +107,7 @@ void monte_carlo::run(model& m, output_container& out, const vec& corner1, const
 			// Hunt minimization left m at the accepted conformation. The shadow
 			// archive must observe it before the historical second minimization.
 			if (archive)
-				archive->capture(m, tmp, min_rmsd, num_saved_mins);
+				archive->capture(m, tmp, min_rmsd, num_saved_mins, diverse_archive);
 
 			// FIXME only for very promising ones
 			if(tmp.e < best_e || out.size() < num_saved_mins) {

@@ -2,6 +2,12 @@
 
 `--separate_hunt_chain` 是 FastDock Vina Pro 的可选搜索方式。它用于带显式刚性受体的单配体 Vina 全局对接，也支持逐配体批处理。可以与原生和 Late 候选选择组合。比较时用同一个构建，另一臂省略该选项。
 
+`--mix_hunt_chains` 在同一个搜索中混合两个状态规则。全盒起步时，奇数编号轨迹用原生规则，偶数编号用分离规则。
+同时开启口袋起点时，每四条轨迹按原生、分离、分离、原生分派，使每种规则都有全盒与口袋起点。
+轨迹编号从 1 开始。只有一条轨迹时执行原生规则。并发线程数不改变分派。该选项与
+`--separate_hunt_chain` 互斥。比较时固定搜索预算和末端精修上限，按 `--search_counters` 中的
+逐轨迹 `separate`、`mixed_accept_checks` 和实际梯度核对。
+
 ```bash
 build/separate-hunt-chain/vina --receptor receptor.pdbqt --ligand ligand.pdbqt \
   --config box.txt --scoring vina --cpu 1 --seed 42 --exhaustiveness 8 \

@@ -66,6 +66,8 @@ void parallel_mc::operator()(const model& m, output_container& out, const precal
 		for (auto& pose : trajectory)
 			add_to_output_container(merged, std::move(pose), merge_rmsd, mc.num_saved_mins);
 	};
+	monte_carlo separated(mc);
+	separated.separate_hunt_chain = true;
 	const auto run = [&](model& working, quasi_newton& minimize, boost::optional<quasi_newton>& alternate_minimize,
 	                     output_container& poses, rng::result_type seed, sz task) {
 		rng task_generator(seed);
@@ -78,9 +80,12 @@ void parallel_mc::operator()(const model& m, output_container& out, const precal
 		const bool use_alternate = alternate && odd;
 		if (use_alternate && !alternate_minimize)
 			alternate_minimize.emplace(working, alternate->ligand_pairs, alternate->receptor, mc.local_steps);
-		mc.run(working, poses, corner1, corner2, progress, task_generator, use_alternate ? *alternate_minimize : minimize,
-		       archives ? &(*archives)[task] : nullptr, counters ? &(*counters)[task] : nullptr, pocket_start,
-		       prepared_torsion_starts && odd);
+		// Cross the two policies with pocket/full-box starts within each four-trajectory block.
+		const bool separate_task = pocket_start_radius > 0 ? (task % 4 == 1 || task % 4 == 2) : odd;
+		const auto& search = mix_hunt_chains && separate_task ? separated : mc;
+		search.run(working, poses, corner1, corner2, progress, task_generator, use_alternate ? *alternate_minimize : minimize,
+		           archives ? &(*archives)[task] : nullptr, counters ? &(*counters)[task] : nullptr, pocket_start,
+		           prepared_torsion_starts && odd);
 		if (final_map_domain) {
 			poses.erase_if([&](const output_type& pose) {
 				working.set(pose.c);

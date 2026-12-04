@@ -109,6 +109,7 @@ Thank you!\n";
 		std::string refinement_optimizer = "native";
 		std::string rigid_reorientation = "native";
 		bool separate_hunt_chain = false;
+		bool mix_hunt_chains = false;
 		bool use_min_rmsd_for_merge = false;
 		std::string pose_coordinates, rigid_window_pool;
 		unsigned rigid_window_samples = 2048;
@@ -240,6 +241,8 @@ Thank you!\n";
 			 "native, mixed local/global, or centered local rotation for single-ligand rigid Vina docking")
 			("separate_hunt_chain", bool_switch(&separate_hunt_chain),
 			 "keep the Monte Carlo state on the hunt objective and refine only the saved copy")
+			("mix_hunt_chains", bool_switch(&mix_hunt_chains),
+			 "mix native and separated Monte Carlo states across independently seeded trajectories")
 			("pocket_start_radius", value<double>(&pocket_start_radius),
 			 "place half the trajectories' initial ligand heavy centroids within this radius (Angstrom) of the search box center")
 			("search_counters", bool_switch(&search_counters),
@@ -303,7 +306,7 @@ Thank you!\n";
 			("net_polar_waters", value<std::string>(&net_polar_waters),
 			 "independent aligned water oxygens, one x y z row per water (Angstrom)")
 			("trajectory_archive", value<std::string>(&trajectory_archive),
-			 "add accepted Monte Carlo minima to Late Vina, ranked by native score or trajectory support (accepted|support, default off)")
+			 "add Monte Carlo minima to Late Vina (accepted|support|diverse|diverse_trajectory|diverse_refinement, default off)")
 			("min_rmsd", value<double>(&min_rmsd)->default_value(1.0), "minimum RMSD between output poses")
 			("energy_range", value<double>(&energy_range)->default_value(3.0), "maximum energy difference between the best binding mode and the worst one displayed (kcal/mol)")
 			("spacing", value<double>(&grid_spacing)->default_value(0.375), "grid spacing (Angstrom)")
@@ -423,6 +426,10 @@ Thank you!\n";
 			throw usage_error(rigid_reorientation + " rigid_reorientation requires regular Vina docking with a rigid receptor, one ligand per search, and explicit receptor refinement");
 		if (separate_hunt_chain && !regular_rigid_vina)
 			throw usage_error("separate_hunt_chain requires regular Vina docking with a rigid receptor, one ligand per search, and explicit receptor refinement");
+		if (mix_hunt_chains && !regular_rigid_vina)
+			throw usage_error("mix_hunt_chains requires regular Vina docking with a rigid receptor, one ligand per search, and explicit receptor refinement");
+		if (mix_hunt_chains && separate_hunt_chain)
+			throw usage_error("separate_hunt_chain and mix_hunt_chains are mutually exclusive");
 		if (vm.count("pocket_start_radius")) {
 			if (!std::isfinite(pocket_start_radius) || pocket_start_radius <= 0)
 				throw usage_error("pocket_start_radius must be finite and positive");
@@ -499,8 +506,9 @@ Thank you!\n";
 				throw usage_error(std::string(vm.count("net_polar") ? "net_polar" : "polar_burial") +
 			                  " requires one ligand, an explicit rigid receptor, and either Late Vina docking with native refinement or score_only");
 		}
-		if (vm.count("trajectory_archive") && (trajectory_archive != "accepted" && trajectory_archive != "support"))
-			throw usage_error("trajectory_archive must be accepted or support");
+		if (vm.count("trajectory_archive") && trajectory_archive != "accepted" && trajectory_archive != "support" &&
+		    trajectory_archive != "diverse" && trajectory_archive != "diverse_trajectory" && trajectory_archive != "diverse_refinement")
+			throw usage_error("trajectory_archive must be accepted, support, diverse, diverse_trajectory or diverse_refinement");
 		if (vm.count("trajectory_archive") && (!regular_rigid_vina || ligand_names.size() != 1 || vm.count("batch") ||
 		    pose_selection != "late" || rerank_gauss2_scale != 1 || refinement_optimizer != "native" ||
 		    vm.count("pose_template") || vm.count("polar_geometry")))
@@ -670,6 +678,7 @@ Thank you!\n";
 		v.set_armijo_refinement(refinement_optimizer != "native", refinement_optimizer == "geometry");
 		v.set_rigid_reorientation(rigid_reorientation == "mixed", rigid_reorientation == "centered");
 		v.set_separate_hunt_chain(separate_hunt_chain);
+		v.set_mix_hunt_chains(mix_hunt_chains);
 		v.set_mixed_cutoff_search(mixed_cutoff_search);
 		v.set_prepared_torsion_starts(prepared_torsion_starts);
 		v.set_balanced_torsion_search(balanced_torsion_search);

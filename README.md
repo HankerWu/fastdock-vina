@@ -332,7 +332,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/check_refinement_input_compatibilit
 
 已保存的原生池还可比较配体应变和独立侧链构象。可导出 GNINA 的同坐标输入，随后核验输出并按 CNNscore 或它与原生分的合分排序。同一测法的化合物系列可用固定首姿计算快速分差，另以显式溶剂的复合物腿和水腿计算相对结合自由能。 [固定池重排与 GNINA 输入](docs/FIXED_PHYSICAL_POOL.md) · [OpenFE 双腿复算与运行](docs/EXPLICIT_RBFE.md)
 
-可用轨迹存档比较 Monte Carlo 接受姿势的额外候选价值和跨轨迹支持排序。 [轨迹存档](docs/TRAJECTORY_ARCHIVE.md)
+轨迹存档可按能量或几何多样性保留候选。可分别在轨迹存档、末端精修名额或两者中启用多样性，也可按跨轨迹支持度重排序。 [轨迹存档](docs/TRAJECTORY_ARCHIVE.md)
 
 固定池可按 CCD 核验芳香环，以几何接触数重排原生近简并姿势。搜索阶段可试验保持质心的均匀刚体重定向，并报告实际梯度预算。 [芳香几何与固定池](docs/FIXED_PHYSICAL_POOL.md#芳香环几何与近简并排序) · [刚体重定向](docs/RIGID_REORIENTATION.md)
 
@@ -340,7 +340,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 benchmarks/check_refinement_input_compatibilit
 
 独立供体搜索盒可用于半数轨迹的配体质心初始放置。 [口袋质心的初始放置](docs/POCKET_START.md)
 
-用 `--separate_hunt_chain` 可让搜索接受和保存触发使用同一软化网格目标。候选副本仍经原有的第二次网格精修。 [搜索与候选精修的接口](docs/HUNT_CHAIN.md)
+用 `--separate_hunt_chain` 可让搜索接受和保存触发使用同一软化网格目标。候选副本仍经原有的第二次网格精修。用 `--mix_hunt_chains` 可在同一组独立轨迹内比较两种接受规则。 [搜索与候选精修的接口](docs/HUNT_CHAIN.md)
 
 原生候选筛选可用 `--use_min_rmsd_for_merge` 把命令给定的 `--min_rmsd` 用于跨轨迹合并。 [候选筛选和距离控制](docs/NATIVE_MERGE_RMSD.md)
 

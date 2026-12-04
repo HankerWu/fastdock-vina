@@ -7,14 +7,19 @@
 // This object owns only recorded evidence. It never mutates the search model,
 // writes to the historical output container, evaluates energy or advances RNG.
 struct trajectory_archive {
+	static constexpr fl diversity_energy_window() { return 3.0; }
 	output_container accepted;
 	std::vector<vecv> samples;
 	sz native_evaluations = 0;
 	sz native_refinements = 0;
 
-	void capture(const model& m, const output_type& pose, fl min_rmsd, sz limit) {
-		if (accepted.size() == limit && pose.e >= accepted.back().e)
+	void capture(const model& m, const output_type& pose, fl min_rmsd, sz limit, bool diverse = false) {
+		if (diverse) {
+			if (!accepted.empty() && pose.e > accepted.front().e + diversity_energy_window())
+				return;
+		} else if (accepted.size() == limit && pose.e >= accepted.back().e) {
 			return;
+		}
 
 		vecv heavy = m.get_chemical_heavy_atom_movable_coords();
 		szv displaced;
@@ -28,7 +33,7 @@ struct trajectory_archive {
 		}
 		for (auto it = displaced.rbegin(); it != displaced.rend(); ++it)
 			accepted.erase(accepted.begin() + *it);
-		if (accepted.size() == limit)
+		if (!diverse && accepted.size() == limit)
 			accepted.pop_back();
 
 		const auto position = std::upper_bound(accepted.begin(), accepted.end(), pose.e,
@@ -36,6 +41,32 @@ struct trajectory_archive {
 		auto item = accepted.insert(position, new output_type(pose.c, pose.e));
 		item->coords = std::move(heavy);
 		item->archive_from_accepted = true;
+		if (diverse)
+			trim_diverse(limit);
+	}
+
+private:
+	void trim_diverse(sz limit) {
+		const fl maximum = accepted.front().e + diversity_energy_window();
+		while (accepted.back().e > maximum)
+			accepted.pop_back();
+		if (accepted.size() <= limit)
+			return;
+
+		// The bank is sorted on energy. Remove the higher-energy member of
+		// its closest pair, preserving the lowest-energy pose and stable ties.
+		fl closest = max_fl;
+		sz redundant = accepted.size() - 1;
+		VINA_RANGE(i, 1, accepted.size()) {
+			VINA_FOR(j, i) {
+				const fl distance = rmsd_upper_bound(accepted[i].coords, accepted[j].coords);
+				if (distance <= closest) {
+					redundant = i;
+					closest = distance;
+				}
+			}
+		}
+		accepted.erase(accepted.begin() + redundant);
 	}
 };
 
@@ -75,6 +106,35 @@ inline sz archived_trajectory_support(const vecv& coords, const std::vector<traj
 			return rmsd_upper_bound(coords, sample) <= 2.0;
 		});
 	});
+}
+
+// Retain the better half by explicit score and fill the remaining slots
+// with geometrically different candidates within the same energy window.
+inline output_container select_diverse_refinement_poses(const output_container& poses, fl min_rmsd, sz limit) {
+	auto candidates = select_distinct_poses(poses, min_rmsd, poses.size());
+	output_container selected;
+	const sz count = std::min(candidates.size(), (limit + 1) / 2);
+	selected.transfer(selected.end(), candidates.begin(), candidates.begin() + count, candidates);
+	if (selected.empty())
+		return selected;
+	const fl maximum = selected.front().e + trajectory_archive::diversity_energy_window();
+	while (selected.size() < limit && !candidates.empty()) {
+		auto best = candidates.end();
+		fl separation = -1;
+		for (auto candidate = candidates.begin(); candidate != candidates.end() && candidate->e <= maximum; ++candidate) {
+			const fl distance = find_closest(candidate->coords, selected).second;
+			if (distance > separation) {
+				best = candidate;
+				separation = distance;
+			}
+		}
+		// Fill unused capacity in normal energy order when no candidate is
+		// inside the diversity window.
+		if (best == candidates.end())
+			best = candidates.begin();
+		selected.transfer(selected.end(), best, candidates);
+	}
+	return selected;
 }
 
 #endif

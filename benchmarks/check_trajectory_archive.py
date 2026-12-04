@@ -81,7 +81,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
 
-        def run(name, options=(), engine=binary, cpu=1, range_kcal=1e9, ligand_file=ligand, seed=3, error=None):
+        # On 1IEP this seed retains an accepted pose at cap 6 and another distinct pose at cap 18.
+        def run(name, options=(), engine=binary, cpu=1, range_kcal=1e9, ligand_file=ligand, seed=1, error=None):
             output = directory / f"{name}.pdbqt"
             cmd = [str(engine), "--receptor", str(fixture / "1iep_receptor.pdbqt"),
                    "--ligand", str(ligand_file), "--config", str(fixture / "1iep_receptor.box.txt"),
@@ -141,9 +142,9 @@ def main():
         saved, refined, calls, retained = map(int, late_large_counts)
         require(saved == int(late_default_counts[0]) and 6 < refined <= 18 and refined <= calls <= 5 * refined
                 and 0 < retained <= 6, "Expanded native Late changed its search pool or output limit")
-        old_stats, _ = archive_run("default-budget", "support", seed=5)
-        large_stats, expanded = archive_run("large-support", "support", large_cap, seed=5)
-        accepted_stats, expanded_accepted = archive_run("large-accepted", "accepted", large_cap, seed=5)
+        old_stats, _ = archive_run("default-budget", "support")
+        large_stats, expanded = archive_run("large-support", "support", large_cap)
+        accepted_stats, expanded_accepted = archive_run("large-accepted", "accepted", large_cap)
         for key in ("trajectories", "native", "extra", "prescore", "extra_prescore",
                     "native_search_evals", "native_search_refinements"):
             require(old_stats[key] == large_stats[key], "Higher refinement cap altered upstream search")
@@ -153,10 +154,33 @@ def main():
                 f"Expanded cap did not recover distinct poses with bounded retries {old_stats}, {large_stats}")
         expanded_native, expanded_support = check_ranking(expanded_accepted, expanded)
         require(len(expanded_support) == large_stats["retained"], "Expanded pool exceeds its output cap")
-        _, narrow_expanded = archive_run("narrow-expanded", "support", large_cap, seed=5, range_kcal=0.001)
+        _, narrow_expanded = archive_run("narrow-expanded", "support", large_cap, range_kcal=0.001)
         require(parse_output(narrow_expanded, "support") ==
                 [p for p in expanded_support if p.score <= expanded_native[0].score + 0.001],
                 "Expanded archive did not honor the native energy window")
+
+        diverse_stats, diverse = archive_run("large-diverse", "diverse", large_cap)
+        parallel_stats, parallel = archive_run("parallel-diverse", "diverse", large_cap, cpu=3)
+        diverse_poses = parse_output(diverse, "diverse")
+        require(diverse_stats == parallel_stats and diverse == parallel,
+                "Diverse output depends on worker count")
+        for key in ("trajectories", "native", "native_search_evals", "native_search_refinements"):
+            require(diverse_stats[key] == accepted_stats[key], "Diverse archive altered native search")
+        require(0 < diverse_stats["extra"] <= 36 and diverse_stats["refine"] == 18
+                and len(diverse_poses) == diverse_stats["retained"] <= 6
+                and diverse_poses == sorted(diverse_poses, key=lambda p: p.score)
+                and [pose.rank for pose in diverse_poses] == list(range(1, len(diverse_poses) + 1)),
+                "Diverse archive exceeded capacity or changed final native ordering")
+
+        for mode, bank in (("diverse_trajectory", diverse_stats), ("diverse_refinement", accepted_stats)):
+            counts, contents = archive_run(mode, mode, large_cap)
+            for field in ("native", "extra", "extra_prescore", "prescore", "native_search_evals",
+                          "native_search_refinements"):
+                require(counts[field] == bank[field], f"{mode} changed the wrong archive stage: {field}")
+            candidates = parse_output(contents, mode)
+            require(counts["refine"] == 18 and len(candidates) == counts["retained"] <= 6
+                    and candidates == sorted(candidates, key=lambda pose: pose.score),
+                    f"{mode} changed the refinement budget or final score order")
 
         previous_pose = directory / "previous-pose.pdbqt"
         previous_pose.write_text(support.split("ENDMDL", 1)[0].split("\n", 1)[1])
@@ -165,7 +189,7 @@ def main():
 
         archive = late + ("--trajectory_archive", "accepted")
         for label, options, message in (
-            ("unknown", late + ("--trajectory_archive", "unknown"), "trajectory_archive must be accepted or support"),
+            ("unknown", late + ("--trajectory_archive", "unknown"), "trajectory_archive must be accepted, support, diverse, diverse_trajectory or diverse_refinement"),
             ("native", ("--trajectory_archive", "accepted"), "trajectory_archive requires"),
             ("armijo", archive + ("--refinement_optimizer", "armijo"), "trajectory_archive requires"),
             ("polar", archive + ("--polar_geometry", "distance"), "trajectory_archive requires"),

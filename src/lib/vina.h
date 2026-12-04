@@ -151,6 +151,7 @@ public:
 	void set_armijo_refinement(bool enabled, bool geometry_metric = false);
 	void set_rigid_reorientation(bool mixed, bool centered = false);
 	void set_separate_hunt_chain(bool enabled);
+	void set_mix_hunt_chains(bool enabled);
 	void set_prepared_torsion_starts(bool enabled) { m_prepared_torsion_starts = enabled; }
 	void set_balanced_torsion_search(bool enabled) { m_balanced_torsion = enabled; }
 	void set_cubic_search_grid(bool enabled) { m_cubic_search_grid = enabled; }
@@ -242,6 +243,7 @@ private:
 	bool m_mixed_reorientation = false;
 	bool m_centered_rotation = false;
 	bool m_separate_hunt_chain = false;
+	bool m_mix_hunt_chains = false;
 	bool m_search_counters = false;
 	bool m_contact_rotor_score = false;
 	bool m_mixed_cutoff_search = false;
@@ -263,7 +265,7 @@ private:
 	enum class net_polar_mode { off, native, direction, burial, combined, water, satisfied, satisfied_water };
 	net_polar_mode m_net_polar = net_polar_mode::off;
 	vecv m_net_polar_waters;
-	enum class archive_mode { off, accepted, support };
+	enum class archive_mode { off, accepted, support, diverse, diverse_trajectory, diverse_refinement };
 	archive_mode m_trajectory_archive = archive_mode::off;
 	// others
 	int m_verbosity;
