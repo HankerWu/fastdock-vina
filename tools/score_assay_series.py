@@ -138,7 +138,7 @@ def read_table(path, measured, *, require_native=True):
     return rows
 
 
-def predict_pic50(anchors, queries):
+def predict_pic50(anchors, queries, *, reference=None, temperature=298.15):
     """Interpolate pIC50 between chemical analogues measured in a single assay."""
     groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
     if len(groups) != 1 or next(iter(groups))[2] != "IC50":
@@ -152,10 +152,28 @@ def predict_pic50(anchors, queries):
         similarity(anchor_fp, anchor_fp), cross, observed,
         np.zeros((len(anchors), 1)), np.zeros((len(queries), 1)),
     )
+    if reference is not None:
+        reference_by_graph = {row["smiles"]: row["nM"] for row in reference}
+        rt = GAS_CONSTANT * temperature
+        transfer = reference_target_estimates(anchors, queries, reference, rt)
+        pic50_per_kcal = -1.0 / (rt * np.log(10.0))
     for row, estimate, best in zip(queries, estimates[:, 0], cross.max(axis=1)):
-        yield dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
-                   cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
-                   predicted_pIC50=estimate)
+        prediction = dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
+                          cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
+                          predicted_pIC50=estimate)
+        if reference is not None:
+            result = next(transfer)
+            prediction.update(
+                reference_target=result["reference_target"],
+                reference_assay=result["reference_assay"],
+                shared_anchors=result["shared_anchors"],
+                reference_measured_pIC50=9.0 - np.log10(reference_by_graph[row["smiles"]]),
+                reference_additive_pIC50=result["reference_additive_kcal"] * pic50_per_kcal,
+                reference_docking_delta_pIC50=result["reference_cycle_kcal"] * pic50_per_kcal,
+                reference_weighted_pIC50=result["reference_weighted_kcal"] * pic50_per_kcal,
+                reference_weight=result["reference_weight"],
+            )
+        yield prediction
 
 
 def reference_target_estimates(anchors, queries, reference, rt):
@@ -250,7 +268,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "anchors", type=Path, help="CSV including exact measured concentration in column nM"
     )
-    parser.add_argument("queries", type=Path, help="query CSV (native scores required in Ki/Kd mode)")
+    parser.add_argument("queries", type=Path, help="query CSV (native scores required in Ki/Kd and reference-series modes)")
     parser.add_argument("--ic50", action="store_true",
                         help="predict pIC50 from structural analogues measured in the same IC50 assay")
     parser.add_argument(
@@ -271,18 +289,20 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not np.isfinite(args.temperature) or args.temperature <= 0:
         parser.error("Temperature must be positive and finite")
-    if args.ic50 and (args.assay_noise or args.assay_offset or args.reference_series):
-        parser.error("--ic50 uses same-assay chemical analogues; energy calibration options require Ki/Kd")
+    if args.ic50 and (args.assay_noise or args.assay_offset):
+        parser.error("--assay-noise and --assay-offset require Ki/Kd")
     try:
-        anchors = read_table(args.anchors, True, require_native=not args.ic50)
-        queries = read_table(args.queries, False, require_native=not args.ic50)
+        require_native = not args.ic50 or args.reference_series is not None
+        anchors = read_table(args.anchors, True, require_native=require_native)
+        queries = read_table(args.queries, False, require_native=require_native)
+        reference = read_table(args.reference_series, True) if args.reference_series else None
         if args.ic50:
-            rows = list(predict_pic50(anchors, queries))
+            rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature))
         else:
             rows = list(score_series(
                 anchors, queries, args.temperature, assay_noise=args.assay_noise,
                 assay_offset=args.assay_offset,
-                reference=read_table(args.reference_series, True) if args.reference_series else None,
+                reference=reference,
             ))
     except (KeyError, ValueError) as error:
         parser.error(str(error))
