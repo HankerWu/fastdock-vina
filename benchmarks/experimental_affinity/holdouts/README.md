@@ -64,6 +64,12 @@ python tools/score_assay_series.py anchors.csv queries.csv > predictions.csv
 
 程序用手性 Morgan 指纹和上述带截距的核岭回归估计 $-\log_{10}(\mathrm{IC}_{50}/1\,\mathrm M)$。数值越高，达到半数抑制所需的浓度越低。`anchors` 和 `best_tanimoto` 分别给出参照数和最相近参照的结构相似度。只有一个参照时，所有查询得到该参照的 pIC50。不同底物浓度、读出方法或构建体的数据应分开输入。
 
+```bash
+python tools/score_assay_series.py anchors.csv queries.csv --ic50 --assay-offset
+```
+
+同一 IC50 测定有对接分时，加 `--assay-offset`，两表都需填写同一对接协议的 `native`（kcal/mol）。参照残差取 $RT\ln(\mathrm{IC}_{50}/1\,\mathrm M)-S$ 的中位数。输出保留 `predicted_pIC50`，另列原生分 `native`、截距 `assay_offset_kcal`、校准后的能量当量 `offset_native_kcal` 和表观效价 `offset_native_pIC50`。比较两个未知配体时，从参照表同时留出两者及各自的骨架，让两者共用该次截距。
+
 ### 有另一靶点实测时估算 pIC50
 
 ```bash
@@ -72,4 +78,4 @@ python tools/score_assay_series.py anchors.csv queries.csv --ic50 --reference-se
 
 目标靶点的参照和查询须来自同一项 IC50 测定。参考表须来自另一靶点的一项可比较 IC50 测定，并含每个查询和至少一个共同参照配体的精确正浓度。程序用分子图匹配，三个表均需提供原生分 `native`（kcal/mol）。预测时从目标靶点参照表移除查询。评估留出的一对配体时，把两者的骨架组同时留出。
 
-`predicted_pIC50` 仍为仅用目标测定的化学近邻预测。新增 `reference_measured_pIC50` 为参考靶点对查询配体的实测 pIC50。`reference_additive_pIC50` 用共同参照配体的平均实测差校正该值。`reference_docking_delta_pIC50` 再加入共同参照居中后的两靶原生分差，`reference_weighted_pIC50` 按共同参照拟合的 `reference_weight` 缩放这项修正。`reference_target`、`reference_assay` 和 `shared_anchors` 记录实际使用的参考。程序用 `--temperature` 把原生分差换到 pIC50 尺度，默认 298.15 K。输出是给定测定条件下的表观效价。`--assay-offset` 和 `--assay-noise` 仍只适用于 Ki/Kd。
+`predicted_pIC50` 仍为仅用目标测定的化学近邻预测。新增 `reference_measured_pIC50` 为参考靶点对查询配体的实测 pIC50。`reference_additive_pIC50` 用共同参照配体的平均实测差校正该值。`reference_docking_delta_pIC50` 再加入共同参照居中后的两靶原生分差，`reference_weighted_pIC50` 按共同参照拟合的 `reference_weight` 缩放这项修正。`reference_target`、`reference_assay` 和 `shared_anchors` 记录实际使用的参考。程序用 `--temperature` 把原生分差换到 pIC50 尺度，默认 298.15 K。输出是给定测定条件下的表观效价。也可同时请求同测定截距，此时两种算法各自输出。`--assay-noise` 适用于 Ki/Kd。

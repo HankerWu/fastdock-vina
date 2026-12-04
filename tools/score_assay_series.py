@@ -138,7 +138,12 @@ def read_table(path, measured, *, require_native=True):
     return rows
 
 
-def predict_pic50(anchors, queries, *, reference=None, temperature=298.15):
+def native_energy_offset(measured_kcal, native_scores):
+    """Fit an assay intercept that minimizes absolute error on the anchors."""
+    return float(np.median(measured_kcal - native_scores))
+
+
+def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False):
     """Interpolate pIC50 between chemical analogues measured in a single assay."""
     groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
     if len(groups) != 1 or next(iter(groups))[2] != "IC50":
@@ -152,15 +157,26 @@ def predict_pic50(anchors, queries, *, reference=None, temperature=298.15):
         similarity(anchor_fp, anchor_fp), cross, observed,
         np.zeros((len(anchors), 1)), np.zeros((len(queries), 1)),
     )
+    rt = GAS_CONSTANT * temperature
+    pic50_per_kcal = -1.0 / (rt * np.log(10.0))
+    if assay_offset:
+        measured = rt * np.log(1.0e-9 * np.array([r["nM"] for r in anchors]))
+        offset = native_energy_offset(measured, np.array([r["native"] for r in anchors]))
     if reference is not None:
         reference_by_graph = {row["smiles"]: row["nM"] for row in reference}
-        rt = GAS_CONSTANT * temperature
         transfer = reference_target_estimates(anchors, queries, reference, rt)
-        pic50_per_kcal = -1.0 / (rt * np.log(10.0))
     for row, estimate, best in zip(queries, estimates[:, 0], cross.max(axis=1)):
         prediction = dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
                           cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
                           predicted_pIC50=estimate)
+        if assay_offset:
+            calibrated = row["native"] + offset
+            prediction.update(
+                native=row["native"],
+                assay_offset_kcal=offset,
+                offset_native_kcal=calibrated,
+                offset_native_pIC50=calibrated * pic50_per_kcal,
+            )
         if reference is not None:
             result = next(transfer)
             prediction.update(
@@ -227,8 +243,7 @@ def score_series(anchors, queries, temperature, assay_noise=False, assay_offset=
     )
     predictions, slope = series_estimates(*args)
     if assay_offset:
-        # The median residual minimizes the anchors' absolute energy error.
-        offset = float(np.median(measured - anchor_scores))
+        offset = native_energy_offset(measured, anchor_scores)
     if assay_noise:
         noise_chem, mixture, prob_dock, mean_signal = noise_estimates(*args)
     if reference is not None:
@@ -268,7 +283,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "anchors", type=Path, help="CSV including exact measured concentration in column nM"
     )
-    parser.add_argument("queries", type=Path, help="query CSV (native scores required in Ki/Kd and reference-series modes)")
+    parser.add_argument("queries", type=Path, help="query CSV (native scores required for Ki/Kd, assay offsets and reference series)")
     parser.add_argument("--ic50", action="store_true",
                         help="predict pIC50 from structural analogues measured in the same IC50 assay")
     parser.add_argument(
@@ -289,15 +304,16 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not np.isfinite(args.temperature) or args.temperature <= 0:
         parser.error("Temperature must be positive and finite")
-    if args.ic50 and (args.assay_noise or args.assay_offset):
-        parser.error("--assay-noise and --assay-offset require Ki/Kd")
+    if args.ic50 and args.assay_noise:
+        parser.error("--assay-noise requires Ki/Kd")
     try:
-        require_native = not args.ic50 or args.reference_series is not None
+        require_native = not args.ic50 or args.assay_offset or args.reference_series is not None
         anchors = read_table(args.anchors, True, require_native=require_native)
         queries = read_table(args.queries, False, require_native=require_native)
         reference = read_table(args.reference_series, True) if args.reference_series else None
         if args.ic50:
-            rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature))
+            rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature,
+                                      assay_offset=args.assay_offset))
         else:
             rows = list(score_series(
                 anchors, queries, args.temperature, assay_noise=args.assay_noise,
