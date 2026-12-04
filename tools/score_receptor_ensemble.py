@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Run native docking on prepared receptor states and summarize affinity scores."""
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import math
+from pathlib import Path
+import platform
+from statistics import fmean
+import sys
+from time import monotonic
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "benchmarks" / "diverse100"))
+import run as native_runner
+
+GAS_CONSTANT_KCAL = 0.00198720425864
+
+
+def parse_top_score(path):
+    """Read the first native score from a complete first MODEL in a docking pool."""
+    value = None
+    with path.open() as stream:
+        for line in stream:
+            if line.startswith("REMARK VINA RESULT:"):
+                value = float(line.split()[3])
+            elif line.startswith("ENDMDL"):
+                if value is not None and math.isfinite(value):
+                    return value
+                break
+    raise ValueError(f"Missing finite native first-pose score in {path}")
+
+
+def normalized_populations(values):
+    if len(values) != 2 or any(not math.isfinite(p) or p < 0 for p in values):
+        raise ValueError("Expected two finite non-negative state populations")
+    total = math.fsum(values)
+    if not math.isclose(total, 1.0):
+        raise ValueError("State populations must sum to one")
+    return tuple(p / total for p in values)
+
+
+def soft_minimum(scores, populations, rt):
+    # Center at the smallest score with nonzero population for numerical stability.
+    active = [(s, p) for s, p in zip(scores, populations, strict=True) if p > 0]
+    center = min(s for s, _ in active)
+    weights = [p * math.exp(-(s - center) / rt) if p > 0 else 0.0
+               for s, p in zip(scores, populations, strict=True)]
+    mass = math.fsum(weights)
+    return center - rt * math.log(mass), [w / mass for w in weights]
+
+
+def summarize_states(scores, populations, temperature_K):
+    """Combine the two state scores for one search seed, in kcal/mol."""
+    if len(scores) != 2 or any(not math.isfinite(s) for s in scores):
+        raise ValueError("Expected two finite scores")
+    if not math.isfinite(temperature_K) or temperature_K <= 0:
+        raise ValueError("Temperature must be finite and positive")
+    populations = normalized_populations(populations)
+    rt = GAS_CONSTANT_KCAL * temperature_K
+    score, fractions = soft_minimum(scores, populations, rt)
+    return {
+        "population": score,
+        "arithmetic": math.fsum(p * s for p, s in zip(populations, scores)),
+        "equal": soft_minimum(scores, (0.5, 0.5), rt)[0],
+        "mean_unweighted": fmean(scores),
+        "minimum": min(scores),
+    }, fractions
+
+
+def load_config(path, mode, repeat_static):
+    raw = json.loads(path.read_text())
+    required = {"ligand", "center_A", "size_A", "seeds"}
+    optional = {"static_receptor", "states", "static_repeat_seeds", "sensitivity_populations",
+                "exhaustiveness", "max_evals", "num_modes", "energy_range", "temperature_K",
+                "receptor_preparation"}
+    if not required <= raw.keys() or raw.keys() - required - optional:
+        raise ValueError("Missing required configuration fields or unexpected keys")
+    config = dict(exhaustiveness=8, max_evals=0, num_modes=9,
+                  energy_range=3.0, temperature_K=298.15)
+    config.update(raw)
+    for key, minimum in (("exhaustiveness", 1), ("max_evals", 0), ("num_modes", 1)):
+        if type(config[key]) is not int or config[key] < minimum:
+            raise ValueError(f"{key} must be an integer of at least {minimum}")
+    for key in ("energy_range", "temperature_K"):
+        if not math.isfinite(config[key]) or config[key] <= 0:
+            raise ValueError(f"{key} must be finite and positive")
+    for key in ("center_A", "size_A"):
+        values = config[key]
+        if len(values) != 3 or any(not math.isfinite(v) for v in values):
+            raise ValueError(f"{key} needs three finite numbers")
+    if min(config["size_A"]) <= 0:
+        raise ValueError("Box dimensions must be positive")
+    seeds = config["seeds"]
+    if not seeds or any(type(s) is not int or not 1 <= s <= 2147483647 for s in seeds) or len(set(seeds)) != len(seeds):
+        raise ValueError("seeds must be distinct positive signed 32-bit integers")
+
+    def input_path(key, value):
+        if not value:
+            raise ValueError(f"{key} must name a PDBQT file")
+        target = (path.parent / value).resolve(strict=True)
+        if not target.is_file():
+            raise ValueError(f"{key} must name a PDBQT file")
+        return str(target)
+
+    config["ligand"] = input_path("ligand", config["ligand"])
+    if mode in {"static", "both"} or repeat_static:
+        config["static_receptor"] = input_path("static_receptor", config.get("static_receptor"))
+    if mode in {"affinity", "both"} or repeat_static:
+        states = config.get("states", [])
+        if len(states) != 2:
+            raise ValueError("affinity and static repeat require two configured states")
+        populations = normalized_populations([state["population"] for state in states])
+        config["states"] = [
+            {"receptor": input_path("state receptor", state["receptor"]), "population": p}
+            for state, p in zip(states, populations)
+        ]
+        for values in config.get("sensitivity_populations", {}).values():
+            normalized_populations(values)
+    if repeat_static:
+        repeats = config.get("static_repeat_seeds", [])
+        if len(repeats) != len(seeds) or len(set(seeds + repeats)) != 2 * len(seeds) or any(
+            type(s) is not int or not 1 <= s <= 2147483647 for s in repeats
+        ):
+            raise ValueError("static_repeat_seeds needs one new distinct positive signed 32-bit seed per primary seed")
+    return config
+
+
+def searches(config, mode, repeat_static):
+    """Define separately accountable matched-budget searches for each seed."""
+    depth = config["exhaustiveness"]
+    for index, seed in enumerate(config["seeds"]):
+        if mode in {"static", "both"}:
+            yield seed, "static_full", config["static_receptor"], seed, 2 * depth
+        if mode in {"affinity", "both"}:
+            for state_index, state in enumerate(config["states"]):
+                yield seed, f"state_{state_index}", state["receptor"], seed, depth
+        if repeat_static:
+            yield seed, "static_split_0", config["static_receptor"], seed, depth
+            yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth
+
+
+def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
+    out = out.resolve()
+    out.mkdir()
+    results_root = out / "data"
+    results_root.mkdir()
+    config_path = out / "resolved_config.json"
+    config_path.write_text(json.dumps(dict(config, mode=mode, repeat_static=repeat_static,
+                                           binary=str(binary), revision=revision, workers=workers,
+                                           timeout_s=timeout), indent=2, allow_nan=False) + "\n")
+    resolved_hash = native_runner.sha(config_path)
+    specification = dict(path=binary, hash=native_runner.sha(binary), commit=revision, flags=[])
+    runner = SimpleNamespace(engines={"fastdock-pro": specification}, data=Path("/"), out=results_root,
+                             host=platform.node(), timeout=timeout, protocol_id=resolved_hash)
+    work = list(searches(config, mode, repeat_static))
+    ligand = config["ligand"]
+    inputs = dict.fromkeys([ligand, *(receptor for _, _, receptor, _, _ in work)])
+    inventory = {name: native_runner.sha(Path(name)) for name in inputs}
+    box = {f"{field}_{axis}": value for field in ("center", "size")
+           for axis, value in zip("xyz", config[f"{field}_A"])}
+
+    def execute(item):
+        primary_seed, arm, receptor, seed, depth = item
+        flags = ["--scoring", "vina", "--exhaustiveness", str(depth)]
+        for key in ("max_evals", "num_modes", "energy_range"):
+            flags += [f"--{key}", str(config[key])]
+        task = dict(task_id=f"{primary_seed}-{arm}", receptor=receptor, ligand=ligand, **box)
+        result = native_runner.run_one(task, "fastdock-pro", seed, arm, flags,
+                                       resolved_hash, inventory, runner)
+        relative_pose = "data/" + result["pose"] if result["pose"] else None
+        return dict(primary_seed=primary_seed, arm=arm, seed=seed, trajectories_requested=depth,
+                    score_kcal_mol=(parse_top_score(out / relative_pose) if result["status"] == "ok" else None),
+                    pose=relative_pose, receipt=f"data/{Path(result['log']).parent}/receipt.json",
+                    cpu_s=result["cpu_s"], wall_s=result["wall_s"], status=result["status"])
+
+    start = monotonic()
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        rows = list(pool.map(execute, work))
+    seeds = []
+    averages = {}
+    if all(row["status"] == "ok" for row in rows):
+        for seed in config["seeds"]:
+            selected = {row["arm"]: row for row in rows if row["primary_seed"] == seed}
+            scores = {}
+            record = dict(seed=seed, scores_kcal_mol=scores)
+            if "static_full" in selected:
+                scores["native"] = selected["static_full"]["score_kcal_mol"]
+                record["static_pose_pool"] = selected["static_full"]["pose"]
+            if "state_0" in selected:
+                energies = [selected[f"state_{index}"]["score_kcal_mol"] for index in range(2)]
+                weights = [state["population"] for state in config["states"]]
+                combined, fractions = summarize_states(energies, weights, config["temperature_K"])
+                scores.update(combined, state_0=energies[0], state_1=energies[1])
+                record["state_fractions"] = fractions
+                record["population_sensitivity_kcal_mol"] = {
+                    name: summarize_states(energies, values, config["temperature_K"])[0]["population"]
+                    for name, values in config.get("sensitivity_populations", {}).items()
+                }
+            if repeat_static:
+                split = [selected[f"static_split_{index}"]["score_kcal_mol"] for index in range(2)]
+                weights = [state["population"] for state in config["states"]]
+                scores["static_repeat"] = summarize_states(split, weights, config["temperature_K"])[0]["population"]
+            seeds.append(record)
+        averages = {method: fmean(record["scores_kcal_mol"][method] for record in seeds)
+                    for method in seeds[0]["scores_kcal_mol"]}
+    groups = {
+        name: dict(searches=len(arms), trajectories_requested=sum(row["trajectories_requested"] for row in arms),
+                   cpu_s=math.fsum(row["cpu_s"] for row in arms),
+                   search_wall_s_sum=math.fsum(row["wall_s"] for row in arms))
+        for name, prefix in [("static", "static_full"), ("affinity", "state_"), ("static_repeat", "static_split_")]
+        if (arms := [row for row in rows if row["arm"].startswith(prefix)])
+    }
+    summary = dict(status="ok" if seeds else "incomplete", scores_kcal_mol=averages,
+                   by_seed=seeds, searches=rows, cost_by_arm=groups,
+                   elapsed_search_wall_s=monotonic() - start,
+                   receptor_preparation=config.get("receptor_preparation"))
+    with (out / "scores.json").open("x") as stream:
+        json.dump(summary, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+    return summary["status"] == "ok"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("config", type=Path, help="JSON configuration; input paths are relative to this file")
+    parser.add_argument("--vina", type=Path, required=True, help="Path to the FastDock Vina Pro binary")
+    parser.add_argument("--revision", required=True, help="Source revision of this build, saved in receipts")
+    parser.add_argument("--out", type=Path, required=True, help="New output directory in an existing parent")
+    parser.add_argument("--mode", choices=("static", "affinity", "both"), default="static")
+    parser.add_argument("--static-repeat", action="store_true", help="Also search the same static receptor twice per seed")
+    parser.add_argument("--workers", type=int, default=1, help="Concurrent single-CPU searches")
+    parser.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each search")
+    args = parser.parse_args()
+    if min(args.workers, args.timeout) < 1:
+        parser.error("--workers and --timeout must be positive")
+    try:
+        config = load_config(args.config.resolve(strict=True), args.mode, args.static_repeat)
+        ok = run(config, args.vina.resolve(strict=True), args.revision, args.out, args.mode,
+                 args.static_repeat, args.workers, args.timeout)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        parser.error(str(error))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

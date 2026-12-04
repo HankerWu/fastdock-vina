@@ -1,0 +1,45 @@
+# 从两个受体构象计算亲和力评分
+
+`tools/score_receptor_ensemble.py` 调用 FastDock Vina Pro 对同一个配体、同一个搜索盒分别搜索受体 PDBQT。准备受体时须把所有结构配准到同一坐标系，并使用相同的链、辅因子和原子类型约定。用显式水 MD 时，输入为轨迹中选出的两个已准备构象及其占比。轨迹、建系和构象选择在调用前完成。也可把静态结构和一个 MD 构象作为两个状态，或用两个其他独立准备的状态。使用 Linux 和 Python 3.10 以上版本。
+
+配置为 JSON，PDBQT 路径相对于配置文件。盒中心与边长单位为 Å。下面给出复算历史预算的例子，输入文件按实际位置填写。
+
+```json
+{
+  "static_receptor": "static.pdbqt",
+  "states": [
+    {"receptor": "md0.pdbqt", "population": 0.4},
+    {"receptor": "md1.pdbqt", "population": 0.6}
+  ],
+  "ligand": "ligand.pdbqt",
+  "center_A": [27.8851, -11.0867, 23.4674],
+  "size_A": [26, 26, 26],
+  "seeds": [61981, 82217],
+  "static_repeat_seeds": [61983, 82219],
+  "sensitivity_populations": {"replica_1": [0.6, 0.4], "replica_2": [0.2, 0.8]},
+  "exhaustiveness": 8,
+  "max_evals": 100000,
+  "energy_range": 100,
+  "receptor_preparation": {"source": "record of receptor preparation and MD cost"}
+}
+```
+
+```bash
+python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
+  --revision "$VINA_REVISION" --mode both --static-repeat --out "$RESULT"
+```
+
+| 选择 | 每个主种子的搜索 | `scores.json` 中的输出 |
+|---|---|---|
+| `--mode static`（包装工具默认） | 静态受体 `2 × exhaustiveness` 轨 | 原生首位分 `native` 和该静态姿势池 |
+| `--mode affinity` | 两个状态各 `exhaustiveness` 轨 | 各首位原生分与五种分数组合 |
+| `--mode both` | 前两项独立执行 | 静态姿势池、静态分和双状态评分 |
+| `--static-repeat` | 同一静态受体各 `exhaustiveness` 轨，两次使用不同种子 | 按配置中的状态占比合并为 `static_repeat` |
+
+`exhaustiveness` 默认 8，表示每个配对组的单状态轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。双状态模式只需两份受体和总和为 1 的非负占比。静态重复另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。`--workers` 并发执行单 CPU 搜索，默认为 1。
+
+每种子先从各状态 PDBQT 读取首位原生分 $S_0,S_1$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取较低分。每个方法再对主种子等权平均。`state_fractions` 给出占据软最小中两状态的归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，支持单副本从未访问某一状态的分布。
+
+短轨迹占比和 Vina 经验分产生的数值用于对照同测定活性差。解释成标准结合自由能需要平衡游离受体占比及同一标准态下的条件自由能。报告 IC50 时保留其测定终点。
+
+`scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，收据保留引擎和输入摘要。每个分组同时报告搜索墙钟之和，整个批次另有真实经过时间。`--mode both` 在默认档共请求 32 轨每种子，加 `--static-repeat` 后共 48 轨。建系与 MD 另计，可在 `receptor_preparation` 记录已有成本来源。输出目录须新建，原始姿势和日志在 `data/jobs/`，任一搜索失败时退出非零并保留各搜索状态。

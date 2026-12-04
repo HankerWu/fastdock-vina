@@ -152,11 +152,12 @@ def run_one(task, engine, seed, regime, flags, manifest_lock, inventory, args):
         source_commit=entry["commit"],
         receptor_sha256=inventory[task["receptor"]],
         ligand_sha256=inventory[task["ligand"]],
-        reference_sha256=inventory[task["reference"]],
         protocol_sha256=args.protocol_id,
         options=fixed,
         timeout_s=args.timeout,
     )
+    if "reference" in task:
+        signed["reference_sha256"] = inventory[task["reference"]]
     key = digest(encode(signed))
     relative = Path("jobs") / key[:2] / key
     dest = args.out / relative

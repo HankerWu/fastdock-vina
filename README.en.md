@@ -4,6 +4,8 @@
 
 FastDock Vina Pro adds search, refinement and pose-ranking options to FastDock. [Pro protocols and experimental results](benchmarks/experimental_affinity/README.md) · [Pose benchmarks](benchmarks/diverse100/README.md)
 
+[Score prepared receptor states](docs/RECEPTOR_ENSEMBLE.md) with separate budgets for static poses, two-state affinity scores, and the matched static-repeat control.
+
 The main branch published the following performance comparison using FastDock `e9ba949`. FastDock is a CPU-optimized fork of AutoDock Vina. It supports the Vina, Vinardo and AutoDock4 (AD4) scoring functions. Across 100 distinct human proteins, the main-branch FastDock build achieved a **2.336× geometric mean speedup** over official Vina 1.2.7 (paired target-bootstrap 95% interval, 2.273–2.404). FastDock finished sooner on every target. The two engines wrote byte-identical PDBQT files on all 100.
 
 | 100 targets, Vina scoring | Official Vina 1.2.7 | FastDock |

@@ -1,5 +1,7 @@
 # FastDock Vina Pro
 
+[从已准备的受体状态计算亲和力评分](docs/RECEPTOR_ENSEMBLE.md)。可分别运行静态搜索、双构象评分和等轨数的静态重复对照，也可在一次调用中返回独立搜索得到的静态姿势与双构象评分。
+
 主线 `eb9b7ba` 的构建、批处理和性能基准已合入本分支。主线发布数据使用主线引擎；Pro 的搜索、精修和排序按本分支的评测另计。[主线百靶基准](docs/TARGET100.md) · [AD4 基准](docs/AD4.md) · [主线实现说明](docs/IMPLEMENTATION.md)
 
 Diverse100 收录了 100 个去重的人源蛋白质、12 类靶点和 310 个已知口袋任务。10 份历史源码、11 个配置共完成 3,674 次结构对接与 770 次新增同测定亲和力对接。低名义预算下，官方、原始 FastDock、生产 Pro 的靶点等权首姿 RMSD 分别为 6.628、6.628、7.102 Å。原生默认子集与等实耗试验另行报告。[数据与运行入口](benchmarks/diverse100/README.md) · [版本比较与置信区间](benchmarks/diverse100/RESULTS.md) · [回放实验](benchmarks/diverse100/REPRODUCE.md)
