@@ -73,3 +73,5 @@ python "$B/analyze.py" "$W/checktables" "$W/check/cells.csv" "$W/s6k/sensitivity
 ```
 
 新靶点制备可用 `s6k.py prepare REPO WORK` 重做，先把 [Davis 来源表](../kinase_state_affinity/source/sources.json) 中的 `table1.xls` 和 `table4.xls` 放入 `WORK/raw/`，与原始 3A60 PDB 同目录。程序核对三个文件的 SHA-256。制备用 Python 3.12、Meeko 0.7.1、OpenMM 8.6.1、PDBFixer 和 xlrd。历史配体直接复用已签入准备图，源档的散列也要通过。排名复算使用 NumPy 2.3.5、SciPy 1.17.0 与 pandas；本轮使用 x86-64 AMD EPYC 9V74，C++14，单线程受体能量求值。宏环自适应构象、绝对亲和力、实验构象配准及多受体热力学权重均需其他证据。
+
+对受体侧链 χ1 涨落的十靶点测试、模型方程和离线运行方法见[口袋运动实验](pocket_motion/README.md)。
