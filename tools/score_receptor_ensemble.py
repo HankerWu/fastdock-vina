@@ -106,12 +106,26 @@ def state_contrast_score(first_group_scores, second_group_scores, weight, temper
                         GAS_CONSTANT_KCAL * temperature_K)[0]
 
 
+def exclusive_cofactor_penalty(concentration_M, kd_M, temperature_K):
+    """Return the kcal/mol penalty for binding only to cofactor-free receptor."""
+    for name, value in (("concentration_M", concentration_M), ("kd_M", kd_M),
+                        ("temperature_K", temperature_K)):
+        if type(value) not in (int, float) or not 0 <= value <= sys.float_info.max:
+            raise ValueError(f"{name} must be a finite nonnegative number")
+    if kd_M == 0 or temperature_K == 0:
+        raise ValueError("kd_M and temperature_K must be positive")
+    ratio = concentration_M / kd_M
+    log_occupancy = (math.log1p(ratio) if math.isfinite(ratio)
+                     else math.log(concentration_M) - math.log(kd_M))
+    return GAS_CONSTANT_KCAL * temperature_K * log_occupancy
+
+
 def load_config(path, mode, repeat_static):
     raw = json.loads(path.read_text())
     required = {"ligand", "center_A", "size_A", "seeds"}
     optional = {"static_receptor", "states", "static_repeat_seeds", "sensitivity_populations",
                 "exhaustiveness", "max_evals", "num_modes", "energy_range", "temperature_K",
-                "receptor_preparation", "affinity_pose_selection"}
+                "receptor_preparation", "affinity_pose_selection", "exclusive_cofactor"}
     if not required <= raw.keys() or raw.keys() - required - optional:
         raise ValueError("Missing required configuration fields or unexpected keys")
     config = dict(exhaustiveness=8, max_evals=0, num_modes=9,
@@ -144,6 +158,12 @@ def load_config(path, mode, repeat_static):
     config["ligand"] = input_path("ligand", config["ligand"])
     if mode in {"static", "both"} or repeat_static:
         config["static_receptor"] = input_path("static_receptor", config.get("static_receptor"))
+    if "exclusive_cofactor" in config:
+        cofactor = config["exclusive_cofactor"]
+        if mode not in {"static", "both"}:
+            raise ValueError("exclusive_cofactor requires a static search")
+        if not isinstance(cofactor, dict) or cofactor.keys() != {"concentration_M", "kd_M"}:
+            raise ValueError("exclusive_cofactor requires concentration_M and kd_M")
     run_affinity = mode in {"affinity", "both"}
     if "affinity_pose_selection" in config and config["affinity_pose_selection"] != "late":
         raise ValueError("affinity_pose_selection must be 'late' when explicitly configured")
@@ -200,6 +220,10 @@ def searches(config, mode, repeat_static):
 
 def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         cross_seed_affinity=False, state_contrast_weight=None):
+    cofactor_penalty = None
+    if "exclusive_cofactor" in config:
+        cofactor_penalty = exclusive_cofactor_penalty(
+            **config["exclusive_cofactor"], temperature_K=config["temperature_K"])
     if state_contrast_weight is not None and not 0 <= state_contrast_weight <= 1:
         raise ValueError("state contrast weight must be finite and between zero and one")
     if cross_seed_affinity or state_contrast_weight is not None:
@@ -282,6 +306,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         record = dict(seed=seed, scores_kcal_mol=scores)
         if "static_full" in selected:
             scores["native"] = selected["static_full"]["score_kcal_mol"]
+            if cofactor_penalty is not None:
+                scores["cofactor_adjusted_native"] = scores["native"] + cofactor_penalty
             record["static_pose_pool"] = selected["static_full"]["pose"]
         if state_arms and all(arm in selected for arm in state_arms):
             energies = [selected[arm]["score_kcal_mol"] for arm in state_arms]
@@ -322,6 +348,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                    by_seed=seeds, searches=rows, cost_by_arm=groups,
                    elapsed_search_wall_s=monotonic() - start,
                    receptor_preparation=config.get("receptor_preparation"))
+    if cofactor_penalty is not None:
+        summary["exclusive_cofactor_penalty_kcal_mol"] = cofactor_penalty
     with (out / "scores.json").open("x") as stream:
         json.dump(summary, stream, indent=2, allow_nan=False)
         stream.write("\n")

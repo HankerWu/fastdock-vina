@@ -58,4 +58,23 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 
 短轨迹占比和 Vina 经验分产生的数值用于对照同测定活性差。解释成标准结合自由能需要平衡游离受体占比及同一标准态下的条件自由能。报告 IC50 时保留其测定终点。
 
+### 已知互斥辅酶的占位代价
+
+如果实验已确认配体只结合无辅酶受体，可以给静态分加上辅酶占位代价。使用无辅酶的 `static_receptor`，在 JSON 顶层加入以下字段。示例对应 500 μM NADH 和 12 μM NADH Kd。
+
+```json
+"exclusive_cofactor": {
+  "concentration_M": 0.0005,
+  "kd_M": 0.000012
+}
+```
+
+两个值都用 mol/L。浓度可以为零，Kd 必须大于零。用独立测得的辅酶 Kd，以及与其对应的游离辅酶浓度和温度。程序按 `temperature_K` 计算 `RT × log1p(concentration_M / kd_M)`，在 `scores.json` 输出 `exclusive_cofactor_penalty_kcal_mol`，并在逐种子和平均分中将加和结果记为 `cofactor_adjusted_native`。已有原分时，可用 Python 函数 `exclusive_cofactor_penalty(concentration_M, kd_M, temperature_K)` 只计算代价。配置省略该字段时只输出原有分数。该代价用于 `--mode static` 或 `--mode both` 的独立静态臂，复用原生分和姿势，无额外搜索。
+
+这项计算描述同一配体在无辅酶和有辅酶下的条件差。输入需由独立证据确认互斥，并使用无辅酶的受体分，才能避免重复计算辅酶。相同浓度和辅酶 Kd 给出同一个常数，互斥配体之间的排名相同。
+
+人 LDHA 的竞争配体 GSK2837808A 加 500 μM NADH 后，SPR 测得的差值为 +2.101 kcal/mol。同一研究的 NADH Kd 为 6.3 至 12 μM，对应占位代价 +2.224 至 +2.599 kcal/mol。干态 5W8K 原始分为 −8.838，校正后为 −6.614 至 −6.239，较实际 +NADH Kd 换算的 −9.862 kcal/mol 偏差更大。[Rai 等](https://doi.org/10.1021/acs.jmedchem.7b00941) · [补充方法 S7–S8](https://doi.org/10.1021/acs.jmedchem.7b00941.s001)
+
+### 输出和成本
+
 `scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，收据保留引擎和输入摘要。每个分组报告搜索墙钟之和，整个批次另有实际经过时间。两态默认 `--mode both` 每种子 32 轨，加 `--static-repeat` 后为 48 轨。四态各 4 轨时，`--mode affinity` 每种子用 16 轨，`--mode both` 的独立静态臂另用 16 轨。建系与 MD 另计，可在 `receptor_preparation` 记录成本。输出目录须新建，原始姿势和日志在 `data/jobs/`。任一搜索失败时退出非零，仍保留可计算的分数和静态姿势。多状态聚合要求该种子的所有状态成功，总平均要求每个主种子都有该方法的有效分数。
