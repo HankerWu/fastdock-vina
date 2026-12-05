@@ -5,6 +5,7 @@ import csv
 import sys
 from functools import lru_cache
 from pathlib import Path
+from statistics import fmean
 
 import numpy as np
 from rdkit import Chem, DataStructs
@@ -108,9 +109,9 @@ def read_table(path, measured, *, require_native=True, score_column=None):
         raise ValueError(f"{path} contains no compounds")
     seen = set()
     required = ("target", "assay", "endpoint", "cid", "smiles")
-    if score_column in (*required, "nM", "relation", "observed_kcal_mol"):
+    if score_column in (*required, "nM", "relation", "observed_kcal_mol", "analogue_group", "position"):
         raise ValueError(f"{score_column} is reserved for assay data and cannot be a score column")
-    if require_native:
+    if require_native or score_column == "native":
         required += ("native",)
     if score_column and score_column != "native":
         required += (score_column,)
@@ -127,7 +128,7 @@ def read_table(path, measured, *, require_native=True, score_column=None):
         if row["smiles"] in seen:
             raise ValueError(f"Repeated molecular graph in {path}: {row['cid']}")
         seen.add(row["smiles"])
-        if require_native:
+        if require_native or score_column == "native":
             row["native"] = float(row["native"])
             if not np.isfinite(row["native"]):
                 raise ValueError("Native scores must be finite")
@@ -196,6 +197,96 @@ def score_pairwise_series(anchors, queries, temperature, score_column="native",
             relative_to_query_cid=reference["cid"],
             relative_score_kcal_mol=coefficient * (score - reference[score_column]),
         )
+
+
+def position_groups(rows):
+    groups = {}
+    for row in rows:
+        group, position = ((row.get(key) or "").strip() for key in ("analogue_group", "position"))
+        if not group or not position:
+            raise ValueError("Matched-position inputs require analogue_group and position")
+        members = groups.setdefault(group, {})
+        if position in members:
+            raise ValueError(f"Repeated position {position} in analogue group {group}")
+        members[position] = row
+    return groups
+
+
+def score_matched_positions(anchors, queries, temperature, *, reference=None,
+                            score_column=None, reference_queries=None):
+    """Transfer measured position differences between disjoint analogue groups."""
+    assay_groups = {(row["target"], row["assay"], row["endpoint"]) for row in anchors + queries}
+    if len(assay_groups) != 1 or next(iter(assay_groups))[2] not in ("Ki", "Kd", "IC50"):
+        raise ValueError("Matched positions require the same target, assay and Ki, Kd or IC50 endpoint")
+    target, assay, endpoint = assay_groups.pop()
+    anchor_groups, query_groups = position_groups(anchors), position_groups(queries)
+    if anchor_groups.keys() & query_groups.keys():
+        raise ValueError("Matched-position anchor and query analogue groups overlap")
+    query_graphs = {row["smiles"] for row in queries}
+    if query_graphs & {row["smiles"] for row in anchors}:
+        raise ValueError("Query and anchor molecular graphs overlap")
+    reference_by_graph = {}
+    if reference is not None:
+        reference_assays = {(row["target"], row["assay"], row["endpoint"]) for row in reference}
+        if len(reference_assays) != 1:
+            raise ValueError("Use a single reference target and assay")
+        ref_target, ref_assay, ref_endpoint = reference_assays.pop()
+        if ref_target == target or ref_endpoint != endpoint or endpoint not in ("Ki", "Kd"):
+            raise ValueError("Matched-position reference series require different targets and the same Ki or Kd endpoint")
+        reference_by_graph = {row["smiles"]: row for row in reference}
+        if reference_by_graph.keys() & query_graphs:
+            raise ValueError("Matched-position reference measurements must exclude all query graphs")
+    reference_query_by_graph = {}
+    if reference_queries is not None:
+        if {(row["target"], row["assay"], row["endpoint"]) for row in reference_queries} != {
+            (ref_target, ref_assay, ref_endpoint)
+        }:
+            raise ValueError("Reference query scores require the reference target, assay and endpoint")
+        reference_query_by_graph = {row["smiles"]: row for row in reference_queries}
+        if reference_query_by_graph.keys() != query_graphs:
+            raise ValueError("Reference query scores must cover the same query graphs")
+
+    rt = GAS_CONSTANT * temperature
+    for group, members in query_groups.items():
+        if len(members) < 2:
+            raise ValueError(f"Query analogue group {group} needs at least two positions")
+        reference_position, query_reference = next(iter(members.items()))
+        complete = [rows for rows in anchor_groups.values() if members.keys() <= rows.keys()]
+        if reference is not None:
+            complete = [rows for rows in complete
+                        if all(rows[position]["smiles"] in reference_by_graph for position in members)]
+        if not complete:
+            raise ValueError(f"No complete training analogue group for query group {group}")
+        for position, row in members.items():
+            measured_gaps = []
+            score_gaps = []
+            for training in complete:
+                start, end = training[reference_position], training[position]
+                gap = np.log(end["nM"]) - np.log(start["nM"])
+                if reference is not None:
+                    ref_start, ref_end = (reference_by_graph[r["smiles"]] for r in (start, end))
+                    gap -= np.log(ref_end["nM"]) - np.log(ref_start["nM"])
+                measured_gaps.append(rt * gap)
+                if score_column:
+                    score_gap = end[score_column] - start[score_column]
+                    if reference is not None:
+                        score_gap -= ref_end[score_column] - ref_start[score_column]
+                    score_gaps.append(score_gap)
+            position_gap = fmean(measured_gaps)
+            prediction = dict(target=target, assay=assay, endpoint=endpoint, cid=row["cid"],
+                              analogue_group=group, position=position, training_groups=len(complete),
+                              relative_to_query_cid=query_reference["cid"], relative_to_position=reference_position,
+                              matched_position_kcal_mol=position_gap)
+            if reference is not None:
+                prediction.update(reference_target=ref_target, reference_assay=ref_assay)
+            if score_column:
+                query_gap = row[score_column] - query_reference[score_column]
+                if reference is not None:
+                    query_gap -= (reference_query_by_graph[row["smiles"]][score_column]
+                                  - reference_query_by_graph[query_reference["smiles"]][score_column])
+                prediction.update(score_column=score_column, raw_relative_kcal_mol=query_gap,
+                                  position_plus_score_residual_kcal_mol=query_gap + position_gap - fmean(score_gaps))
+            yield prediction
 
 
 def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False,
@@ -389,14 +480,18 @@ if __name__ == "__main__":
         help="add estimates that marginalize the chemical signal fraction within this assay",
     )
     parser.add_argument("--reference-series", type=Path,
-                        help="CSV of matched measurements and scores for the same ligands on another target")
+                        help="CSV of matched measurements on another target")
+    parser.add_argument("--reference-queries", type=Path,
+                        help="second-target query scores for --matched-position with --score-column")
     parser.add_argument(
         "--pairwise-l1-scale", action="store_true",
         help="fit a nonnegative scale on measured pair differences and output relative query scores",
     )
+    parser.add_argument("--matched-position", action="store_true",
+                        help="transfer relative position effects from complete measured analogue groups")
     parser.add_argument(
         "--score-column",
-        help="computational score column for --pairwise-l1-scale (default native, assay data columns excluded)",
+        help="computational score column for --matched-position or --pairwise-l1-scale (latter defaults to native)",
     )
     parser.add_argument(
         "--allow-assay-transfer", action="store_true",
@@ -413,24 +508,39 @@ if __name__ == "__main__":
         parser.error("--assay-weighted-residual requires --ic50")
     if args.pairwise_l1_scale and any(
         (args.ic50, args.assay_noise, args.assay_offset, args.assay_residual,
-         args.assay_weighted_residual, args.reference_series)
+         args.assay_weighted_residual, args.reference_series, args.matched_position)
     ):
         parser.error("--pairwise-l1-scale is a separate prediction mode")
-    if not args.pairwise_l1_scale and (args.score_column or args.allow_assay_transfer):
-        parser.error("--score-column and --allow-assay-transfer require --pairwise-l1-scale")
+    if args.matched_position and any((args.ic50, args.assay_noise, args.assay_offset,
+                                      args.assay_residual, args.assay_weighted_residual)):
+        parser.error("--matched-position is a separate prediction mode")
+    if args.score_column and not (args.pairwise_l1_scale or args.matched_position):
+        parser.error("--score-column requires --matched-position or --pairwise-l1-scale")
+    if args.allow_assay_transfer and not args.pairwise_l1_scale:
+        parser.error("--allow-assay-transfer requires --pairwise-l1-scale")
+    if args.reference_queries and not (args.matched_position and args.reference_series and args.score_column):
+        parser.error("--reference-queries requires --matched-position, --reference-series and --score-column")
+    if args.matched_position and args.reference_series and args.score_column and not args.reference_queries:
+        parser.error("Cross-target matched-position score comparisons require --reference-queries")
     try:
-        require_native = (
+        require_native = not args.matched_position and (
             not args.ic50 or args.assay_offset or args.assay_residual
             or args.assay_weighted_residual or args.reference_series is not None
         )
         score_column = args.score_column or "native"
-        selected_column = score_column if args.pairwise_l1_scale else None
+        selected_column = score_column if args.pairwise_l1_scale else args.score_column
         anchors = read_table(args.anchors, True, require_native=require_native, score_column=selected_column)
         queries = read_table(args.queries, False, require_native=require_native, score_column=selected_column)
-        reference = read_table(args.reference_series, True) if args.reference_series else None
+        reference = (read_table(args.reference_series, True, require_native=require_native,
+                                score_column=selected_column) if args.reference_series else None)
         if args.pairwise_l1_scale:
             rows = list(score_pairwise_series(anchors, queries, args.temperature, score_column,
                                               args.allow_assay_transfer))
+        elif args.matched_position:
+            reference_queries = (read_table(args.reference_queries, False, require_native=False,
+                                            score_column=args.score_column) if args.reference_queries else None)
+            rows = list(score_matched_positions(anchors, queries, args.temperature, reference=reference,
+                                                score_column=args.score_column, reference_queries=reference_queries))
         elif args.ic50:
             rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature,
                                       assay_offset=args.assay_offset, assay_residual=args.assay_residual,

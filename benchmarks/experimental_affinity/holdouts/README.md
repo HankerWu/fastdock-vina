@@ -99,3 +99,19 @@ python tools/score_assay_series.py anchors.csv queries.csv --pairwise-l1-scale
 工具先以 `--temperature` 把实测浓度比换为分差，再用非负斜率最小化参照配体两两分差的绝对误差。IC50 的换算值是效价分差的能量当量。每个查询的 `relative_score_kcal_mol` 以表中首个查询为零点，两个相对值相减得到校准分差。`raw_score_kcal_mol` 保留选择的未缩放分，`native` 保留原生分，`pairwise_l1_scale` 记录拟合斜率。此模式单独调用，输出仅用于比较分差。
 
 两表的 `assay` 默认须相同。同靶、同端点的两个相容测定可显式加 `--allow-assay-transfer`。每张表始终只接收一个测定，系数只由参照表计算。用新测定评价时，先冻结参照和所用的计算分列。
+
+### 同系列取代位置的相对评分
+
+```bash
+python tools/score_assay_series.py anchors.csv queries.csv --matched-position
+python tools/score_assay_series.py anchors.csv queries.csv --matched-position \
+  --reference-series reference-anchors.csv
+```
+
+两表都需要 `target,assay,endpoint,cid,smiles,analogue_group,position`。`analogue_group` 表示除取代位置外设计相同的一组配体，`position` 由输入给定，例如 `ortho`、`meta`、`para`。参照表另需确值 `nM`。同一组中每个位置只出现一次，训练和查询不共用分子图或组名。每个查询组以其第一行的位置作零点。每个含查询组全部位置的训练组提供一份同测定分差，输出其均值 `matched_position_kcal_mol` 和训练组数 `training_groups`。该列用于相对效价，单位为 kcal/mol。
+
+跨靶调用使用两个靶点各自的 Ki 或各自的 Kd，按分子图匹配训练表。预测方向为主靶减参照靶，再取查询位置相对零点的双差。参照表只用实测训练配体，查询无需任一靶点的实测值。以上两条命令也无需原生分。
+
+指定 `--score-column native` 可追加原分分差与原分残差结果。跨靶时同时给 `--reference-queries reference-query-scores.csv`，其分子图与查询表对应，列中填参照靶原分。工具把训练分差的平均残差加到查询原分分差，原分倍率为 1。
+
+人 IAP BIR3 的 F、Cl、Br、CF₃ 四个取代基依次整组留出。cIAP1 和 cIAP1−XIAP 的 12 个分差 MAE 分别为 0.349 和 0.308 kcal/mol，对应零分差基线为 0.845 和 0.885。XIAP 单靶的纯位置 MAE 为 0.429，零分差为 0.327。 [Sun 等的实测数据](https://doi.org/10.1021/cb400889a)
