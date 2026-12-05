@@ -33,8 +33,8 @@ def parse_top_score(path):
 
 
 def normalized_populations(values):
-    if len(values) != 2 or any(not math.isfinite(p) or p < 0 for p in values):
-        raise ValueError("Expected two finite non-negative state populations")
+    if len(values) < 2 or any(not math.isfinite(p) or p < 0 for p in values):
+        raise ValueError("Expected at least two finite non-negative state populations")
     total = math.fsum(values)
     if not math.isclose(total, 1.0):
         raise ValueError("State populations must sum to one")
@@ -52,9 +52,9 @@ def soft_minimum(scores, populations, rt):
 
 
 def summarize_states(scores, populations, temperature_K):
-    """Combine the two state scores for one search seed, in kcal/mol."""
-    if len(scores) != 2 or any(not math.isfinite(s) for s in scores):
-        raise ValueError("Expected two finite scores")
+    """Combine the state scores for one search seed, in kcal/mol."""
+    if len(scores) < 2 or len(scores) != len(populations) or any(not math.isfinite(s) for s in scores):
+        raise ValueError("Expected at least two finite scores and one population per score")
     if not math.isfinite(temperature_K) or temperature_K <= 0:
         raise ValueError("Temperature must be finite and positive")
     populations = normalized_populations(populations)
@@ -63,7 +63,7 @@ def summarize_states(scores, populations, temperature_K):
     return {
         "population": score,
         "arithmetic": math.fsum(p * s for p, s in zip(populations, scores)),
-        "equal": soft_minimum(scores, (0.5, 0.5), rt)[0],
+        "equal": soft_minimum(scores, (1 / len(scores),) * len(scores), rt)[0],
         "mean_unweighted": fmean(scores),
         "minimum": min(scores),
     }, fractions
@@ -126,8 +126,10 @@ def load_config(path, mode, repeat_static):
         raise ValueError("affinity_pose_selection must be 'late' when explicitly configured")
     if run_affinity or repeat_static:
         states = config.get("states", [])
-        if len(states) != 2:
-            raise ValueError("affinity and static repeat require two configured states")
+        if repeat_static and len(states) != 2:
+            raise ValueError("static repeat requires exactly two configured states")
+        if len(states) < 2:
+            raise ValueError("affinity requires at least two configured states")
         populations = normalized_populations([state["population"] for state in states])
         config["states"] = [dict(population=p) for p in populations]
         if run_affinity:
@@ -145,6 +147,8 @@ def load_config(path, mode, repeat_static):
                         "state search_anchor", state["search_anchor"], "search anchor file"
                     )
         for values in config.get("sensitivity_populations", {}).values():
+            if len(values) != len(states):
+                raise ValueError("sensitivity populations need one value per configured state")
             normalized_populations(values)
     if repeat_static:
         repeats = config.get("static_repeat_seeds", [])
@@ -158,9 +162,10 @@ def load_config(path, mode, repeat_static):
 def searches(config, mode, repeat_static):
     """Define separately accountable matched-budget searches for each seed."""
     depth = config["exhaustiveness"]
+    static_depth = len(config["states"]) * depth if mode == "both" else 2 * depth
     for index, seed in enumerate(config["seeds"]):
         if mode in {"static", "both"}:
-            yield seed, "static_full", config["static_receptor"], seed, 2 * depth, None
+            yield seed, "static_full", config["static_receptor"], seed, static_depth, None
         if mode in {"affinity", "both"}:
             for state_index, state in enumerate(config["states"]):
                 state_seed = state.get("search_seeds", config["seeds"])[index]
@@ -174,6 +179,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
     if cross_seed_affinity:
         if mode not in {"affinity", "both"} or len(config["seeds"]) != 2:
             raise ValueError("cross-seed affinity requires affinity or both mode and exactly two seed groups")
+        if len(config["states"]) != 2:
+            raise ValueError("cross-seed affinity requires exactly two configured states")
         first_group, second_group = (
             {state.get("search_seeds", config["seeds"])[index] for state in config["states"]}
             for index in range(2)
@@ -237,7 +244,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
     with ThreadPoolExecutor(max_workers=workers) as pool:
         rows = list(pool.map(execute, work))
     seeds = []
-    weights = [state["population"] for state in config.get("states", [])] if mode != "static" or repeat_static else []
+    state_arms = [f"state_{i}" for i in range(len(config["states"]))] if mode != "static" else []
+    weights = [state["population"] for state in config["states"]] if state_arms or repeat_static else []
     for seed in config["seeds"]:
         selected = {row["arm"]: row for row in rows
                     if row["primary_seed"] == seed and row["status"] == "ok"}
@@ -246,10 +254,11 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         if "static_full" in selected:
             scores["native"] = selected["static_full"]["score_kcal_mol"]
             record["static_pose_pool"] = selected["static_full"]["pose"]
-        if {"state_0", "state_1"} <= selected.keys():
-            energies = [selected[f"state_{index}"]["score_kcal_mol"] for index in range(2)]
+        if state_arms and all(arm in selected for arm in state_arms):
+            energies = [selected[arm]["score_kcal_mol"] for arm in state_arms]
             combined, fractions = summarize_states(energies, weights, config["temperature_K"])
-            scores.update(combined, state_0=energies[0], state_1=energies[1])
+            scores.update(combined)
+            scores.update(zip(state_arms, energies, strict=True))
             record["state_fractions"] = fractions
             record["population_sensitivity_kcal_mol"] = {
                 name: summarize_states(energies, values, config["temperature_K"])[0]["population"]
@@ -293,9 +302,10 @@ def main():
     parser.add_argument("--revision", required=True, help="Source revision of this build, saved in receipts")
     parser.add_argument("--out", type=Path, required=True, help="New output directory in an existing parent")
     parser.add_argument("--mode", choices=("static", "affinity", "both"), default="static")
-    parser.add_argument("--static-repeat", action="store_true", help="Also search the same static receptor twice per seed")
+    parser.add_argument("--static-repeat", action="store_true",
+                        help="Also search the same static receptor twice per seed (two-state configurations)")
     parser.add_argument("--cross-seed-affinity", action="store_true",
-                        help="Report cross-evaluated equal-prior affinity from two disjoint seed groups")
+                        help="Report equal-prior affinity across two states and two disjoint seed groups")
     parser.add_argument("--workers", type=int, default=1, help="Concurrent single-CPU searches")
     parser.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each search")
     args = parser.parse_args()

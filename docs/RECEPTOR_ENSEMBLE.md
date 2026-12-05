@@ -1,6 +1,6 @@
-# 从两个受体构象计算亲和力评分
+# 从多个受体构象计算亲和力评分
 
-`tools/score_receptor_ensemble.py` 调用 FastDock Vina Pro 对同一个配体、同一个搜索盒分别搜索受体 PDBQT。准备受体时须把所有结构配准到同一坐标系，并使用相同的链、辅因子和原子类型约定。用显式水 MD 时，输入为轨迹中选出的两个已准备构象及其占比。轨迹、建系和构象选择在调用前完成。也可把静态结构和一个 MD 构象作为两个状态，或用两个其他独立准备的状态。使用 Linux 和 Python 3.10 以上版本。
+`tools/score_receptor_ensemble.py` 调用 FastDock Vina Pro 对同一个配体、同一个搜索盒分别搜索受体 PDBQT。亲和力评分需要至少两个状态。准备受体时把所有结构配准到同一坐标系，并对齐链、辅因子和原子类型的制备规则。显式水 MD 可以提供已选定的构象及其占比，也可以用静态实验结构。轨迹、建系和构象选择在调用前完成。使用 Linux 和 Python 3.10 以上版本。
 
 配置为 JSON，PDBQT 路径相对于配置文件。盒中心与边长单位为 Å。下面给出复算历史预算的例子，输入文件按实际位置填写。
 
@@ -32,21 +32,21 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 | 选择 | 每个主种子的搜索 | `scores.json` 中的输出 |
 |---|---|---|
 | `--mode static`（包装工具默认） | 静态受体 `2 × exhaustiveness` 轨 | 原生首位分 `native` 和该静态姿势池 |
-| `--mode affinity` | 两个状态各 `exhaustiveness` 轨 | 各首位原生分与五种分数组合 |
-| `--mode both` | 前两项独立执行 | 静态姿势池、静态分和双状态评分 |
-| `--static-repeat` | 同一静态受体各 `exhaustiveness` 轨，两次使用不同种子 | 按配置中的状态占比合并为 `static_repeat` |
-| `--cross-seed-affinity` | 复用已有的四个单状态搜索 | `scores_kcal_mol.cross_seed_equal` |
+| `--mode affinity` | (N) 个状态各 `exhaustiveness` 轨 | 各首位原生分与五种分数组合 |
+| `--mode both` | 静态和亲和力独立执行，各 `N × exhaustiveness` 轨 | 静态姿势池、静态分和多状态评分 |
+| `--static-repeat`（两态配置） | 同一静态受体各 `exhaustiveness` 轨，两次使用不同种子 | 按配置中的状态占比合并为 `static_repeat` |
+| `--cross-seed-affinity`（两态配置） | 复用已有的四个单状态搜索 | `scores_kcal_mol.cross_seed_equal` |
 
-`exhaustiveness` 默认 8，表示每个配对组的单状态轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。双状态模式只需两份受体和总和为 1 的非负占比。静态重复另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。只做静态与静态重复时，`states` 中只填占比即可。`--workers` 并发执行单 CPU 搜索，默认为 1。
+`exhaustiveness` 默认 8，表示每个状态的轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。亲和力模式要求至少两份受体与总和为 1 的非负占比。`--static-repeat` 另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。只做静态与静态重复时，`states` 中只填占比即可。`--workers` 并发执行单 CPU 搜索，默认为 1。
 
-双状态评分默认让每个状态使用相同的主种子。可在任一状态添加 `"search_seeds": [61983, 82219]`，按顶层 `seeds` 的顺序逐个指定该状态的搜索种子。数组须与 `seeds` 等长，元素为互不重复的正 32 位有符号整数。两个状态可以引用同一份 PDBQT，再为第二个状态指定独立种子，以相同总预算比较同一受体的两次独立搜索。`scores.json` 的 `primary_seed` 用于配对，`seed` 和原生收据记录该次搜索的实际种子。这个字段用于亲和力评分分支，静态搜索与 `--static-repeat` 继续使用各自的种子设置。
+亲和力评分默认让每个状态使用相同的主种子。可在任一状态添加 `"search_seeds": [61983, 82219]`，按顶层 `seeds` 的顺序逐个指定该状态的搜索种子。数组须与 `seeds` 等长，元素为互不重复的正 32 位有符号整数。两个状态可以引用同一份 PDBQT，再为第二个状态指定独立种子，以相同总预算比较同一受体的两次搜索。`scores.json` 的 `primary_seed` 用于配对，`seed` 和原生收据记录该次搜索的实际种子。这个字段用于亲和力评分分支，静态搜索与 `--static-repeat` 使用各自的种子设置。
 
-若某个受体已有与当前配体匹配的软锚，在该状态中加入 `"search_anchor": "state0-anchor.txt"`。路径相对于配置文件，锚坐标与该状态的受体及搜索盒同坐标系。加锚的状态显式采用 `--pose_selection late`，返回 Vina 原生精修后的首位分。无锚状态沿用引擎默认选姿。若要让两个亲和力分支都显式采用 Late，可在配置顶层加 `"affinity_pose_selection": "late"`。独立静态和静态重复沿用引擎默认选姿及各自预算。已解析配置记录锚路径和 SHA-256，对应搜索收据也记录锚摘要和实际选项。[软锚输入与参数](ANCHOR_AND_MICROSTATE_RESEARCH.md)
+若某个受体已有与当前配体匹配的软锚，在该状态中加入 `"search_anchor": "state0-anchor.txt"`。路径相对于配置文件，锚坐标与该状态的受体及搜索盒同坐标系。加锚的状态显式采用 `--pose_selection late`，返回 Vina 原生精修后的首位分。无锚状态沿用引擎默认选姿。若要让所有亲和力分支都显式采用 Late，可在配置顶层加 `"affinity_pose_selection": "late"`。独立静态和静态重复沿用引擎默认选姿及各自预算。已解析配置记录锚路径和 SHA-256，对应搜索收据也记录锚摘要和实际选项。 [软锚输入与参数](ANCHOR_AND_MICROSTATE_RESEARCH.md)
 
-每种子先从各状态 PDBQT 读取首位原生分 $S_0,S_1$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取较低分。每个方法再对主种子等权平均。`state_fractions` 给出占据软最小中两状态的归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，支持单副本从未访问某一状态的分布。
+每种子先从各状态 PDBQT 读取首位原生分 $S_s$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取最低分。每个方法再对主种子等权平均。`state_fractions` 按配置顺序给出归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，每组须与状态数相同，允许其中部分状态的占比为零。
 
-使用 `--mode affinity` 或 `--mode both` 时，可加 `--cross-seed-affinity` 检查两组搜索的状态权重对同组分数的依赖。配置须恰有两个主种子，两组各自的实际搜索种子集合须互不重叠。程序用每组分数计算等先验权重，再将该组权重用于另一组的分数，分别加回相对于等先验的熵项，再对两个方向等权平均。四个单态分齐全时才输出 `cross_seed_equal`，单位为 kcal/mol。该项度量搜索差异下的等先验条件评分，姿势及原生评分仍按所选主模式读出。
+使用 `--mode affinity` 或 `--mode both` 时，可加 `--cross-seed-affinity` 检查两组搜索的状态权重对同组分数的依赖。配置须恰有两个状态和两个主种子，两组各自的实际搜索种子集合须互不重叠。程序用每组分数计算等先验权重，再将该组权重用于另一组分数，加回相对于等先验的熵项，再对两个方向等权平均。四个单态分齐全时才输出 `cross_seed_equal`，单位为 kcal/mol。姿势及原生评分按所选主模式读出。
 
 短轨迹占比和 Vina 经验分产生的数值用于对照同测定活性差。解释成标准结合自由能需要平衡游离受体占比及同一标准态下的条件自由能。报告 IC50 时保留其测定终点。
 
-`scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，收据保留引擎和输入摘要。每个分组同时报告搜索墙钟之和，整个批次另有真实经过时间。`--mode both` 在默认档共请求 32 轨每种子，加 `--static-repeat` 后共 48 轨。建系与 MD 另计，可在 `receptor_preparation` 记录已有成本来源。输出目录须新建，原始姿势和日志在 `data/jobs/`。任一搜索失败时退出非零，逐种子保留所有可计算的分数和静态姿势。只有完成全部种子的方法才计算总平均。
+`scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，收据保留引擎和输入摘要。每个分组报告搜索墙钟之和，整个批次另有实际经过时间。两态默认 `--mode both` 每种子 32 轨，加 `--static-repeat` 后为 48 轨。四态各 4 轨时，`--mode affinity` 每种子用 16 轨，`--mode both` 的独立静态臂另用 16 轨。建系与 MD 另计，可在 `receptor_preparation` 记录成本。输出目录须新建，原始姿势和日志在 `data/jobs/`。任一搜索失败时退出非零，仍保留可计算的分数和静态姿势。多状态聚合要求该种子的所有状态成功，总平均要求每个主种子都有该方法的有效分数。
