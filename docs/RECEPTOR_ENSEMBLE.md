@@ -37,6 +37,7 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 | `--static-repeat`（两态配置） | 同一静态受体各 `exhaustiveness` 轨，两次使用不同种子 | 按配置中的状态占比合并为 `static_repeat` |
 | `--cross-seed-affinity`（两态配置） | 复用已有的四个单状态搜索 | `scores_kcal_mol.cross_seed_equal` |
 | `--state-contrast-weight W`（两态配置） | 复用已有的四个单状态搜索 | `scores_kcal_mol.state_contrast` |
+| `--reference-run DIR` | 运行查询分子，复用参考分子的既有状态搜索 | `same_assay_reference` 下的分差、校准分和参考费用 |
 
 `exhaustiveness` 默认 8，表示每个状态的轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。亲和力模式要求至少两份受体与总和为 1 的非负占比。`--static-repeat` 另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。只做静态与静态重复时，`states` 中只填占比即可。`--workers` 并发执行单 CPU 搜索，默认为 1。
 
@@ -57,6 +58,22 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 用 Python 函数 `fit_state_contrast_weight(first_group_scores, second_group_scores)` 可从一组独立校准配体的两组原分估计权重。两个输入按同一配体顺序排列，每行是同一顺序的两态分数。函数仅使用原分。拟合同一化学系列中的留出分差时，两端应使用从排除两块化学结构后得到的同一权重。校准与评分采用相同搜索深度、配体准备和种子设计。OGA 和 METTL3 的开发验证中，该组合未改善算术平均的分差精度。
 
 短轨迹占比和 Vina 经验分产生的数值用于对照同测定活性差。解释成标准结合自由能需要平衡游离受体占比及同一标准态下的条件自由能。报告 IC50 时保留其测定终点。
+
+### 复用同测定参考分子
+
+先用 `--mode affinity` 搜索同一测定的参考分子。然后给每个查询分子使用同一份参考输出目录。受体文件、盒、每态搜索深度、选姿、引擎和种子都要匹配。工具按主种子和状态配对，核对实际搜索种子与原生收据。下面的例子用两个状态、两个主种子，整批复用参考的四次搜索。
+
+```bash
+python3 tools/score_receptor_ensemble.py reference.json --vina "$VINA" \
+  --revision "$VINA_REVISION" --mode affinity --out "$REFERENCE"
+python3 tools/score_receptor_ensemble.py query.json --vina "$VINA" \
+  --revision "$VINA_REVISION" --mode affinity --out "$RESULT" --reference-run "$REFERENCE" \
+  --reference-bound-state-prior 0.5 0.5 --reference-activity-nm 3.5
+```
+
+每个种子先在同一状态相减 $d_s=S_{\mathrm{query},s}-S_{\mathrm{ref},s}$，再用参考结合态的占比 $q_s$ 做软最小 $-RT\ln\sum_s q_s\exp(-d_s/(RT))$，最后对种子求平均。省略 `--reference-bound-state-prior` 时使用等权。权重按配置状态顺序提供，总和为 1。省略 `--reference-activity-nm` 时只输出与参考相比的分差。已知同测定效价时，加入 $RT\ln(a_{\mathrm{ref}}/1\,\mathrm M)$ 得到该测定标尺上的校准分，原生分仍从 `scores_kcal_mol` 读取。用 IC50 校准时，输出沿用 IC50 测定标尺。
+
+查询搜索的时间和轨数在 `cost_by_arm` 中。参考搜索的原始费用单列在 `same_assay_reference.reused_cost`，每个查询分子的运行无需再次支付这笔搜索费用。参考只适用于同测定且受体构象具有可比性的分子。Xu 2026 人 sEH 的 TPPU 校准在哌啶 T4 子系列将单体 MAE 从 1.770 降至 0.965 kcal/mol。四表合计 44 个分子的单体 MAE 从 1.126 升到 1.859。 [Xu 等](https://doi.org/10.1016/j.ejmech.2026.118773)
 
 ### 已知互斥辅酶的占位代价
 

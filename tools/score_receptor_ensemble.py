@@ -218,8 +218,70 @@ def searches(config, mode, repeat_static):
             yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth, None
 
 
+def search_flags(config, arm, depth, anchor):
+    flags = ["--scoring", "vina", "--exhaustiveness", str(depth)]
+    for key in ("max_evals", "num_modes", "energy_range"):
+        flags += [f"--{key}", str(config[key])]
+    if anchor or (arm.startswith("state_") and config.get("affinity_pose_selection") == "late"):
+        flags += ["--pose_selection", "late"]
+    if anchor:
+        flags += ["--search_anchor", anchor]
+    return flags
+
+
+def option_values(flags):
+    return dict(zip(flags[::2], flags[1::2], strict=True))
+
+
+def read_reference_searches(directory, work, config, box, inventory, specification):
+    """Match completed reference searches to the current query's state and seed schedule."""
+    directory = directory.resolve(strict=True)
+    summary = json.loads((directory / "scores.json").read_text())
+    ref_rows = [row for row in summary["searches"] if row["arm"].startswith("state_")]
+    expected = {(primary_seed, arm): (receptor, seed, depth, anchor)
+                for primary_seed, arm, receptor, seed, depth, anchor in work if arm.startswith("state_")}
+    reference = {}
+    for row in ref_rows:
+        key = row["primary_seed"], row["arm"]
+        if key not in expected or key in reference:
+            raise ValueError(f"Unexpected or repeated reference state search for {key}")
+        receptor, seed, depth, anchor = expected[key]
+        receipt_path = directory / row["receipt"]
+        receipt = json.loads(receipt_path.read_text())
+        options = option_values(receipt["options"])
+        wanted = option_values(search_flags(config, row["arm"], depth, anchor))
+        if anchor:
+            # The content identifies an anchor independently of its location.
+            wanted["--search_anchor"] = options.get("--search_anchor")
+        numeric_options = {"--cpu": 1, "--seed": seed, "--energy_range": config["energy_range"],
+                           **{f"--{name}": value for name, value in box.items()}}
+        fields = dict(engine="fastdock-pro", regime=row["arm"], seed=seed,
+                      source_commit=specification["commit"], elf_sha256=specification["hash"],
+                      receptor_sha256=inventory[receptor], status="ok")
+        if (row["status"] != "ok" or row["seed"] != seed or row["trajectories_requested"] != depth
+                or any(receipt.get(name) != value for name, value in fields.items())
+                or receipt.get("search_anchor_sha256") != inventory.get(anchor)
+                or options.keys() != wanted.keys() | numeric_options.keys()
+                or any(options[name] != value for name, value in wanted.items() if name not in numeric_options)
+                or any(float(options[name]) != value for name, value in numeric_options.items())):
+            raise ValueError(f"Reference search settings differ from the query for {key}")
+        pose = directory / "data" / receipt["pose"]
+        if (pose != directory / row["pose"] or native_runner.sha(pose) != receipt["pose_sha256"]):
+            raise ValueError(f"Reference pose does not match its search receipt for {key}")
+        score = parse_top_score(pose)
+        if score != row["score_kcal_mol"]:
+            raise ValueError(f"Reference first-pose score does not match scores.json for {key}")
+        reference[key] = dict(score_kcal_mol=score, receipt=str(receipt_path),
+                              cpu_s=receipt["cpu_s"], wall_s=receipt["wall_s"],
+                              trajectories_requested=depth)
+    if reference.keys() != expected.keys():
+        raise ValueError("Reference run must contain every query state and seed combination")
+    return reference
+
+
 def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
-        cross_seed_affinity=False, state_contrast_weight=None):
+        cross_seed_affinity=False, state_contrast_weight=None, reference_run=None,
+        reference_bound_state_prior=None, reference_activity_nm=None):
     cofactor_penalty = None
     if "exclusive_cofactor" in config:
         cofactor_penalty = exclusive_cofactor_penalty(
@@ -238,10 +300,22 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         )
         if first_group & second_group:
             raise ValueError(f"{model} requires disjoint actual seeds between the two groups")
+    reference = None
+    if reference_run is not None:
+        if mode not in {"affinity", "both"}:
+            raise ValueError("Reference scoring requires affinity or both mode")
+        n_states = len(config["states"])
+        reference_prior = normalized_populations(
+            reference_bound_state_prior if reference_bound_state_prior is not None else [1 / n_states] * n_states)
+        if len(reference_prior) != n_states:
+            raise ValueError("Reference prior needs one value per configured state")
+        if reference_activity_nm is not None and (
+                not math.isfinite(reference_activity_nm) or reference_activity_nm <= 0):
+            raise ValueError("Reference activity in nM must be finite and positive")
+    elif reference_bound_state_prior is not None or reference_activity_nm is not None:
+        raise ValueError("Reference prior and activity require a reference run")
     out = out.resolve()
-    out.mkdir()
     results_root = out / "data"
-    results_root.mkdir()
     work = list(searches(config, mode, repeat_static))
     ligand = config["ligand"]
     inputs = dict.fromkeys([ligand, *(receptor for _, _, receptor, _, _, _ in work)])
@@ -259,25 +333,28 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
             if "search_anchor" in state else state
             for state in config["states"]
         ]
+    specification = dict(path=binary, hash=native_runner.sha(binary), commit=revision, flags=[])
+    box = {f"{field}_{axis}": value for field in ("center", "size")
+           for axis, value in zip("xyz", config[f"{field}_A"])}
+    if reference_run is not None:
+        reference = read_reference_searches(reference_run, work, config, box, inventory, specification)
+        resolved["reference_run"] = str(reference_run.resolve())
+        resolved["reference_bound_state_prior"] = reference_prior
+        if reference_activity_nm is not None:
+            resolved["reference_activity_nm"] = reference_activity_nm
+    out.mkdir()
+    results_root.mkdir()
     config_path = out / "resolved_config.json"
     config_path.write_text(json.dumps(resolved, indent=2, allow_nan=False) + "\n")
     resolved_hash = native_runner.sha(config_path)
-    specification = dict(path=binary, hash=native_runner.sha(binary), commit=revision, flags=[])
     runner = SimpleNamespace(engines={"fastdock-pro": specification}, data=Path("/"), out=results_root,
                              host=platform.node(), timeout=timeout, protocol_id=resolved_hash)
-    box = {f"{field}_{axis}": value for field in ("center", "size")
-           for axis, value in zip("xyz", config[f"{field}_A"])}
 
     def execute(item):
         primary_seed, arm, receptor, seed, depth, anchor = item
-        flags = ["--scoring", "vina", "--exhaustiveness", str(depth)]
-        for key in ("max_evals", "num_modes", "energy_range"):
-            flags += [f"--{key}", str(config[key])]
+        flags = search_flags(config, arm, depth, anchor)
         task = dict(task_id=f"{primary_seed}-{arm}", receptor=receptor, ligand=ligand, **box)
-        if anchor or (arm.startswith("state_") and config.get("affinity_pose_selection") == "late"):
-            flags += ["--pose_selection", "late"]
         if anchor:
-            flags += ["--search_anchor", anchor]
             task["search_anchor"] = anchor
         result = native_runner.run_one(task, "fastdock-pro", seed, arm, flags,
                                        resolved_hash, inventory, runner)
@@ -350,6 +427,32 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                    receptor_preparation=config.get("receptor_preparation"))
     if cofactor_penalty is not None:
         summary["exclusive_cofactor_penalty_kcal_mol"] = cofactor_penalty
+    if reference is not None:
+        rt = GAS_CONSTANT_KCAL * config["temperature_K"]
+        reference_summary = dict(
+            reused_cost=dict(searches=len(reference),
+                             trajectories_requested=sum(row["trajectories_requested"] for row in reference.values()),
+                             cpu_s=math.fsum(row["cpu_s"] for row in reference.values()),
+                             search_wall_s_sum=math.fsum(row["wall_s"] for row in reference.values())),
+            by_seed=[])
+        for record in seeds:
+            scores = record["scores_kcal_mol"]
+            if all(arm in scores for arm in state_arms):
+                ref = [reference[record["seed"], arm] for arm in state_arms]
+                deltas = [scores[arm] - row["score_kcal_mol"] for arm, row in zip(state_arms, ref, strict=True)]
+                relative, _ = soft_minimum(deltas, reference_prior, rt)
+                reference_summary["by_seed"].append(dict(
+                    seed=record["seed"], relative_kcal_mol=relative,
+                    states={arm: dict(reference_kcal_mol=row["score_kcal_mol"], difference_kcal_mol=delta,
+                                      receipt=row["receipt"])
+                            for arm, row, delta in zip(state_arms, ref, deltas, strict=True)}))
+        if len(reference_summary["by_seed"]) == len(seeds):
+            relative = fmean(row["relative_kcal_mol"] for row in reference_summary["by_seed"])
+            reference_summary["relative_kcal_mol"] = relative
+            if reference_activity_nm is not None:
+                measured = rt * (math.log(reference_activity_nm) - 9 * math.log(10))
+                reference_summary["calibrated_kcal_mol"] = relative + measured
+        summary["same_assay_reference"] = reference_summary
     with (out / "scores.json").open("x") as stream:
         json.dump(summary, stream, indent=2, allow_nan=False)
         stream.write("\n")
@@ -369,6 +472,11 @@ def main():
                         help="Report equal-prior affinity across two states and two disjoint seed groups")
     parser.add_argument("--state-contrast-weight", type=float, metavar="W",
                         help="Report equal-prior affinity with a fixed state-contrast weight W in [0, 1]")
+    parser.add_argument("--reference-run", type=Path, help="Completed matched affinity run of a same-assay reference")
+    parser.add_argument("--reference-bound-state-prior", nargs="+", type=float, metavar="P",
+                        help="Reference-bound state weights in configured state order (default: equal)")
+    parser.add_argument("--reference-activity-nm", type=float, metavar="NM",
+                        help="Optional positive reference measurement in nM from the same assay")
     parser.add_argument("--workers", type=int, default=1, help="Concurrent single-CPU searches")
     parser.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each search")
     args = parser.parse_args()
@@ -378,7 +486,9 @@ def main():
         config = load_config(args.config.resolve(strict=True), args.mode, args.static_repeat)
         ok = run(config, args.vina.resolve(strict=True), args.revision, args.out, args.mode,
                  args.static_repeat, args.workers, args.timeout, cross_seed_affinity=args.cross_seed_affinity,
-                 state_contrast_weight=args.state_contrast_weight)
+                 state_contrast_weight=args.state_contrast_weight, reference_run=args.reference_run,
+                 reference_bound_state_prior=args.reference_bound_state_prior,
+                 reference_activity_nm=args.reference_activity_nm)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     return 0 if ok else 1
