@@ -14,7 +14,7 @@ from extract_independent_receptor_evidence import (
     water_sites,
 )
 from scipy.spatial.distance import cdist
-from select_zinc_pose import parse_atoms, read_models
+from select_zinc_pose import parse_atoms, read_models, read_score_header
 
 RT = 0.00198720425864 * 298.15
 WATER_LIGAND_CONTACT = (
@@ -246,6 +246,11 @@ def main():
     s = sub.add_parser("score")
     s.add_argument("sites", type=Path)
     s.add_argument("pool", type=Path)
+    s.add_argument(
+        "--rank-joint",
+        action="store_true",
+        help="report native plus joint occupancy scores and order the saved models",
+    )
     a = p.parse_args()
     if a.command == "prepare":
         result = build_sites(
@@ -277,9 +282,25 @@ def main():
     else:
         sites = json.loads(a.sites.read_text())["sites"]
         result = {}
-        for model, lines in read_models(a.pool.read_text().splitlines()).items():
+        models = read_models(a.pool.read_text().splitlines())
+        for model, lines in models.items():
             xyz, polar, _ = atom_arrays(lines)
             result[model] = score_components(sites, xyz, polar)
+        if a.rank_joint:
+            if not result:
+                p.error("--rank-joint requires a scored MODEL")
+            poses = []
+            for model, lines in models.items():
+                header = read_score_header(model, lines)
+                native = header["native_score"]
+                delta = result[model]["joint"]
+                poses.append(dict(model=model, native_rank=header["native_rank"], native=native,
+                                  joint_delta=delta, native_plus_joint=native + delta))
+            native_order = sorted(poses, key=lambda row: (row["native_rank"], row["model"]))
+            water_order = sorted(poses, key=lambda row: (row["native_plus_joint"], row["native_rank"], row["model"]))
+            result = {"deltas_kcal_mol": result, "poses_kcal_mol": poses,
+                      "orders": {"native": [row["model"] for row in native_order],
+                                 "native_plus_joint": [row["model"] for row in water_order]}}
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
