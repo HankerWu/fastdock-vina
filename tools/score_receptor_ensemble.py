@@ -69,6 +69,20 @@ def summarize_states(scores, populations, temperature_K):
     }, fractions
 
 
+def cross_seed_equal_score(first_scores, second_scores, temperature_K):
+    """Apply equal-prior state weights from one search pair to the other pair."""
+    rt = GAS_CONSTANT_KCAL * temperature_K
+    prior = (0.5, 0.5)
+    first_score, first_fractions = soft_minimum(first_scores, prior, rt)
+    second_score, second_fractions = soft_minimum(second_scores, prior, rt)
+    correction = math.fsum(
+        (first_weight - second_weight) * (second_energy - first_energy)
+        for first_weight, second_weight, first_energy, second_energy in
+        zip(first_fractions, second_fractions, first_scores, second_scores, strict=True)
+    )
+    return fmean((first_score, second_score)) + correction / 2
+
+
 def load_config(path, mode, repeat_static):
     raw = json.loads(path.read_text())
     required = {"ligand", "center_A", "size_A", "seeds"}
@@ -156,7 +170,16 @@ def searches(config, mode, repeat_static):
             yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth, None
 
 
-def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
+def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *, cross_seed_affinity=False):
+    if cross_seed_affinity:
+        if mode not in {"affinity", "both"} or len(config["seeds"]) != 2:
+            raise ValueError("cross-seed affinity requires affinity or both mode and exactly two seed groups")
+        first_group, second_group = (
+            {state.get("search_seeds", config["seeds"])[index] for state in config["states"]}
+            for index in range(2)
+        )
+        if first_group & second_group:
+            raise ValueError("cross-seed affinity requires disjoint actual seeds between the two groups")
     out = out.resolve()
     out.mkdir()
     results_root = out / "data"
@@ -168,6 +191,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
     inventory = {name: native_runner.sha(Path(name)) for name in (*inputs, *anchors)}
     resolved = dict(config, mode=mode, repeat_static=repeat_static, binary=str(binary),
                     revision=revision, workers=workers, timeout_s=timeout)
+    if cross_seed_affinity:
+        resolved["cross_seed_affinity"] = True
     if anchors:
         resolved["states"] = [
             dict(state, search_anchor_sha256=inventory[state["search_anchor"]], pose_selection="late")
@@ -237,6 +262,12 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout):
     means = {method: fmean(record["scores_kcal_mol"][method] for record in seeds)
              for method in seeds[0]["scores_kcal_mol"]
              if all(method in record["scores_kcal_mol"] for record in seeds)}
+    if cross_seed_affinity and "equal" in means:
+        first_scores, second_scores = (
+            [record["scores_kcal_mol"][state] for state in ("state_0", "state_1")]
+            for record in seeds
+        )
+        means["cross_seed_equal"] = cross_seed_equal_score(first_scores, second_scores, config["temperature_K"])
     groups = {
         name: dict(searches=len(arms), trajectories_requested=sum(row["trajectories_requested"] for row in arms),
                    cpu_s=math.fsum(row["cpu_s"] for row in arms),
@@ -263,6 +294,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New output directory in an existing parent")
     parser.add_argument("--mode", choices=("static", "affinity", "both"), default="static")
     parser.add_argument("--static-repeat", action="store_true", help="Also search the same static receptor twice per seed")
+    parser.add_argument("--cross-seed-affinity", action="store_true",
+                        help="Report cross-evaluated equal-prior affinity from two disjoint seed groups")
     parser.add_argument("--workers", type=int, default=1, help="Concurrent single-CPU searches")
     parser.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each search")
     args = parser.parse_args()
@@ -271,7 +304,7 @@ def main():
     try:
         config = load_config(args.config.resolve(strict=True), args.mode, args.static_repeat)
         ok = run(config, args.vina.resolve(strict=True), args.revision, args.out, args.mode,
-                 args.static_repeat, args.workers, args.timeout)
+                 args.static_repeat, args.workers, args.timeout, cross_seed_affinity=args.cross_seed_affinity)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     return 0 if ok else 1
