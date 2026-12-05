@@ -175,6 +175,25 @@ python tools/check_macrocycle.py ligand.pdbqt --poses docked.pdbqt
 
 缺少 Meeko 映射的旧 PDBQT 可继续使用原有对接入口。运行检查工具的 Python 环境需安装 RDKit 和 Meeko。 [PCSK9 分子图和实测](https://doi.org/10.1021/acs.jmedchem.1c01599)
 
+### 固定姿势比较大环的扭转归一化
+
+Vina 使用实际扭转树中两侧都有重原子支撑的有效转轴进行评分归一化。对同一分子，可分别制备柔环和刚环输入，用相同受体与固定重坐标比较两种编码。分母为 `1 + weight_rot * n_active`，默认权重为 `0.05846`。若要让已验证的柔环姿势使用该分子刚环编码的分母，可指定 `weight_rot = 0.05846 * n_rigid / n_flexible`。两个轴数由各自的实际评分扭转树确定。固定姿势默认用当前内部能量作游离参考，报告的内部项与游离项抵消。
+
+PCSK9 的 10SB 共晶配体 #21 的两种编码都写有 `TORSDOF 7`，实际评分轴数为 43 和 5。以下用法固定柔环共晶姿势。将 `VINA`、`RECEPTOR` 和 `LIGAND_FLEX` 指向相应二进制、干态 10SB A+B 和重原子坐标经验证的柔环 PDBQT。
+
+```bash
+score_flags=(
+  --receptor "$RECEPTOR" --ligand "$LIGAND_FLEX"
+  --score_only --pose_coordinates "$LIGAND_FLEX" --cpu 1 --seed 73191
+  --center_x 29.61679207920793 --center_y -16.03129702970297 --center_z 7.610920792079209
+  --size_x 26 --size_y 26 --size_z 26
+)
+"$VINA" "${score_flags[@]}" --weight_rot 0
+"$VINA" "${score_flags[@]}" --weight_rot 0.006797674419
+```
+
+两次固定复分为 −17.657 和 −13.663 kcal/mol。相同坐标下，默认柔环原分为 −5.025，默认刚环原分为 −13.752。数值 `0.006797674419` 只对应 #21 的这两种编码。Plus 留出集在两种受体下使用共同分母均未保住柔环原分的分差 MAE 降幅。Ultra 的柔环在同分母下对刚环有较小的 MAE 降幅，幅度随受体而变。实验归档中的 `reports/evaluate_extensions.py EXPERIMENT --pro PRO --mode pcsk9-josien-holdout --target 10SB` 可从现有姿势重算，另一受体使用 `--target 7S5G`。两条路径同时保留原生分、未除分母的能量和柔环使用共同分母的分数。 [Josien 的测定与共晶](https://doi.org/10.1021/acs.jmedchem.6c00463)
+
 ### 柔性受体的固定锚原子
 
 为 Vina 或 Vinardo 提供同一受体的无重叠刚性和柔性 PDBQT 拆分。柔性文件里的
