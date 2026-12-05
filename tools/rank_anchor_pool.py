@@ -1,11 +1,20 @@
-"""Rank an existing native Late pose pool with its independent search landmarks."""
+"""Choose from an existing native pose pool using geometric landmarks."""
 
 import argparse
 import json
 import math
 from pathlib import Path
 
-from select_zinc_pose import parse_atoms, read_models, read_score_header
+from select_zinc_pose import NATIVE_RESULT, parse_atoms, read_models, read_score_header
+
+
+NON_HEAVY_TYPES = {"H", "HD", "HS", "W", "G0", "G1", "G2", "G3"}
+
+
+def read_serial(field, line_number):
+    if not (1 <= len(field) <= 5 and field.isascii() and field.isdigit()):
+        raise ValueError(f"Invalid atom serial at line {line_number}")
+    return int(field)
 
 
 def read_sites(text):
@@ -16,11 +25,7 @@ def read_sites(text):
             continue
         if len(fields) != 4 and not (len(fields) == 6 and fields[4] == "shell"):
             raise ValueError(f"Invalid landmark at line {number}")
-        if not (
-            1 <= len(fields[0]) <= 5 and fields[0].isascii() and fields[0].isdigit()
-        ):
-            raise ValueError(f"Invalid atom serial at line {number}")
-        serial = int(fields[0])
+        serial = read_serial(fields[0], number)
         point = tuple(float(x) for x in fields[1:4])
         radius = float(fields[5]) if len(fields) == 6 else 0.0
         if (
@@ -80,7 +85,7 @@ def ranked_pool(text, sites):
     rows = []
     for model, lines in read_models(text.splitlines()).items():
         # Only native Late headers specify the expected component ordering.
-        if not lines or not lines[0].startswith("REMARK VINA RESULT:"):
+        if not lines or not lines[0].startswith(NATIVE_RESULT):
             raise ValueError("Use a native scored PDBQT pose pool")
         saved = read_score_header(model, lines)["native_score"]
         prefix = "REMARK INTER + INTRA:"
@@ -92,7 +97,7 @@ def ranked_pool(text, sites):
         atoms = parse_atoms(lines)
         if any(
             i not in atoms
-            or atoms[i].atom_type in {"H", "HD", "HS", "W", "G0", "G1", "G2", "G3"}
+            or atoms[i].atom_type in NON_HEAVY_TYPES
             for i in serials
         ):
             raise ValueError("Landmark must identify a real heavy atom in every model")
@@ -120,17 +125,81 @@ def ranked_pool(text, sites):
     }
 
 
+def read_distance_limits(text):
+    limits = []
+    for number, line in enumerate(text.splitlines(), 1):
+        fields = line.split()
+        if not fields:
+            continue
+        if len(fields) != 5:
+            raise ValueError(f"Expected 'serial x y z max_distance' at line {number}")
+        serial = read_serial(fields[0], number)
+        x, y, z, maximum = map(float, fields[1:])
+        if serial <= 0 or maximum <= 0 or not all(map(math.isfinite, (x, y, z, maximum))):
+            raise ValueError(f"Invalid distance limit at line {number}")
+        limits.append((serial, (x, y, z), maximum))
+    if not limits:
+        raise ValueError("Empty distance limit file")
+    return limits
+
+
+def select_with_distance_limits(text, limits):
+    """Return the first native pose satisfying every distance limit, with fallback."""
+    poses = []
+    for model, lines in read_models(text.splitlines()).items():
+        if not lines or not lines[0].startswith(NATIVE_RESULT):
+            raise ValueError("Use a native scored PDBQT pose pool")
+        header = read_score_header(model, lines)
+        atoms = parse_atoms(lines)
+        distances = []
+        for serial, point, _ in limits:
+            if serial not in atoms or atoms[serial].atom_type in NON_HEAVY_TYPES:
+                raise ValueError(f"Distance limit atom {serial} must be heavy in MODEL {model}")
+            distances.append(math.dist(atoms[serial].xyz, point))
+        poses.append(
+            dict(
+                model=model,
+                native_rank=header["native_rank"],
+                native_affinity=header["native_score"],
+                distances_A=distances,
+                passes_limits=all(
+                    distance <= maximum
+                    for distance, (_, _, maximum) in zip(distances, limits, strict=True)
+                ),
+            )
+        )
+    if not poses:
+        raise ValueError("Empty pose pool")
+    poses.sort(key=lambda pose: pose["native_rank"])
+    first = poses[0]
+    eligible = [pose for pose in poses if pose["passes_limits"]]
+    selected = eligible[0] if eligible else first
+    return dict(
+        native_first_model=first["model"],
+        native_first_affinity=first["native_affinity"],
+        selected_model=selected["model"],
+        selected_native_affinity=selected["native_affinity"],
+        eligible_models=[pose["model"] for pose in eligible],
+        fallback=not eligible,
+        poses=poses,
+    )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pool", type=Path)
     parser.add_argument("sites", type=Path)
-    args = parser.parse_args()
-    print(
-        json.dumps(
-            ranked_pool(
-                args.pool.read_text(), read_assignments(args.sites.read_text())
-            ),
-            indent=2,
-            allow_nan=False,
-        )
+    parser.add_argument(
+        "--hard-distance",
+        action="store_true",
+        help="select by distance limits (one 'serial x y z max_distance' per line)",
     )
+    args = parser.parse_args()
+    text = args.pool.read_text()
+    sites = args.sites.read_text()
+    result = (
+        select_with_distance_limits(text, read_distance_limits(sites))
+        if args.hard_distance
+        else ranked_pool(text, read_assignments(sites))
+    )
+    print(json.dumps(result, indent=2, allow_nan=False))
