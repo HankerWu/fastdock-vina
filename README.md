@@ -160,6 +160,21 @@ Vina 和 Vinardo 的 `--score_only` 可直接用刚性受体原子评分，省�
 AD4 仍需对应的原子类型、电势和去溶剂化网格。导入会检查网格头部和采样值数量，
 采样值须为有限数。姿势文件逐个写出模型，PDBQT 格式保持一致。
 
+### 检查 Meeko 的大环输入和候选姿势
+
+对带 Meeko SMILES 原子索引的 PDBQT，`tools/check_macrocycle.py` 检查真实环键、显式闭环标记和每条扭转分支。输入检查通过后，可用 `--poses` 检查同一配体的 Vina 输出。程序对照制备时的键长和指定的立体化学，返回几何合格姿势中原生排名最靠前的一条。缺少合格姿势时退出码为 2，JSON 保留每张姿势的原生分、键长变化和立体化学错误。默认允许真实重原子键长变化最多 0.2 Å，可用 `--bond-tolerance` 调整。
+
+PCSK9 的 Tucker 多肽中有 37 元环。Meeko 0.7.1 的默认环长上限 33 会让这一组分子的一条未切共价键跨越两个可相对转动的分支。下例从带三维坐标和显式氢的 SDF 制备该系列输入。上限应覆盖经该化学图核实的最长相关环。
+
+```bash
+printf '%s\n' '{"max_ring_size": 37}' > meeko-ring.json
+mk_prepare_ligand.py -i ligand.sdf -o ligand.pdbqt --config_file meeko-ring.json
+python tools/check_macrocycle.py ligand.pdbqt
+python tools/check_macrocycle.py ligand.pdbqt --poses docked.pdbqt
+```
+
+缺少 Meeko 映射的旧 PDBQT 可继续使用原有对接入口。运行检查工具的 Python 环境需安装 RDKit 和 Meeko。 [PCSK9 分子图和实测](https://doi.org/10.1021/acs.jmedchem.1c01599)
+
 ### 柔性受体的固定锚原子
 
 为 Vina 或 Vinardo 提供同一受体的无重叠刚性和柔性 PDBQT 拆分。柔性文件里的
