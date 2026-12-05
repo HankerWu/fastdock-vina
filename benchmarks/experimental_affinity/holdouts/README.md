@@ -108,10 +108,14 @@ python tools/score_assay_series.py anchors.csv queries.csv --matched-position \
   --reference-series reference-anchors.csv
 ```
 
-两表都需要 `target,assay,endpoint,cid,smiles,analogue_group,position`。`analogue_group` 表示除取代位置外设计相同的一组配体，`position` 由输入给定，例如 `ortho`、`meta`、`para`。参照表另需确值 `nM`。同一组中每个位置只出现一次，训练和查询不共用分子图或组名。每个查询组以其第一行的位置作零点。每个含查询组全部位置的训练组提供一份同测定分差，输出其均值 `matched_position_kcal_mol` 和训练组数 `training_groups`。该列用于相对效价，单位为 kcal/mol。
+两表都需要 `target,assay,endpoint,cid,smiles,analogue_group,position`。`analogue_group` 表示共享同一结构背景的一组配体，`position` 标记在各组重复出现的取代类别，例如 `ortho`、`meta`、`para`，也可以是一对固定的末端基团。参照表另需确值 `nM`。同一组中每个位置只出现一次，训练和查询不共用分子图或组名。每个查询组以其第一行的位置作零点。每个含查询组全部位置的训练组提供一份同测定分差，输出其均值 `matched_position_kcal_mol` 和训练组数 `training_groups`。该列用于相对效价，单位为 kcal/mol。
 
 跨靶调用使用两个靶点各自的 Ki 或各自的 Kd，按分子图匹配训练表。预测方向为主靶减参照靶，再取查询位置相对零点的双差。参照表只用实测训练配体，查询无需任一靶点的实测值。以上两条命令也无需原生分。
 
 指定 `--score-column native` 可追加原分分差与原分残差结果。跨靶时同时给 `--reference-queries reference-query-scores.csv`，其分子图与查询表对应，列中填参照靶原分。工具把训练分差的平均残差加到查询原分分差，原分倍率为 1。
 
 人 IAP BIR3 的 F、Cl、Br、CF₃ 四个取代基依次整组留出。cIAP1 和 cIAP1−XIAP 的 12 个分差 MAE 分别为 0.349 和 0.308 kcal/mol，对应零分差基线为 0.845 和 0.885。XIAP 单靶的纯位置 MAE 为 0.429，零分差为 0.327。 [Sun 等的实测数据](https://doi.org/10.1021/cb400889a)
+
+Webb 等的 SIK3 ADP-Glo IC50 系列用 `position` 标记三氟乙基仲酰胺和二氟氮杂环丁烷叔酰胺。每折同时留出一个 R 取代背景下的两种酰胺，另外五个背景的确值配对提供参照。六个留出分差的纯取代 MAE 为 0.255 kcal/mol，原生为 0.614，加原分残差为 0.665。纯取代预测六对方向全部正确。将纯取代用于同靶、同一 IC50 测定且有对应确值类似物的比较。缺少这样的参照时保留原生分。 [Webb 等的实测数据](https://doi.org/10.1021/acsmedchemlett.6c00199)
+
+本地复跑输入和逐折命令在 PolyTamGen 工作区的 `code/results/development/selectivity/docking-scoring/fastdock-pro-independent-human-targets-20261204/data/cli-validation/sik3-matched-terminal-amide/receipt.json`。按收据进入每折目录并执行该折的 `argv`。使用 `--matched-position` 可单独得到纯取代分差，追加 `--score-column native` 时同时得到原分残差。
