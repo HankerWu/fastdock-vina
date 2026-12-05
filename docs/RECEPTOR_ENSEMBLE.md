@@ -43,6 +43,8 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 
 亲和力评分默认让每个状态使用相同的主种子。可在任一状态添加 `"search_seeds": [61983, 82219]`，按顶层 `seeds` 的顺序逐个指定该状态的搜索种子。数组须与 `seeds` 等长，元素为互不重复的正 32 位有符号整数。两个状态可以引用同一份 PDBQT，再为第二个状态指定独立种子，以相同总预算比较同一受体的两次搜索。`scores.json` 的 `primary_seed` 用于配对，`seed` 和原生收据记录该次搜索的实际种子。这个字段用于亲和力评分分支，静态搜索与 `--static-repeat` 使用各自的种子设置。
 
+在同一次运行内，使用完全相同的受体文件、实际种子和原生参数的搜索只执行一次。若静态受体也是第一个亲和力状态，两者的首个 8 轨搜索可以共用姿势和执行收据。共享行通过 `physical_arm` 和 `physical_primary_seed` 标明首次执行所属的分支与种子组。逐分支的 `cost_by_arm` 保留各方法的逻辑轨数和对应搜索时间，计算实际消耗时读去重后的 `physical_cost`。
+
 若某个受体已有与当前配体匹配的软锚，在该状态中加入 `"search_anchor": "state0-anchor.txt"`。路径相对于配置文件，锚坐标与该状态的受体及搜索盒同坐标系。加锚的状态显式采用 `--pose_selection late`，返回 Vina 原生精修后的首位分。无锚状态沿用引擎默认选姿。若要让所有亲和力分支都显式采用 Late，可在配置顶层加 `"affinity_pose_selection": "late"`。独立静态和静态重复沿用引擎默认选姿及各自预算。已解析配置记录锚路径和 SHA-256，对应搜索收据也记录锚摘要和实际选项。 [软锚输入与参数](ANCHOR_AND_MICROSTATE_RESEARCH.md)
 
 每种子先从各状态 PDBQT 读取首位原生分 $S_s$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取最低分。每个方法再对主种子等权平均。`state_fractions` 按配置顺序给出归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，每组须与状态数相同，允许其中部分状态的占比为零。
@@ -73,7 +75,7 @@ python3 tools/score_receptor_ensemble.py query.json --vina "$VINA" \
 
 每个种子先在同一状态相减 $d_s=S_{\mathrm{query},s}-S_{\mathrm{ref},s}$，再用参考结合态的占比 $q_s$ 做软最小 $-RT\ln\sum_s q_s\exp(-d_s/(RT))$，最后对种子求平均。省略 `--reference-bound-state-prior` 时使用等权。权重按配置状态顺序提供，总和为 1。省略 `--reference-activity-nm` 时只输出与参考相比的分差。已知同测定效价时，加入 $RT\ln(a_{\mathrm{ref}}/1\,\mathrm M)$ 得到该测定标尺上的校准分，原生分仍从 `scores_kcal_mol` 读取。用 IC50 校准时，输出沿用 IC50 测定标尺。
 
-查询搜索的时间和轨数在 `cost_by_arm` 中。参考搜索的原始费用单列在 `same_assay_reference.reused_cost`，每个查询分子的运行无需再次支付这笔搜索费用。参考只适用于同测定且受体构象具有可比性的分子。Xu 2026 人 sEH 的 TPPU 校准在哌啶 T4 子系列将单体 MAE 从 1.770 降至 0.965 kcal/mol。四表合计 44 个分子的单体 MAE 从 1.126 升到 1.859。 [Xu 等](https://doi.org/10.1016/j.ejmech.2026.118773)
+查询各评分方法的轨数和时间在 `cost_by_arm` 中，实际查询消耗见 `physical_cost`。参考搜索的原始费用单列在 `same_assay_reference.reused_cost`，每个查询分子的运行无需再次支付这笔搜索费用。参考只适用于同测定且受体构象具有可比性的分子。Xu 2026 人 sEH 的 TPPU 校准在哌啶 T4 子系列将单体 MAE 从 1.770 降至 0.965 kcal/mol。四表合计 44 个分子的单体 MAE 从 1.126 升到 1.859。 [Xu 等](https://doi.org/10.1016/j.ejmech.2026.118773)
 
 ### 已知互斥辅酶的占位代价
 

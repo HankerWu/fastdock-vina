@@ -255,7 +255,7 @@ def read_reference_searches(directory, work, config, box, inventory, specificati
             wanted["--search_anchor"] = options.get("--search_anchor")
         numeric_options = {"--cpu": 1, "--seed": seed, "--energy_range": config["energy_range"],
                            **{f"--{name}": value for name, value in box.items()}}
-        fields = dict(engine="fastdock-pro", regime=row["arm"], seed=seed,
+        fields = dict(engine="fastdock-pro", regime=row.get("physical_arm", row["arm"]), seed=seed,
                       source_commit=specification["commit"], elf_sha256=specification["hash"],
                       receptor_sha256=inventory[receptor], status="ok")
         if (row["status"] != "ok" or row["seed"] != seed or row["trajectories_requested"] != depth
@@ -370,9 +370,27 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                 row.update(status="invalid_score", error=str(error))
         return row
 
+    def physical_key(item):
+        _, arm, receptor, seed, depth, anchor = item
+        return receptor, seed, tuple(search_flags(config, arm, depth, anchor))
+
+    # Ligand, box, executable, and all other runner settings are common to this run.
+    scheduled = {}
+    keys = [physical_key(item) for item in work]
+    for item, key in zip(work, keys, strict=True):
+        scheduled.setdefault(key, item)
     start = monotonic()
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        rows = list(pool.map(execute, work))
+        completed = dict(zip(scheduled, pool.map(execute, scheduled.values()), strict=True))
+    rows = []
+    for item, key in zip(work, keys, strict=True):
+        primary_seed, arm, *_ = item
+        physical = completed[key]
+        if item != scheduled[key]:
+            rows.append(dict(physical, primary_seed=primary_seed, arm=arm,
+                             physical_primary_seed=physical["primary_seed"], physical_arm=physical["arm"]))
+        else:
+            rows.append(physical)
     seeds = []
     state_arms = [f"state_{i}" for i in range(len(config["states"]))] if mode != "static" else []
     weights = [state["population"] for state in config["states"]] if state_arms or repeat_static else []
@@ -421,19 +439,24 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         if (arms := [row for row in rows if row["arm"].startswith(prefix)])
     }
     complete = all(row["status"] == "ok" for row in rows)
+    physical_cost = dict(searches=len(completed),
+                         trajectories_requested=sum(row["trajectories_requested"] for row in completed.values()),
+                         cpu_s=math.fsum(row["cpu_s"] for row in completed.values()),
+                         search_wall_s_sum=math.fsum(row["wall_s"] for row in completed.values()))
     summary = dict(status="ok" if complete else "incomplete", scores_kcal_mol=means,
-                   by_seed=seeds, searches=rows, cost_by_arm=groups,
+                   by_seed=seeds, searches=rows, cost_by_arm=groups, physical_cost=physical_cost,
                    elapsed_search_wall_s=monotonic() - start,
                    receptor_preparation=config.get("receptor_preparation"))
     if cofactor_penalty is not None:
         summary["exclusive_cofactor_penalty_kcal_mol"] = cofactor_penalty
     if reference is not None:
         rt = GAS_CONSTANT_KCAL * config["temperature_K"]
+        reference_costs = {row["receipt"]: row for row in reference.values()}.values()
         reference_summary = dict(
-            reused_cost=dict(searches=len(reference),
-                             trajectories_requested=sum(row["trajectories_requested"] for row in reference.values()),
-                             cpu_s=math.fsum(row["cpu_s"] for row in reference.values()),
-                             search_wall_s_sum=math.fsum(row["wall_s"] for row in reference.values())),
+            reused_cost=dict(searches=len(reference_costs),
+                             trajectories_requested=sum(row["trajectories_requested"] for row in reference_costs),
+                             cpu_s=math.fsum(row["cpu_s"] for row in reference_costs),
+                             search_wall_s_sum=math.fsum(row["wall_s"] for row in reference_costs)),
             by_seed=[])
         for record in seeds:
             scores = record["scores_kcal_mol"]
