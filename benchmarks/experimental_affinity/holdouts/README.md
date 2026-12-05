@@ -72,6 +72,12 @@ python tools/score_assay_series.py anchors.csv queries.csv --ic50 --assay-offset
 
 有同一对接协议的原生分和同测定的已测配体时，可用 `--ic50 --assay-residual`。工具以固定权重 1 使用原生分，根据 Morgan 指纹的 Tanimoto 相似度拟合锚点实测能量当量与原生分之间的残差。它输出 `assay_residual_kcal` 与 `assay_residual_pIC50`，也保留纯化学的 `predicted_pIC50`。评估两个查询的分差时，将两者放在同一次调用中，并用同时留出其结构组的锚点表。该选项可与 `--assay-offset` 和 `--reference-series` 同时使用，各自的估计分列输出。
 
+```bash
+python tools/score_assay_series.py anchors.csv queries.csv --ic50 --assay-weighted-residual
+```
+
+加 `--assay-weighted-residual` 后，工具按参照配体估计原生分在残差模型中的权重。两表都须填写按同一对接协议得到的 `native`（kcal/mol）。输出保留 `predicted_pIC50` 和 `native`，新增 `assay_weighted_residual_kcal`（能量当量）、`assay_weighted_residual_pIC50` 和 `assay_residual_weight`。权重限制在 0 至 1，拟合沿用 Ki/Kd 系列的 Tanimoto 核与 $(RT)^2$ 权重惩罚。系数为 0 时采用纯化学预测，为 1 时采用固定权重残差预测。只有一个参照时按算法取 1，预测与固定权重相同。可同时传 `--assay-residual` 保留两种估计，或用 `--assay-offset` 和 `--reference-series` 输出相应对照。配对预测须共享同一批参照。
+
 ### 有另一靶点实测时估算 pIC50
 
 ```bash

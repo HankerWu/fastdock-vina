@@ -199,7 +199,7 @@ def score_pairwise_series(anchors, queries, temperature, score_column="native",
 
 
 def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay_offset=False,
-                  assay_residual=False):
+                  assay_residual=False, assay_weighted_residual=False):
     """Interpolate pIC50 between chemical analogues measured in a single assay."""
     groups = {(r["target"], r["assay"], r["endpoint"]) for r in anchors + queries}
     if len(groups) != 1 or next(iter(groups))[2] != "IC50":
@@ -216,15 +216,16 @@ def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay
     )
     rt = GAS_CONSTANT * temperature
     pic50_per_kcal = -1.0 / (rt * np.log(10.0))
-    if assay_offset or assay_residual:
+    fit_residual = assay_residual or assay_weighted_residual
+    uses_native = assay_offset or fit_residual
+    if uses_native:
         measured = rt * np.log(1.0e-9 * np.array([r["nM"] for r in anchors]))
         anchor_native = np.array([r["native"] for r in anchors])
     if assay_offset:
         offset = native_energy_offset(measured, anchor_native)
-    if assay_residual:
+    if fit_residual:
         query_native = np.array([r["native"] for r in queries])
-        energies, _ = series_estimates(kernel, cross, measured, anchor_native, query_native, rt)
-        fixed_native = energies[:, 1]
+        energies, weight = series_estimates(kernel, cross, measured, anchor_native, query_native, rt)
     if reference is not None:
         reference_by_graph = {row["smiles"]: row["nM"] for row in reference}
         transfer = reference_target_estimates(anchors, queries, reference, rt)
@@ -232,7 +233,7 @@ def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay
         prediction = dict(target=row["target"], assay=row["assay"], endpoint=row["endpoint"],
                           cid=row["cid"], anchors=len(anchors), best_tanimoto=best,
                           predicted_pIC50=estimate)
-        if assay_offset or assay_residual:
+        if uses_native:
             prediction["native"] = row["native"]
         if assay_offset:
             calibrated = row["native"] + offset
@@ -242,10 +243,17 @@ def predict_pic50(anchors, queries, *, reference=None, temperature=298.15, assay
                 offset_native_pIC50=calibrated * pic50_per_kcal,
             )
         if assay_residual:
-            predicted_energy = fixed_native[index]
+            predicted_energy = energies[index, 1]
             prediction.update(
                 assay_residual_kcal=predicted_energy,
                 assay_residual_pIC50=predicted_energy * pic50_per_kcal,
+            )
+        if assay_weighted_residual:
+            predicted_energy = energies[index, 2]
+            prediction.update(
+                assay_weighted_residual_kcal=predicted_energy,
+                assay_weighted_residual_pIC50=predicted_energy * pic50_per_kcal,
+                assay_residual_weight=weight,
             )
         if reference is not None:
             result = next(transfer)
@@ -371,6 +379,11 @@ if __name__ == "__main__":
         help="for IC50, also predict from native scores and chemical interpolation of assay anchor residuals",
     )
     parser.add_argument(
+        "--assay-weighted-residual",
+        action="store_true",
+        help="for IC50, also predict with the native score weight estimated from the measured assay anchors",
+    )
+    parser.add_argument(
         "--assay-noise",
         action="store_true",
         help="add estimates that marginalize the chemical signal fraction within this assay",
@@ -396,14 +409,20 @@ if __name__ == "__main__":
         parser.error("--assay-noise requires Ki/Kd")
     if args.assay_residual and not args.ic50:
         parser.error("--assay-residual requires --ic50")
+    if args.assay_weighted_residual and not args.ic50:
+        parser.error("--assay-weighted-residual requires --ic50")
     if args.pairwise_l1_scale and any(
-        (args.ic50, args.assay_noise, args.assay_offset, args.assay_residual, args.reference_series)
+        (args.ic50, args.assay_noise, args.assay_offset, args.assay_residual,
+         args.assay_weighted_residual, args.reference_series)
     ):
         parser.error("--pairwise-l1-scale is a separate prediction mode")
     if not args.pairwise_l1_scale and (args.score_column or args.allow_assay_transfer):
         parser.error("--score-column and --allow-assay-transfer require --pairwise-l1-scale")
     try:
-        require_native = not args.ic50 or args.assay_offset or args.assay_residual or args.reference_series is not None
+        require_native = (
+            not args.ic50 or args.assay_offset or args.assay_residual
+            or args.assay_weighted_residual or args.reference_series is not None
+        )
         score_column = args.score_column or "native"
         selected_column = score_column if args.pairwise_l1_scale else None
         anchors = read_table(args.anchors, True, require_native=require_native, score_column=selected_column)
@@ -414,7 +433,8 @@ if __name__ == "__main__":
                                               args.allow_assay_transfer))
         elif args.ic50:
             rows = list(predict_pic50(anchors, queries, reference=reference, temperature=args.temperature,
-                                      assay_offset=args.assay_offset, assay_residual=args.assay_residual))
+                                      assay_offset=args.assay_offset, assay_residual=args.assay_residual,
+                                      assay_weighted_residual=args.assay_weighted_residual))
         else:
             rows = list(score_series(
                 anchors, queries, args.temperature, assay_noise=args.assay_noise,
