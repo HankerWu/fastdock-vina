@@ -83,6 +83,29 @@ def cross_seed_equal_score(first_scores, second_scores, temperature_K):
     return fmean((first_score, second_score)) + correction / 2
 
 
+def fit_state_contrast_weight(first_group_scores, second_group_scores):
+    """Estimate a state-contrast weight from paired search scores without activity labels."""
+    contrasts = []
+    for first, second in zip(first_group_scores, second_group_scores, strict=True):
+        first_state_0, first_state_1 = first
+        second_state_0, second_state_1 = second
+        contrasts.append((first_state_0 - first_state_1, second_state_0 - second_state_1))
+    if not contrasts or any(not math.isfinite(value) for row in contrasts for value in row):
+        raise ValueError("Expected paired finite two-state search scores for at least one ligand")
+    signal_plus_noise = fmean(((first + second) / 2) ** 2 for first, second in contrasts)
+    noise = fmean(((first - second) / 2) ** 2 for first, second in contrasts)
+    return max(0.0, min(1.0, 1.0 - noise / signal_plus_noise)) if signal_plus_noise else 0.0
+
+
+def state_contrast_score(first_group_scores, second_group_scores, weight, temperature_K):
+    """Apply an externally estimated contrast weight to a ligand's two mean state scores."""
+    state_0, state_1 = map(fmean, zip(first_group_scores, second_group_scores, strict=True))
+    mean = fmean((state_0, state_1))
+    half_gap = weight * (state_0 - state_1) / 2
+    return soft_minimum((mean + half_gap, mean - half_gap), (0.5, 0.5),
+                        GAS_CONSTANT_KCAL * temperature_K)[0]
+
+
 def load_config(path, mode, repeat_static):
     raw = json.loads(path.read_text())
     required = {"ligand", "center_A", "size_A", "seeds"}
@@ -175,18 +198,22 @@ def searches(config, mode, repeat_static):
             yield seed, "static_split_1", config["static_receptor"], config["static_repeat_seeds"][index], depth, None
 
 
-def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *, cross_seed_affinity=False):
-    if cross_seed_affinity:
+def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
+        cross_seed_affinity=False, state_contrast_weight=None):
+    if state_contrast_weight is not None and not 0 <= state_contrast_weight <= 1:
+        raise ValueError("state contrast weight must be finite and between zero and one")
+    if cross_seed_affinity or state_contrast_weight is not None:
+        model = "cross-seed affinity" if cross_seed_affinity else "state contrast scoring"
         if mode not in {"affinity", "both"} or len(config["seeds"]) != 2:
-            raise ValueError("cross-seed affinity requires affinity or both mode and exactly two seed groups")
+            raise ValueError(f"{model} requires affinity or both mode and exactly two seed groups")
         if len(config["states"]) != 2:
-            raise ValueError("cross-seed affinity requires exactly two configured states")
+            raise ValueError(f"{model} requires exactly two configured states")
         first_group, second_group = (
             {state.get("search_seeds", config["seeds"])[index] for state in config["states"]}
             for index in range(2)
         )
         if first_group & second_group:
-            raise ValueError("cross-seed affinity requires disjoint actual seeds between the two groups")
+            raise ValueError(f"{model} requires disjoint actual seeds between the two groups")
     out = out.resolve()
     out.mkdir()
     results_root = out / "data"
@@ -200,6 +227,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                     revision=revision, workers=workers, timeout_s=timeout)
     if cross_seed_affinity:
         resolved["cross_seed_affinity"] = True
+    if state_contrast_weight is not None:
+        resolved["state_contrast_weight"] = state_contrast_weight
     if anchors:
         resolved["states"] = [
             dict(state, search_anchor_sha256=inventory[state["search_anchor"]], pose_selection="late")
@@ -271,12 +300,16 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
     means = {method: fmean(record["scores_kcal_mol"][method] for record in seeds)
              for method in seeds[0]["scores_kcal_mol"]
              if all(method in record["scores_kcal_mol"] for record in seeds)}
-    if cross_seed_affinity and "equal" in means:
+    if "equal" in means and (cross_seed_affinity or state_contrast_weight is not None):
         first_scores, second_scores = (
             [record["scores_kcal_mol"][state] for state in ("state_0", "state_1")]
             for record in seeds
         )
-        means["cross_seed_equal"] = cross_seed_equal_score(first_scores, second_scores, config["temperature_K"])
+        if cross_seed_affinity:
+            means["cross_seed_equal"] = cross_seed_equal_score(first_scores, second_scores, config["temperature_K"])
+        if state_contrast_weight is not None:
+            means["state_contrast"] = state_contrast_score(first_scores, second_scores,
+                                                            state_contrast_weight, config["temperature_K"])
     groups = {
         name: dict(searches=len(arms), trajectories_requested=sum(row["trajectories_requested"] for row in arms),
                    cpu_s=math.fsum(row["cpu_s"] for row in arms),
@@ -306,6 +339,8 @@ def main():
                         help="Also search the same static receptor twice per seed (two-state configurations)")
     parser.add_argument("--cross-seed-affinity", action="store_true",
                         help="Report equal-prior affinity across two states and two disjoint seed groups")
+    parser.add_argument("--state-contrast-weight", type=float, metavar="W",
+                        help="Report equal-prior affinity with a fixed state-contrast weight W in [0, 1]")
     parser.add_argument("--workers", type=int, default=1, help="Concurrent single-CPU searches")
     parser.add_argument("--timeout", type=int, default=240, help="Seconds allowed for each search")
     args = parser.parse_args()
@@ -314,7 +349,8 @@ def main():
     try:
         config = load_config(args.config.resolve(strict=True), args.mode, args.static_repeat)
         ok = run(config, args.vina.resolve(strict=True), args.revision, args.out, args.mode,
-                 args.static_repeat, args.workers, args.timeout, cross_seed_affinity=args.cross_seed_affinity)
+                 args.static_repeat, args.workers, args.timeout, cross_seed_affinity=args.cross_seed_affinity,
+                 state_contrast_weight=args.state_contrast_weight)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     return 0 if ok else 1

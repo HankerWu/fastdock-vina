@@ -36,6 +36,7 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 | `--mode both` | 静态和亲和力独立执行，各 `N × exhaustiveness` 轨 | 静态姿势池、静态分和多状态评分 |
 | `--static-repeat`（两态配置） | 同一静态受体各 `exhaustiveness` 轨，两次使用不同种子 | 按配置中的状态占比合并为 `static_repeat` |
 | `--cross-seed-affinity`（两态配置） | 复用已有的四个单状态搜索 | `scores_kcal_mol.cross_seed_equal` |
+| `--state-contrast-weight W`（两态配置） | 复用已有的四个单状态搜索 | `scores_kcal_mol.state_contrast` |
 
 `exhaustiveness` 默认 8，表示每个状态的轨数。`max_evals` 默认为 0，沿用原生估计的每轨上限。`num_modes` 默认 9，`energy_range` 默认 3 kcal/mol，`temperature_K` 默认 298.15。静态模式只需静态受体。亲和力模式要求至少两份受体与总和为 1 的非负占比。`--static-repeat` 另外要求静态受体、两份状态的占比及逐个匹配主种子的新种子。只做静态与静态重复时，`states` 中只填占比即可。`--workers` 并发执行单 CPU 搜索，默认为 1。
 
@@ -46,6 +47,14 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 每种子先从各状态 PDBQT 读取首位原生分 $S_s$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取最低分。每个方法再对主种子等权平均。`state_fractions` 按配置顺序给出归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，每组须与状态数相同，允许其中部分状态的占比为零。
 
 使用 `--mode affinity` 或 `--mode both` 时，可加 `--cross-seed-affinity` 检查两组搜索的状态权重对同组分数的依赖。配置须恰有两个状态和两个主种子，两组各自的实际搜索种子集合须互不重叠。程序用每组分数计算等先验权重，再将该组权重用于另一组分数，加回相对于等先验的熵项，再对两个方向等权平均。四个单态分齐全时才输出 `cross_seed_equal`，单位为 kcal/mol。姿势及原生评分按所选主模式读出。
+
+### 按搜索复现性缩小两态分差
+
+用 `--mode affinity --state-contrast-weight W` 或 `--mode both --state-contrast-weight W` 添加一列评分。配置须恰有两个状态和两个主种子。两个主种子组的实际种子集合须互不重叠，同一组内两状态可以共用种子。输入权重范围为 0 到 1。
+
+先跨种子求每个状态的平均分，再把两态分差乘以 `W`，保持两态算术均值，最后计算等先验软最小。设原四分算术均值为 $\mu$，两态平均分之差为 $d$，输出为 $\mu-RT\log\cosh(Wd/(2RT))$。使用 0 得到不加权的四分算术均值，使用 1 得到两态平均分的等先验软最小。该选项使用原来四次搜索的首位分，权重写入 `resolved_config.json`，温度和每组两态原分分别在已解析配置和 `scores.json` 的 `by_seed` 查看。
+
+用 Python 函数 `fit_state_contrast_weight(first_group_scores, second_group_scores)` 可从一组独立校准配体的两组原分估计权重。两个输入按同一配体顺序排列，每行是同一顺序的两态分数。函数仅使用原分。拟合同一化学系列中的留出分差时，两端应使用从排除两块化学结构后得到的同一权重。校准与评分采用相同搜索深度、配体准备和种子设计。OGA 和 METTL3 的开发验证中，该组合未改善算术平均的分差精度。
 
 短轨迹占比和 Vina 经验分产生的数值用于对照同测定活性差。解释成标准结合自由能需要平衡游离受体占比及同一标准态下的条件自由能。报告 IC50 时保留其测定终点。
 
