@@ -9,6 +9,7 @@ from scipy.special import logsumexp
 
 RT = 0.00198720425864083 * 298.15  # kcal/mol
 ACCEPTORS = {"NA", "OA"}
+POLAR_H_PARENTS = {"N", "NA", "O", "OA", "S", "SA"}
 RADII = {"NA": 1.8, "N": 1.8, "OA": 1.7, "O": 1.7}
 AXES = {("SER", "OG"): "CB", ("THR", "OG1"): "CB", ("TYR", "OH"): "CZ"}
 
@@ -67,7 +68,7 @@ def receptor_hydrogens(parsed, residues):
     owners = defaultdict(list)
     for i, atom in parsed.items():
         if atom.kind == "HD":
-            heavy = (j for j in residues[atom.residue] if parsed[j].kind not in {"H", "HD"})
+            heavy = (j for j in residues[atom.residue] if parsed[j].kind in POLAR_H_PARENTS)
             near = sorted((np.linalg.norm(atom.xyz - parsed[j].xyz), j) for j in heavy)
             if not near or near[0][0] > 1.5 or (len(near)>1 and near[1][0] - near[0][0]<.1):
                 raise ValueError(f"Ambiguous or missing covalent receptor parent for HD {i}")

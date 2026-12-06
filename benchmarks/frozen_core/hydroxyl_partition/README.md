@@ -60,6 +60,8 @@ python "$D/esr2.py" "$W/fresh" --binary "$PRO"
 
 对另外的刚性受体和带有 Meeko 氢归属注释的配体，scorer.py 可独立读取一个冻结坐标池。参数 scale 是生成原始分数时的配体扭转归一化因子。在单一配体的标准 Vina 权重下，它等于 $1/(1+0.05846 N_{tors})$。输出包含每个模式的原始分、新分和各消融的未归一化惩罚。
 
+受体 PDBQT 的极性氢 `HD` 仅从同残基的 N、O、S 类型中按距离确定成键原子。距离大于 1.5 Å，或前两名合法候选仅相差不到 0.1 Å，均报告输入歧义。MIF 4WR8 的 Arg73 HH11 距 NH1 1.030 Å、距碳 CD 1.072 Å，按该规则归属 NH1。
+
 ~~~bash
 python "$D/scorer.py" receptor.pdbqt query.pdbqt output.pdbqt --scale "$VINA_SCALE"
 ~~~
