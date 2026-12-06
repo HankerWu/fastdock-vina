@@ -3,6 +3,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import fcntl
 import json
 import math
 from pathlib import Path
@@ -279,7 +280,26 @@ def read_reference_searches(directory, work, config, box, inventory, specificati
     return reference
 
 
-def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
+def publish_text(path, text):
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(text)
+    temporary.replace(path)
+
+
+def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *, resume=False, **scoring):
+    out = out.resolve()
+    locks = out.parent / ".search-locks"
+    locks.mkdir(exist_ok=True)
+    with (locks / f"{out.name}.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise ValueError(f"An active writer owns {out}") from error
+        return run_owned(config, binary, revision, out, mode, repeat_static, workers, timeout,
+                         resume=resume, **scoring)
+
+
+def run_owned(config, binary, revision, out, mode, repeat_static, workers, timeout, *, resume,
         cross_seed_affinity=False, state_contrast_weight=None, reference_run=None,
         reference_bound_state_prior=None, reference_activity_nm=None):
     cofactor_penalty = None
@@ -342,11 +362,45 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
         resolved["reference_bound_state_prior"] = reference_prior
         if reference_activity_nm is not None:
             resolved["reference_activity_nm"] = reference_activity_nm
-    out.mkdir()
-    results_root.mkdir()
     config_path = out / "resolved_config.json"
-    config_path.write_text(json.dumps(resolved, indent=2, allow_nan=False) + "\n")
+    resolved_text = json.dumps(resolved, indent=2, allow_nan=False) + "\n"
+    identity_path = out / "input_identity.json"
+    identity = dict(elf_sha256=specification["hash"], source_commit=revision, inputs=inventory)
+    reused = set()
+    if resume:
+        if (out / "scores.json").exists():
+            raise ValueError(f"{out}: scores.json is already present")
+        if config_path.read_text() != resolved_text:
+            raise ValueError(f"{out}: resume parameters differ from resolved_config.json")
+        if identity_path.is_file() and json.loads(identity_path.read_text()) != identity:
+            raise ValueError(f"{out}: resume input or executable identity differs")
+    else:
+        out.mkdir()
+        publish_text(config_path, resolved_text)
     resolved_hash = native_runner.sha(config_path)
+    results_root.mkdir(exist_ok=resume)
+    if resume:
+        searches_by_task = {
+            f"{primary_seed}-{arm}": (receptor, anchor)
+            for primary_seed, arm, receptor, _, _, anchor in work
+        }
+        for path in results_root.glob("jobs/*/*/receipt.json"):
+            if len(path.parent.name) != 64:
+                continue  # Ignore temporary directories left by killed jobs.
+            record = json.loads(path.read_text())
+            if path.parent.name != record["key"]:
+                raise ValueError(f"{path}: saved search key does not match its directory")
+            task_id = record["task_id"]
+            receptor, anchor = searches_by_task[task_id]
+            expected = dict(protocol_sha256=resolved_hash, elf_sha256=specification["hash"],
+                            source_commit=revision, receptor_sha256=inventory[receptor],
+                            ligand_sha256=inventory[ligand], search_anchor_sha256=inventory[anchor] if anchor else None)
+            if any(record.get(key) != value for key, value in expected.items()) or not native_runner.verify_cache(
+                    results_root, record):
+                raise ValueError(f"{path}: saved search input, executable, or output identity differs")
+            reused.add(record["key"])
+    if not identity_path.is_file():
+        publish_text(identity_path, json.dumps(identity, indent=2, allow_nan=False) + "\n")
     runner = SimpleNamespace(engines={"fastdock-pro": specification}, data=Path("/"), out=results_root,
                              host=platform.node(), timeout=timeout, protocol_id=resolved_hash)
 
@@ -363,6 +417,8 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                    score_kcal_mol=None, pose=relative_pose,
                    receipt=f"data/{Path(result['log']).parent}/receipt.json",
                    cpu_s=result["cpu_s"], wall_s=result["wall_s"], status=result["status"])
+        if resume:
+            row["cache_reused"] = result["key"] in reused
         if result["status"] == "ok":
             try:
                 row["score_kcal_mol"] = parse_top_score(out / relative_pose)
@@ -449,6 +505,9 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                    receptor_preparation=config.get("receptor_preparation"))
     if cofactor_penalty is not None:
         summary["exclusive_cofactor_penalty_kcal_mol"] = cofactor_penalty
+    if resume:
+        cached = sum(row["cache_reused"] for row in completed.values())
+        summary["recovery"] = dict(reused_searches=cached, new_searches=len(completed) - cached)
     if reference is not None:
         rt = GAS_CONSTANT_KCAL * config["temperature_K"]
         reference_costs = {row["receipt"]: row for row in reference.values()}.values()
@@ -476,9 +535,7 @@ def run(config, binary, revision, out, mode, repeat_static, workers, timeout, *,
                 measured = rt * (math.log(reference_activity_nm) - 9 * math.log(10))
                 reference_summary["calibrated_kcal_mol"] = relative + measured
         summary["same_assay_reference"] = reference_summary
-    with (out / "scores.json").open("x") as stream:
-        json.dump(summary, stream, indent=2, allow_nan=False)
-        stream.write("\n")
+    publish_text(out / "scores.json", json.dumps(summary, indent=2, allow_nan=False) + "\n")
     return complete
 
 
@@ -487,7 +544,9 @@ def main():
     parser.add_argument("config", type=Path, help="JSON configuration; input paths are relative to this file")
     parser.add_argument("--vina", type=Path, required=True, help="Path to the FastDock Vina Pro binary")
     parser.add_argument("--revision", required=True, help="Source revision of this build, saved in receipts")
-    parser.add_argument("--out", type=Path, required=True, help="New output directory in an existing parent")
+    parser.add_argument("--out", type=Path, required=True, help="Output directory in an existing parent")
+    parser.add_argument("--resume", action="store_true",
+                        help="Resume an interrupted output with the same inputs and parameters")
     parser.add_argument("--mode", choices=("static", "affinity", "both"), default="static")
     parser.add_argument("--static-repeat", action="store_true",
                         help="Also search the same static receptor twice per seed (two-state configurations)")
@@ -511,7 +570,7 @@ def main():
                  args.static_repeat, args.workers, args.timeout, cross_seed_affinity=args.cross_seed_affinity,
                  state_contrast_weight=args.state_contrast_weight, reference_run=args.reference_run,
                  reference_bound_state_prior=args.reference_bound_state_prior,
-                 reference_activity_nm=args.reference_activity_nm)
+                 reference_activity_nm=args.reference_activity_nm, resume=args.resume)
     except (OSError, ValueError, TypeError, KeyError) as error:
         parser.error(str(error))
     return 0 if ok else 1

@@ -45,6 +45,8 @@ python3 tools/score_receptor_ensemble.py example.json --vina "$VINA" \
 
 在同一次运行内，使用完全相同的受体文件、实际种子和原生参数的搜索只执行一次。若静态受体也是第一个亲和力状态，两者的首个 8 轨搜索可以共用姿势和执行收据。共享行通过 `physical_arm` 和 `physical_primary_seed` 标明首次执行所属的分支与种子组。逐分支的 `cost_by_arm` 保留各方法的逻辑轨数和对应搜索时间，计算实际消耗时读去重后的 `physical_cost`。
 
+如果运行意外停止，目录中已有 `resolved_config.json` 且尚未写出 `scores.json`，用原命令和原输出目录加 `--resume`。工具核对解析后的参数、配体、受体、软锚和可执行文件身份，只提交缺失的物理搜索。已有原生收据通过文件核对后才复用，失败和超时收据保留原状态。运行完成时一次发布 `scores.json`，其中 `recovery` 报告本次复用和新执行的物理搜索数，搜索行的 `cache_reused` 标出来源。同一输出目录只允许一个运行持锁。更改输入或参数时改用新输出目录。
+
 若某个受体已有与当前配体匹配的软锚，在该状态中加入 `"search_anchor": "state0-anchor.txt"`。路径相对于配置文件，锚坐标与该状态的受体及搜索盒同坐标系。加锚的状态显式采用 `--pose_selection late`，返回 Vina 原生精修后的首位分。无锚状态沿用引擎默认选姿。若要让所有亲和力分支都显式采用 Late，可在配置顶层加 `"affinity_pose_selection": "late"`。独立静态和静态重复沿用引擎默认选姿及各自预算。已解析配置记录锚路径和 SHA-256，对应搜索收据也记录锚摘要和实际选项。 [软锚输入与参数](ANCHOR_AND_MICROSTATE_RESEARCH.md)
 
 每种子先从各状态 PDBQT 读取首位原生分 $S_s$。`population` 使用 $-RT\ln\sum_s p_s e^{-S_s/(RT)}$，`arithmetic` 使用占比加权算术平均，`equal` 使用等先验的软最小，`mean_unweighted` 使用等权算术平均，`minimum` 取最低分。每个方法再对主种子等权平均。`state_fractions` 按配置顺序给出归一化指数权重。可选的 `sensitivity_populations` 使用同一批姿势重算占比软最小，每组须与状态数相同，允许其中部分状态的占比为零。
@@ -96,4 +98,4 @@ python3 tools/score_receptor_ensemble.py query.json --vina "$VINA" \
 
 ### 输出和成本
 
-`scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，收据保留引擎和输入摘要。每个分组报告搜索墙钟之和，整个批次另有实际经过时间。两态默认 `--mode both` 每种子 32 轨，加 `--static-repeat` 后为 48 轨。四态各 4 轨时，`--mode affinity` 每种子用 16 轨，`--mode both` 的独立静态臂另用 16 轨。建系与 MD 另计，可在 `receptor_preparation` 记录成本。输出目录须新建，原始姿势和日志在 `data/jobs/`。任一搜索失败时退出非零，仍保留可计算的分数和静态姿势。多状态聚合要求该种子的所有状态成功，总平均要求每个主种子都有该方法的有效分数。
+`scores.json` 保留每个搜索的轨数、原生分、姿势、收据与分组 CPU 时间。`resolved_config.json` 保留实际命令参数，`input_identity.json` 和收据记录引擎和输入摘要。每个分组报告搜索墙钟之和，整个批次另有实际经过时间。两态默认 `--mode both` 每种子 32 轨，加 `--static-repeat` 后为 48 轨。四态各 4 轨时，`--mode affinity` 每种子用 16 轨，`--mode both` 的独立静态臂另用 16 轨。建系与 MD 另计，可在 `receptor_preparation` 记录成本。首次运行须使用新目录，原始姿势和日志在 `data/jobs/`。任一搜索失败时退出非零，仍保留可计算的分数和静态姿势。多状态聚合要求该种子的所有状态成功，总平均要求每个主种子都有该方法的有效分数。
