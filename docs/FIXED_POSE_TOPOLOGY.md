@@ -25,3 +25,14 @@ build/trusted-ligand-bonds-serial/vina --receptor receptor.pdbqt --config box.tx
 该路径可用于 Vina 或 Vinardo 的单配体、刚性受体搜索、局部精修及固定评分，并可和 `--pose_coordinates` 配合。引擎沿用匹配的原 PDBQT 扭转树，用明确邻接生成 XS 类型和内部评分配对。宏环虚拟点和水探针、柔性受体以及预计算地图超出此路径。默认 CLI 沿用原来的几何键推断。受体沿用既有推断。
 
 [9FA3 数值复验](../benchmarks/check_fixed_pose_topology.cpp) 链接相同引擎构建的 `coords`、`model`、`parse_pdbqt`、`quaternion`、`random` 和 `utils` 对象及 Boost，输入原准备 9FA3、保存的 9FA3/43 MODEL 2 裸坐标和正确的配体键表。它检查坐标移植保持原 41 对，显式图恢复全部三条环丙基键，且解析不同坐标和移植坐标两条路径均保留相同的 40 对。
+
+### 同一键表的批量局部精修
+
+对同一个配体的多份起始坐标，显式给定受体、搜索盒和已有输出目录。每个输入是一个不带 MODEL 包裹的单配体 PDBQT。所有输入必须共用同一套原子编号和化学连接，调用方负责确认这份键表适用于每份文件。引擎对每份输入按单配体规则解析并检查键表，复用受体和搜索盒。
+
+```bash
+build/vina --receptor receptor.pdbqt --config box.txt --cpu 1 \
+  --local_only --ligand_bonds ligand.bonds --dir results --batch start1.pdbqt start2.pdbqt
+```
+
+输出沿用批量命名规则。请读各姿势文件，批量局优不逐项打印单配体能量明细。显式键表批次在首个失败处以非零状态退出，前面写出的文件可能保留。该组合限 Vina 或 Vinardo 的显式刚性受体局部精修，不能和自动盒、预计算地图、no_refine、全局搜索、固定打分或随机化组合使用。

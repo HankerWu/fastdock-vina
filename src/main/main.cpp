@@ -225,7 +225,7 @@ Thank you!\n";
 		advanced.add_options()
 			("score_only",     bool_switch(&score_only),     "score only - single-system receptor input defaults to autobox")
 			("ligand_bonds", value<std::string>(&ligand_bonds),
-			 "trusted complete ligand covalent graph as undirected PDBQT serial pairs")
+			 "trusted PDBQT serial bond pairs for one ligand or a local-only batch sharing that graph")
 			("rigid_window_pool", value<std::string>(&rigid_window_pool),
 			 "integrate rigid-body fluctuations around each MODEL of a native pose pool (score_only)")
 			("rigid_window_samples", value<unsigned>(&rigid_window_samples),
@@ -475,10 +475,14 @@ Thank you!\n";
 		if (vm.count("polar_geometry") && (!regular_rigid_vina || ligand_names.size() != 1 || vm.count("batch") ||
 		    pose_selection != "late" || rerank_gauss2_scale != 1 || vm.count("pose_template")))
 			throw usage_error("polar_geometry requires rigid single-ligand Late Vina docking without template or Gaussian rescaling");
-		if (vm.count("ligand_bonds") &&
-		    (ligand_names.size() != 1 || rigid_name.empty() || vm.count("batch") || vm.count("flex") ||
-		     vm.count("maps") || vm.count("write_maps") || (sf_name != "vina" && sf_name != "vinardo")))
-			throw usage_error("ligand_bonds requires one prepared Vina or Vinardo ligand and a rigid receptor");
+		if (vm.count("ligand_bonds")) {
+			const bool local_batch = vm.count("batch") && local_only && !score_only && !randomize_only &&
+			                         !autobox && !no_refine;
+			if ((!local_batch && (ligand_names.size() != 1 || vm.count("batch"))) || rigid_name.empty() ||
+			    vm.count("flex") || vm.count("maps") || vm.count("write_maps") ||
+			    (sf_name != "vina" && sf_name != "vinardo"))
+				throw usage_error("ligand_bonds requires one Vina or Vinardo ligand or a local_only batch sharing one bond graph, and a rigid receptor");
+		}
 		if (contact_rotor_score && (sf_name != "vina" || rigid_name.empty() || ligand_names.size() != 1 ||
 		    vm.count("flex") || vm.count("maps") || vm.count("batch") || vm.count("write_maps") ||
 		    vm.count("rigid_window_pool") || randomize_only || local_only || no_refine))
@@ -846,6 +850,23 @@ Thank you!\n";
 				}
 			}
 
+			const auto report_repeated_names = [&] {
+				if (repeated_names) {
+					std::cout << "Found " << repeated_names << " repeated filenames in the input batch.\n";
+					std::cout << "The corresponding output filenames are suffixed with _instance<n>_out.pdbqt\n";
+				}
+			};
+			if (vm.count("ligand_bonds")) {
+				// A trusted graph applies to every input. Stop at the first invalid pose.
+				for (std::size_t i = 0; i < batch_ligand_names.size(); ++i) {
+					v.set_ligand_from_file_with_bonds(batch_ligand_names[i], ligand_bonds);
+					out_name = std::move(batch_outputs[i]);
+					run_ligand(&batch_ligand_names[i]);
+				}
+				report_repeated_names();
+				return 0;
+			}
+
 			std::size_t failed_ligand_parsing = 0;
 			std::size_t failed_scores = 0;
 			const bool prebuild_maps = !score_only && !local_only && !randomize_only;
@@ -872,10 +893,7 @@ Thank you!\n";
 					++failed_scores;
 				}
 			}, selective_batch_import ? &maps : nullptr);
-			if (repeated_names) {
-				std::cout << "Found " << repeated_names << " repeated filenames in the input batch.\n";
-				std::cout << "The corresponding output filenames are suffixed with _instance<n>_out.pdbqt\n";
-			}
+			report_repeated_names();
 			if (failed_ligand_parsing) {
 				std::cout << "Failed to parse " << failed_ligand_parsing << " ligands.\n";
 			}
