@@ -15,6 +15,8 @@
 
 ## Numerical behavior
 
+PDBQT coordinates and charges in plain decimal notation share the map reader’s decimal conversion. The parser tries this path with the classic C++ locale, double precision and round-to-nearest, with fast math disabled. It requires a full field match. Boost still handles other forms, including exponent notation.
+
 The engine uses double precision. The BFGS line search tests the difference between the trial and starting energies against a strict Armijo threshold. Native BFGS rejects equality. Strict Armijo refinement accepts equality at the sufficient-decrease threshold only for a finite downhill step. A failed line search restores the accepted pose. For grid-based optimization with Vina, Vinardo or AD4, conservative grid and pair-energy bounds can establish rejection early. Once an energy-only trial has its actual grid energy, the optimizer can apply the pair bound again. The final trial uses the actual energy, and every trial counts toward the evaluation budget. [Line search](../src/lib/bfgs.h) · [Trial evaluation](../src/lib/quasi_newton.cpp)
 
 Bound and score terms accumulate in the same order. Early rejection requires a supported x86-64 build, round-to-nearest and gradual underflow. The compile-time checks exclude FMA, fast-math, finite-only assumptions and excess expression precision. When bounds are unavailable, evaluation continues normally. AD4 combines the atom-type, electrostatic and desolvation channels using the charge and its absolute value at each vertex. Pro interpolates that field and applies one energy cap and one boundary penalty per atom. [Floating-point guards](../src/lib/trial_bounds.h) · [AD4 interpolation](../src/lib/ad4cache.cpp)

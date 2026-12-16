@@ -28,7 +28,6 @@
 #include <cfenv>
 #include <clocale>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <iomanip>
@@ -199,42 +198,6 @@ bool map_whitespace(const char* begin, const char* end) {
 	});
 }
 
-// Both integers fit exactly in a double, so one division rounds the exact
-// decimal ratio just as strtod does. Long decimals and other forms use strtod.
-bool parse_plain_map_decimal(const char* line, const char* end, fl& sample) {
-	static constexpr fl powers_of_ten[] = {
-		1, 10, 100, 1000, 10000, 100000, 1000000, 10000000,
-		100000000, 1000000000, 10000000000, 100000000000,
-		1000000000000, 10000000000000, 100000000000000, 1000000000000000
-	};
-	if (line == end) return false;
-	const bool negative = *line == '-';
-	if (negative || *line == '+') ++line;
-
-	std::uint64_t digits = 0;
-	unsigned count = 0;
-	const auto read_digits = [&] {
-		while (line != end && *line >= '0' && *line <= '9') {
-			if (++count == 16) return false;
-			digits = digits * 10 + (*line++ - '0');
-		}
-		return true;
-	};
-	if (!read_digits()) return false;
-	unsigned decimals = 0;
-	if (line != end && *line == '.') {
-		++line;
-		const unsigned whole = count;
-		if (!read_digits()) return false;
-		decimals = count - whole;
-	}
-	if (!count || !map_whitespace(line, end)) return false;
-
-	const fl numerator = static_cast<fl>(digits);
-	sample = (negative ? -numerator : numerator) / powers_of_ten[decimals];
-	return true;
-}
-
 } // namespace
 
 grid_dims grid::read_map_dimensions(const path& filename) {
@@ -286,7 +249,8 @@ grid_dims grid::read_map(const path& filename, const grid_dims* reference) {
 		if (!lines.next(line, line_end))
 			throw invalid_map(filename, "too few samples");
 		fl sample;
-		if (!plain_decimals || !parse_plain_map_decimal(line, line_end, sample)) {
+		const char* parsed = plain_decimals ? parse_plain_decimal(line, line_end, sample) : nullptr;
+		if (!parsed || !map_whitespace(parsed, line_end)) {
 			char* number_end;
 			sample = std::strtod(line, &number_end);
 			if (number_end == line || !std::isfinite(sample) || !map_whitespace(number_end, line_end))

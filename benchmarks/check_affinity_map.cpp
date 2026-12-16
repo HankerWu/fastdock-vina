@@ -351,6 +351,17 @@ int main(int argc, char** argv) {
     write_constant_ad4_map(".d.map", "-1");
     ad4cache signed_maps(1.0);
     signed_maps.read(bounds_prefix);
+    // Exercise ordinary decimals and the exponent fallback in the same atom.
+    const auto fields = parse_ligand_pdbqt_from_string(
+        "ROOT\nATOM      1  C   UNL     1      -0.000  12.345  1.2e-2  1.00  0.00    -0.117 C\n"
+        "ENDROOT\nTORSDOF 0\n", atom_type::AD);
+    const vec xyz = fields.get_coords(0);
+    if (xyz[0] != 0 || !std::signbit(xyz[0]) || xyz[1] != 12.345 || xyz[2] != 0.012 ||
+        fields.get_atom(0).charge != -0.117) {
+        std::cerr << "PDBQT coordinate or charge conversion changed\n";
+        return 1;
+    }
+
     auto negative_charge = parse_ligand_pdbqt_from_string(
         "ROOT\nATOM      1  C   UNL     1       0.000   0.000   0.000  1.00  0.00    -1.000 C\n"
         "ENDROOT\nTORSDOF 0\n", atom_type::AD);

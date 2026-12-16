@@ -26,6 +26,10 @@
 #include <string>
 #include <fstream> // for getline ?
 #include <sstream> // in parse_two_unsigneds
+#include <cfenv>
+#include <cfloat>
+#include <locale>
+#include <type_traits>
 #include <cctype> // isspace
 #include <exception>
 #include <map>
@@ -88,6 +92,16 @@ T checked_convert_substring(const std::string& str, sz first, sz last,
         ++begin;
     if (allow_blank && begin == last)
         return T{};
+#if FLT_EVAL_METHOD == 0 && !defined(__FAST_MATH__)
+    // Consume the entire field. Keep Boost's syntax and errors for all other inputs.
+    if (std::is_same<T, fl>::value && std::locale() == std::locale::classic() &&
+        std::fegetround() == FE_TONEAREST) {
+        fl value;
+        const char* end = str.data() + last;
+        if (parse_plain_decimal(str.data() + begin, end, value) == end)
+            return value;
+    }
+#endif
     try {
         return boost::lexical_cast<T>(str.data() + begin, last - begin);
     } catch (const boost::bad_lexical_cast&) {

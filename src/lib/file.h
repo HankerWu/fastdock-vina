@@ -25,12 +25,50 @@
 #ifndef VINA_FILE_H
 #define VINA_FILE_H
 
+#include <cstdint>
 #include <set>
 #include <sys/stat.h>
 
 #include <boost/filesystem/fstream.hpp>
 #include <boost/filesystem/operations.hpp>
 #include "common.h"
+
+// Both integers fit exactly in a double, so one division rounds the exact
+// decimal ratio just as strtod does. Return the first unconsumed
+// character so map lines and fixed-width fields can enforce their own syntax.
+inline const char* parse_plain_decimal(const char* line, const char* end, fl& sample) {
+	static constexpr fl powers_of_ten[] = {
+		1, 10, 100, 1000, 10000, 100000, 1000000, 10000000,
+		100000000, 1000000000, 10000000000, 100000000000,
+		1000000000000, 10000000000000, 100000000000000, 1000000000000000
+	};
+	if (line == end) return nullptr;
+	const bool negative = *line == '-';
+	if (negative || *line == '+') ++line;
+
+	std::uint64_t digits = 0;
+	unsigned count = 0;
+	const auto read_digits = [&] {
+		while (line != end && *line >= '0' && *line <= '9') {
+			if (++count == 16) return false;
+			digits = digits * 10 + (*line++ - '0');
+		}
+		return true;
+	};
+	if (!read_digits()) return nullptr;
+	unsigned decimals = 0;
+	if (line != end && *line == '.') {
+		++line;
+		const unsigned whole = count;
+		if (!read_digits()) return nullptr;
+		decimals = count - whole;
+	}
+	if (!count) return nullptr;
+
+	const fl numerator = static_cast<fl>(digits);
+	sample = (negative ? -numerator : numerator) / powers_of_ten[decimals];
+	return line;
+}
 
 using file_identity = std::pair<dev_t, ino_t>;
 
