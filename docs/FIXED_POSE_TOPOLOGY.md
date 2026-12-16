@@ -35,4 +35,6 @@ build/vina --receptor receptor.pdbqt --config box.txt --cpu 1 \
   --local_only --ligand_bonds ligand.bonds --dir results --batch start1.pdbqt start2.pdbqt
 ```
 
+使用 Vina 时，可以在上述命令中加 `--refinement_optimizer armijo` 或 `--refinement_optimizer geometry`。例如，`--max_evals 32` 让每个起始姿势最多调用 32 次梯度，包含盒恢复重试。0 沿用原迭代限制。这两种模式按输入顺序各打印一行 `Local refinement`，列出实际调用数和最终优化目标。`rigid_metric` 仍限单姿，Vinardo 批量局优沿用默认优化器。
+
 输出沿用批量命名规则。请读各姿势文件，批量局优不逐项打印单配体能量明细。显式键表批次在首个失败处以非零状态退出，前面写出的文件可能保留。该组合限 Vina 或 Vinardo 的显式刚性受体局部精修，不能和自动盒、预计算地图、no_refine、全局搜索、固定打分或随机化组合使用。

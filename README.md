@@ -287,7 +287,8 @@ Armijo 线搜索，按重原子位移预条件化旋转和扭转。两种选项�
 [度量、开销与实验设计](benchmarks/geometry_metric/README.md)
 
 对给定姿势，可在显式刚性单配体 Vina 的 `--local_only` 路径使用这两种优化器。
-局部精修还支持 `--refinement_optimizer rigid_metric`。它在起始重原子质心换算平移和旋转步长，
+同一配体有多个起始姿势时，两者也支持[共用显式键表的批量局优](docs/FIXED_POSE_TOPOLOGY.md#同一键表的批量局部精修)，每个姿势独立计算梯度预算。
+单姿局部精修还支持 `--refinement_optimizer rigid_metric`。它在起始重原子质心换算平移和旋转步长，
 沿用原配体扭转坐标。三种模式可作为同一显式评分目标的配对数值对照。
 此时 `--max_evals` 为整次局部优化的梯度调用上限，包含初始梯度和盒恢复重试。
 0 沿用原迭代和盒重试约束。`Local refinement` 日志给出实际调用数和最终优化目标。

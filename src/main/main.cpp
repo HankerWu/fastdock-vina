@@ -454,10 +454,13 @@ Thank you!\n";
 		if (refinement_optimizer != "native" && refinement_optimizer != "armijo" &&
 		    refinement_optimizer != "geometry" && !rigid_metric)
 			throw usage_error("refinement_optimizer must be native, armijo, geometry, or rigid_metric");
+		const bool local_batch = vm.count("batch") && local_only && !score_only && !randomize_only &&
+		                         !autobox && !no_refine;
+		const bool shared_graph_batch = local_batch && vm.count("ligand_bonds");
 		const bool rigid_local_vina = local_only && !score_only && !randomize_only && sf_name == "vina" &&
-		    !rigid_name.empty() && ligand_names.size() == 1 && !no_refine && !vm.count("batch") &&
-		    !vm.count("flex") && !vm.count("maps") && !vm.count("write_maps");
-		if (rigid_metric && !rigid_local_vina)
+		    !rigid_name.empty() && !no_refine && !vm.count("flex") && !vm.count("maps") && !vm.count("write_maps") &&
+		    ((ligand_names.size() == 1 && !vm.count("batch")) || shared_graph_batch);
+		if (rigid_metric && (!rigid_local_vina || shared_graph_batch))
 			throw usage_error("rigid_metric requires local_only with one ligand and an explicit rigid Vina receptor");
 		if (refinement_optimizer != "native" && !regular_rigid_vina && !rigid_local_vina)
 			throw usage_error("Armijo refinement requires Vina scoring, one ligand per search, and an explicit rigid receptor");
@@ -476,8 +479,6 @@ Thank you!\n";
 		    pose_selection != "late" || rerank_gauss2_scale != 1 || vm.count("pose_template")))
 			throw usage_error("polar_geometry requires rigid single-ligand Late Vina docking without template or Gaussian rescaling");
 		if (vm.count("ligand_bonds")) {
-			const bool local_batch = vm.count("batch") && local_only && !score_only && !randomize_only &&
-			                         !autobox && !no_refine;
 			if ((!local_batch && (ligand_names.size() != 1 || vm.count("batch"))) || rigid_name.empty() ||
 			    vm.count("flex") || vm.count("maps") || vm.count("write_maps") ||
 			    (sf_name != "vina" && sf_name != "vinardo"))

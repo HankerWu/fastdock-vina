@@ -63,20 +63,34 @@ def main():
         shared = [str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
                   *box, "--cpu", "1", "--seed", "42", "--verbosity", "0", "--ligand_bonds", str(graph)]
         batch_args = ["--dir", str(directory), "--batch"]
-        for scoring in ("vina", "vinardo"):
+        for scoring, optimizer in (("vina", "native"), ("vina", "armijo"),
+                                   ("vina", "geometry"), ("vinardo", "native")):
             local = [*shared, "--local_only", "--scoring", scoring]
+            if optimizer != "native":
+                local.extend(["--refinement_optimizer", optimizer, "--max_evals", "7"])
             expected = []
+            reports = []
             for path in local_poses:
                 output = directory / "single.pdbqt"
-                subprocess.run([*local, "--ligand", str(path), "--out", str(output)],
-                               check=True, capture_output=True, timeout=30)
+                single = subprocess.run([*local, "--ligand", str(path), "--out", str(output)],
+                                        check=True, capture_output=True, timeout=30)
+                reports.extend(line for line in single.stdout.splitlines() if line.startswith(b"Local refinement:"))
                 expected.append(output.read_bytes())
             assert expected[0] != expected[1]
-            subprocess.run([*local, *batch_args, *local_poses], check=True, capture_output=True, timeout=30)
+            batch = subprocess.run([*local, *batch_args, *local_poses], check=True, capture_output=True, timeout=30)
+            if optimizer != "native":
+                assert len(reports) == len(local_poses)
+                assert [line for line in batch.stdout.splitlines() if line.startswith(b"Local refinement:")] == reports
             for path, reference in zip(local_poses, expected):
                 result = directory / (path.stem + "_out.pdbqt")
                 assert result.read_bytes() == reference
                 result.unlink()
+        for flags in (["--refinement_optimizer", "rigid_metric"],
+                      ["--refinement_optimizer", "armijo", "--max_evals", "-1"],
+                      ["--refinement_optimizer", "geometry", "--scoring", "vinardo"]):
+            invalid = subprocess.run([*shared, "--local_only", *flags, *batch_args, *local_poses],
+                                     capture_output=True, timeout=30)
+            assert invalid.returncode != 0
         repeated = subprocess.run([*local, *batch_args, local_poses[0], local_poses[0]],
                                   check=True, capture_output=True, timeout=30)
         assert b"1 repeated filenames" in repeated.stdout
