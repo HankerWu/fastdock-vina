@@ -28,6 +28,7 @@
 #ifndef VINA_PRECALCULATE_H
 #define VINA_PRECALCULATE_H
 
+#include <algorithm>
 #include <array>
 #include <bitset>
 #include <cstddef>
@@ -117,6 +118,14 @@ public:
         data[size - 1] = sample{current, last_derivative};
     }
 
+    precalculate_element clone() const {
+        precalculate_element result;
+        result.size = size;
+        result.smooth.reset(new sample[size]);
+        std::copy_n(smooth.get(), size, result.smooth.get());
+        return result;
+    }
+
     bool covers(sz samples) const { return size >= samples; }
     fl fast_sample(sz i) const {
         assert(i + 1 < size);
@@ -169,6 +178,11 @@ struct precalculate {
         if (receptor_types.none() || ligand_types.none()) return;
         if (m_data.empty())
             m_data.resize(xs_pair_count);
+        // Within this build the cutoff, weights and switching function are
+        // fixed. Equal distances and contact flags give identical XS terms
+        // at every sample. Keep both radii so this holds for Vina and Vinardo.
+        using contact = std::tuple<fl, fl, bool, bool, bool>;
+        std::map<contact, const precalculate_element*> built;
         derivative_samples samples;
         VINA_FOR(t2, XS_TYPE_SIZE) {
             VINA_RANGE(t1, 0, t2 + 1) {
@@ -177,6 +191,14 @@ struct precalculate {
                 if (!used) continue;
                 auto& table = m_data[triangular_matrix_index(XS_TYPE_SIZE, t1, t2)];
                 if (table.covers(1)) continue;
+                const contact key{optimal_distance(t1, t2), optimal_distance_vinardo(t1, t2),
+                                  xs_is_hydrophobic(t1) && xs_is_hydrophobic(t2),
+                                  xs_h_bond_possible(t1, t2), is_glued(t1, t2)};
+                const auto entry = built.emplace(key, &table);
+                if (!entry.second) {
+                    table = entry.first->second->clone();
+                    continue;
+                }
                 if (samples.distances.empty()) samples.init(m_factor, m_cutoff_sqr);
                 table = precalculate_element(samples.denominators, max_fl,
                     [&](sz i) { return sf.eval(t1, t2, samples.distances[i]); });

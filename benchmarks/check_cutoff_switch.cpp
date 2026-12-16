@@ -34,10 +34,37 @@ void check_energy(const ScoringFunction& original, const ScoringFunction& switch
     }
 }
 
+// Compare populated tables to independent per-pair sampling. Cover every
+// XS pair, including pseudoatoms and matched and unmatched closure types.
+void check_receptor_tables(const ScoringFunction& sf) {
+    const double cutoff = sf.get_cutoff();
+    derivative_samples samples;
+    samples.init(32, cutoff * cutoff);
+    precalculate tables(cutoff);
+    std::bitset<XS_TYPE_SIZE> all;
+    all.set();
+    tables.populate(sf, all, all);
+    for (sz b = 0; b < XS_TYPE_SIZE; ++b) {
+        for (sz a = 0; a <= b; ++a) {
+            const precalculate_element expected(samples.denominators, max_fl, [&](sz i) {
+                return sf.eval(a, b, samples.distances[i]);
+            });
+            const auto& actual = tables.element(triangular_matrix_index(XS_TYPE_SIZE, a, b));
+            for (sz i = 0; i + 1 < samples.distances.size(); ++i) {
+                if (actual.fast_sample(i) != expected.fast_sample(i) ||
+                    actual.eval_deriv(i) != expected.eval_deriv(i))
+                    throw std::runtime_error("receptor table mismatch for XS pair " +
+                                             std::to_string(a) + "," + std::to_string(b));
+            }
+        }
+    }
+}
+
 void check_table(const ScoringFunction& sf, bool switched) {
-    const auto distances = sample_distances(32, 64);
-    const precalculate_element table(distances, max_fl, [&](double r) {
-        return sf.eval(XS_TYPE_C_H, XS_TYPE_C_H, r);
+    derivative_samples samples;
+    samples.init(32, 64);
+    const precalculate_element table(samples.denominators, max_fl, [&](sz i) {
+        return sf.eval(XS_TYPE_C_H, XS_TYPE_C_H, samples.distances[i]);
     });
     const auto evaluate = [&](double r) { return table.eval_deriv(32*r*r); };
     for (double r : {7.997070, 7.999023}) {
@@ -68,6 +95,9 @@ int main() {
         check_energy(original, switched, cutoff, XS_TYPE_C_H, XS_TYPE_C_H);
         check_energy(original, switched, cutoff, XS_TYPE_N_D, XS_TYPE_O_A);
         if (cutoff == 8.) {
+            check_receptor_tables(original);
+            check_receptor_tables(switched);
+            check_receptor_tables(ScoringFunction(SF_VINARDO, flv{-0.045, 0.8, -0.035, -0.60, 50., 0.}));
             check_table(original, false);
             check_table(switched, true);
         }

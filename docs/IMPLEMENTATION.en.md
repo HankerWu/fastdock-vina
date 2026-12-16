@@ -15,6 +15,8 @@
 
 ## Numerical behavior
 
+When building explicit receptor tables, FastDock copies the sampled energies and derivatives for XS pairs with equal optimal distances under both Vina and Vinardo and identical hydrophobic, hydrogen-bond and ring-closure flags. Each pair owns its table. The lookup used to find equivalent pairs lasts for one build call.
+
 PDBQT coordinates and charges in plain decimal notation share the map reader’s decimal conversion. The parser tries this path with the classic C++ locale, double precision and round-to-nearest, with fast math disabled. It requires a full field match. Boost still handles other forms, including exponent notation.
 
 The engine uses double precision. The BFGS line search tests the difference between the trial and starting energies against a strict Armijo threshold. Native BFGS rejects equality. Strict Armijo refinement accepts equality at the sufficient-decrease threshold only for a finite downhill step. A failed line search restores the accepted pose. For grid-based optimization with Vina, Vinardo or AD4, conservative grid and pair-energy bounds can establish rejection early. Once an energy-only trial has its actual grid energy, the optimizer can apply the pair bound again. The final trial uses the actual energy, and every trial counts toward the evaluation budget. [Line search](../src/lib/bfgs.h) · [Trial evaluation](../src/lib/quasi_newton.cpp)
