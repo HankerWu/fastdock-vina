@@ -112,7 +112,8 @@ Thank you!\n";
 		bool separate_hunt_chain = false;
 		bool mix_hunt_chains = false;
 		bool use_min_rmsd_for_merge = false;
-		std::string pose_coordinates, rigid_window_pool;
+		std::vector<std::string> pose_coordinates;
+		std::string rigid_window_pool;
 		unsigned rigid_window_samples = 2048;
 		std::string ligand_bonds;
 		bool search_counters = false;
@@ -231,8 +232,8 @@ Thank you!\n";
 			 "Sobol samples per scale for rigid_window_pool (power of two, default 2048)")
 			("contact_rotor_score", bool_switch(&contact_rotor_score),
 			 "report the experimental contact-dependent rotor score alongside each native affinity")
-			("pose_coordinates", value<std::string>(&pose_coordinates),
-			 "fixed score only: use coordinates from one pose with the topology prepared from --ligand")
+			("pose_coordinates", value<std::vector<std::string>>(&pose_coordinates)->multitoken(),
+			 "fixed score only: one pose per file, prepared --ligand topology. Multiple files require an explicit box")
 			("local_only",     bool_switch(&local_only),     "do local search only")
 			("unbound_energy", value<double>(&unbound_energy)->default_value(unbound_energy), "Explicitly set the Unbound System's Energy for --score_only jobs")
 			("no_refine", bool_switch(&no_refine),  "when --receptor is provided, do not use explicit receptor atoms (instead of precalculated grids) for: (1) local optimization and scoring after docking, (2) --local_only jobs, and (3) --score_only jobs")
@@ -582,6 +583,9 @@ Thank you!\n";
 				throw usage_error("Provide all three center and all three size values for the search box");
 		}
 
+		if (pose_coordinates.size() > 1 && (autobox || polar_burial_score_only || net_polar_score_only))
+			throw usage_error("multiple pose_coordinates require an explicit box and standard fixed scoring");
+
 		if (!score_only) {
 			if (!vm.count("out") && ligand_names.size() == 1) {
 				out_name = default_output(ligand_names[0]);
@@ -641,7 +645,8 @@ Thank you!\n";
 
 		const bool use_ad4 = sf_name == "ad4";
 		const auto& ligand_inputs = vm.count("batch") ? batch_ligand_names : ligand_names;
-		const std::vector<std::string> other_inputs{rigid_name, flex_name, config_name, ligand_bonds, pose_coordinates, rigid_window_pool, search_anchor_path, rank_amide_path, search_amide_path, pose_template_path, net_polar_waters};
+		std::vector<std::string> other_inputs{rigid_name, flex_name, config_name, ligand_bonds, rigid_window_pool, search_anchor_path, rank_amide_path, search_amide_path, pose_template_path, net_polar_waters};
+		other_inputs.insert(other_inputs.end(), pose_coordinates.begin(), pose_coordinates.end());
 		std::vector<std::string> batch_outputs;
 		std::size_t repeated_names = 0;
 		const bool writes_poses = randomize_only || !score_only;
@@ -794,7 +799,7 @@ Thank you!\n";
 				return 0;
 			}
 			if (vm.count("pose_coordinates"))
-				v.set_pose_coordinates_for_scoring(pose_coordinates);
+				v.set_pose_coordinates_for_scoring(pose_coordinates.front());
 			if (net_polar_score_only) {
 				v.show_net_polar();
 				return 0;
@@ -825,6 +830,10 @@ Thank you!\n";
 			}
 
 			run_ligand(nullptr);
+			for (std::size_t i = 1; i < pose_coordinates.size(); ++i) {
+				v.set_pose_coordinates_for_scoring(pose_coordinates[i]);
+				run_ligand(nullptr);
+			}
 		} else if (vm.count("batch")) {
 			if (!vm.count("maps")) {
 				if (vm.count("write_maps")) {

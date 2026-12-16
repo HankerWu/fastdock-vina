@@ -8,7 +8,9 @@ build/trusted-ligand-bonds-serial/vina --receptor receptor.pdbqt --config box.tx
   --score_only --unbound_energy 0
 ```
 
-`--pose_coordinates` 接受单个裸配体 PDBQT 或只包裹一个完整 `MODEL … ENDMDL` 的 PDBQT。两份文件的非坐标 atom 识别字段、显式电荷和类型、分支结构、`TORSDOF` 及 Meeko 化学映射备注应一致。坐标须有限，原子 serial 须为唯一的正整数。旧评分备注可保留在姿势中。该选项限单配体、显式刚性受体的 Vina 或 Vinardo 固定评分。可使用相应构建本来支持的 Vina `--net_polar` 分项或普通评分。普通评分的 `--unbound_energy 0` 便于保存相同参照尺度。准备图推断有误时，坐标移植仍沿用该准备图。
+`--pose_coordinates` 接受一个或多个文件。每个文件为裸配体 PDBQT 或只包裹一个完整 `MODEL … ENDMDL` 的 PDBQT。每份文件与准备配体的非坐标 atom 识别字段、显式电荷和类型、分支结构、`TORSDOF` 及 Meeko 化学映射备注应一致。坐标须有限，原子 serial 须为唯一的正整数。旧评分备注可保留在姿势中。该选项限单配体、显式刚性受体的 Vina 或 Vinardo 固定评分。可使用相应构建本来支持的 Vina `--net_polar` 分项或普通评分。普通评分的 `--unbound_energy 0` 便于保存相同参照尺度。准备图推断有误时，坐标移植仍沿用该准备图。
+
+多姿势复分时，在同一条命令中写 `--pose_coordinates first.pdbqt second.pdbqt`。用配置文件或命令行给定同一搜索盒的中心和尺寸。多文件模式只支持普通固定评分，不能启用自动盒、`--net_polar` 或 `--polar_burial`。程序按输入顺序输出各姿势的能量，未指定 `--unbound_energy` 时对每个姿势单独计算参照值。后续输入出错时，已经完成的行可能写入标准输出。调用方应先确认退出码为零，再核对输出组数与输入文件数相等。
 
 ## 使用已核实的配体键
 

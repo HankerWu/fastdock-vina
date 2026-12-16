@@ -33,6 +33,24 @@ def main():
         malformed.write_text("INVALID\n")
         atom = next(line for line in ligand.read_text().splitlines() if line.startswith("ATOM"))
         truncated.write_text(f"ROOT\n{atom[:77]}\nENDROOT\nTORSDOF 0\n")
+        poses = []
+        for i, block in enumerate((basic / "1iep_docked.pdbqt").read_text().split("ENDMDL")[:2]):
+            pose = directory / f"pose-{i}.pdbqt"
+            pose.write_text(block.strip() + "\nENDMDL\n")
+            poses.append(str(pose))
+        fixed = [str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
+                 "--ligand", str(ligand), "--score_only", "--cpu", "1", "--verbosity", "0"]
+        box = ["--config", str(basic / "1iep_receptor.box.txt")]
+        for scoring, reference in (("vina", []), ("vinardo", ["--unbound_energy", "0"])):
+            args = [*fixed, *box, "--scoring", scoring, *reference, "--pose_coordinates"]
+            singles = [subprocess.check_output([*args, pose], timeout=30) for pose in poses]
+            assert singles[0] != singles[1]
+            together = subprocess.check_output([*args, *poses, poses[0]], timeout=30)
+            assert together == singles[0] + singles[1].split(b"\n", 1)[1] + singles[0].split(b"\n", 1)[1]
+        for invalid in ([*fixed, "--pose_coordinates", *poses],
+                        [*fixed, *box, "--pose_coordinates", poses[0], str(malformed)]):
+            assert subprocess.run(invalid, capture_output=True, timeout=30).returncode != 0
+
         command = [
             str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
             "--config", str(basic / "1iep_receptor.box.txt"), "--dir", str(directory),
