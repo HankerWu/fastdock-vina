@@ -297,7 +297,6 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 	std::vector<grid> new_grids(needed.size());
 	for (auto& g : new_grids)
 		g.init(m_gd);
-	const sz num_maps = needed.size();
 
 	const grid& g = new_grids.front();
 	const fl cutoff_sqr = p.cutoff_sqr();
@@ -343,7 +342,10 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 	const sz layers = g.m_data.dim2();
 	const sz grid_points = x_coords.size() * y_points.size() * layers;
 	const sz workers = (std::min)({cpu, layers, (std::max)(sz(1), grid_points / points_per_worker)});
-	const auto fill_layers = [&](sz first, sz stride, auto single_map) {
+	const auto fill_layers = [&](sz first, sz stride, auto width) {
+		constexpr sz fixed_width = decltype(width)::value;
+		constexpr bool single_map = fixed_width == 1;
+		const sz num_maps = fixed_width ? fixed_width : needed.size();
 		flv affinities;
 		for (sz z = first; z < layers; z += stride) {
 			const fl z_coord = g.index_to_argument(0, 0, z)[2];
@@ -397,23 +399,29 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 			}
 		}
 	};
-	const auto fill = [&](auto single_map) {
+	const auto fill = [&](auto width) {
 		if (workers == 1) {
-			fill_layers(0, 1, single_map);
+			fill_layers(0, 1, width);
 			return;
 		}
 		std::vector<std::future<void>> background;
 		background.reserve(workers - 1);
 		for (sz i = 1; i < workers; ++i)
-			background.push_back(std::async(std::launch::async, fill_layers, i, workers, single_map));
-		fill_layers(0, workers, single_map);
+			background.push_back(std::async(std::launch::async, fill_layers, i, workers, width));
+		fill_layers(0, workers, width);
 		for (auto& worker : background)
 			worker.get();
 	};
-	if (num_maps == 1)
-		fill(std::true_type{});
-	else
-		fill(std::false_type{});
+	// Fixed widths let the compiler unroll independent map additions without
+	// reordering any receptor contributions. Zero selects the general loop.
+	switch (needed.size()) {
+		case 1: fill(std::integral_constant<sz, 1>{}); break;
+		case 4: fill(std::integral_constant<sz, 4>{}); break;
+		case 5: fill(std::integral_constant<sz, 5>{}); break;
+		case 6: fill(std::integral_constant<sz, 6>{}); break;
+		case 7: fill(std::integral_constant<sz, 7>{}); break;
+		default: fill(std::integral_constant<sz, 0>{}); break;
+	}
 	VINA_FOR_IN(j, needed) {
 		new_grids[j].prepare_trial_range();
 		m_grids[needed[j]] = std::move(new_grids[j]);
