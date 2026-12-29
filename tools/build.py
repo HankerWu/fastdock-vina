@@ -31,6 +31,8 @@ def main():
                         help="compiler executable (default: CXX environment variable or c++)")
     parser.add_argument("--jobs", type=int, default=4,
                         help="number of concurrent compiler processes (default: 4)")
+    parser.add_argument("--no-lto", action="store_true",
+                        help="disable the automatic GCC/Linux x86-64 LTO flags")
     parser.add_argument("--output-dir", type=Path, default=Path("build"))
     parser.add_argument("--with-split", action="store_true",
                         help="also build vina_split")
@@ -65,7 +67,9 @@ def main():
         if not boost_version:
             raise ValueError("could not read BOOST_VERSION from boost/version.hpp")
         vina_flags = flags
-        if {"__GNUC__", "__linux__", "__x86_64__"} <= macros.keys() and "__clang__" not in macros:
+        if (not args.no_lto and
+                {"__GNUC__", "__linux__", "__x86_64__"} <= macros.keys() and
+                "__clang__" not in macros):
             vina_flags = [f"-flto={args.jobs}", *flags]
         # Boost 1.89 removed the compiled stub for header-only Boost.System.
         names = [name for name in LIBRARIES if name != "system" or boost_version < 108900]

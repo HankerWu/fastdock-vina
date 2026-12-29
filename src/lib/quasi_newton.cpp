@@ -26,6 +26,24 @@
 #include "precalculate.h"
 #include "trial_bounds.h"
 
+namespace {
+boost::optional<bfgs_rigid_metric> centroid_metric(model& m, const conf& base) {
+    m.set(base);
+    const vec centroid = m.ligand_heavy_centroid(0);
+    const auto atoms = m.get_chemical_heavy_atom_movable_coords();
+    fl squared_radius = 0;
+    for (const auto& atom : atoms)
+        squared_radius += vec_distance_sqr(atom, centroid);
+    if (squared_radius > 0) {
+        const fl scale = std::sqrt(2 * squared_radius / (3 * atoms.size()));
+        if (std::isfinite(scale) && scale > epsilon_fl)
+            return bfgs_rigid_metric{centroid - base.ligands.front().rigid.position, 1 / scale};
+    }
+    return boost::none;
+}
+
+} // namespace
+
 quasi_newton::quasi_newton(model& m, const precalculate_byatom& p, const igrid& ig, unsigned steps)
     : m(m), p(p), ig(ig), maps(dynamic_cast<const cache*>(&ig)),
       ad4_maps(dynamic_cast<const ad4cache*>(&ig)),
@@ -34,7 +52,36 @@ quasi_newton::quasi_newton(model& m, const precalculate_byatom& p, const igrid& 
       workspace(m.get_size()), max_steps(steps) {}
 
 void quasi_newton::operator()(output_type& out, const vec& v, int& evalcount,
-                              bool may_refine_with_explicit_receptor) {
+                              bool may_refine_with_explicit_receptor, pose_template* reference,
+                              int max_evals, fl final_trial_spacing) {
+    const auto rigid = rigid_metric ? centroid_metric(m, out.c) : boost::none;
+    auto evaluate_with_reference = [&](const conf& c, flv& gradient) {
+        m.set(c);
+        const fl energy = m.eval_deriv(p, ig, v, gradient, reference);
+        if (rigid)
+            rigid->to_centroid_gradient(gradient);
+        return energy;
+    };
+    VINA_CHECK(!geometry_metric || strict_armijo);
+
+    bfgs_trial_limit last_trial;
+    if (final_trial_spacing > 0) {
+        last_trial = [&](const conf& base, const flv& direction, fl alpha) {
+            const fl speed = m.max_heavy_atom_speed(base, direction);
+            return speed > 0 && std::isfinite(speed) ? std::min(alpha, final_trial_spacing / speed) : alpha;
+        };
+    }
+    if (strict_armijo || reference) {
+        const flv inverse = geometry_metric ? m.geometry_inverse_metric(out.c) : flv();
+        const auto result = strict_armijo
+            ? workspace.minimize<true>(evaluate_with_reference, out.c, max_steps, evalcount,
+                                       geometry_metric ? &inverse : nullptr, max_evals, rigid ? &*rigid : nullptr)
+            : workspace.minimize(evaluate_with_reference, out.c, max_steps, evalcount, nullptr, 0, nullptr, last_trial);
+        if (result.restore_coordinates) m.set(out.c);
+        out.e = result.energy;
+        return;
+    }
+
     auto evaluate = [&](const conf& c, flv&) {
         m.set(c);
         return m.eval_forces(p, ig, v);
@@ -76,11 +123,14 @@ void quasi_newton::operator()(output_type& out, const vec& v, int& evalcount,
             if (needs_forces) m.eval_forces(p, ig, v);
             project(gradient);
         };
-        result = workspace.minimize(evaluate, trial, finish_gradient, out.c, max_steps, evalcount, preserve_force_timing);
+        result = workspace.minimize(evaluate, trial, finish_gradient, out.c, max_steps, evalcount,
+                                    preserve_force_timing, nullptr, 0, nullptr, last_trial);
     } else {
-        result = workspace.minimize(evaluate, project, out.c, max_steps, evalcount);
+        auto trial = [&](const conf& c, flv& g, const trial_budget&) { return evaluate(c, g); };
+        result = workspace.minimize(evaluate, trial, project, out.c, max_steps, evalcount,
+                                    false, nullptr, 0, nullptr, last_trial);
     }
-    if (result.reverted)
+    if (result.restore_coordinates)
         m.set(out.c);
     out.e = result.energy;
 }

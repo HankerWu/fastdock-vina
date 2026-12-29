@@ -1,52 +1,27 @@
-# FastDock Vina
+# FastDock Vina Pro
 
-[简体中文](README.md) · [100-target benchmark](docs/TARGET100.en.md) · [AD4 benchmark](docs/AD4.en.md) · [Implementation](docs/IMPLEMENTATION.en.md)
+[简体中文](README.md) · [Build](#build) · [First docking run](#first-docking-run) · [Pose selection](#late-pose-selection) · [Benchmarks](#benchmarks) · [FastDock main](https://github.com/HankerWu/fastdock-vina/tree/main)
 
-FastDock is a CPU-optimized fork of AutoDock Vina. It supports the Vina, Vinardo and AutoDock4 (AD4) scoring functions. Across 100 distinct human proteins, the default FastDock build achieved a **2.336× geometric mean speedup** over official Vina 1.2.7 (paired target-bootstrap 95% interval, 2.273–2.404). FastDock finished sooner on every target. The two engines wrote byte-identical PDBQT files on all 100.
+FastDock Vina Pro is a CPU docking tool based on [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina). Give it a prepared protein, a ligand and a search box to get binding poses ranked by predicted affinity.
 
-| 100 targets, Vina scoring | Official Vina 1.2.7 | FastDock |
-| --- | ---: | ---: |
-| Sum of elapsed times | 1,315.32 s | 542.70 s |
-| Sum of process CPU times | 4,542.63 s | 2,076.28 s |
-| Median per-process peak RSS | 487.37 MiB | 24.24 MiB |
-
-For each target, both engines used the same receptor, ligand, box and four CPU cores. Each ran eight search trajectories with seed 43. Timing covered input, grid construction, search, refinement and output. The geometric mean weights each target equally. The sum of elapsed times gives longer jobs more weight. The benchmark measures runtime and agreement between the two programs. [Per-target measurements](benchmarks/target100/results.csv) · [Inputs, statistics and reproduction](docs/TARGET100.en.md)
-
-![Paired runtimes and speedups on 100 human targets](docs/figures/speedup-summary.png)
-
-With AD4 scoring on six existing map sets and two seeds, FastDock achieved a **2.867×** geometric mean speedup. Both engines produced identical output files in all 12 comparisons. [AD4 measurements and protocol](docs/AD4.en.md)
-
-## How FastDock reduces docking time
-
-- **Build tables for the atom pairs the calculation uses.** Many pairs share the same interaction energy at a given separation. FastDock selects the type pairs present in the inputs and shares their lookup tables. Ordinary interactions use their scoring cutoff, while macrocycle closure terms retain their own range. Batch runs can reuse tables, grids and the spatial index for the same receptor. [Pair tables](src/lib/precalculate.h) · [Receptor grids](src/lib/cache.cpp)
-- **Exploit spatial locality when building and reading grids.** Adjacent grid points see many of the same receptor atoms. FastDock finds each atom’s in-range segment along a row and reuses its distance along the other two axes. Threads populate separate layers of a large grid, preserving the order of atom contributions at each point. During search, trilinear interpolation reads eight corners from one base offset using grid strides. [Grid construction](src/lib/cache.cpp) · [Interpolation](src/lib/grid.cpp)
-- **Reduce the work per local search step.** BFGS estimates a search direction from an inverse Hessian. Contiguous matrix columns allow SIMD updates across components while preserving the summation order within each component. During backtracking, the Armijo rule requires a sufficient decrease in energy. A conservative lower bound can rule out a trial before the engine evaluates it in full. Some intermediate trials need only energy, with forces computed later if the trial is retained. Every trial still counts toward the evaluation budget, and the last trial uses its actual energy. [BFGS and line search](src/lib/bfgs.h) · [Numerical conditions](docs/IMPLEMENTATION.en.md#numerical-behavior)
-- **Share read-only data across trajectories.** Workers share the receptor, atom topology and pair lists. Each worker keeps its own coordinates and forces and reuses its buffers for the next trajectory. Child fragments use the transformed torsion-axis endpoints from their parents. When comparing poses, a partial sum of squared distances can rule out a nearest neighbor before all atoms have been visited. Seeds and result merging follow trajectory order. [Parallel search](src/lib/parallel_mc.cpp) · [Torsion tree](src/lib/tree.h) · [Pose comparisons](src/lib/coords.cpp)
-- **Use charge and geometry in AD4.** Pairs with matching atom types and charges share tables. Torsion-tree distance bounds shorten intraligand tables where possible. At greater separations the engine evaluates the original formula. Electrostatic and desolvation maps on a shared lattice store both values together at each vertex. [AD4 maps](src/lib/ad4cache.cpp) · [AD4 benchmark](docs/AD4.en.md)
-
-In the same 100-target run, FastDock built without link-time optimization (LTO) was **2.237×** faster than official Vina 1.2.7 in wall time. The default GCC build on Linux x86-64 enables LTO so the compiler can optimize across source files. On the same engine code, LTO added a further **1.044×** speedup, bringing the total to **2.336×**. All three builds wrote byte-identical PDBQT files for every target. [Per-target times without LTO](benchmarks/target100/lto-control.csv) · [Official and default build times](benchmarks/target100/results.csv)
+The `fastdock-vina-pro` branch lets you study search, pose selection and scoring separately. For example, if a pose close to the crystal structure ranks second, you can rescore it at fixed coordinates or change when the engine filters candidates for final refinement.
 
 ## Build
 
-You need Python 3.8+, a C++14 compiler (GCC or Clang) and the Boost development libraries. On Ubuntu or Debian, run
+You need Python 3.8+, a C++14 compiler (GCC or Clang) and the Boost development libraries. On Debian or Ubuntu, install the prerequisites with `sudo apt-get install git build-essential python3 libboost-all-dev`.
 
 ```bash
-git clone https://github.com/HankerWu/fastdock-vina.git
+git clone --branch fastdock-vina-pro --single-branch https://github.com/HankerWu/fastdock-vina.git
 cd fastdock-vina
-sudo apt-get install build-essential python3 libboost-all-dev
 python3 tools/build.py --jobs 4
+./build/vina --help_advanced
 ```
 
-On macOS, install the Xcode Command Line Tools and use Homebrew for Boost.
+On macOS, install the Xcode Command Line Tools, run `brew install boost` and add `--boost-prefix "$(brew --prefix boost)"` to the build command. The [build script](tools/build.py) also accepts `--with-split` to build `vina_split` and `--no-lto` to disable link-time optimization.
 
-```bash
-brew install boost
-python3 tools/build.py --boost-prefix "$(brew --prefix boost)" --jobs 4
-```
+## First docking run
 
-The executable is `build/vina`. Add `--with-split` to build `vina_split`. The build keeps objects under `build/obj` for C++ regression checks. Use `--binary-only` with a new output directory for an executable-only build. GCC uses `--jobs` for LTO parallelism. Clang builds, targets other than Linux x86-64, and `vina_split` use the regular release flags. [Build script](tools/build.py)
-
-## Run the 1IEP example
+The [1IEP example](examples/basic/) includes a prepared receptor, a ligand and a search box. Run this command from the repository root to search with four CPU threads and write up to three poses.
 
 ```bash
 mkdir -p demo_out
@@ -55,27 +30,69 @@ mkdir -p demo_out
   --ligand examples/basic/1iep_ligand.pdbqt \
   --config examples/basic/1iep_receptor.box.txt \
   --scoring vina --cpu 4 --seed 43 \
-  --exhaustiveness 8 --max_evals 0 --num_modes 3 \
+  --exhaustiveness 8 --num_modes 3 \
   --out demo_out/1iep_out.pdbqt
+grep 'REMARK VINA RESULT' demo_out/1iep_out.pdbqt
 ```
 
-The figure overlays the independently generated top-ranked poses of imatinib. Both engines scored this pose at **−13.198 kcal/mol** and wrote identical files containing three poses. [Example output](examples/basic/1iep_docked.pdbqt) · [Figure data and rendering](docs/FIGURES.en.md)
+Each `MODEL` in `demo_out/1iep_out.pdbqt` contains one pose. The three numbers after `REMARK VINA RESULT` give the predicted affinity in kcal/mol and the lower and upper RMSD bounds in Å relative to the top-ranked pose. Lower scores are more favorable under the same scoring settings. The first pose has zero RMSD because it is compared with itself. Measuring accuracy against a crystal structure requires a separate comparison.
 
-![Overlay of the top-ranked poses of imatinib in 1IEP](docs/figures/docking-overlay.png)
+For your own system, replace the two PDBQT files and set `center_x/y/z` and `size_x/y/z` in a [box file](examples/basic/1iep_receptor.box.txt). Specify the center and side lengths in Å in the receptor coordinate frame.
 
-## Common operations
+### Late pose selection
 
-| Operation | CLI |
+The default `--pose_selection native` merges candidates across search trajectories using grid energies. For Vina docking with one ligand and an explicit rigid receptor, `late` first evaluates each candidate against the receptor atoms. It adds the ligand's internal energy and uses the resulting score and the distances between poses to select candidates for refinement.
+
+Keep the seed, trajectory count and output limit fixed and write the second run to a separate file.
+
+```bash
+mkdir -p demo_out
+./build/vina \
+  --receptor examples/basic/1iep_receptor.pdbqt \
+  --ligand examples/basic/1iep_ligand.pdbqt \
+  --config examples/basic/1iep_receptor.box.txt \
+  --scoring vina --cpu 4 --seed 43 \
+  --exhaustiveness 8 --num_modes 3 \
+  --pose_selection late \
+  --out demo_out/1iep_late.pdbqt
+grep 'REMARK VINA RESULT' demo_out/1iep_late.pdbqt
+```
+
+Look for `Late pose selection` in the terminal. The engine reports how many candidates the trajectories saved (`saved`), how many entered refinement (`refine`), the number of refinement calls including retries (`refinement_calls`) and how many poses survived filtering (`retained`). To allow more candidates into refinement, add `--refine_candidates 9`. This raises the compute budget while keeping the output limit at three poses.
+
+## Common tasks
+
+| Task | Usage |
 | --- | --- |
-| Score a fixed pose | `--score_only` prints the energy terms. With one directly loaded receptor and ligand, omitting all six box parameters selects an automatic box. |
-| Optimize a pose | `--local_only` optimizes the input pose on a grid and scores the result. For a single ligand, use `--autobox` to infer the box. |
-| Global search | The default runs Monte Carlo search. With a receptor input, Vina and Vinardo use explicit receptor atoms for final refinement by default. Set the trajectory count with `--exhaustiveness` and thread count with `--cpu`. |
-| Multiple ligands | `--ligand FILE...` docks ligands simultaneously. For separate outputs, use `--batch FILE... --dir DIR` with an existing directory. |
-| Maps | Vina and Vinardo build maps from `--receptor` or import them with `--maps PREFIX`. AD4 uses `--maps` and requires electrostatic and desolvation layers. Add flexible residues with `--flex`. |
-| Interaction cutoff | For direct receptor input, `--interaction_cutoff` sets the ordinary Vina/Vinardo cutoff in (0, 20] Å. The default is 8 Å. Map input and output use the default cutoff. |
+| Score an existing pose | Use `--score_only` to keep coordinates fixed. For several poses of the same ligand, [`--pose_coordinates`](docs/FIXED_POSE_TOPOLOGY.md) preserves the prepared topology. |
+| Keep candidates during search | For a single ligand and rigid receptor, use [`--pose_selection late --trajectory_archive accepted`](docs/TRAJECTORY_ARCHIVE.md). |
+| Refine a pose | Use `--local_only` to optimize the input coordinates without a global search. |
+| Dock a library | Replace `--ligand` and `--out` with `--batch FILE... --dir DIR`. Create the output directory first. Passing several files to `--ligand` docks the ligands simultaneously. |
+| Switch scoring functions | Vina and Vinardo can read a receptor directly. For [AutoDock4](docs/AD4.en.md), use `--scoring ad4 --maps PREFIX` with precomputed maps. |
 
-Run `build/vina --help` or `--help_advanced` for all options. [Batch processing, maps, refinement and the C++ API](docs/IMPLEMENTATION.en.md)
+<details>
+<summary>Flexible receptors and refinement options</summary>
+
+### Fixed anchors in flexible residues
+
+Supply non-overlapping rigid and flexible parts of the same receptor with `--receptor` and `--flex`. The fixed anchor atoms in the flexible file, typically Cα and Cβ, stay in place and contribute to explicit ligand interactions in Vina and Vinardo.
+
+### Armijo backtracking in final refinement
+
+For single-ligand Vina docking with a rigid receptor, `--refinement_optimizer armijo` changes the line search in final refinement. The `--refinement_optimizer geometry` setting also adjusts rotation and torsion steps based on heavy-atom displacement.
+
+</details>
+
+## Benchmarks
+
+The [public benchmarks and CLI checks](docs/BENCHMARKS.en.md) describe the inputs, builds and reproduction steps. When comparing [Target100](docs/TARGET100.en.md) timings, record the revision, compiler flags and thread count and use identical search parameters. The main-branch timings and the [1IEP overlay](docs/FIGURES.en.md) apply to the builds in those reports.
+
+To compare late pose selection across two Pro revisions, build them with the same toolchain and run `python3 benchmarks/check_late_pose_selection.py build/vina /path/to/baseline/vina`. This check uses the bundled 1IEP example.
+
+## Contributing
+
+Bug reports and improvements are welcome. Include the Git revision (`git rev-parse --short HEAD`), compiler and build flags, a minimal example you can share, the full command and the expected and observed outputs. `vina --version` reports the upstream version.
 
 ## License and citation
 
-FastDock is distributed under Apache License 2.0 and retains the AutoDock Vina copyright notices. For research use, cite the original Vina paper by Trott and Olson (2010) and the Vina 1.2.0 paper by Eberhardt and colleagues (2021). [License](LICENSE) · [Source and data credits](docs/PROVENANCE.en.md) · [Vina paper](https://doi.org/10.1002/jcc.21334) · [Vina 1.2.0 paper](https://doi.org/10.1021/acs.jcim.1c00203)
+FastDock Vina Pro uses the [Apache License 2.0](LICENSE) and retains the AutoDock Vina copyright notices. For research use, cite [Trott and Olson (2010)](https://doi.org/10.1002/jcc.21334) and [Eberhardt et al. (2021)](https://doi.org/10.1021/acs.jcim.1c00203) and specify the FastDock revision. See [source and data credits](docs/PROVENANCE.en.md).

@@ -61,29 +61,79 @@ std::pair<sz, fl> find_closest(const vecv& a, const output_container& b) {
 	return closest;
 }
 
-namespace {
-
 template<typename Pose>
-void store_pose(output_container& out, Pose&& pose, fl min_rmsd, sz max_size) {
-	// In a full sorted archive, a pose no better than the worst entry
-	// cannot replace any entry, regardless of its RMSD.
-	const bool cannot_enter = !out.empty() && out.size() >= max_size && pose.e >= out.back().e;
-	if (!cannot_enter) {
-		const auto closest = find_closest(pose.coords, out);
-		if (closest.first < out.size() && closest.second < min_rmsd) {
-			if (pose.e < out[closest.first].e)
-				out[closest.first] = std::forward<Pose>(pose);
-		} else if (out.size() < max_size) {
-			out.push_back(new output_type(std::forward<Pose>(pose)));
-		} else if (!out.empty() && pose.e < out.back().e) {
-			out.back() = std::forward<Pose>(pose);
-		}
+static void store_pose(output_container& out, Pose&& t, fl min_rmsd, sz max_size) {
+	VINA_CHECK(out.empty() || t.coords.size() == out.front().coords.size());
+	if (max_size == 0 || (out.size() == max_size && !(t.e < out.back().e)))
+		return;
+	const auto overlaps = [&](const output_type& resident) {
+		return rmsd_upper_bound(t.coords, resident.coords) < min_rmsd;
+	};
+	// Residents are already separated and sorted by energy. Earlier residents
+	// win ties. A single better or tied neighbour blocks the newcomer.
+	auto position = out.begin();
+	while (position != out.end() && !(t.e < position->e)) {
+		if (overlaps(*position)) return;
+		++position;
 	}
-	// Keep the historical ordering of equal energies, even after rejection.
-	out.sort();
+	// A new representative can bridge two distinct basins. Remove every
+	// lower-priority neighbour to maintain pairwise separation after insertion.
+	const auto inserted = out.insert(position, new output_type(std::forward<Pose>(t)));
+	out.erase_if(inserted + 1, out.end(), [&](const output_type& resident) {
+		return rmsd_upper_bound(inserted->coords, resident.coords) < min_rmsd;
+	});
+	if (out.size() > max_size) out.pop_back();
 }
 
-} // namespace
+pose_indices ranked_output_indices(const output_container& poses, sz limit, fl min_rmsd, boost::optional<fl> max_energy) {
+	pose_indices selected;
+	for (sz i = 0; i < poses.size() && selected.size() < limit; ++i) {
+		if (max_energy && (!not_max(poses[i].e) || poses[i].e > *max_energy)) continue;
+		if (min_rmsd > 0 && std::any_of(selected.begin(), selected.end(), [&](sz j) {
+			return rmsd_upper_bound(poses[i].coords, poses[j].coords) < min_rmsd;
+		})) continue;
+		selected.push_back(i);
+	}
+	return selected;
+}
+
+fl closest_selection_rmsd(const vecv& coords, const output_container& selected,
+                          const std::vector<szv>& permutations) {
+	if (permutations.empty() || selected.empty())
+		return find_closest(coords, selected).second;
+	fl best_squared_sum = max_fl;
+	for (const auto& pose : selected) {
+		for (const auto& order : permutations) {
+			fl sum = 0;
+			for (sz i = 0; i < order.size() && sum < best_squared_sum; ++i)
+				sum += vec_distance_sqr(coords[i], pose.coords[order[i]]);
+			best_squared_sum = std::min(best_squared_sum, sum);
+		}
+	}
+	return std::sqrt(best_squared_sum / coords.size());
+}
+
+output_container select_distinct_poses(const output_container& poses, fl min_rmsd, sz max_size,
+                                       const std::vector<szv>& permutations) {
+	std::vector<const output_type*> by_energy;
+	by_energy.reserve(poses.size());
+	for(const auto& pose : poses)
+		by_energy.push_back(&pose);
+	std::stable_sort(by_energy.begin(), by_energy.end(), [](const output_type* a, const output_type* b) {
+		return a->e < b->e;
+	});
+
+	output_container selected;
+	selected.reserve(std::min(max_size, poses.size()));
+	for(const auto* pose : by_energy) {
+		if(selected.size() == max_size)
+			break;
+		if(closest_selection_rmsd(pose->coords, selected, permutations) >= min_rmsd)
+			selected.push_back(new output_type(*pose));
+	}
+	return selected;
+}
+
 
 void add_to_output_container(output_container& out, const output_type& pose, fl min_rmsd, sz max_size) {
 	store_pose(out, pose, min_rmsd, max_size);

@@ -41,8 +41,12 @@ class quasi_newton {
     unsigned max_steps;
 
 public:
+    bool strict_armijo = false;
+    bool geometry_metric = false;
+    bool rigid_metric = false;
     quasi_newton(model& m, const precalculate_byatom& p, const igrid& ig, unsigned steps);
-    void operator()(output_type& out, const vec& v, int& evalcount, bool may_refine_with_explicit_receptor = false);
+    void operator()(output_type& out, const vec& v, int& evalcount, bool may_refine_with_explicit_receptor = false,
+                    pose_template* reference = nullptr, int max_evals = 0, fl final_trial_spacing = 0);
 };
 
 #endif

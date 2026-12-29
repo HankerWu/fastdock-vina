@@ -28,7 +28,6 @@
 #include <cfenv>
 #include <clocale>
 #include <cstddef>
-#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <iomanip>
@@ -199,42 +198,6 @@ bool map_whitespace(const char* begin, const char* end) {
 	});
 }
 
-// Both integers fit exactly in a double, so one division rounds the exact
-// decimal ratio just as strtod does. Long decimals and other forms use strtod.
-bool parse_plain_map_decimal(const char* line, const char* end, fl& sample) {
-	static constexpr fl powers_of_ten[] = {
-		1, 10, 100, 1000, 10000, 100000, 1000000, 10000000,
-		100000000, 1000000000, 10000000000, 100000000000,
-		1000000000000, 10000000000000, 100000000000000, 1000000000000000
-	};
-	if (line == end) return false;
-	const bool negative = *line == '-';
-	if (negative || *line == '+') ++line;
-
-	std::uint64_t digits = 0;
-	unsigned count = 0;
-	const auto read_digits = [&] {
-		while (line != end && *line >= '0' && *line <= '9') {
-			if (++count == 16) return false;
-			digits = digits * 10 + (*line++ - '0');
-		}
-		return true;
-	};
-	if (!read_digits()) return false;
-	unsigned decimals = 0;
-	if (line != end && *line == '.') {
-		++line;
-		const unsigned whole = count;
-		if (!read_digits()) return false;
-		decimals = count - whole;
-	}
-	if (!count || !map_whitespace(line, end)) return false;
-
-	const fl numerator = static_cast<fl>(digits);
-	sample = (negative ? -numerator : numerator) / powers_of_ten[decimals];
-	return true;
-}
-
 } // namespace
 
 grid_dims grid::read_map_dimensions(const path& filename) {
@@ -246,17 +209,7 @@ grid_dims grid::read_map(const path& filename, const grid_dims* reference) {
 	ifile input(filename);
 	const auto dimensions = read_map_header(input, filename);
 
-	if (reference) {
-		constexpr fl tolerance = 1e-6; // Angstrom, to allow header rounding
-		VINA_FOR_IN(axis, dimensions) {
-			const auto& expected = (*reference)[axis];
-			const auto& actual = dimensions[axis];
-			if (expected.n_voxels != actual.n_voxels ||
-			    std::abs(expected.begin - actual.begin) > tolerance ||
-			    std::abs(expected.end - actual.end) > tolerance)
-				throw invalid_map(filename, "inconsistent grid lattice");
-		}
-	}
+	if (reference) require_matching_map_dimensions(*reference, dimensions, filename.string());
 
 	if (input.eof())
 		throw invalid_map(filename, "too few samples");
@@ -296,7 +249,8 @@ grid_dims grid::read_map(const path& filename, const grid_dims* reference) {
 		if (!lines.next(line, line_end))
 			throw invalid_map(filename, "too few samples");
 		fl sample;
-		if (!plain_decimals || !parse_plain_map_decimal(line, line_end, sample)) {
+		const char* parsed = plain_decimals ? parse_plain_decimal(line, line_end, sample) : nullptr;
+		if (!parsed || !map_whitespace(parsed, line_end)) {
 			char* number_end;
 			sample = std::strtod(line, &number_end);
 			if (number_end == line || !std::isfinite(sample) || !map_whitespace(number_end, line_end))
@@ -319,8 +273,9 @@ grid_dims grid::read_map(const path& filename, const grid_dims* reference) {
 
 void write_grid_maps(const map_output_files& files, const std::vector<path>& protected_paths,
                      const std::string& gpf_filename, const std::string& fld_filename,
-                     const std::string& receptor_filename) {
+                     const std::string& receptor_filename, const path* manifest) {
 	file_destinations destinations;
+	if (manifest) destinations.insert(*manifest);
 	for (const auto& file : files)
 		if (!destinations.insert(file.first))
 			throw std::runtime_error("Multiple affinity maps would write to " + file.first.string());
@@ -367,14 +322,14 @@ inline grid::interpolation_point grid::locate(const vec& location, fl slope) con
 		if(s[i] < 0) {
 			miss[i] = -s[i];
 			if (Derivatives) region[i] = -1;
-			a[i] = 0; 
+			a[i] = 0;
 			s[i] = 0;
-		}       
+		}
 		else if(s[i] >= m_dim_fl_minus_1[i]) {
 			miss[i] = s[i] - m_dim_fl_minus_1[i];
 			if (Derivatives) region[i] = 1;
 			assert(m_data.dim(i) >= 2);
-			a[i] = m_data.dim(i) -  2; 
+			a[i] = m_data.dim(i) -  2;
 			s[i] = 1;
 		}
 		else {
@@ -395,12 +350,13 @@ inline grid::interpolation_point grid::locate(const vec& location, fl slope) con
 	return point;
 }
 
-template<bool Derivatives>
-inline fl grid::interpolate(const interpolation_point& point, fl slope, fl v, vec* deriv) const {
+template<bool Derivatives, bool Combined>
+inline fl grid::interpolate(const interpolation_point& point, fl slope, fl v, vec* deriv, fl charge,
+                            const grid* electrostatic, const grid* desolvation) const {
 	// Samples are stored x-fastest.
 	const sz row = m_data.dim0();
 	const fl* lower = &*(m_data.begin() + point.offset);
-	const fl* upper = lower + row * m_data.dim1();
+	const sz plane = row * m_data.dim1();
 	// Corners differing only in x are consecutive. Each lane retains
 	// the original sequence of products and the final sums stay ordered.
 	typedef fl corner_pair __attribute__((vector_size(16)));
@@ -409,10 +365,19 @@ inline fl grid::interpolate(const interpolation_point& point, fl slope, fl v, ve
 		std::memcpy(&pair, samples, sizeof(pair));
 		return pair;
 	};
-	const corner_pair f00 = load_pair(lower);
-	const corner_pair f10 = load_pair(lower + row);
-	const corner_pair f01 = load_pair(upper);
-	const corner_pair f11 = load_pair(upper + row);
+	// Pro's AD4 field combines signed channels at each vertex before the
+	// trilinear interpolation, so both the curl and the wall apply once.
+	const auto vertex_pair = [&](sz offset) {
+		corner_pair value = load_pair(lower + offset);
+		if (Combined) {
+			const auto at = point.offset + offset;
+			value += charge * load_pair(&*(electrostatic->m_data.begin() + at));
+			value += std::abs(charge) * load_pair(&*(desolvation->m_data.begin() + at));
+		}
+		return value;
+	};
+	const corner_pair f00 = vertex_pair(0), f10 = vertex_pair(row);
+	const corner_pair f01 = vertex_pair(plane), f11 = vertex_pair(plane + row);
 
 	const fl x = point.fraction[0], y = point.fraction[1], z = point.fraction[2];
 	const fl mx = 1 - x, my = 1 - y, mz = 1 - z;
@@ -586,117 +551,91 @@ fl grid::evaluate_derivative(const vec& location, fl slope, fl v, vec& deriv) co
 #endif
 }
 
-std::vector<grid::channel_vertex> grid::interleave_channels(const grid& electrostatic, const grid& desolvation) {
-	std::vector<channel_vertex> samples;
-#if defined(__x86_64__) && !defined(__FMA__)
-	const auto& e = electrostatic.m_data;
-	const auto& d = desolvation.m_data;
-	samples.reserve(e.end() - e.begin());
-	auto desolvation_sample = d.begin();
-	for (fl electrostatic_sample : e)
-		samples.push_back({electrostatic_sample, *desolvation_sample++});
-#endif
-	return samples;
-}
+// Catmull-Rom cardinal weights with centered node slopes. A linearly
+// extrapolated ghost node gives a one-sided secant at either box face.
+namespace {
+struct cubic_axis {
+	sz index[4];
+	fl weight[4], derivative[4];
 
-#if defined(__x86_64__) && !defined(__FMA__)
-template<bool Derivatives>
-inline std::array<fl, 2> grid::interpolate_channels(const grid& desolvation, const channel_vertex* samples,
-                                                   const interpolation_point& point, fl slope, fl v,
-                                                   vec* gradients) const {
-	// Each load contains both channels of one vertex. For either lane the
-	// products and sums follow the same order as the single-map interpolator.
-	typedef fl channel_pair __attribute__((vector_size(16)));
-	const auto load = [](const channel_vertex* vertex) {
-		channel_pair pair;
-		std::memcpy(&pair, vertex, sizeof(pair));
-		return pair;
-	};
-	const auto both = [](fl value) { return channel_pair{value, value}; };
-	const auto row = m_data.dim0();
-	const auto* lower = samples + point.offset;
-	const auto* upper = lower + row * m_data.dim1();
-	const channel_pair f000 = load(lower),       f100 = load(lower + 1);
-	const channel_pair f010 = load(lower + row), f110 = load(lower + row + 1);
-	const channel_pair f001 = load(upper),       f101 = load(upper + 1);
-	const channel_pair f011 = load(upper + row), f111 = load(upper + row + 1);
-
-	const fl x = point.fraction[0], y = point.fraction[1], z = point.fraction[2];
-	const auto wx = both(x), wy = both(y), wz = both(z);
-	const auto mx = both(1 - x), my = both(1 - y), mz = both(1 - z);
-	const auto sum_rows = [mz, wz](channel_pair a, channel_pair b, channel_pair c, channel_pair d,
-	                               channel_pair e, channel_pair f, channel_pair g, channel_pair h) {
-		return a * mz + b * mz + c * mz + d * mz + e * wz + f * wz + g * wz + h * wz;
-	};
-
-	const auto x000 = f000 * mx, x100 = f100 * wx, x010 = f010 * mx, x110 = f110 * wx;
-	const auto x001 = f001 * mx, x101 = f101 * wx, x011 = f011 * mx, x111 = f111 * wx;
-	const auto xy000 = x000 * my, xy100 = x100 * my, xy010 = x010 * wy, xy110 = x110 * wy;
-	const auto xy001 = x001 * my, xy101 = x101 * my, xy011 = x011 * wy, xy111 = x111 * wy;
-	const auto energies = sum_rows(xy000, xy100, xy010, xy110, xy001, xy101, xy011, xy111);
-	fl electrostatic_energy = energies[0];
-	fl desolvation_energy = energies[1];
-	if (Derivatives) {
-		const auto neg = both(-1), pos = both(1);
-		const auto dx = sum_rows((f000 * neg) * my, (f100 * pos) * my, (f010 * neg) * wy, (f110 * pos) * wy,
-		                         (f001 * neg) * my, (f101 * pos) * my, (f011 * neg) * wy, (f111 * pos) * wy);
-		// Flip the sign before multiplying by the z weight. GCC otherwise
-		// sometimes rounds the positive product before subtracting it.
-		const auto negate_before_multiplying = [](channel_pair value) {
-			using lane_bits = std::uint64_t __attribute__((vector_size(16)));
-			constexpr std::uint64_t sign = std::uint64_t{1} << 63;
-			lane_bits bits;
-			std::memcpy(&bits, &value, sizeof(bits));
-			bits ^= lane_bits{sign, sign};
-			std::memcpy(&value, &bits, sizeof(value));
-			return value;
-		};
-		const auto dy = sum_rows(negate_before_multiplying(x000), negate_before_multiplying(x100), x010, x110,
-		                         negate_before_multiplying(x001), negate_before_multiplying(x101), x011, x111);
-		const auto dz = -xy000 - xy100 - xy010 - xy110 + xy001 + xy101 + xy011 + xy111;
-		vec electrostatic_gradient(dx[0], dy[0], dz[0]);
-		vec desolvation_gradient(dx[1], dy[1], dz[1]);
-		curl(electrostatic_energy, electrostatic_gradient, v);
-		curl(desolvation_energy, desolvation_gradient, v);
-		VINA_FOR(i, 3) {
-			const int region = point.region[i];
-			const fl electrostatic_inside = region == 0 ? electrostatic_gradient[i] : 0;
-			const fl desolvation_inside = region == 0 ? desolvation_gradient[i] : 0;
-			gradients[0][i] = m_factor[i] * electrostatic_inside + slope * region;
-			gradients[1][i] = desolvation.m_factor[i] * desolvation_inside + slope * region;
-		}
-	} else {
-		curl(electrostatic_energy, v);
-		curl(desolvation_energy, v);
+	cubic_axis(sz low, sz size, fl t) {
+		const fl t2 = t * t, t3 = t2 * t;
+		index[0] = low ? low - 1 : low;
+		index[1] = low;
+		index[2] = low + 1;
+		index[3] = std::min(low + 2, size - 1);
+		weight[0] = (-t + 2*t2 - t3) / 2;
+		weight[1] = 1 + (-5*t2 + 3*t3) / 2;
+		weight[2] = (t + 4*t2 - 3*t3) / 2;
+		weight[3] = (-t2 + t3) / 2;
+		derivative[0] = (-1 + 4*t - 3*t2) / 2;
+		derivative[1] = (-10*t + 9*t2) / 2;
+		derivative[2] = (1 + 8*t - 9*t2) / 2;
+		derivative[3] = (-2*t + 3*t2) / 2;
+		if (low == 0) fold_ghost(0, 1, 2);
+		if (low + 2 == size) fold_ghost(3, 2, 1);
 	}
-	return {{electrostatic_energy + point.penalty, desolvation_energy + point.penalty}};
-}
-#endif
 
-std::array<fl, 3> grid::evaluate_channels(const grid& electrostatic, const grid& desolvation,
-                                         const channel_vertex* samples,
-                                         const vec& location, fl slope, fl v, vec* gradients) const {
-#if defined(__FMA__)
-	return {{evaluate_reference(location, slope, v, gradients),
-	         electrostatic.evaluate_reference(location, slope, v, gradients ? gradients + 1 : nullptr),
-	         desolvation.evaluate_reference(location, slope, v, gradients ? gradients + 2 : nullptr)}};
-#else
-	const auto evaluate = [&](auto derivative_tag) {
-		constexpr bool derivatives = decltype(derivative_tag)::value;
-		const auto point = locate<derivatives>(location, slope);
-#if defined(__x86_64__) && !defined(__FMA__)
-		const fl atom_energy = interpolate<derivatives>(point, slope, v, gradients);
-		const auto paired = electrostatic.interpolate_channels<derivatives>(desolvation, samples, point, slope, v,
-		                                                                    derivatives ? gradients + 1 : nullptr);
-		return std::array<fl, 3>{{atom_energy, paired[0], paired[1]}};
-#else
-		return std::array<fl, 3>{{
-			interpolate<derivatives>(point, slope, v, gradients),
-			electrostatic.interpolate<derivatives>(point, slope, v, derivatives ? gradients + 1 : nullptr),
-			desolvation.interpolate<derivatives>(point, slope, v, derivatives ? gradients + 2 : nullptr)
-		}};
-#endif
-	};
-	return gradients ? evaluate(std::true_type{}) : evaluate(std::false_type{});
-#endif
+	void fold_ghost(int ghost, int edge, int next) {
+		weight[edge] += 2 * weight[ghost];
+		weight[next] -= weight[ghost];
+		derivative[edge] += 2 * derivative[ghost];
+		derivative[next] -= derivative[ghost];
+		weight[ghost] = derivative[ghost] = 0;
+	}
+};
+
+fl cubic_sample(const array3d<fl>& data, const boost::array<sz,3>& cell, const vec& t, vec* grad) {
+	const cubic_axis x(cell[0], data.dim0(), t[0]), y(cell[1], data.dim1(), t[1]), z(cell[2], data.dim2(), t[2]);
+	fl energy = 0;
+	if (grad) grad->assign(0);
+	for (int k = 0; k < 4; ++k) {
+		fl plane = 0, dx_plane = 0, dy_plane = 0;
+		for (int j = 0; j < 4; ++j) {
+			const fl* row = &data(0, y.index[j], z.index[k]);
+			fl value = 0, dx = 0;
+			for (int i = 0; i < 4; ++i) {
+				const fl sample = row[x.index[i]];
+				value += x.weight[i] * sample;
+				if (grad) dx += x.derivative[i] * sample;
+			}
+			plane += y.weight[j] * value;
+			if (grad) {
+				dx_plane += y.weight[j] * dx;
+				dy_plane += y.derivative[j] * value;
+			}
+		}
+		energy += z.weight[k] * plane;
+		if (grad) {
+			(*grad)[0] += z.weight[k] * dx_plane;
+			(*grad)[1] += z.weight[k] * dy_plane;
+			(*grad)[2] += z.derivative[k] * plane;
+		}
+	}
+	return energy;
+}
+} // namespace
+
+fl grid::evaluate_cubic(const vec& location, fl slope, fl cap, vec* gradient) const {
+	const auto point = locate<true>(location, slope);
+	const sz row = m_data.dim0(), plane = row * m_data.dim1();
+	const boost::array<sz, 3> cell{{point.offset % row, (point.offset % plane) / row, point.offset / plane}};
+	fl energy = cubic_sample(m_data, cell, point.fraction, gradient);
+	if (gradient) {
+		curl(energy, *gradient, cap);
+		VINA_FOR(i, 3)
+			(*gradient)[i] = point.region[i] ? slope * point.region[i] : m_factor[i] * (*gradient)[i];
+	} else {
+		curl(energy, cap);
+	}
+	return energy + point.penalty;
+}
+
+fl grid::evaluate_ad4(const vec& location, fl slope, fl cap, fl charge, const grid& electrostatic,
+                      const grid& desolvation, vec* gradient) const {
+	if (gradient)
+		return interpolate<true, true>(locate<true>(location, slope), slope, cap, gradient,
+		                               charge, &electrostatic, &desolvation);
+	return interpolate<false, true>(locate<false>(location, slope), slope, cap, nullptr,
+	                                charge, &electrostatic, &desolvation);
 }

@@ -514,17 +514,16 @@ private:
 // Macrocycle - Vina and AD42
 class linearattraction : public Potential {
 public:
-    linearattraction(fl cutoff_): cutoff(cutoff_) { }
+
     fl eval(const atom& a, const atom& b, fl r) { return eval(a.xs, b.xs, r); }
     fl eval(sz t1, sz t2, fl r) {
-        return r >= cutoff ? 0.0 : eval_prepared(is_glued(t1, t2), r);
+        return eval_prepared(is_glued(t1, t2), r);
     }
     fl eval_prepared(bool glued, fl r) const {
-        return r >= cutoff || !glued ? 0.0 : r;
+        return glued ? r : 0.0;
     }
-    fl get_cutoff() { return cutoff; }
-private:
-    fl cutoff;
+    fl get_cutoff() { return max_fl; }
+
 };
 
 #endif

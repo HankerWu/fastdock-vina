@@ -1,52 +1,29 @@
-# FastDock Vina
+# FastDock Vina Pro
 
-[English](README.en.md) · [百靶基准](docs/TARGET100.md) · [AD4 地图基准](docs/AD4.md) · [实现说明](docs/IMPLEMENTATION.md)
+[English](README.en.md) · [快速开始](#快速开始) · [选姿示例](#延后筛选候选姿势) · [基准测试](#基准测试) · [FastDock 主线](https://github.com/HankerWu/fastdock-vina/tree/main)
 
-FastDock 是 AutoDock Vina 的 CPU 优化分支，支持 Vina、Vinardo 和 AutoDock4（AD4）评分。在 100 个不同的人源蛋白上，默认 FastDock 相对官方 Vina 1.2.7 的端到端**几何平均加速比为 2.336×**（95% 配对 bootstrap 区间 2.273–2.404）。100 个靶点上 FastDock 都更快，两版写出的 100 对完整 PDBQT 构象文件逐字节一致。
+FastDock Vina Pro 是基于 [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina) 的 CPU 分子对接工具。输入准备好的蛋白质、配体和搜索盒，就能得到一组按预测亲和力排序的结合姿势。
 
-| 100 个靶点，Vina 评分 | 官方 Vina 1.2.7 | FastDock |
-| --- | ---: | ---: |
-| 各靶运行耗时之和 | 1,315.32 s | 542.70 s |
-| 进程累计 CPU 时间之和 | 4,542.63 s | 2,076.28 s |
-| 单次进程峰值内存（RSS）中位数 | 487.37 MiB | 24.24 MiB |
+`fastdock-vina-pro` 是 FastDock 的扩展分支。它把搜索、选姿和评分分开，方便定位对接误差。例如，接近晶体结构的姿势排在第二位时，你可以固定坐标检查评分，或改变候选筛选时机，观察哪些姿势能进入最后的精修。
 
-每个靶点用同一受体、配体和搜索盒，在同一组四个 CPU 核上，用种子 43 跑八条搜索轨迹。计时包含读入、建图、搜索、精修和写出。每个靶点各占相同权重，因此上面的总耗时之比与几何平均加速比不同。测试衡量运行成本和输出一致性，结合亲和力与实验构象精度需要单独评估。[逐靶原始数值](benchmarks/target100/results.csv) · [输入来源、统计方法与复跑](docs/TARGET100.md)
+## 快速开始
 
-![100 个靶点上两版的端到端耗时和逐靶加速比](docs/figures/speedup-summary.png)
+### 编译
 
-AD4 评分在六套既有地图上另测两个种子，12 组配对的几何平均加速比为 **2.867×**，12 对完整构象文件均逐字节一致。[AD4 逐例结果与参数](docs/AD4.md)
-
-## FastDock 如何加速
-
-- **只为会用到的原子对建表。** Vina 按原子类型和距离查询相互作用能，许多原子对可共享同一张表。FastDock 根据实际受体和配体选择表项，普通相互作用只存到评分截断距离，大环闭合项保留自己的范围。同一受体的批处理可复用已有评分表、网格和受体空间索引。[评分表](src/lib/precalculate.h) · [受体与地图](src/lib/cache.cpp)
-- **按空间邻近关系建图。** 相邻格点面对的大多是同一批受体原子。FastDock 找出在截断距离内的行段，复用两个坐标轴上的距离，按层并行写入较大的网格。每个格点仍按原来的原子顺序累加。搜索时，三线性插值从一个基址按步长读取同一立方体的八个角点。[建图](src/lib/cache.cpp) · [插值](src/lib/grid.cpp)
-- **减少局部优化中的矩阵访存和无用求力。** BFGS 用逆 Hessian 矩阵估计搜索方向。按列连续存放矩阵后，编译器可用 SIMD 指令同时更新多个分量，各分量保留原累加次序。回溯线搜索要求试步能量下降到 Armijo 阈值以下。如果保守能量下界已经达到或超过拒绝阈值，就能提前结束该试步。有些中间试步只需求能量，留用时才补算原子力。每次尝试照常计入预算，末次试步保留真实能量。[BFGS 与线搜索](src/lib/bfgs.h) · [数值行为](docs/IMPLEMENTATION.md#数值行为)
-- **让轨迹共用只读数据。** 工作线程共享受体、原子拓扑和配对列表，独立维护坐标与力，并在下一条轨迹复用缓冲区。扭转树的子片段可直接使用父片段已变换的转轴端点。筛选构象时，已累加的平方距离一旦足以排除最近邻，就可以结束这一次 RMSD 比较。轨迹种子与结果归并仍按轨迹编号处理。[轨迹调度](src/lib/parallel_mc.cpp) · [扭转树](src/lib/tree.h) · [构象比较](src/lib/coords.cpp)
-- **利用 AD4 的电荷与几何信息。** AD4 按原子类型和电荷共享配对表，用扭转树给出的最大可达距离缩短配体内配对表，超过短表时使用原评分公式。电势图和去溶剂化图共用晶格时，同一顶点的两种值相邻存储，可以一起读取。[AD4 地图](src/lib/ad4cache.cpp) · [现成地图上的实测结果](docs/AD4.md)
-
-在同一轮百靶测试中，关闭链接时优化（LTO）的 FastDock 相对官方 Vina 1.2.7 已有 **2.237×** 的墙钟加速。默认 Linux x86-64 GCC 构建开启 LTO，让编译器跨源文件优化调用。同一份引擎代码由此再快 **1.044×**，两项相乘就是 **2.336×**。三个构建在每个靶点写出的完整 PDBQT 都逐字节一致。[关闭 LTO 的逐靶计时](benchmarks/target100/lto-control.csv) · [官方版和默认版的逐靶计时](benchmarks/target100/results.csv)
-
-## 编译
-
-需要 Python 3.8+、支持 C++14 的 GCC 或 Clang，以及 Boost 的开发头文件和库。Ubuntu / Debian 可运行
+需要 Python 3.8 或更高版本、支持 C++14 的 GCC 或 Clang，以及 Boost 开发库。Debian 和 Ubuntu 用户可先运行 `sudo apt-get install git build-essential python3 libboost-all-dev`。
 
 ```bash
-git clone https://github.com/HankerWu/fastdock-vina.git
+git clone --branch fastdock-vina-pro --single-branch https://github.com/HankerWu/fastdock-vina.git
 cd fastdock-vina
-sudo apt-get install build-essential python3 libboost-all-dev
 python3 tools/build.py --jobs 4
+./build/vina --help_advanced
 ```
 
-macOS 安装 Xcode Command Line Tools 后可使用 Homebrew 提供的 Boost。
+在 macOS 上，安装 Xcode 命令行工具并运行 `brew install boost`。编译时在 `tools/build.py` 的参数中加上 `--boost-prefix "$(brew --prefix boost)"`。[构建脚本](tools/build.py)也支持 `--with-split`（同时编译 `vina_split`）和 `--no-lto`（关闭链接时优化）。
 
-```bash
-brew install boost
-python3 tools/build.py --boost-prefix "$(brew --prefix boost)" --jobs 4
-```
+### 第一次对接
 
-默认生成 `build/vina`。加 `--with-split` 可同时构建 `vina_split`。默认保留 `build/obj` 供 C++ 回归链接，`--binary-only` 可在新的输出目录中仅保留可执行文件。GCC 的 LTO 并行数沿用 `--jobs`。Clang、非 Linux x86-64 平台和 `vina_split` 使用普通发布参数。[构建入口](tools/build.py)
-
-## 运行 1IEP 示例
+[1IEP 示例](examples/basic/)已包含受体、配体和搜索盒。在仓库根目录运行下面的命令，用 4 个 CPU 线程搜索并最多输出 3 个姿势。
 
 ```bash
 mkdir -p demo_out
@@ -55,27 +32,69 @@ mkdir -p demo_out
   --ligand examples/basic/1iep_ligand.pdbqt \
   --config examples/basic/1iep_receptor.box.txt \
   --scoring vina --cpu 4 --seed 43 \
-  --exhaustiveness 8 --max_evals 0 --num_modes 3 \
+  --exhaustiveness 8 --num_modes 3 \
   --out demo_out/1iep_out.pdbqt
+grep 'REMARK VINA RESULT' demo_out/1iep_out.pdbqt
 ```
 
-图中叠加的是两版独立运行得到的第一名构象。两者对伊马替尼的最佳评分均为 **−13.198 kcal/mol**，三种输出构象的完整文件一致。[示例输出](examples/basic/1iep_docked.pdbqt) · [图注与复现](docs/FIGURES.md)
+`demo_out/1iep_out.pdbqt` 中的每个 `MODEL` 对应一个姿势。`REMARK VINA RESULT` 后依次是预测亲和力（kcal/mol）和相对首位姿势的 RMSD 下界与上界（Å）。在同一评分设置下，分数越低越有利。首位姿势的两个 RMSD 都是零，因为它和自身比较。要判断预测是否接近实验结构，需要另行比较晶体坐标。
 
-![官方 Vina 与 FastDock 在 1IEP 上所得的伊马替尼构象叠加](docs/figures/docking-overlay.png)
+使用自己的体系时，替换两个 PDBQT 文件，并按[搜索盒示例](examples/basic/1iep_receptor.box.txt)设置 `center_x/y/z` 和 `size_x/y/z`。中心坐标与盒子边长均以 Å 为单位，使用受体的坐标系。
 
-## 常用接口
+### 延后筛选候选姿势
 
-| 用途 | 用法 |
+默认的 `--pose_selection native` 根据网格能量合并多条搜索轨迹的候选。对单配体、显式刚性受体的 Vina 对接，`late` 先用受体原子重新计算相互作用能，加上配体内能，再按能量和姿势间距离筛选精修候选。
+
+下面沿用相同的随机种子、轨迹数和输出上限，将结果写入另一个文件。
+
+```bash
+mkdir -p demo_out
+./build/vina \
+  --receptor examples/basic/1iep_receptor.pdbqt \
+  --ligand examples/basic/1iep_ligand.pdbqt \
+  --config examples/basic/1iep_receptor.box.txt \
+  --scoring vina --cpu 4 --seed 43 \
+  --exhaustiveness 8 --num_modes 3 \
+  --pose_selection late \
+  --out demo_out/1iep_late.pdbqt
+grep 'REMARK VINA RESULT' demo_out/1iep_late.pdbqt
+```
+
+留意终端中的 `Late pose selection`。`saved` 是各轨迹保留的候选总数，`refine` 是送入精修的数量，`refinement_calls` 还计入重试，`retained` 是精修筛选后保留的数量。若希望让更多候选进入精修，可加 `--refine_candidates 9`。这会提高计算预算上限，输出仍至多 3 个姿势。
+
+## 常用操作
+
+| 任务 | 用法 |
 | --- | --- |
-| 固定构象评分 | `--score_only` 打印能量分项。对单个直接读入的配体和受体，省略全部六项搜索盒参数会自动建盒。 |
-| 局部优化 | `--local_only` 在网格上优化输入构象，再进行评分。单配体可显式使用 `--autobox`。 |
-| 全局搜索 | 默认执行蒙特卡洛搜索。Vina/Vinardo 直接读取受体时默认做显式受体精修。`--exhaustiveness` 控制轨迹数，`--cpu` 控制线程数。 |
-| 多个配体 | `--ligand FILE...` 做同时对接。`--batch FILE... --dir DIR` 分别处理每个配体，输出目录须已存在。 |
-| 地图 | Vina/Vinardo 使用 `--receptor` 建图或用 `--maps PREFIX` 读图。AD4 使用 `--maps`，需要电势和去溶剂化图层，可附加柔性残基 `--flex`。 |
-| 截断距离 | Vina/Vinardo 直接读取受体时，可用 `--interaction_cutoff` 指定 (0, 20] Å 的普通相互作用截断距离，默认 8 Å。读写地图使用默认截断。 |
+| 复算已有姿势 | 用 `--score_only` 固定坐标。比较同一配体的多个姿势时，用 [`--pose_coordinates`](docs/FIXED_POSE_TOPOLOGY.md) 保留原配体拓扑。 |
+| 保留搜索中的候选姿势 | 对单配体刚性受体使用 [`--pose_selection late --trajectory_archive accepted`](docs/TRAJECTORY_ARCHIVE.md)。 |
+| 局部精修 | 用 `--local_only` 从输入坐标开始优化，跳过全局搜索。 |
+| 批量对接 | 用 `--batch FILE... --dir DIR` 替换 `--ligand` 和 `--out`，先创建输出目录。`--ligand FILE...` 会让多个配体同时对接。 |
+| 切换评分函数 | Vina 和 Vinardo 可直接读取受体。使用 [AutoDock4](docs/AD4.md) 时，用 `--scoring ad4 --maps PREFIX` 读取预计算的地图。 |
 
-完整参数见 `build/vina --help` 与 `--help_advanced`。批处理、地图读写、精修和 C++ 接口的行为见[接口与实现](docs/IMPLEMENTATION.md)。
+<details>
+<summary>柔性受体与精修选项</summary>
 
-## 许可与引用
+### 柔性受体的固定锚原子
 
-FastDock 按 Apache License 2.0 发布，保留 AutoDock Vina 的版权与署名。研究中使用时请引用 Trott 与 Olson 的 Vina 原始论文（2010），以及 Eberhardt 等人的 Vina 1.2.0 论文（2021）。[许可证](LICENSE) · [源码与数据来源](docs/PROVENANCE.md) · [Vina 原始论文](https://doi.org/10.1002/jcc.21334) · [Vina 1.2.0 论文](https://doi.org/10.1021/acs.jcim.1c00203)
+用 `--receptor` 和 `--flex` 分别提供同一受体中互不重叠的刚性和柔性部分。柔性文件内的固定轴锚原子通常是 Cα 和 Cβ。它们的位置固定，仍参与 Vina 和 Vinardo 的显式配体相互作用计算。
+
+### 显式精修的 Armijo 回退线搜索
+
+刚性受体、单配体的 Vina 对接可用 `--refinement_optimizer armijo` 改变末端精修的步长选择。`--refinement_optimizer geometry` 还会根据重原子位移调整旋转和扭转步长。
+
+</details>
+
+## 基准测试
+
+[公开基准和命令行回归](docs/BENCHMARKS.md)列出了输入、构建和复算步骤。使用 [Target100](docs/TARGET100.md) 对比耗时，请记录版本、编译选项和线程数，并保持搜索参数一致。主线的计时和 [1IEP 姿势叠合](docs/FIGURES.md)仅对应各自报告中的构建。
+
+比较两个 Pro 版本的延后选姿时，可以用同一工具链编译两个版本，再运行 `python3 benchmarks/check_late_pose_selection.py build/vina /path/to/baseline/vina`。该检查使用仓库内的 1IEP 示例。
+
+## 参与开发
+
+欢迎提交可复现的错误报告和改进。请附上 Git 提交号（`git rev-parse --short HEAD`）、编译器和构建参数、可公开的最小输入、完整命令、预期与实际输出。`vina --version` 显示上游版本号。
+
+## 许可与致谢
+
+本项目采用 [Apache License 2.0](LICENSE)，保留 AutoDock Vina 的版权声明。研究中使用本项目时，请引用 [Trott 与 Olson（2010）](https://doi.org/10.1002/jcc.21334) 和 [Eberhardt 等（2021）](https://doi.org/10.1021/acs.jcim.1c00203)，并注明使用的 FastDock 提交版本。[源码与数据来源](docs/PROVENANCE.md)

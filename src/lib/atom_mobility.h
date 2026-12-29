@@ -46,6 +46,8 @@ public:
                                          : !first.has_axis_atom(upper));
     }
 
+    const std::vector<std::pair<sz, sz>>& declared_rotors() const { return rotors; }
+
     bool rotor(sz lower, sz upper) const {
         assert(lower < upper);
         return std::binary_search(rotors.begin(), rotors.end(), std::make_pair(lower, upper));

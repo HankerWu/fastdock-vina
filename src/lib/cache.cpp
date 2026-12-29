@@ -99,6 +99,17 @@ std::vector<path> cache::map_paths(const std::string& prefix) {
 	VINA_FOR(t, XS_TYPE_SIZE)
 		if (map_type(t) == t)
 			files.push_back(map_path(prefix, t));
+	const path manifest(prefix + ".flex-fields");
+	if (fs::exists(manifest)) {
+		files.push_back(manifest);
+		ifile input(manifest);
+		std::string version;
+		std::getline(input, version);
+		sz count;
+		if (version == "FastDock Vina flex fields 1" && input >> count)
+			for (sz k = 0, i; k < count && input >> i; ++k)
+				files.emplace_back(prefix + ".flex-" + std::to_string(i) + ".map");
+	}
 	return files;
 }
 
@@ -115,6 +126,19 @@ std::bitset<XS_TYPE_SIZE> cache::missing_map_types(std::bitset<XS_TYPE_SIZE> typ
 	VINA_FOR(t, XS_TYPE_SIZE)
 		if (m_grids[t].initialized()) types.reset(t);
 	return types;
+}
+
+fl cache::eval_cubic(const model& m, fl v, vecv* gradient, bool flex_only) const {
+	fl energy = 0;
+	if (!m.m_xs_map_atoms) return energy;
+	if (gradient)
+		for (sz i : m.m_xs_map_atoms->unmapped) (*gradient)[i].assign(0);
+	for (const auto& entry : m.m_xs_map_atoms->mapped) {
+		if (flex_only && m.is_atom_in_ligand(entry.atom)) continue;
+		energy += field_for(entry.atom, entry.map_type).evaluate_cubic(m.coords[entry.atom], m_slope, v,
+		    gradient ? &(*gradient)[entry.atom] : nullptr);
+	}
+	return energy;
 }
 
 fl cache::eval(const model& m, fl v) const {
@@ -137,7 +161,7 @@ fl cache::eval_energy(const model& m, fl v, bool flex_only, fl* flex_energy) con
 	for (const auto& entry : m.m_xs_map_atoms->mapped) {
 		const bool flex = (flex_only || flex_energy) && !m.is_atom_in_ligand(entry.atom);
 		if (flex_only && !flex) continue;
-		const fl term = m_grids[entry.map_type].evaluate(m.coords[entry.atom], m_slope, v);
+		const fl term = field_for(entry.atom, entry.map_type).evaluate(m.coords[entry.atom], m_slope, v);
 		e += term;
 		if (flex_energy && flex) *flex_energy += term;
 	}
@@ -150,7 +174,7 @@ fl cache::eval_deriv(model& m, fl v) const { // needs m.coords, sets m.minus_for
 	for (sz i : m.m_xs_map_atoms->unmapped)
 		m.minus_forces[i].assign(0);
 	for (const auto& entry : m.m_xs_map_atoms->mapped) {
-		const auto& map = m_grids[entry.map_type];
+		const auto& map = field_for(entry.atom, entry.map_type);
 #if defined(__FMA__)
 		e += map.evaluate(m.coords[entry.atom], m_slope, v, m.minus_forces[entry.atom]);
 #else
@@ -162,6 +186,7 @@ fl cache::eval_deriv(model& m, fl v) const { // needs m.coords, sets m.minus_for
 
 cache::trial_bounds cache::prepare_trial_bounds(const model& m) const {
 	trial_bounds bounds;
+	if (!m_flex_grids.empty()) return bounds; // Type minima omit the atom-specific excluded contacts.
 	if (!trial_bounds_supported || !(m_slope >= 0 && m_slope <= 1e100)) return bounds;
 	if (m.m_xs_map_atoms) {
 		std::bitset<XS_TYPE_SIZE> checked;
@@ -202,22 +227,7 @@ fl cache::trial_lower_bound(const model& m, const trial_bounds& bounds) const {
 }
 
 bool cache::is_in_grid(const model& m, fl margin) const {
-	const atom* atoms = m.atoms().data();
-	VINA_FOR(i, m.num_movable_atoms()) {
-		if (atoms[i].is_hydrogen()) continue;
-
-		const vec& a_coords = m.coords[i];
-
-		VINA_FOR_IN(j, m_gd) {
-			if (m_gd[j].n_voxels > 0) {
-				if (a_coords[j] < m_gd[j].begin - margin || a_coords[j] > m_gd[j].end + margin) {
-					return false;
-				}
-			}
-		}
-	}
-
-	return true;
+	return m.within_grid(m_gd, margin);
 }
 
 bool cache::are_atom_types_grid_initialized(const szv& atom_types) const {
@@ -233,7 +243,18 @@ bool cache::are_atom_types_grid_initialized(const szv& atom_types) const {
 	return true;
 }
 
-void cache::read(const std::string& map_prefix, const szv* atom_types, bool extend) {
+std::string cache::flex_definition(const model& receptor) {
+	// Use the supplied domain and atom order, independent of the current pose
+	// or any ligand appended later. Comments do not define movable atoms.
+	std::string definition;
+	for (const auto& line : receptor.flex_context.lines()) {
+		if (line.first.empty() || line.first.compare(0, 6, "REMARK") == 0) continue;
+		definition += line.first + '\n';
+	}
+	return definition;
+}
+
+void cache::read(const std::string& map_prefix, const szv* atom_types, bool extend, const model* receptor) {
 	auto selected = atom_types ? map_types(*atom_types) : std::bitset<XS_TYPE_SIZE>{}.set();
 	if (extend) {
 		selected = missing_map_types(selected);
@@ -264,6 +285,38 @@ void cache::read(const std::string& map_prefix, const szv* atom_types, bool exte
 			if (loaded[t].initialized())
 				m_grids[t] = std::move(loaded[t]);
 	} else {
+		std::vector<grid> flex_grids;
+		std::string definition;
+		const path manifest(map_prefix + ".flex-fields");
+		if (receptor && receptor->num_flex() && fs::exists(manifest)) {
+			ifile input(manifest);
+			std::string version;
+			std::getline(input, version);
+			sz count;
+			const sz movable = receptor->num_movable_atoms();
+			if (version != "FastDock Vina flex fields 1" || !(input >> count) || count > movable)
+				throw std::runtime_error("Invalid flex field manifest: " + manifest.string());
+			szv indices;
+			for (sz n = 0; n < count; ++n) {
+				sz i;
+				if (!(input >> i) || i >= movable || (!indices.empty() && i <= indices.back()))
+					throw std::runtime_error("Invalid flex atom index: " + manifest.string());
+				indices.push_back(i);
+			}
+			input.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+			definition.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
+			if (definition != flex_definition(*receptor))
+				throw std::runtime_error("Flexible receptor does not match " + manifest.string());
+			for (sz i : indices) {
+				const path field(map_prefix + ".flex-" + std::to_string(i) + ".map");
+				flex_grids.resize(i + 1);
+				flex_grids[i].read_map(field, &reference);
+			}
+		} else if (receptor && receptor->num_flex()) {
+			std::cerr << "Using legacy shared affinity maps for flexible residues: the maps contain no covalent exclusions.\n";
+		}
+		m_flex_grids.swap(flex_grids);
+		m_flex_definition.swap(definition);
 		m_grids.swap(loaded);
 		m_gd = reference;
 	}
@@ -280,12 +333,31 @@ void cache::write(const std::string& out_prefix, const szv& atom_types, const st
 		files.emplace_back(map_path(out_prefix, t), &m_grids[t]);
 		written.set(t);
 	}
-	write_grid_maps(files, protected_paths, gpf_filename, fld_filename, receptor_filename);
+	szv indices;
+	VINA_FOR_IN(i, m_flex_grids) {
+		if (!m_flex_grids[i].initialized()) continue;
+		files.emplace_back(path(out_prefix + ".flex-" + std::to_string(i) + ".map"), &m_flex_grids[i]);
+		indices.push_back(i);
+	}
+	const path manifest(out_prefix + ".flex-fields");
+	const bool update_manifest = !indices.empty() || fs::exists(manifest);
+	write_grid_maps(files, protected_paths, gpf_filename, fld_filename, receptor_filename,
+	                update_manifest ? &manifest : nullptr);
+	if (!indices.empty()) {
+		ofile out(manifest);
+		out << "FastDock Vina flex fields 1\n" << indices.size();
+		for (sz i : indices) out << ' ' << i;
+		out << '\n' << m_flex_definition;
+		out.finish();
+	} else if (update_manifest) {
+		fs::remove(manifest);
+	}
 }
 
 void cache::populate(const model& m, const precalculate& p, const ScoringFunction& scoring,
                      const szv_grid& receptor_index,
-                     const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu) {
+                     const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu,
+                     const std::vector<szv>& rigid_exclusions) {
 	szv needed;
 	VINA_FOR(t, XS_TYPE_SIZE) {
 		if (map_types_needed[t] && !m_grids[t].initialized())
@@ -414,6 +486,40 @@ void cache::populate(const model& m, const precalculate& p, const ScoringFunctio
 		fill(std::true_type{});
 	else
 		fill(std::false_type{});
+	// Form each atom's raw field before interpolation, the positive-energy
+	// cap and the box penalty. Ligand atoms continue to share the type map.
+	m_flex_grids.resize(rigid_exclusions.size());
+	if (!rigid_exclusions.empty()) m_flex_definition = flex_definition(m);
+	VINA_FOR_IN(i, rigid_exclusions) {
+		if (rigid_exclusions[i].empty()) continue;
+		const sz t = map_type(m.get_atom(i).xs);
+		const auto channel = std::find(needed.begin(), needed.end(), t);
+		if (channel == needed.end()) continue;
+		grid& field = m_flex_grids[i];
+		field = new_grids[channel - needed.begin()];
+		for (const sz j : rigid_exclusions[i]) {
+			const atom& fixed = receptor[j];
+			if (!receptor_index.atom_types()[fixed.xs]) continue;
+			const fl* samples = tables[fixed.xs].data() + (channel - needed.begin());
+			const fl cutoff = std::sqrt(cutoff_sqr);
+			sz first[3], end[3];
+			VINA_FOR(axis, 3) {
+				const fl offset = fixed.coords[axis] - field.m_init[axis];
+				const fl step = field.m_factor_inv[axis];
+				const fl count = field.m_data.dim(axis);
+				first[axis] = static_cast<sz>(std::max(0.0, std::min(count, std::floor((offset - cutoff) / step))));
+				end[axis] = static_cast<sz>(std::max(0.0, std::min(count, std::ceil((offset + cutoff) / step) + 1)));
+			}
+			VINA_RANGE(z, first[2], end[2])
+			VINA_RANGE(y, first[1], end[1])
+			VINA_RANGE(x, first[0], end[0]) {
+				const vec point = field.index_to_argument(x, y, z);
+				const fl r2 = vec_distance_sqr(point, fixed.coords);
+				if (r2 <= cutoff_sqr)
+					field.m_data(x, y, z) -= samples[p.fast_index(r2) * num_maps];
+			}
+		}
+	}
 	VINA_FOR_IN(j, needed) {
 		new_grids[j].prepare_trial_range();
 		m_grids[needed[j]] = std::move(new_grids[j]);

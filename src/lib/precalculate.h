@@ -28,6 +28,7 @@
 #ifndef VINA_PRECALCULATE_H
 #define VINA_PRECALCULATE_H
 
+#include <algorithm>
 #include <array>
 #include <bitset>
 #include <cstddef>
@@ -117,6 +118,14 @@ public:
         data[size - 1] = sample{current, last_derivative};
     }
 
+    precalculate_element clone() const {
+        precalculate_element result;
+        result.size = size;
+        result.smooth.reset(new sample[size]);
+        std::copy_n(smooth.get(), size, result.smooth.get());
+        return result;
+    }
+
     bool covers(sz samples) const { return size >= samples; }
     fl fast_sample(sz i) const {
         assert(i + 1 < size);
@@ -127,9 +136,16 @@ public:
         return interpolate(r2_factored, [](sample value) { return value[0]; });
     }
 
-    pr eval_deriv(fl r2_factored) const {
+    pr eval_deriv(fl r2_factored, fl factor = 32) const {
+#ifdef FASTDOCK_EXACT_PAIR_GRADIENT
+        const auto i = static_cast<std::ptrdiff_t>(r2_factored);
+        const fl delta = smooth[i + 1][0] - smooth[i][0];
+        return {smooth[i][0] + (r2_factored - i) * delta, 2 * factor * delta};
+#else
+        (void)factor;
         const sample result = interpolate(r2_factored, [](sample value) { return value; });
         return pr(result[0], result[1]);
+#endif
     }
 
 private:
@@ -162,6 +178,11 @@ struct precalculate {
         if (receptor_types.none() || ligand_types.none()) return;
         if (m_data.empty())
             m_data.resize(xs_pair_count);
+        // Within this build the cutoff, weights and switching function are
+        // fixed. Equal distances and contact flags give identical XS terms
+        // at every sample. Keep both radii so this holds for Vina and Vinardo.
+        using contact = std::tuple<fl, fl, bool, bool, bool>;
+        std::map<contact, const precalculate_element*> built;
         derivative_samples samples;
         VINA_FOR(t2, XS_TYPE_SIZE) {
             VINA_RANGE(t1, 0, t2 + 1) {
@@ -170,6 +191,14 @@ struct precalculate {
                 if (!used) continue;
                 auto& table = m_data[triangular_matrix_index(XS_TYPE_SIZE, t1, t2)];
                 if (table.covers(1)) continue;
+                const contact key{optimal_distance(t1, t2), optimal_distance_vinardo(t1, t2),
+                                  xs_is_hydrophobic(t1) && xs_is_hydrophobic(t2),
+                                  xs_h_bond_possible(t1, t2), is_glued(t1, t2)};
+                const auto entry = built.emplace(key, &table);
+                if (!entry.second) {
+                    table = entry.first->second->clone();
+                    continue;
+                }
                 if (samples.distances.empty()) samples.init(m_factor, m_cutoff_sqr);
                 table = precalculate_element(samples.denominators, max_fl,
                     [&](sz i) { return sf.eval(t1, t2, samples.distances[i]); });
@@ -234,13 +263,19 @@ struct precalculate {
         assert(r2 <= m_cutoff_sqr);
         return sz(m_factor * r2);
     }
+    // Isolate a linear component using the same midpoint samples as eval_fast.
+    template<class Potential>
+    fl eval_fast_component(fl r2, const Potential& potential) const {
+        const sz i = fast_index(r2);
+        return (potential(std::sqrt(i / m_factor)) + potential(std::sqrt((i + 1) / m_factor))) / 2;
+    }
     const precalculate_element& element(sz type_pair_index) const {
         assert(m_data[type_pair_index].covers(1));
         return m_data[type_pair_index];
     }
     pr eval_deriv(sz type_pair_index, fl r2) const {
         assert(r2 <= m_cutoff_sqr);
-        return element(type_pair_index).eval_deriv(m_factor * r2);
+        return element(type_pair_index).eval_deriv(m_factor * r2, m_factor);
     }
     fl cutoff_sqr() const { return m_cutoff_sqr; }
 
@@ -277,6 +312,7 @@ private:
         precalculate_byatom result;
         result.m_cutoff_sqr = sqr(sf.get_cutoff());
         result.m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
+        result.m_glue_weight = sf.glue_weight();
         result.m_direct_scoring = &sf;
         result.m_direct_atoms = &m.atoms();
         return result;
@@ -362,16 +398,21 @@ private:
             return lower + (scaled - i) * (upper - lower);
         }
 
-        [[gnu::noinline]] pr derivative(sz table, std::ptrdiff_t i, fl rem, fl cap) const {
+        [[gnu::noinline]] pr derivative(sz table, std::ptrdiff_t i, fl rem, fl cap, fl factor) const {
             using sample = fl __attribute__((vector_size(16)));
             const fl lower = energy(table, i, cap);
             const fl upper = energy(table, i + 1, cap);
+#ifdef FASTDOCK_EXACT_PAIR_GRADIENT
+            return {lower + rem * (upper - lower), 2 * factor * (upper - lower)};
+#else
+            (void)factor;
             const sample a{lower, (upper - energy(table, i - 1, cap)) / samples.denominators[i]};
             const fl next = i + 2 < static_cast<std::ptrdiff_t>(samples.distances.size())
                 ? (energy(table, i + 2, cap) - lower) / samples.denominators[i + 1] : 0;
             const sample b{upper, next};
             const sample result = a + rem * (b - a);
             return {result[0], result[1]};
+#endif
         }
     };
 
@@ -386,7 +427,7 @@ private:
         // in the scoring order before choosing the endpoint by sign.
         for (fl term : {weights[2] * (pair.coefficients.electrostatic * max_factors.electrostatic),
                         weights[3] * (pair.coefficients.solvation * max_factors.solvation),
-                        weights[4] * (pair.glued ? macrocycle_glue_cutoff : 0)}) {
+                        weights[4] * (pair.glued ? sample_distance(sz(m_factor * m_cutoff_sqr) + 2, m_factor) : 0)}) {
             if (!std::isfinite(term)) return -std::numeric_limits<fl>::infinity();
             lower += (std::min)(fl(0), term);
             upper += (std::max)(fl(0), term);
@@ -586,11 +627,12 @@ private:
     // Vina extends the XS tables only while the scoring function is unchanged.
     // AD4 always prepares a new set for the model being loaded.
     void populate(const ScoringFunction& sf, model& m) {
+        m_glue_weight = sf.glue_weight();
         m_cutoff_sqr = sqr(sf.get_cutoff());
         m_max_cutoff_sqr = sqr(sf.get_max_cutoff());
         m_pair_energy_lower_bounds.clear();
         m_has_pair_energy_lower_bound = false;
-        const bool prepare_bounds = trial_bounds_rounding_supported();
+        const bool prepare_bounds = trial_bounds_rounding_supported() && (m_glue_weight >= 0 || m.m_glue_pairs.empty());
         if (sf.get_atom_typing() == atom_type::AD)
             populate_ad4(sf, m, prepare_bounds);
         else
@@ -600,6 +642,13 @@ private:
     }
 
 public:
+    // Beyond the table (and all ordinary AD4/XS cutoffs), only the registered
+    // covalent closure restraint remains. Preserve the constructor's pair cap.
+    pr glue_tail(fl r2) const {
+        const fl r = std::sqrt(r2);
+        const fl energy = m_glue_weight * r;
+        return energy < m_cap ? pr(energy, m_glue_weight / r) : pr(m_cap, 0);
+    }
     bool has_pair_energy_lower_bound() const { return m_has_pair_energy_lower_bound; }
 
     // Use with the same floating-point mode as preparation and a lower bound
@@ -645,8 +694,8 @@ public:
         const fl scaled = m_factor * r2;
         const auto i = static_cast<std::ptrdiff_t>(scaled);
         const auto& table = element(table_index);
-        if (!Shortened || table.covers(i + 2)) return table.eval_deriv(scaled);
-        return m_ad4_tail->derivative(table_index, i, scaled - i, m_cap);
+        if (!Shortened || table.covers(i + 2)) return table.eval_deriv(scaled, m_factor);
+        return m_ad4_tail->derivative(table_index, i, scaled - i, m_cap, m_factor);
     }
     fl cutoff_sqr() const { return m_cutoff_sqr; }
     fl max_cutoff_sqr() const { return m_max_cutoff_sqr; }
@@ -661,6 +710,7 @@ private:
     fl m_max_cutoff_sqr = 0;
     fl m_factor = 32;
     fl m_cap = max_fl;
+    fl m_glue_weight = 0;
     const ScoringFunction* m_direct_scoring = nullptr;
     const atomv* m_direct_atoms = nullptr;
     std::unique_ptr<ad4_tail> m_ad4_tail;

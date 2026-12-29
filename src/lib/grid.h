@@ -39,7 +39,7 @@ using map_output_files = std::vector<std::pair<path, const grid*>>;
 
 void write_grid_maps(const map_output_files& files, const std::vector<path>& protected_paths,
                      const std::string& gpf_filename, const std::string& fld_filename,
-                     const std::string& receptor_filename);
+                     const std::string& receptor_filename, const path* manifest = nullptr);
 
 class grid { // FIXME rm 'm_', consistent with my new style
 public:
@@ -68,6 +68,11 @@ public:
 	[[gnu::used]] fl evaluate(const vec& location, fl slope, fl v, vec& deriv) const {
 		return evaluate_reference(location, slope, v, &deriv);
 	}
+	fl evaluate_cubic(const vec& location, fl slope, fl cap, vec* gradient) const;
+	// All three AD4 maps share one verified lattice. The cap and the box wall
+	// apply to the atom's signed interaction energy and position, respectively.
+	fl evaluate_ad4(const vec& location, fl slope, fl cap, fl charge,
+	                const grid& electrostatic, const grid& desolvation, vec* gradient) const;
 private:
     vec m_factor;
     vec m_dim_fl_minus_1;
@@ -97,22 +102,11 @@ private:
 	};
 	template<bool Derivatives>
 	interpolation_point locate(const vec& location, fl slope) const;
-	template<bool Derivatives>
-	fl interpolate(const interpolation_point& point, fl slope, fl v, vec* deriv) const;
+	template<bool Derivatives, bool Combined = false>
+	fl interpolate(const interpolation_point& point, fl slope, fl v, vec* deriv, fl charge = 0,
+	               const grid* electrostatic = nullptr, const grid* desolvation = nullptr) const;
 
 	friend struct ad4cache;
-	struct alignas(16) channel_vertex {
-		fl electrostatic;
-		fl desolvation;
-	};
-	static std::vector<channel_vertex> interleave_channels(const grid& electrostatic, const grid& desolvation);
-	template<bool Derivatives>
-	std::array<fl, 2> interpolate_channels(const grid& desolvation, const channel_vertex* samples,
-	                                      const interpolation_point& point, fl slope, fl v, vec* gradients) const;
-	// The caller has checked that all three maps have identical lattice geometry.
-	std::array<fl, 3> evaluate_channels(const grid& electrostatic, const grid& desolvation,
-	                                   const channel_vertex* samples,
-	                                   const vec& location, fl slope, fl v, vec* gradients) const;
 	friend class boost::serialization::access;
 	template<class Archive>
 	void serialize(Archive& ar, const unsigned version) {

@@ -22,7 +22,10 @@
 
 #include <array>
 #include <cstring>
+#include <numeric>
 #include <random>
+#include <sstream>
+#include <boost/algorithm/string/trim.hpp>
 #include <streambuf>
 
 #include "model.h"
@@ -34,6 +37,7 @@
 #include "curl.h"
 #include "coords.h"
 #include "precalculate.h"
+#include "pose_template.h"
 
 // XS table indices depend only on types. AD4 assigns its table indices
 // after merging all ligands, when charges and the complete pair list are known.
@@ -284,6 +288,7 @@ void model::append(model&& m) {
 void model::append(const model& m) {
 	VINA_CHECK(atom_typing_used() == m.atom_typing_used());
 
+	const sz existing_inflex = num_atoms() - m_num_movable_atoms;
 	appender t(*this, m);
 
 	t.append(m_other_pairs, m.m_other_pairs);
@@ -314,25 +319,38 @@ void model::append(const model& m) {
 		t.coords_append(edit_atoms(), added_atoms);
 	const auto& atoms = this->atoms();
 
-	const auto typing = atom_typing_used();
-	const sz num_types = num_atom_types(typing);
-	const sz appended_end = m_num_movable_atoms + m.m_num_movable_atoms;
-	const pair_rules rules(atoms);
-
-	const auto add_pair = [&](sz i, sz j, atom_pair_list& ordinary) {
-		const auto& a = atoms[i];
-		const auto& b = atoms[j];
-		if (a.get(typing) >= num_types || b.get(typing) >= num_types) return;
-		const auto kind = rules.classify(i, j);
-		if (kind == pair_kind::excluded) return;
-		auto& pairs = kind == pair_kind::glue ? m_glue_pairs : ordinary;
-		pairs.emplace_back(pair_table_index(typing, a, b), i, j);
-	};
-
+	// Ring closure IDs are local to each input molecule. Its internal glue
+	// pairs and exclusions have already been constructed before append().
+	// Across inputs, real closure carbons interact normally and the attached
+	// construction dummies have no intermolecular interactions.
+	const sz n = num_atom_types(atom_typing_used());
 	VINA_FOR(i, m_num_movable_atoms) {
+		const atom& a = atoms[i];
+		if (a.get(atom_typing_used()) >= n || ad_is_closure_dummy(a.ad)) continue;
 		const bool ligand_atom = is_atom_in_ligand(i);
-		VINA_RANGE(j, m_num_movable_atoms, appended_end)
-			add_pair(i, j, ligand_atom || is_atom_in_ligand(j) ? m_inter_pairs : m_other_pairs);
+		VINA_RANGE(j, m_num_movable_atoms, m_num_movable_atoms + m.m_num_movable_atoms) {
+			const atom& b = atoms[j];
+			if (b.get(atom_typing_used()) >= n || ad_is_closure_dummy(b.ad)) continue;
+			auto& pairs = (ligand_atom || is_atom_in_ligand(j)) ? m_inter_pairs : m_other_pairs;
+			pairs.emplace_back(pair_table_index(atom_typing_used(), a, b), i, j);
+		}
+	}
+
+	// A flexible residue's fixed torsion anchors are absent from the rigid
+	// receptor maps. Score their contacts with the appended ligand explicitly.
+	// The existing side chain--anchor internal pair list already handles the
+	// variable receptor-internal contacts and their bond-distance exclusions.
+	if (existing_inflex > 0) {
+		const sz first_anchor = m_num_movable_atoms + m.m_num_movable_atoms;
+		VINA_RANGE(i, m_num_movable_atoms, first_anchor) {
+			const atom& ligand_atom = atoms[i];
+			if (!is_atom_in_ligand(i) || ligand_atom.get(atom_typing_used()) >= n || ad_is_closure_dummy(ligand_atom.ad)) continue;
+			VINA_RANGE(j, first_anchor, first_anchor + existing_inflex) {
+				const atom& anchor = atoms[j];
+				if (anchor.get(atom_typing_used()) >= n || ad_is_closure_dummy(anchor.ad)) continue;
+				m_inter_pairs.emplace_back(pair_table_index(atom_typing_used(), ligand_atom, anchor), i, j);
+			}
+		}
 	}
 
 	m_num_movable_atoms += m.m_num_movable_atoms;
@@ -347,6 +365,33 @@ void model::append(const model& m) {
 const atomv& model::grid_atoms() const {
 	static const atomv empty;
 	return m_grid_atoms ? *m_grid_atoms : empty;
+}
+
+// Use the same three-bond neighborhood as the explicit intramolecular pair
+// list, including paths through fixed anchors and the rigid part of the chain.
+std::vector<szv> model::rigid_bond_exclusions() const {
+	std::vector<szv> excluded;
+	if (!num_flex() || grid_atoms().empty()) return excluded;
+	VINA_FOR(i, num_movable_atoms()) {
+		if (is_atom_in_ligand(i) || get_atom(i).xs >= XS_TYPE_SIZE) continue;
+		std::vector<atom_index> neighborhood(1, atom_index(i, false));
+		sz first = 0;
+		for (sz depth = 0; depth < 3; ++depth) {
+			const sz end = neighborhood.size();
+			for (; first < end; ++first) {
+				for (const bond& edge : get_atom(neighborhood[first]).bonds) {
+					const atom_index next = edge.connected_atom_index;
+					if (!has(neighborhood, next)) neighborhood.push_back(next);
+				}
+			}
+		}
+		for (const atom_index index : neighborhood) {
+			if (!index.in_grid || grid_atoms()[index.i].xs >= XS_TYPE_SIZE) continue;
+			if (excluded.size() <= i) excluded.resize(i + 1);
+			excluded[i].push_back(index.i);
+		}
+	}
+	return excluded;
 }
 
 atomv& model::edit_atoms() {
@@ -508,6 +553,20 @@ void model::assign_bonds(const atom_mobility& mobility, atomv& rigid_atoms, atom
 
 		}
 	}
+	// BRANCH endpoints are declared covalent bonds. Distance/occlusion can
+	// miss one in a strained input, but cannot change the molecular graph.
+	// Append missing declared bonds in atom order, after the inferred edges.
+	for (const auto& ends : mobility.declared_rotors()) {
+		const sz i = ends.first, j = ends.second;
+		const atom_index a(i, false), b(j, false);
+		const auto& neighbors = atoms[i].bonds;
+		if (std::any_of(neighbors.begin(), neighbors.end(), [&](const bond& edge) {
+			return edge.connected_atom_index == b;
+		})) continue;
+		const fl length = std::sqrt(distance_sqr_between(a, b));
+		atoms[i].bonds.emplace_back(b, length, true);
+		atoms[j].bonds.emplace_back(a, length, true);
+	}
 }
 
 bool model::bonded_to_HD(const atom& a) const {
@@ -574,13 +633,22 @@ void model::assign_types(atomv& rigid_atoms, atomv& atoms) {
 	}
 }
 
-void model::mark_bonded(sz atom, sz depth, sz origin, szv& visited) const {
-	if (visited[atom] == origin) return;
-	visited[atom] = origin;
-	if (depth == 0) return;
-	for (const auto& b : get_atom(atom).bonds)
-		if (!b.connected_atom_index.in_grid)
-			mark_bonded(b.connected_atom_index.i, depth - 1, origin, visited);
+void model::mark_bonded(sz origin, szv& visited, szv& frontier) const {
+	frontier.clear();
+	frontier.push_back(origin);
+	visited[origin] = origin;
+	sz begin = 0;
+	for (sz depth = 0; depth < 3; ++depth) {
+		const sz end = frontier.size();
+		for (; begin < end; ++begin)
+			for (const auto& bond : get_atom(frontier[begin]).bonds) {
+				const auto neighbor = bond.connected_atom_index;
+				if (!neighbor.in_grid && visited[neighbor.i] != origin) {
+					visited[neighbor.i] = origin;
+					frontier.push_back(neighbor.i);
+				}
+			}
+	}
 }
 
 void model::initialize_pairs(const atom_mobility& mobility) {
@@ -590,11 +658,11 @@ void model::initialize_pairs(const atom_mobility& mobility) {
 	const pair_rules rules(atoms);
 	// A parsed model contains either one ligand or flexible receptor atoms.
 	auto& ordinary_pairs = ligands.empty() ? m_other_pairs : ligands.front().pairs;
-	szv bonded_to_current(atoms.size(), max_sz);
+	szv bonded_to_current(atoms.size(), max_sz), frontier;
 	VINA_FOR(i, m_num_movable_atoms) {
 		const sz first = mobility.end_of_fragment(i);
 		if (first == atoms.size() || atoms[i].get(typing) >= num_types) continue;
-		mark_bonded(i, 3, i, bonded_to_current);
+		mark_bonded(i, bonded_to_current, frontier);
 		VINA_RANGE(j, first, atoms.size()) {
 			if (atoms[j].get(typing) >= num_types || bonded_to_current[j] == i ||
 			    !mobility.variable(i, j)) continue;
@@ -695,19 +763,251 @@ std::vector<double> model::get_ligand_coords() {
 	return tmp;
 }
 
-void model::get_heavy_atom_movable_coords(vecv& out) const {
-	out.clear();
-	out.reserve(num_movable_atoms());
+// A closure marker measures an internal restraint. It has no receptor map or
+// box force. H, HD and W have AD4 types but are unassigned in XS.
+static bool grid_bounded_atom(const atom_base& atom, atom_type::t typing) {
+	return atom.get(typing) < num_atom_types(typing) && !ad_is_closure_dummy(atom.ad);
+}
+
+bool model::within_grid(const grid_dims& gd, fl margin) const {
 	VINA_FOR(i, num_movable_atoms()) {
-		if (get_atom(i).el != EL_TYPE_H)
-			out.push_back(coords[i]);
+		if (!grid_bounded_atom(get_atom(i), atom_typing_used())) continue;
+		VINA_FOR_IN(d, gd) {
+			if (gd[d].enabled() && (coords[i][d] < gd[d].begin - margin ||
+			                        coords[i][d] > gd[d].end + margin))
+				return false;
+		}
 	}
+	return true;
+}
+
+vecv model::get_grid_atom_movable_coords() const {
+	vecv bounded;
+	VINA_FOR(i, num_movable_atoms())
+		if (grid_bounded_atom(get_atom(i), atom_typing_used()))
+			bounded.push_back(coords[i]);
+	return bounded;
+}
+
+static bool chemical_heavy_atom(const atom_base& atom) {
+	return atom.el != EL_TYPE_H && atom.el != EL_TYPE_Dummy;
+}
+
+// W represents a hydrated docking site, while G0-G3 only measure the
+// artificial cut in a macrocycle. Native inter-pose RMSD includes the
+// movable receptor and hydrated sites, but never counts the cut twice.
+static bool native_pose_atom(const atom_base& atom) {
+	return atom.el != EL_TYPE_H && !ad_is_closure_dummy(atom.ad);
+}
+
+template<bool IncludeWater>
+static void heavy_movable_coords(const model& m, vecv& heavy) {
+	heavy.clear();
+	heavy.reserve(m.num_movable_atoms());
+	VINA_FOR(i, m.num_movable_atoms()) {
+		const auto& atom = m.movable_atom(i);
+		if (IncludeWater ? native_pose_atom(atom) : chemical_heavy_atom(atom))
+			heavy.push_back(m.movable_coords(i));
+	}
+}
+
+void model::get_heavy_atom_movable_coords(vecv& out) const {
+	heavy_movable_coords<true>(*this, out);
 }
 
 vecv model::get_heavy_atom_movable_coords() const {
 	vecv result;
 	get_heavy_atom_movable_coords(result);
 	return result;
+}
+
+vecv model::get_chemical_heavy_atom_movable_coords() const {
+	vecv result;
+	heavy_movable_coords<false>(*this, result);
+	return result;
+}
+
+namespace {
+// Forward kinematics for a tangent in the same preorder as conf::set_incremented.
+// linear is the velocity of the node origin; angular is in the receptor frame.
+template<typename Node>
+void max_frame_speed(const model& m, const Node& node, const branches& children,
+                     const vec& linear, const vec& angular, flv::const_iterator& torsion,
+                     fl& max_squared) {
+    VINA_RANGE(i, node.begin, node.end) {
+        if (chemical_heavy_atom(m.movable_atom(i))) {
+            const vec velocity = linear + cross_product(angular, m.movable_coords(i) - node.get_origin());
+            max_squared = std::max(max_squared, sqr(velocity));
+        }
+    }
+    for (const auto& child : children) {
+        const vec pivot_velocity = linear + cross_product(angular, child.node.get_origin() - node.get_origin());
+        const vec rotation = angular + (*torsion++) * child.node.get_axis();
+        max_frame_speed(m, child.node, child.children, pivot_velocity, rotation, torsion, max_squared);
+    }
+}
+} // namespace
+
+fl model::max_heavy_atom_speed(const conf& base, const flv& direction) {
+    set(base);
+    auto p = direction.begin();
+    fl max_squared = 0;
+    for (const auto& ligand : ligands) {
+        const vec linear(p[0], p[1], p[2]), angular(p[3], p[4], p[5]);
+        p += conf_size::rigid_degrees_of_freedom;
+        max_frame_speed(*this, ligand.node, ligand.children, linear, angular, p, max_squared);
+    }
+    for (const auto& residue : flex) {
+        const vec angular = (*p++) * residue.node.get_axis();
+        max_frame_speed(*this, residue.node, residue.children, zero_vec, angular, p, max_squared);
+    }
+    assert(p == direction.end());
+    return std::sqrt(max_squared);
+}
+
+namespace {
+// Unweighted second central moments of the chemical heavy atoms. All centers
+// use ligand-root-relative coordinates to avoid subtracting large world offsets.
+struct subtree_moments {
+	sz count = 0;
+	vec center{0, 0, 0};
+	mat scatter{0, 0, 0, 0, 0, 0, 0, 0, 0}; // upper triangle
+
+	void merge_center(sz n, const vec& other_center) {
+		if (!n) return;
+		const vec offset = other_center - center;
+		const fl fraction = fl(n) / (count + n);
+		const fl weight = count * fraction;
+		for (sz j = 0; j < 3; ++j)
+			for (sz i = 0; i <= j; ++i)
+				scatter(i,j) += weight * offset[i] * offset[j];
+		center += fraction * offset;
+		count += n;
+	}
+
+	void merge(const subtree_moments& other) {
+		merge_center(other.count, other.center);
+		for (sz j = 0; j < 3; ++j)
+			for (sz i = 0; i <= j; ++i)
+				scatter(i,j) += other.scatter(i,j);
+	}
+
+	// Sum of squared perpendicular distances to a unit rotation axis.
+	fl about_axis(const vec& pivot, const vec& axis) const {
+		fl moment = count * sqr(cross_product(axis, center - pivot));
+		for (sz i = 0; i < 3; ++i) {
+			moment += (1 - sqr(axis[i])) * scatter(i,i);
+			for (sz j = 0; j < i; ++j)
+				moment -= 2 * axis[i] * axis[j] * scatter(j,i);
+		}
+		return moment;
+	}
+};
+
+subtree_moments frame_moments(const model& m, const atom_range& range, const vec& root) {
+	subtree_moments moments;
+	VINA_RANGE(i, range.begin, range.end)
+		if (chemical_heavy_atom(m.movable_atom(i)))
+			moments.merge_center(1, m.movable_coords(i) - root);
+	return moments;
+}
+
+subtree_moments torsion_moments(const model& m, const branch& b, const vec& root, flv& diagonal) {
+	const sz coordinate = diagonal.size(); // conformation vector follows depth-first preorder
+	diagonal.push_back(0);
+	auto moments = frame_moments(m, b.node, root);
+	for (const auto& child : b.children)
+		moments.merge(torsion_moments(m, child, root, diagonal));
+	diagonal[coordinate] = moments.about_axis(b.node.get_origin() - root, b.node.get_axis());
+	return moments;
+}
+} // namespace
+
+flv model::geometry_inverse_metric(const conf& c) {
+	VINA_CHECK(ligands.size() == 1 && flex.empty());
+	set(c);
+	const auto& l = ligands.front();
+	const vec& root = l.node.get_origin();
+	flv diagonal(6, 1);
+	diagonal.reserve(6 + c.ligands.front().torsions.size());
+	auto moments = frame_moments(*this, l.node, root);
+	for (const auto& child : l.children)
+		moments.merge(torsion_moments(*this, child, root, diagonal));
+	VINA_CHECK(moments.count && diagonal.size() == 6 + c.ligands.front().torsions.size());
+	for (sz i = 0; i < 3; ++i) {
+		vec axis(0, 0, 0);
+		axis[i] = 1; // quaternion_increment applies rotations in the lab frame
+		diagonal[3+i] = moments.about_axis(zero_vec, axis);
+	}
+	for (sz k = 3; k < diagonal.size(); ++k) {
+		const fl g = diagonal[k] / moments.count;
+		VINA_CHECK(std::isfinite(g));
+		diagonal[k] = 1 / std::min(fl(64), std::max(fl(0.25), g));
+	}
+	return diagonal;
+}
+
+std::vector<std::pair<sz, std::string>> model::chemical_heavy_atom_elements() const {
+	std::vector<std::pair<sz, std::string>> result;
+	for (const auto& line : ligands.front().cont.lines()) {
+		if (!line.second || !chemical_heavy_atom(get_atom(*line.second)))
+			continue;
+		// Respect exact elements for scoring aliases (Se) and the separate metals.
+		const sz index = *line.second;
+		std::string type = boost::trim_copy(line.first.substr(77));
+		const sz ad = get_atom(index).ad;
+		if (ad == AD_TYPE_A || (ad >= AD_TYPE_CG0 && ad <= AD_TYPE_CG3))
+			type = "C";
+		else if (ad == AD_TYPE_NA || ad == AD_TYPE_OA || ad == AD_TYPE_SA)
+			type.resize(1);
+		result.emplace_back(index, std::move(type));
+	}
+	return result;
+}
+
+static const std::string symmetry_remark = "REMARK FASTDOCK SYMMETRY ";
+
+std::vector<szv> model::ligand_symmetry_permutations() const {
+	// The preparation tool writes permutations in chemical-heavy PDBQT record order.
+	// Late pose coordinates use increasing movable-atom indices instead.
+	const auto atoms = chemical_heavy_atom_elements();
+	szv sorted(atoms.size());
+	std::iota(sorted.begin(), sorted.end(), 0);
+	std::sort(sorted.begin(), sorted.end(), [&](sz a, sz b) { return atoms[a].first < atoms[b].first; });
+	szv coord_index(atoms.size());
+	VINA_FOR_IN(i, sorted) coord_index[sorted[i]] = i;
+
+	std::vector<szv> permutations;
+	bool has_identity = false;
+	for (const auto& line : ligands.front().cont.lines()) {
+		if (line.first.compare(0, symmetry_remark.size(), symmetry_remark) != 0) continue;
+		if (permutations.size() >= 1024)
+			throw std::runtime_error("More than 1024 prepared symmetry permutations");
+		std::istringstream words(line.first.substr(symmetry_remark.size()));
+		szv mapping(atoms.size());
+		std::vector<bool> used(atoms.size());
+		bool identity = true;
+		VINA_FOR_IN(i, atoms) {
+			sz j;
+			if (!(words >> j) || j >= atoms.size() || used[j] || atoms[i].second != atoms[j].second)
+				throw std::runtime_error("Invalid prepared ligand symmetry permutation");
+			used[j] = true;
+			mapping[coord_index[i]] = coord_index[j];
+			identity = identity && i == j;
+		}
+		std::string extra;
+		if (words >> extra) throw std::runtime_error("Extra indices in prepared ligand symmetry permutation");
+		has_identity = has_identity || identity;
+		permutations.push_back(std::move(mapping));
+	}
+	if (!has_identity)
+		throw std::runtime_error("Missing identity permutation; prepare the ligand with tools/prepare_ligand_symmetry.py");
+	if (permutations.size() == 1) permutations.clear();
+	return permutations;
+}
+
+fl model::template_overlap(pose_template& reference) const {
+	return reference.overlap(coords);
 }
 
 sz model::find_ligand(sz a) const {
@@ -764,7 +1064,7 @@ public:
 
 } // namespace
 
-void model::write_context(const context& c, std::ostream& out) const {
+void model::write_context(const context& c, std::ostream& out, context_line_filter omit_line) const {
 	pdbqt_coordinate_buffer fields;
 	std::ostream format(&fields);
 	format.setf(std::ios::fixed, std::ios::floatfield);
@@ -774,7 +1074,9 @@ void model::write_context(const context& c, std::ostream& out) const {
 	for (const auto& record : c) {
 		const auto& original = record.first;
 		if (!record.second) {
-			out << original << '\n';
+			// Per-input preparation data can be regenerated from its SMILES and IDX remarks.
+			if (original.compare(0, symmetry_remark.size(), symmetry_remark) == 0) continue;
+			if (!omit_line || !omit_line(original)) out << original << '\n';
 			continue;
 		}
 		fields.reset();
@@ -796,6 +1098,84 @@ void model::set         (const conf& c) {
 	flex   .set_conf(atoms, coords, c.flex);
 }
 
+vec model::ligand_heavy_centroid(sz ligand_number) const {
+	return ligand_heavy_centroid(ligand_number, coords, ligands[ligand_number].node.get_origin());
+}
+
+vec model::ligand_heavy_centroid(const ligand_conf& conf) const {
+	// Preserve the worker's starting state used by the first native mutation.
+	flexible_body placed(ligands.front());
+	vecv coordinates(coords.size());
+	placed.set_conf(atoms(), coordinates, conf);
+	return ligand_heavy_centroid(0, coordinates, conf.rigid.position);
+}
+
+vec model::ligand_heavy_centroid(sz ligand_number, const vecv& positions, const vec& origin) const {
+	const ligand& lig = ligands[ligand_number];
+	vec center(0, 0, 0);
+	sz count = 0;
+	VINA_RANGE(i, lig.begin, lig.end) {
+		if (chemical_heavy_atom(get_atom(i))) {
+			center += positions[i];
+			++count;
+		}
+	}
+	// A ligand with no heavy atoms has no chemical centroid. Its root is
+	// a consistent pivot for rotation of that degenerate input.
+	return count ? (1.0 / fl(count)) * center : origin;
+}
+
+// Both visits follow the same depth-first torsion order as branches_set_conf.
+static const branch* torsion_branch(const branches& children, sz& index) {
+	for (const auto& child : children) {
+		if (index == 0) return &child;
+		--index;
+		if (const auto* found = torsion_branch(child.children, index)) return found;
+	}
+	return nullptr;
+}
+
+void model::set_balanced_torsion(ligand_conf& c, sz ligand_number, sz torsion, fl angle) {
+	auto& lig = ligands[ligand_number];
+	// A rejected trial can leave coords at a different minimum than c.
+	lig.set_conf(atoms(), coords, c);
+	sz index = torsion;
+	const branch* rotor = torsion_branch(lig.children, index);
+	VINA_CHECK(rotor != nullptr);
+	const vec& pivot = rotor->node.get_origin();
+	const vec& axis = rotor->node.get_axis();
+	auto moment = [&](const atom_range& group) {
+		fl sum = 0;
+		VINA_RANGE(i, group.begin, group.end) {
+			if (chemical_heavy_atom(get_atom(i))) {
+				const vec radial = cross_product(axis, coords[i] - pivot);
+				sum += radial * radial;
+			}
+		}
+		return sum;
+	};
+	// Visit the actual subtree. Atom numbering need not make it contiguous.
+	auto subtree_moment = [&](const auto& self, const branch& b) -> fl {
+		fl sum = moment(b.node);
+		for (const auto& child : b.children) sum += self(self, child);
+		return sum;
+	};
+	const fl moving = subtree_moment(subtree_moment, *rotor);
+	const fl fixed = (std::max)(fl(0), moment(lig) - moving);
+	const fl delta = std::remainder(angle - c.torsions[torsion], 2 * pi);
+	c.torsions[torsion] = angle;
+	if (moving == 0) return;
+	const fl sine = moving * std::sin(delta);
+	const fl cosine = fixed + moving * std::cos(delta);
+	// For equal moments at a half-turn every counterrotation is optimal.
+	const fl tolerance = 32 * std::numeric_limits<fl>::epsilon() * (fixed + moving);
+	const fl offset = std::hypot(sine, cosine) <= tolerance ? -delta / 2 : -std::atan2(sine, cosine);
+	const qt rotation = angle_to_quaternion(axis, offset);
+	c.rigid.position = pivot + quaternion_to_r3(rotation) * (c.rigid.position - pivot);
+	c.rigid.orientation = rotation * c.rigid.orientation;
+	quaternion_normalize_approx(c.rigid.orientation);
+}
+
 fl model::gyration_radius(sz ligand_number) const {
 	VINA_CHECK(ligand_number < ligands.size());
 	const ligand& lig = ligands[ligand_number];
@@ -810,6 +1190,55 @@ fl model::gyration_radius(sz ligand_number) const {
 	return (counter > 0) ? std::sqrt(acc/counter) : 0;
 }
 
+
+fl eval_interacting_pairs(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, const bool closure_pairs) { // clean up
+	fl e = 0;
+	fl cutoff_sqr = p.cutoff_sqr();
+
+	if (closure_pairs) {
+		cutoff_sqr = p.max_cutoff_sqr();
+	}
+
+	for (const interacting_pair& ip : pairs) {
+		fl r2 = vec_distance_sqr(coords[ip.a], coords[ip.b]);
+		if (r2 < cutoff_sqr || closure_pairs) {
+			fl tmp = r2 < cutoff_sqr ? p.eval_fast(ip, r2) : p.glue_tail(r2).first;
+			curl(tmp, v);
+			e += tmp;
+		}
+	}
+	return e;
+}
+
+fl eval_interacting_pairs_deriv(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, vecv& forces, const bool closure_pairs) {
+	fl e = 0;
+	const fl cutoff_sqr = closure_pairs ? p.max_cutoff_sqr() : p.cutoff_sqr();
+
+	auto pair = pairs.begin();
+	while (pair != pairs.end()) {
+		const sz a = pair->a;
+		const vec a_coords = coords[a];
+		vec a_force = forces[a];
+		// No pair joins an atom to itself, so this run can keep the
+		// first atom's force local without reordering any additions.
+		do {
+			const sz b = pair->b;
+			const vec r = coords[b] - a_coords;
+			const fl r2 = sqr(r);
+			if (r2 < cutoff_sqr || closure_pairs) {
+				pr energy_deriv = r2 < cutoff_sqr ? p.eval_deriv(pair->table_index, r2) : p.glue_tail(r2);
+				vec force = energy_deriv.second * r;
+				curl(energy_deriv.first, force, v);
+				e += energy_deriv.first;
+				a_force -= force;
+				forces[b] += force;
+			}
+			++pair;
+		} while (pair != pairs.end() && pair->a == a);
+		forces[a] = a_force;
+	}
+	return e;
+}
 
 template<typename Accumulate>
 static void for_each_pair_energy(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
@@ -936,8 +1365,8 @@ static fl eval_pair_smooth(const precalculate_byatom& p, fl v, const atom_pair_l
 
 template<bool Forces, bool FullRange = false>
 static fl eval_interacting_pairs_smooth(const precalculate_byatom& p, fl v, const atom_pair_list& pairs,
-                                        const vecv& coords, vecv& forces, bool with_max_cutoff = false) {
-	const fl cutoff_sqr = with_max_cutoff ? p.max_cutoff_sqr() : p.cutoff_sqr();
+                                        const vecv& coords, vecv& forces) {
+	const fl cutoff_sqr = p.cutoff_sqr();
 	if (FullRange)
 		return eval_pair_smooth_impl<Forces, false, false>(p, v, pairs, coords, forces, cutoff_sqr, nullptr);
 	return eval_pair_smooth<Forces, false>(p, v, pairs, coords, forces, cutoff_sqr);
@@ -981,8 +1410,9 @@ fl model::evali(const precalculate_byatom& p, const vec& v) const { // clean up
 	return e;
 }
 
-fl model::eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, flv& gradient) {
-	const fl energy = eval_forces(p, ig, v);
+fl model::eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, flv& gradient, pose_template* reference) {
+	fl energy = eval_forces(p, ig, v);
+	if (reference) energy -= pose_template::strength * reference->overlap(coords, &minus_forces);
 	project_forces(gradient);
 	return energy;
 }
@@ -1015,8 +1445,23 @@ fl model::eval_smooth(const precalculate_byatom& p, fl e, const vec& v) {
 		e += eval_inter_smooth<Forces>(p, v[2]);
 	if (!m_other_pairs.empty())
 		e += eval_interacting_pairs_smooth<Forces, true>(p, v[2], m_other_pairs, coords, minus_forces);
-	if (!m_glue_pairs.empty())
-		e += eval_interacting_pairs_smooth<Forces>(p, v[2], m_glue_pairs, coords, minus_forces, true);
+	if (!m_glue_pairs.empty()) {
+		const fl cutoff = p.max_cutoff_sqr();
+		fl closure_energy = 0;
+		m_glue_pairs.for_each([&](const interacting_pair& pair) {
+			const vec r = coords[pair.b] - coords[pair.a];
+			const fl r2 = sqr(r);
+			pr term = r2 < cutoff ? p.eval_deriv(pair.table_index, r2) : p.glue_tail(r2);
+			vec force = term.second * r;
+			curl(term.first, force, v[2]);
+			closure_energy += term.first;
+			if (Forces) {
+				minus_forces[pair.a] -= force;
+				minus_forces[pair.b] += force;
+			}
+		});
+		e += closure_energy;
+	}
 
 	return e;
 }
@@ -1060,7 +1505,7 @@ struct pose_atom_layout {
 	pose_atom_layout(const atomv& atoms, sz movable_count) {
 		VINA_FOR(i, movable_count) {
 			const sz type = atoms[i].el;
-			if (type == EL_TYPE_H) continue;
+			if (!native_pose_atom(atoms[i])) continue;
 			by_element[type].push_back(elements.size());
 			elements.push_back(type);
 		}
@@ -1122,7 +1567,7 @@ fl model::rmsd_upper_bound(const model& m) const {
 		const atom& b = m.get_atom(i);
 		assert(a.ad == b.ad);
 		assert(a.xs == b.xs);
-		if(a.el != EL_TYPE_H) {
+		if(native_pose_atom(a)) {
 			sum += vec_distance_sqr(coords[i], m.coords[i]);
 			++counter;
 		}
@@ -1144,7 +1589,7 @@ fl model::rmsd_ligands_upper_bound(const model& m) const {
 			const atom& b = m.get_atom(i);
 			assert(a.ad == b.ad);
 			assert(a.xs == b.xs);
-			if(a.el != EL_TYPE_H) {
+			if(native_pose_atom(a)) {
 				sum += vec_distance_sqr(coords[i], m.coords[i]);
 				++counter;
 			}

@@ -28,6 +28,7 @@
 #define VINA_BFGS_H
 
 #include <cfenv>
+#include <functional>
 
 #include "conf.h"
 
@@ -115,31 +116,49 @@ struct trial_budget {
 	bool can_prune;
 };
 
-template<typename F>
+using bfgs_trial_limit = std::function<fl(const conf&, const flv&, fl)>;
+
+template<bool StrictArmijo = false, typename F>
 fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, bool first_step,
-               bool will_terminate, bool preserve_force_timing, conf& x_new, flv& g_new, fl& f1, int& evalcount) {
+               bool will_terminate, bool preserve_force_timing, conf& x_new, flv& g_new, fl& f1, int& evalcount,
+               int max_evals = 0, const bfgs_trial_limit& last_trial = {}) {
+	if (!std::isfinite(pg) || pg >= 0)
+		return 0;
 	const fl c0 = 0.0001;
 	const unsigned max_trials = 10;
 	const fl multiplier = 0.5;
 	fl alpha = 1;
 
 	VINA_U_FOR(trial, max_trials) {
+		if (StrictArmijo && max_evals > 0 && evalcount >= max_evals)
+			return 0;
+		if (trial + 1 == max_trials && last_trial)
+			alpha = last_trial(x, p, alpha);
 		x_new.set_incremented(x, p, alpha);
-		// Retain the last trial even if it fails. When later calls reuse the
-		// model's forces, keep the original writes on the first and last trial.
-		const bool last_trial = trial + 1 == max_trials;
-		const bool energy_only_allowed = preserve_force_timing ? !last_trial && trial != 0 :
-		    will_terminate || (!last_trial && (first_step || trial != 0));
-		const trial_budget budget{f0, c0 * alpha * pg, energy_only_allowed, !last_trial && !preserve_force_timing};
+		const bool final_trial = trial + 1 == max_trials;
+		const bool energy_only_allowed = preserve_force_timing ? !final_trial && trial != 0 :
+		    will_terminate || (!final_trial && (first_step || trial != 0));
+		const trial_budget budget{f0, c0 * alpha * pg, energy_only_allowed, !final_trial && !preserve_force_timing};
 		f1 = f(x_new, g_new, budget);
-		evalcount++;
-		if (f1 - f0 < budget.armijo_rhs)
-			break;
+		++evalcount;
+		if (StrictArmijo) {
+			if (std::isfinite(f1) && f1 < f0 && f1 - f0 <= c0 * alpha * pg &&
+			    std::all_of(g_new.begin(), g_new.end(), [](fl x) { return std::isfinite(x); }))
+				return alpha;
+		} else if (f1 - f0 < c0 * alpha * pg) {
+			return alpha;
+		}
 		alpha *= multiplier;
 	}
-	// Upstream retains the last evaluated pose even after ten failed trials,
-	// with alpha halved once more for the Hessian update.
-	return alpha;
+	return 0; // No trial passed the acceptance test.
+}
+
+template<bool StrictArmijo = false, typename F>
+fl line_search(F& f, const conf& x, fl f0, const flv& p, fl pg, conf& trial, flv& gradient,
+               fl& energy, int& evalcount, int max_evals = 0, const bfgs_trial_limit& last_trial = {}) {
+	auto evaluate = [&](const conf& c, flv& g, const trial_budget&) { return f(c, g); };
+	return line_search<StrictArmijo>(evaluate, x, f0, p, pg, false, false, false, trial, gradient,
+	                                 energy, evalcount, max_evals, last_trial);
 }
 
 inline void set_diagonal(flmat& m, fl x) {
@@ -149,11 +168,34 @@ inline void set_diagonal(flmat& m, fl x) {
 
 struct bfgs_result {
 	fl energy;
-	bool reverted;
+	bool restore_coordinates;
+};
+
+// Fixed centroid and length scale for rigid-body steps in a single ligand.
+struct bfgs_rigid_metric {
+	vec centroid_offset;
+	fl inverse_rotation_scale;
+
+	void to_conformation_step(flv& step) const {
+		const vec angle = inverse_rotation_scale * vec(step[3], step[4], step[5]);
+		const vec shift = vec(step[0], step[1], step[2]) - cross_product(angle, centroid_offset);
+		VINA_FOR(i, 3) {
+			step[i] = shift[i];
+			step[i + 3] = angle[i];
+		}
+	}
+
+	void to_centroid_gradient(flv& gradient) const {
+		const vec force(gradient[0], gradient[1], gradient[2]);
+		const vec torque(gradient[3], gradient[4], gradient[5]);
+		const vec scaled = inverse_rotation_scale * (torque - cross_product(centroid_offset, force));
+		VINA_FOR(i, 3)
+			gradient[i + 3] = scaled[i];
+	}
 };
 
 // Each search or refinement loop owns a workspace for its fixed conformation
-// layout. Every minimization starts with a fresh identity inverse Hessian.
+// layout. Every minimization starts with a fresh positive diagonal inverse Hessian.
 class bfgs_workspace {
 	conf trial, original;
 	flv gradient, trial_gradient, direction, minus_hy;
@@ -165,27 +207,47 @@ public:
 		  trial_gradient(gradient.size()), direction(gradient.size()),
 		  minus_hy(gradient.size()), h(gradient.size()) {}
 
-	template<typename F>
-	bfgs_result minimize(F& f, conf& x, unsigned max_steps, int& evalcount) {
-		return minimize(f, [](flv&) {}, x, max_steps, evalcount);
+	template<bool StrictArmijo = false, typename F>
+	bfgs_result minimize(F& f, conf& x, unsigned max_steps, int& evalcount,
+	                     const flv* inverse_metric = nullptr, int max_evals = 0,
+	                     const bfgs_rigid_metric* rigid_metric = nullptr, const bfgs_trial_limit& last_trial = {}) {
+		auto trial = [&](const conf& c, flv& g, const trial_budget&) { return f(c, g); };
+		return minimize<StrictArmijo>(f, trial, [](flv&) {}, x, max_steps, evalcount, false,
+		                              inverse_metric, max_evals, rigid_metric, last_trial);
 	}
 
 	template<typename F, typename Project>
 	bfgs_result minimize(F& f, const Project& project, conf& x, unsigned max_steps, int& evalcount) {
-		auto evaluate_trial = [&](const conf& c, flv& g, const trial_budget&) { return f(c, g); };
-		return minimize(f, evaluate_trial, project, x, max_steps, evalcount);
+		auto trial = [&](const conf& c, flv& g, const trial_budget&) { return f(c, g); };
+		return minimize(f, trial, project, x, max_steps, evalcount);
 	}
 
-	template<typename F, typename Trial, typename Project>
-	bfgs_result minimize(F& f, Trial& evaluate_trial, const Project& project, conf& x,
-	                     unsigned max_steps, int& evalcount, bool preserve_force_timing = false) {
+	template<bool StrictArmijo = false, typename F, typename Trial, typename Project>
+	bfgs_result minimize(F& f, Trial& evaluate_trial, const Project& project, conf& x, unsigned max_steps,
+	                     int& evalcount, bool preserve_force_timing = false, const flv* inverse_metric = nullptr,
+	                     int max_evals = 0, const bfgs_rigid_metric* rigid_metric = nullptr,
+	                     const bfgs_trial_limit& last_trial = {}) {
+		if (inverse_metric) {
+			VINA_CHECK(StrictArmijo && inverse_metric->size() == h.dim());
+			h.clear();
+			VINA_FOR(i, h.dim()) {
+				VINA_CHECK(std::isfinite((*inverse_metric)[i]) && (*inverse_metric)[i] > 0);
+				h(i, i) = (*inverse_metric)[i];
+			}
+		}
 		original = x;
 		fl energy = f(x, gradient);
 		project(gradient);
 		++evalcount;
 		const fl initial_energy = energy;
+		if (StrictArmijo && (!std::isfinite(energy) ||
+		    !std::all_of(gradient.begin(), gradient.end(), [](fl x) { return std::isfinite(x); }) ||
+		    std::sqrt(scalar_product(gradient, gradient)) < 1e-5))
+			return {energy, false};
+
+		bool restore_coordinates = false;
 		VINA_U_FOR(step, max_steps) {
-			const bool starts_at_identity = step == 0 && std::fegetround() == FE_TONEAREST &&
+			const bool starts_at_identity = step == 0 && !inverse_metric && std::fegetround() == FE_TONEAREST &&
 			    std::all_of(gradient.begin(), gradient.end(), [](fl value) { return std::isfinite(value); });
 			fl initial_gradient_sqr = 0;
 			fl pg;
@@ -205,7 +267,7 @@ public:
 				// subtraction also preserves +0 when the norm vanishes.
 				pg = fl(0) - initial_gradient_sqr;
 			} else {
-				if (step == 0) {
+				if (step == 0 && !inverse_metric) {
 					h.clear();
 					set_diagonal(h, 1);
 				}
@@ -213,16 +275,31 @@ public:
 				pg = scalar_product(direction, gradient);
 			}
 			const bool will_terminate = step + 1 == max_steps ||
-				!(std::sqrt(starts_at_identity ? initial_gradient_sqr : scalar_product(gradient, gradient)) >= 1e-5);
+				(!StrictArmijo && !(std::sqrt(starts_at_identity ? initial_gradient_sqr : scalar_product(gradient, gradient)) >= 1e-5));
+			const flv* conformation_step = &direction;
+			if (StrictArmijo && rigid_metric) {
+				minus_hy = direction;
+				rigid_metric->to_conformation_step(minus_hy);
+				conformation_step = &minus_hy;
+			}
 			fl trial_energy = 0;
-			const fl alpha = line_search(evaluate_trial, x, energy, direction, pg, step == 0,
-			                             will_terminate, preserve_force_timing, trial, trial_gradient, trial_energy, evalcount);
+			const fl alpha = line_search<StrictArmijo>(evaluate_trial, x, energy, *conformation_step, pg, step == 0,
+			                                           will_terminate, preserve_force_timing,
+			                                           trial, trial_gradient, trial_energy, evalcount, max_evals, last_trial);
+			if (alpha == 0) {
+				restore_coordinates = true; // The model may reflect the last rejected trial.
+				break;
+			}
 			energy = trial_energy;
 			std::swap(x, trial);
 			// The inverse Hessian is only used by subsequent steps.
 			if (will_terminate) break;
-			// Only the retained trial supplies a gradient to the next step.
 			project(trial_gradient);
+			if (StrictArmijo && !(std::sqrt(scalar_product(trial_gradient, trial_gradient)) >= 1e-5)) break;
+			if (starts_at_identity) {
+				h.clear();
+				set_diagonal(h, 1);
+			}
 			gradient.swap(trial_gradient);
 			// The previous gradient is now scratch until the next trial.
 			flv& y = trial_gradient;
@@ -230,10 +307,32 @@ public:
 				y[i] = gradient[i] - y[i];
 
 			const fl yp = scalar_product(y, direction);
+			const fl sy = alpha * yp;
+			// Armijo decrease alone does not guarantee positive secant curvature.
+			// Keep the current positive metric when the pair cannot update it.
+			if (!std::isfinite(sy) || sy < epsilon_fl)
+				continue;
 			if (step == 0) {
-				h.clear();
-				const fl yy = scalar_product(y, y);
-				set_diagonal(h, std::abs(yy) > epsilon_fl ? alpha * yp / yy : 1);
+				fl yy = scalar_product(y, y);
+				if (inverse_metric) {
+					yy = 0;
+					VINA_FOR_IN(i, y) yy += y[i] * y[i] * (*inverse_metric)[i];
+				}
+				if (std::isfinite(yy) && yy > epsilon_fl) {
+					const fl scale = sy / yy;
+					if (std::isfinite(scale) && scale > 0) {
+						if (inverse_metric) {
+							// Preserve the relative geometric scales during the first
+							// secant rescaling, rather than replacing D by identity.
+							bool valid = true;
+							VINA_FOR(i, h.dim()) {
+								const fl value = scale * (*inverse_metric)[i];
+								valid = valid && std::isfinite(value) && value > 0;
+							}
+							if (valid) VINA_FOR(i, h.dim()) h(i, i) = scale * (*inverse_metric)[i];
+						} else set_diagonal(h, scale);
+					}
+				}
 			}
 			bfgs_update(h, direction, y, alpha, yp, minus_hy);
 		}
@@ -242,7 +341,7 @@ public:
 			std::swap(x, original);
 			return {initial_energy, true};
 		}
-		return {energy, false};
+		return {energy, restore_coordinates};
 	}
 };
 

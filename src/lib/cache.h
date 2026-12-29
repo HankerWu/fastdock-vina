@@ -78,20 +78,40 @@ public:
 	static std::bitset<XS_TYPE_SIZE> map_types(const szv& atom_types);
 	std::bitset<XS_TYPE_SIZE> missing_map_types(std::bitset<XS_TYPE_SIZE> types) const;
     static std::vector<path> map_paths(const std::string& prefix);
-    void read(const std::string& str, const szv* atom_types = nullptr, bool extend = false);
+    void read(const std::string& str, const szv* atom_types = nullptr, bool extend = false, const model* receptor = nullptr);
+    void read(const std::string& str, const model* receptor) { read(str, nullptr, false, receptor); }
     void write(const std::string& out_prefix, const szv& atom_types, const std::string& gpf_filename="NULL",
                const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
                const std::vector<path>& protected_paths = {});
 	void populate(const model& m, const precalculate& p, const ScoringFunction& scoring,
 	              const szv_grid& receptor_index,
-	              const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu = 1);
+	              const std::bitset<XS_TYPE_SIZE>& map_types_needed, sz cpu,
+	              const std::vector<szv>& rigid_exclusions);
+	// Read-only search view of these same maps. Explicit refinement continues
+	// through non_cache and does not see the interpolant.
+	struct cubic_view : public igrid {
+		explicit cubic_view(const cache& maps) : maps(maps) {}
+		fl eval(const model& m, fl v) const override { return maps.eval_cubic(m, v, nullptr, false); }
+		fl eval_intra(model& m, fl v) const override { return maps.eval_cubic(m, v, nullptr, true); }
+		fl eval_deriv(model& m, fl v) const override { return maps.eval_cubic(m, v, &m.minus_forces, false); }
+	private:
+		const cache& maps;
+	};
 private:
+	fl eval_cubic(const model& m, fl v, vecv* gradient, bool flex_only) const;
+	const grid& field_for(sz atom, sz type) const {
+		return atom < m_flex_grids.size() && m_flex_grids[atom].initialized() ? m_flex_grids[atom] : m_grids[type];
+	}
 	friend struct model;
 	static sz map_type(sz type);
 	fl eval_energy(const model& m, fl v, bool flex_only, fl* flex_energy = nullptr) const;
 	grid_dims m_gd;
 	fl m_slope; // does not get (de-)serialized
 	std::vector<grid> m_grids;
+	// Atom-specific fields only for flexible receptor atoms with covalent exclusions.
+	std::vector<grid> m_flex_grids;
+	std::string m_flex_definition;
+	static std::string flex_definition(const model& receptor);
 };
 
 #endif

@@ -26,6 +26,7 @@
 #include "coords.h"
 #include "mutate.h"
 #include "quasi_newton.h"
+#include "trajectory_archive.h"
 
 output_type monte_carlo::operator()(model& m, const precalculate_byatom& p, const igrid& ig, const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator) const {
 	output_container tmp;
@@ -41,43 +42,99 @@ bool metropolis_accept(fl old_f, fl new_f, fl temperature, rng& generator) {
 }
 
 // out is sorted
-void monte_carlo::operator()(model& m, output_container& out, const precalculate_byatom& p, const igrid& ig, const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator) const {
+void monte_carlo::operator()(model& m, output_container& out, const precalculate_byatom& p, const igrid& ig, const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator, trajectory_archive* archive, search_trajectory_counters* counters,
+                             const boost::optional<vec>& pocket_start, bool prepared_torsions) const {
 	quasi_newton minimize(m, p, ig, local_steps);
-	run(m, out, corner1, corner2, increment_me, generator, minimize);
+	run(m, out, corner1, corner2, increment_me, generator, minimize, archive,
+	    counters, pocket_start, prepared_torsions);
 }
 
-void monte_carlo::run(model& m, output_container& out,
-                      const vec& corner1, const vec& corner2, incrementable* increment_me, rng& generator,
-                      quasi_newton& minimize) const {
+void monte_carlo::run(model& m, output_container& out, const vec& corner1, const vec& corner2,
+                      incrementable* increment_me, rng& generator, quasi_newton& minimize,
+                      trajectory_archive* archive, search_trajectory_counters* counters,
+                      const boost::optional<vec>& pocket_start, bool prepared_torsions) const {
 	int evalcount = 0;
+	if (counters)
+		counters->separate_hunt_chain = separate_hunt_chain;
 	vec authentic_v(1000, 1000, 1000); // FIXME? this is here to avoid max_fl/max_fl
 	const conf_size s = m.get_size();
 	output_type tmp(s, 0);
 	tmp.c.randomize(corner1, corner2, generator);
+	// Zero offsets reproduce the prepared internal geometry. Draw all native
+	// random values first to preserve the placement and subsequent RNG stream.
+	if (prepared_torsions)
+		for (auto& lig : tmp.c.ligands)
+			std::fill(lig.torsions.begin(), lig.torsions.end(), 0.0);
+	if (pocket_start || (counters && m.num_ligands() == 1 && m.num_flex() == 0)) {
+		auto& ligand = tmp.c.ligands.front();
+		vec center = m.ligand_heavy_centroid(ligand);
+		if (pocket_start) {
+			ligand.rigid.position += *pocket_start - center;
+			if (counters)
+				center = m.ligand_heavy_centroid(ligand);
+		}
+		if (counters) {
+			counters->initial_centroid = center;
+			counters->pocket_anchored = bool(pocket_start);
+		}
+	}
 	output_type candidate(s, 0);
 	fl best_e = max_fl;
+	bool reference_from_save = false;
 	VINA_U_FOR(step, global_steps) {
 		if(increment_me)
 			++(*increment_me);
 		if((max_evals > 0) & (evalcount > max_evals))
 			break;
 		candidate.c = tmp.c;
-		mutate_conf(candidate.c, m, mutation_amplitude, generator);
-		minimize(candidate, hunt_cap, evalcount);
+		const bool reoriented = mutate_conf(candidate.c, m, mutation_amplitude, generator,
+		                                    mixed_reorientation, separate_hunt_chain, centered_rotation, balanced_torsion,
+		                                    rotation_axis.get_ptr());
+		const int before_hunt = evalcount;
+		minimize(candidate, hunt_cap, evalcount, false, nullptr, 0, hunt_grid_spacing);
+		if (counters) {
+			++counters->hunt_calls;
+			counters->hunt_evals += evalcount - before_hunt;
+			counters->rigid_reorientations += reoriented;
+			counters->mixed_accept_checks += reference_from_save;
+		}
 		if(step == 0 || metropolis_accept(tmp.e, candidate.e, temperature, generator)) {
 			std::swap(tmp.c, candidate.c);
 			tmp.e = candidate.e;
+			reference_from_save = false;
+			if (counters)
+				++counters->accepted_steps;
+
+			// Hunt minimization left m at the accepted conformation. The shadow
+			// archive must observe it before the historical second minimization.
+			if (archive)
+				archive->capture(m, tmp, min_rmsd, num_saved_mins, diverse_archive);
 
 			// FIXME only for very promising ones
 			if(tmp.e < best_e || out.size() < num_saved_mins) {
-				minimize(tmp, authentic_v, evalcount);
-				m.get_heavy_atom_movable_coords(tmp.coords);
-				add_to_output_container(out, tmp, min_rmsd, num_saved_mins); // 20 - max size
+				if (archive)
+					++archive->native_refinements;
+				const int before_second = evalcount;
+				// The separated chain keeps the accepted hunt state and its
+				// energy. Reuse the trial buffer for the saved minimum.
+				output_type& saved = separate_hunt_chain ? candidate : tmp;
+				if (separate_hunt_chain)
+					saved.c = tmp.c;
+				minimize(saved, authentic_v, evalcount);
+				if (counters) {
+					++counters->second_calls;
+					counters->second_evals += evalcount - before_second;
+				}
+				m.get_heavy_atom_movable_coords(saved.coords);
+				add_to_output_container(out, saved, min_rmsd, num_saved_mins); // 20 - max size
+				reference_from_save = !separate_hunt_chain;
 				if(tmp.e < best_e)
 					best_e = tmp.e;
 			}
 		}
 	}
+	if (archive)
+		archive->native_evaluations = evalcount;
 	VINA_CHECK(!out.empty());
 	VINA_CHECK(out.front().e <= out.back().e); // make sure the sorting worked in the correct order
 }

@@ -25,7 +25,10 @@
 
 #include "model.h"
 
-// does not set model
-void mutate_conf(conf& c, const model& m, fl amplitude, rng& generator);
+// True for a non-native rotation (global or axial). The optional axis contains
+// two model indices, resolved from the current ligand before starting workers.
+bool mutate_conf(conf& c, model& m, fl amplitude, rng& generator, bool mixed_reorientation,
+                 bool use_proposal_geometry = false, bool centered_rotation = false,
+                 bool balanced_torsion = false, const std::pair<sz, sz>* rotation_axis = nullptr);
 
 #endif

@@ -20,13 +20,20 @@
 
 */
 
+#include <algorithm>
 // Modified for FastDock Vina: use the same streaming parser for file and string inputs.
 
 #include <string>
 #include <fstream> // for getline ?
 #include <sstream> // in parse_two_unsigneds
+#include <cfenv>
+#include <cfloat>
+#include <locale>
+#include <type_traits>
 #include <cctype> // isspace
 #include <exception>
+#include <map>
+#include <set>
 #include <boost/utility.hpp> // for noncopyable 
 #include <boost/optional.hpp>
 #include <boost/filesystem/fstream.hpp>
@@ -52,14 +59,8 @@ struct parsed_atom : public atom {
 };
 
 void add_context(context& c, const std::string& str) {
-    constexpr sz remark_prefix_size = 7;
-    if (str.compare(0, remark_prefix_size, "REMARK ") == 0) {
-        // These fields describe a previous run. Pose output writes fresh scores.
-        for (const char* field : {"VINA RESULT:", "INTER + INTRA:", "INTER:",
-                                 "INTRA:", "CONF_INDEPENDENT:", "UNBOUND:"})
-            if (str.compare(remark_prefix_size, std::char_traits<char>::length(field), field) == 0)
-                return;
-    }
+    if (str.compare(0, 7, "REMARK ") == 0 && is_vina_score_remark(str))
+        return;
     c.emplace_back(str, boost::none);
 }
 
@@ -91,6 +92,16 @@ T checked_convert_substring(const std::string& str, sz first, sz last,
         ++begin;
     if (allow_blank && begin == last)
         return T{};
+#if FLT_EVAL_METHOD == 0 && !defined(__FAST_MATH__)
+    // Consume the entire field. Keep Boost's syntax and errors for all other inputs.
+    if (std::is_same<T, fl>::value && std::locale() == std::locale::classic() &&
+        std::fegetround() == FE_TONEAREST) {
+        fl value;
+        const char* end = str.data() + last;
+        if (parse_plain_decimal(str.data() + begin, end, value) == end)
+            return value;
+    }
+#endif
     try {
         return boost::lexical_cast<T>(str.data() + begin, last - begin);
     } catch (const boost::bad_lexical_cast&) {
@@ -99,7 +110,7 @@ T checked_convert_substring(const std::string& str, sz first, sz last,
     }
 }
 
-parsed_atom parse_pdbqt_atom_string(const std::string& str) {
+parsed_atom parse_pdbqt_atom_string(const std::string& str, atom_type::t typing) {
     unsigned number = checked_convert_substring<unsigned>(str, 7, 11, "Atom number");
     vec coords(checked_convert_substring<fl>(str, 31, 38, "Coordinate"),
                checked_convert_substring<fl>(str, 39, 46, "Coordinate"),
@@ -114,8 +125,11 @@ parsed_atom parse_pdbqt_atom_string(const std::string& str) {
     sz ad = string_to_ad_type(name);
     parsed_atom tmp(ad, charge, coords, number);
 
-    if(is_non_ad_metal_name(name))
+    if(is_non_ad_metal_name(name)) {
+        if (typing == atom_type::AD && ad == AD_TYPE_SIZE)
+            throw pdbqt_parse_error("No AD4 atom parameters for " + name + ".", str);
         tmp.xs = XS_TYPE_Met_D;
+    }
     if(tmp.acceptable_type()) 
         return tmp;
     else
@@ -172,6 +186,8 @@ struct non_rigid_parsed {
 };
 
 struct parsing_struct {
+    explicit parsing_struct(atom_type::t typing) : typing(typing) {}
+    atom_type::t typing;
     // start reading after this class
     template<typename T> // T == parsing_struct
     struct node_t {
@@ -287,7 +303,7 @@ void parse_pdbqt_rigid(const path& name, rigid& r) {
         else if(starts_with(str, "WARNING")) {} // ignore - AutoDockTools bug workaround
         else if(starts_with(str, "REMARK")) {} // ignore
         else if(starts_with(str, "ATOM  ") || starts_with(str, "HETATM"))
-            r.atoms.push_back(parse_pdbqt_atom_string(str));
+            r.atoms.push_back(parse_pdbqt_atom_string(str, atom_type::XS));
         else if(starts_with(str, "MODEL"))
             throw pdbqt_parse_error("Unexpected multi-MODEL tag found in rigid receptor. "
                                     "Only one model can be used for the rigid receptor.");
@@ -308,7 +324,7 @@ void parse_pdbqt_root_aux(std::istream& in, parsing_struct& p, context& c) {
         else if(starts_with(str, "WARNING")) {} // ignore - AutoDockTools bug workaround
         else if(starts_with(str, "REMARK")) {} // ignore
         else if(starts_with(str, "ATOM  ") || starts_with(str, "HETATM"))
-            p.add(parse_pdbqt_atom_string(str), c);
+            p.add(parse_pdbqt_atom_string(str, p.typing), c);
         else if(starts_with(str, "ENDROOT"))
             return;
         else if(starts_with(str, "MODEL"))
@@ -351,7 +367,7 @@ void parse_pdbqt_branch_aux(std::istream& in, const std::string& str, parsing_st
 
     for(; i < p.atoms.size(); ++i)
         if(p.atoms[i].a.number == first) {
-            p.atoms[i].ps.push_back(parsing_struct());
+            p.atoms[i].ps.emplace_back(p.typing);
             parse_pdbqt_branch(in, p.atoms[i].ps.back(), c, first, second);
             break;
         }
@@ -419,10 +435,42 @@ void postprocess_branch(non_rigid_parsed& nr, parsing_struct& p, context& c, B& 
     }
 }
 
+namespace {
+bool rotor_reference_site(const atom& a) {
+    // Closure markers represent the missing partner across a broken ring bond.
+    return !a.is_hydrogen() && a.ad != AD_TYPE_W;
+}
+
+bool chemical_axis_end(const atom& a) {
+    return rotor_reference_site(a) && !ad_is_closure_dummy(a.ad);
+}
+
+// Count each declared bond once from its two cut components. Each component
+// includes its own axis endpoint, so it needs at least two reference sites.
+sz count_subtree_sites(const parsing_struct& tree, sz total, unsigned& torsions) {
+    sz sites = 0;
+    for (const auto& node : tree.atoms) {
+        if (rotor_reference_site(node.a)) ++sites;
+        for (const auto& child : node.ps) {
+            const sz child_sites = count_subtree_sites(child, total, torsions);
+            sites += child_sites;
+            if (child_sites >= 2 && total - child_sites >= 2 &&
+                chemical_axis_end(node.a) && chemical_axis_end(child.atoms[*child.immobile_atom].a))
+                ++torsions;
+        }
+    }
+    return sites;
+}
+} // namespace
+
 void postprocess_ligand(non_rigid_parsed& nr, parsing_struct& p, context& c, unsigned torsdof) {
     VINA_CHECK(!p.atoms.empty());
     nr.ligands.push_back(ligand(flexible_body(rigid_body(p.atoms[0].a.coords, 0, 0)), torsdof)); // postprocess_branch will assign begin and end
-    postprocess_branch(nr, p, c, nr.ligands.back());
+    const sz first = nr.atoms.size();
+    ligand& lig = nr.ligands.back();
+    postprocess_branch(nr, p, c, lig);
+    const sz sites = std::count_if(nr.atoms.begin() + first, nr.atoms.end(), rotor_reference_site);
+    count_subtree_sites(p, sites, lig.active_heavy_torsions);
 }
 
 void postprocess_residue(non_rigid_parsed& nr, parsing_struct& p, context& c) {
@@ -443,8 +491,9 @@ void postprocess_residue(non_rigid_parsed& nr, parsing_struct& p, context& c) {
     }
 }
 
-void parse_pdbqt_ligand(std::istream& in, non_rigid_parsed& nr, context& c) {
-    parsing_struct p;
+//dkoes, stream version
+void parse_pdbqt_ligand(std::istream& in, non_rigid_parsed& nr, context& c, atom_type::t typing) {
+    parsing_struct p(typing);
     boost::optional<unsigned> torsdof;
     parse_pdbqt_aux(in, p, c, torsdof, false);
     if (in.bad())
@@ -461,7 +510,7 @@ void parse_pdbqt_residue(std::istream& in, parsing_struct& p, context& c) {
     parse_pdbqt_aux(in, p, c, dummy, true);
 }
 
-void parse_pdbqt_flex(const path& name, non_rigid_parsed& nr, context& c) {
+void parse_pdbqt_flex(const path& name, non_rigid_parsed& nr, context& c, atom_type::t typing) {
     ifile in(name);
     std::string str;
 
@@ -472,7 +521,7 @@ void parse_pdbqt_flex(const path& name, non_rigid_parsed& nr, context& c) {
         else if(starts_with(str, "WARNING")) {} // ignore - AutoDockTools bug workaround
         else if(starts_with(str, "REMARK")) {} // ignore
         else if(starts_with(str, "BEGIN_RES")) {
-            parsing_struct p;
+            parsing_struct p(typing);
             parse_pdbqt_residue(in, p, c);
             postprocess_residue(nr, p, c);
         }
@@ -507,7 +556,7 @@ void parse_pdbqt_branch(std::istream& in, parsing_struct& p, context& c, unsigne
             return;
         }
         else if(starts_with(str, "ATOM  ") || starts_with(str, "HETATM")) {
-            parsed_atom a = parse_pdbqt_atom_string(str);
+            parsed_atom a = parse_pdbqt_atom_string(str, p.typing);
             if(a.number == to)
                 p.immobile_atom = p.atoms.size();
             p.add(a, c);
@@ -525,6 +574,30 @@ void parse_pdbqt_branch(std::istream& in, parsing_struct& p, context& c, unsigne
 
 
 //////////// new stuff //////////////////
+bool is_vina_score_remark(const std::string& line) {
+	// A ligand split from a previous docking output retains these diagnostic rows.
+	for (const char* prefix : {"REMARK VINA RESULT:", "REMARK VINA PRO RESULT:", "REMARK VINA NATIVE:",
+	                          "REMARK VINA AMIDE RESULT:", "REMARK VINA AMIDE PENALTY:", "REMARK VINA CONTACT ROTOR SCORE:",
+	                          "REMARK VINA PRO GAUSS2 SCALE:", "REMARK VINA TEMPLATE RESULT:",
+	                          "REMARK VINA TEMPLATE STAGE:", "REMARK VINA TEMPLATE OVERLAP:",
+	                          "REMARK VINA POLAR RESULT:", "REMARK VINA POLAR SCORES:",
+	                          "REMARK VINA POLAR TERMS:", "REMARK VINA POLAR MODE:",
+	                          "REMARK VINA POLAR BURIAL RESULT:", "REMARK VINA POLAR BURIAL TERMS:",
+	                          "REMARK VINA POLAR BURIAL DELTAS:", "REMARK VINA POLAR BURIAL MODE:",
+	                          "REMARK VINA POLAR BURIAL NATIVE RANK:",
+	                          "REMARK VINA NET POLAR RESULT:", "REMARK VINA NET POLAR TERMS:",
+	                          "REMARK VINA NET POLAR DELTAS:", "REMARK VINA NET POLAR MODE:",
+	                          "REMARK VINA NET POLAR WATER POINTS:", "REMARK VINA NET POLAR SATISFACTION:",
+	                          "REMARK VINA ARCHIVE RESULT:", "REMARK VINA ARCHIVE SUPPORT:",
+	                          "REMARK VINA ARCHIVE SOURCE:", "REMARK VINA ARCHIVE MODE:",
+	                          "REMARK INTER + INTRA:", "REMARK INTER:",
+	                          "REMARK INTRA:", "REMARK CONF_INDEPENDENT:", "REMARK UNBOUND:"}) {
+		if (starts_with(line, prefix))
+			return true;
+	}
+	return false;
+}
+
 struct pdbqt_initializer {
 
     model m;
@@ -569,13 +642,266 @@ struct pdbqt_initializer {
     void initialize(const atom_mobility& mobility, atomv rigid_atoms = {}) {
         m.initialize(mobility, std::move(rigid_atoms));
     }
+    static void replace_fixed_pose_coordinates(model& prepared, const non_rigid_parsed& pose,
+                                               const context& pose_context);
+    void initialize_explicit_ligand_bonds(const atom_mobility& mobility, std::istream& input);
 };
 
+namespace {
+
+unsigned fixed_pose_atom_serial(const std::string& line) {
+    auto token = line.substr(6, 5);
+    const auto first = token.find_first_not_of(" ");
+    const auto last = token.find_last_not_of(" ");
+    if (first == std::string::npos)
+        throw pdbqt_parse_error("PDBQT atom serial must be a positive decimal integer.", line);
+    token = token.substr(first, last - first + 1);
+    if (token.find_first_not_of("0123456789") != std::string::npos)
+        throw pdbqt_parse_error("PDBQT atom serial must be a positive decimal integer.", line);
+    const auto serial = checked_convert_substring<unsigned>(token, 1, token.size(), "Atom number");
+    if (!serial)
+        throw pdbqt_parse_error("PDBQT atom serial must be a positive decimal integer.", line);
+    return serial;
+}
+
+// Normalize layout tokens but keep their order and the full chemical metadata.
+std::string fixed_pose_layout_line(const parsed_line& line) {
+    if (line.second) {
+        // Keep the atom identity (including serial), charge and AD type.
+        const auto& text = line.first;
+        return text.substr(0, 30) + text.substr(68, 11);
+    }
+    std::istringstream input(line.first);
+    std::string tag, layout, token;
+    input >> tag;
+    if (tag == "REMARK") {
+        input >> token;
+        if (token != "SMILES" && token != "H" && token != "INDEX")
+            return {};
+        layout = tag + " " + token;
+    } else {
+        if (tag != "ROOT" && tag != "ENDROOT" && tag != "BRANCH" && tag != "ENDBRANCH" && tag != "TORSDOF")
+            return {};
+        layout = tag;
+    }
+    while (input >> token)
+        layout += " " + token;
+    return layout;
+}
+
+using fixed_pose_layout = std::vector<std::pair<std::string, const parsed_line*>>;
+
+fixed_pose_layout fixed_pose_layout_of(const context& lines) {
+    fixed_pose_layout result;
+    for (const auto& line : lines) {
+        auto signature = fixed_pose_layout_line(line);
+        if (!signature.empty())
+            result.emplace_back(std::move(signature), &line);
+    }
+    return result;
+}
+
+std::string unwrap_fixed_pose(const std::string& input) {
+    std::istringstream stream(input);
+    std::vector<std::string> lines;
+    std::string line;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        lines.push_back(line);
+    }
+    const auto content = [](const std::string& s) { return s.find_first_not_of(" \t") != std::string::npos; };
+    const auto first = std::find_if(lines.begin(), lines.end(), content);
+    if (first == lines.end())
+        throw pdbqt_parse_error("No atoms in the supplied pose coordinates.");
+    if (!starts_with(*first, "MODEL"))
+        return input;
+    const auto last = std::find_if(lines.rbegin(), lines.rend(), content).base() - 1;
+    std::istringstream header(*first), footer(*last);
+    std::string tag, extra;
+    unsigned model_number = 0;
+    if (!(header >> tag >> model_number) || tag != "MODEL" || !model_number || (header >> extra) ||
+        !(footer >> tag) || tag != "ENDMDL" || (footer >> extra) || first == last)
+        throw pdbqt_parse_error("Pose coordinates require exactly one complete MODEL or bare ligand PDBQT.");
+    std::ostringstream body;
+    for (auto it = first + 1; it != last; ++it) {
+        if (starts_with(*it, "MODEL") || starts_with(*it, "ENDMDL"))
+            throw pdbqt_parse_error("Pose coordinates require exactly one complete MODEL or bare ligand PDBQT.");
+        body << *it << '\n';
+    }
+    return body.str();
+}
+
+} // namespace
+
+std::map<unsigned, sz> ligand_heavy_indices_by_serial(const model& m) {
+    if (m.num_ligands() != 1)
+        throw std::invalid_argument("search_anchor requires one prepared ligand");
+    std::map<unsigned, sz> heavy;
+    std::set<unsigned> used;
+    const auto& ligand = m.get_ligand(0);
+    for (const auto& line : ligand.cont.lines()) {
+        if (!line.second) continue;
+        const auto serial = fixed_pose_atom_serial(line.first);
+        if (!used.insert(serial).second)
+            throw std::invalid_argument("search_anchor atom serial is ambiguous");
+        const sz index = *line.second;
+        if (index >= m.num_movable_atoms()) continue;
+        const auto& atom = m.movable_atom(index);
+        if (atom.el != EL_TYPE_H && atom.el != EL_TYPE_Dummy)
+            heavy.emplace(serial, index);
+    }
+    return heavy;
+}
+
+void pdbqt_initializer::replace_fixed_pose_coordinates(model& prepared, const non_rigid_parsed& pose,
+                                                      const context& pose_context) {
+    const context& prepared_context = prepared.ligands.front().cont.lines();
+    const auto original = fixed_pose_layout_of(prepared_context);
+    const auto candidate = fixed_pose_layout_of(pose_context);
+    if (original.size() != candidate.size() || pose.atoms.size() != prepared.num_movable_atoms())
+        throw pdbqt_parse_error("Pose coordinates differ from the prepared atom layout or chemical metadata.");
+
+    std::set<unsigned> serials;
+    vecv coordinates = prepared.coords;
+    VINA_FOR_IN(i, original) {
+        const auto& reference = *original[i].second;
+        const auto& current = *candidate[i].second;
+        if (original[i].first != candidate[i].first || bool(reference.second) != bool(current.second))
+            throw pdbqt_parse_error("Pose coordinates differ from the prepared atom layout or chemical metadata.",
+                                    current.first);
+        if (!reference.second)
+            continue;
+        const auto serial = fixed_pose_atom_serial(current.first);
+        if (!serials.insert(serial).second)
+            throw pdbqt_parse_error("Pose coordinates require unique positive atom serials.", current.first);
+        const vec& xyz = pose.atoms[*current.second].coords;
+        if (!std::isfinite(xyz[0]) || !std::isfinite(xyz[1]) || !std::isfinite(xyz[2]))
+            throw pdbqt_parse_error("Pose coordinates must be finite.", current.first);
+        coordinates[*reference.second] = xyz;
+    }
+    if (serials.size() != pose.atoms.size())
+        throw pdbqt_parse_error("Pose coordinates do not map every prepared atom.");
+    prepared.coords.swap(coordinates);
+}
+
+void replace_fixed_pose_coordinates(model& prepared, const std::string& pose) {
+    VINA_CHECK(prepared.num_ligands() == 1 && prepared.num_flex() == 0);
+    std::istringstream input(unwrap_fixed_pose(pose));
+    non_rigid_parsed parsed;
+    context lines;
+    // Parse/validate the pose tree without calling initialize(), which assigns
+    // bonds, XS types and interaction pairs from the pose coordinates.
+    parse_pdbqt_ligand(input, parsed, lines, prepared.atom_typing_used());
+    pdbqt_initializer::replace_fixed_pose_coordinates(prepared, parsed, lines);
+}
+
+
+void pdbqt_initializer::initialize_explicit_ligand_bonds(const atom_mobility& mobility,
+                                                          std::istream& input) {
+    auto& atoms = m.edit_atoms();
+    std::map<unsigned, sz> indices;
+    const auto& ligand = m.ligands.front();
+    for (const auto& line : ligand.cont.lines()) {
+        if (!line.second)
+            continue;
+        const auto serial = fixed_pose_atom_serial(line.first);
+        const sz index = *line.second;
+        if (!indices.emplace(serial, index).second)
+            throw pdbqt_parse_error("ligand_bonds requires unique positive PDBQT atom serials.", line.first);
+        const sz type = atoms[index].ad;
+        if (type >= AD_TYPE_G0 && type <= AD_TYPE_W)
+            throw pdbqt_parse_error("ligand_bonds does not support macrocycle or hydrated-ligand atom types.", line.first);
+        const vec& xyz = m.coords[index];
+        if (!std::isfinite(xyz[0]) || !std::isfinite(xyz[1]) || !std::isfinite(xyz[2]))
+            throw pdbqt_parse_error("ligand_bonds requires finite prepared coordinates.", line.first);
+    }
+    if (indices.size() != atoms.size())
+        throw pdbqt_parse_error("ligand_bonds requires a serial for every prepared atom.");
+
+    std::set<std::pair<sz, sz>> edges;
+    std::string line;
+    while (std::getline(input, line)) {
+        std::istringstream fields(line.substr(0, line.find('#')));
+        std::string first_token, second_token, extra;
+        if (!(fields >> first_token))
+            continue;
+        if (!(fields >> second_token) || (fields >> extra))
+            throw pdbqt_parse_error("ligand_bonds expects two atom serials on each edge line.", line);
+        const auto serial = [&](const std::string& token) {
+            if (token.find_first_not_of("0123456789") != std::string::npos)
+                throw pdbqt_parse_error("ligand_bonds atom serials must be positive integers.", line);
+            const auto value = checked_convert_substring<unsigned>(token, 1, token.size(), "Atom number");
+            const auto found = indices.find(value);
+            if (found == indices.end())
+                throw pdbqt_parse_error("ligand_bonds edge references an unknown prepared atom serial.", line);
+            return found->second;
+        };
+        const sz first = serial(first_token), second = serial(second_token);
+        if (first == second)
+            throw pdbqt_parse_error("ligand_bonds edge cannot connect an atom to itself.", line);
+        const auto edge = std::make_pair(std::min(first, second), std::max(first, second));
+        if (mobility.variable(edge.first, edge.second))
+            throw pdbqt_parse_error("ligand_bonds edge crosses a variable-distance torsion-tree pair.", line);
+        if (!edges.insert(edge).second)
+            throw pdbqt_parse_error("Duplicate ligand_bonds edge.", line);
+    }
+    for (const auto& rotor : mobility.declared_rotors())
+        if (!edges.count(rotor))
+            throw pdbqt_parse_error("ligand_bonds is missing a BRANCH rotor edge.");
+    for (const auto& edge : edges) {
+        const sz a = edge.first, b = edge.second;
+        const fl length = std::sqrt(vec_distance_sqr(m.coords[a], m.coords[b]));
+        if (!(length > epsilon_fl) || !std::isfinite(length))
+            throw pdbqt_parse_error("ligand_bonds bond endpoints have invalid coordinates.");
+        const bool rotatable = mobility.rotor(a, b);
+        atoms[a].bonds.emplace_back(atom_index(b, false), length, rotatable);
+        atoms[b].bonds.emplace_back(atom_index(a, false), length, rotatable);
+    }
+    for (const auto& atom : atoms) {
+        if ((atom.ad == AD_TYPE_H || atom.ad == AD_TYPE_HD) && atom.bonds.size() != 1)
+            throw pdbqt_parse_error("ligand_bonds requires one neighbor for each explicit hydrogen.");
+    }
+
+    std::vector<bool> visited(atoms.size(), false);
+    szv connected{0};
+    visited[0] = true;
+    for (sz i = 0; i < connected.size(); ++i) {
+        for (const auto& bond : atoms[connected[i]].bonds) {
+            const sz next = bond.connected_atom_index.i;
+            if (!visited[next]) {
+                visited[next] = true;
+                connected.push_back(next);
+            }
+        }
+    }
+    if (connected.size() != atoms.size())
+        throw pdbqt_parse_error("ligand_bonds must connect every atom of one prepared ligand.");
+
+    m.ligands.front().set_range();
+    atomv rigid_atoms;
+    m.assign_types(rigid_atoms, atoms);
+    m.initialize_pairs(mobility);
+    m.prepare_xs_map_atoms();
+}
+
+model parse_ligand_pdbqt_with_bonds(const std::string& ligand_name, atom_type::t atype,
+                                  const std::string& bonds_name) {
+    non_rigid_parsed parsed;
+    context lines;
+    ifile in(make_path(ligand_name));
+    parse_pdbqt_ligand(in, parsed, lines, atype);
+    pdbqt_initializer prepared(atype);
+    prepared.initialize_from_nrp(parsed, std::move(lines), true);
+    ifile bonds(make_path(bonds_name));
+    prepared.initialize_explicit_ligand_bonds(parsed.mobility(), bonds);
+    return prepared.m;
+}
 
 static model parse_ligand(std::istream& in, atom_type::t atype) {
     non_rigid_parsed nrp;
     context c;
-    parse_pdbqt_ligand(in, nrp, c);
+    parse_pdbqt_ligand(in, nrp, c, atype);
 
     pdbqt_initializer tmp(atype);
     tmp.initialize_from_nrp(nrp, std::move(c), true);
@@ -604,7 +930,7 @@ model parse_receptor_pdbqt(const std::string& rigid_name, const std::string& fle
     }
     
     if (!flex_name.empty()) {
-        parse_pdbqt_flex(make_path(flex_name), nrp, c);
+        parse_pdbqt_flex(make_path(flex_name), nrp, c, atype);
     }
 
     if (!flex_name.empty()) {

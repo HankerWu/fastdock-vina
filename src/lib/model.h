@@ -161,6 +161,8 @@ public:
 	}
 
 	bool empty() const { return !m_lines || m_lines->empty(); }
+	context::const_iterator begin() const { return lines().begin(); }
+	context::const_iterator end() const { return lines().end(); }
 	const context& lines() const {
 		static const context empty;
 		return m_lines ? *m_lines : empty;
@@ -181,6 +183,7 @@ private:
 };
 
 struct ligand : public flexible_body, atom_range {
+	unsigned active_heavy_torsions = 0; // Two-sided PDBQT axes used in the XS score divisor.
 	unsigned degrees_of_freedom; // can be different from the apparent number of rotatable bonds, because of the disabled torsions
 	atom_pair_list pairs;
 	pdbqt_context cont;
@@ -199,8 +202,14 @@ struct ad4cache;
 struct szv_grid; // forward declaration
 struct pdbqt_initializer; // forward declaration - only declared in parse_pdbqt.cpp
 struct precalculate_byatom; // forward declaration
+class pose_template;
+
+fl eval_interacting_pairs(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, const bool closure_pairs=false);
+fl eval_interacting_pairs_deriv(const precalculate_byatom& p, fl v, const interacting_pairs& pairs, const vecv& coords, vecv& forces, const bool closure_pairs=false);
 
 struct model {
+	using context_line_filter = bool (*)(const std::string&);
+
 public:
 	// Had to move it from private to public to make it work. 
 	// So we might have to fix that later
@@ -235,7 +244,16 @@ public:
 	szv get_movable_atom_types(atom_type::t atom_typing_used_) const;
 	vecv get_ligand_coords() const;
 	std::vector<double> get_ligand_coords();
+	bool within_grid(const grid_dims& gd, fl margin) const;
+	vecv get_grid_atom_movable_coords() const;
 	vecv get_heavy_atom_movable_coords() const;
+	vecv get_chemical_heavy_atom_movable_coords() const;
+	// Set c and return the regularized inverse diagonal of its Cartesian RMS metric.
+	fl max_heavy_atom_speed(const conf& base, const flv& direction);
+	flv geometry_inverse_metric(const conf& c);
+	std::vector<std::pair<sz, std::string>> chemical_heavy_atom_elements() const;
+	std::vector<szv> ligand_symmetry_permutations() const;
+	fl template_overlap(pose_template& reference) const;
 	void get_heavy_atom_movable_coords(vecv& out) const;
 	conf_size get_size() const;
 	conf get_initial_conf() const; // torsions = 0, orientations = identity, ligand positions = current
@@ -243,11 +261,7 @@ public:
 	void write_flex  (                  const path& name, const std::string& remark) const { write_context(flex_context.lines(), name, remark); }
 	void write_ligand(sz ligand_number, const path& name, const std::string& remark) const { VINA_CHECK(ligand_number < ligands.size()); write_context(ligands[ligand_number].cont.lines(), name, remark); }
 	void write_structure(std::ostream& out) const {
-		verify_bond_lengths();
-		VINA_FOR_IN(i, ligands)
-			write_context(ligands[i].cont.lines(), out);
-		if(num_flex() > 0) // otherwise remark is written in vain
-			write_context(flex_context.lines(), out);
+		write_structure_context(out, nullptr);
 	}
 	void write_structure(std::ostream& out, const std::string& remark) const {
 		out << remark;
@@ -263,16 +277,23 @@ public:
 		write_structure(out);
 		out.finish();
 	}
-	void write_model(std::ostream& out, sz model_number, const std::string& remark) const {
+	void write_model(std::ostream& out, sz model_number, const std::string& remark, context_line_filter omit_line = nullptr) const {
 		out << "MODEL " << model_number << '\n';
-		write_structure(out, remark);
+		out << remark;
+		write_structure_context(out, omit_line);
 		out << "ENDMDL\n";
 	}
 
 	void set (const conf& c);
 
+	void set_balanced_torsion(ligand_conf& c, sz ligand_number, sz torsion, fl angle);
 	fl gyration_radius(sz ligand_number) const; // uses coords
+	vec ligand_heavy_centroid(sz ligand_number) const;
+	vec ligand_heavy_centroid(const ligand_conf& conf) const;
 
+	const atomv& grid_atoms() const;
+	// Indexed by movable receptor atom, before ligands are appended.
+	std::vector<szv> rigid_bond_exclusions() const;
 	const atom_base& movable_atom  (sz i) const { assert(i < m_num_movable_atoms); return get_atom(i); }
 	const vec&       movable_coords(sz i) const { assert(i < m_num_movable_atoms); return coords[i]; }
 
@@ -284,7 +305,8 @@ public:
 	fl evali     (const precalculate_byatom& p,                  const vec& v           ) const;
 	fl eval_inter(const precalculate_byatom& p,                  const vec& v           ) const;
 	// Gradient uses the same layout as conf::set_incremented.
-	fl eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, flv& gradient);
+	fl eval_deriv(const precalculate_byatom& p, const igrid& ig, const vec& v, flv& gradient,
+	              pose_template* reference = nullptr);
 	fl eval_forces(const precalculate_byatom& p, const igrid& ig, const vec& v);
 	void project_forces(flv& gradient) const;
 	fl eval_intramolecular(const precalculate_byatom& p, const igrid& ig, const vec& v);
@@ -314,11 +336,16 @@ private:
 	friend class quasi_newton;
 	friend struct precalculate_byatom;
 	friend struct cache;
+	friend class anchored_search_grid;
+	friend class amide_search_grid;
+	friend class rotor_partition;
 	friend struct non_cache;
 	friend struct ad4cache;
 	friend struct szv_grid;
 	friend struct appender_info;
 	friend struct pdbqt_initializer;
+	friend class polar_geometry;
+	friend class net_polar;
 
 	void reset_search_state(const model& initial) {
 		coords = initial.coords;
@@ -328,7 +355,14 @@ private:
 			static_cast<flexible_body&>(ligands[i]) = initial.ligands[i];
 	}
 
-	void write_context(const context& c, std::ostream& out) const;
+	void write_structure_context(std::ostream& out, context_line_filter omit_line) const {
+		verify_bond_lengths();
+		VINA_FOR_IN(i, ligands)
+			write_context(ligands[i].cont.lines(), out, omit_line);
+		if (num_flex() > 0)
+			write_context(flex_context.lines(), out, omit_line);
+	}
+	void write_context(const context& c, std::ostream& out, context_line_filter omit_line = nullptr) const;
 	void write_context(const context& c, const path& name, const std::string& remark) const {
 		verify_bond_lengths();
 		ofile out(name);
@@ -340,9 +374,8 @@ private:
 	atom_index sz_to_atom_index(sz i) const; // grid_atoms, atoms
 	bool bonded_to_HD(const atom& a) const;
 	bool bonded_to_heteroatom(const atom& a) const;
-	void mark_bonded(sz atom, sz depth, sz origin, szv& visited) const;
+	void mark_bonded(sz origin, szv& visited, szv& frontier) const;
 
-	const atomv& grid_atoms() const;
 	const atomv& atoms() const {
 		if (m_atoms) return *m_atoms;
 		static const atomv empty;
@@ -364,6 +397,7 @@ private:
 	fl eval_inter_smooth(const precalculate_byatom& p, fl v);
 	template<bool Forces>
 	fl eval_smooth(const precalculate_byatom& p, fl energy, const vec& v);
+	vec ligand_heavy_centroid(sz ligand_number, const vecv& positions, const vec& origin) const;
 
 	vecv coords;
 	vecv minus_forces;
