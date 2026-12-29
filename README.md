@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [快速开始](#快速开始) · [选姿示例](#延后筛选候选姿势) · [基准测试](#基准测试) · [FastDock 主线](https://github.com/HankerWu/fastdock-vina/tree/main)
 
-FastDock Vina Pro 是基于 [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina) 的 CPU 分子对接工具。输入准备好的蛋白质、配体和搜索盒，就能得到一组按预测亲和力排序的结合姿势。
+FastDock Vina Pro 是基于 [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina) 的 CPU 分子对接工具。给定准备好的受体、配体和搜索盒，程序预测结合姿势，并提供一个用于配体排序的物理分数。
 
 `fastdock-vina-pro` 是 FastDock 的扩展分支。它把搜索、选姿和评分分开，方便定位对接误差。例如，接近晶体结构的姿势排在第二位时，你可以固定坐标检查评分，或改变候选筛选时机，观察哪些姿势能进入最后的精修。
 
@@ -31,15 +31,40 @@ mkdir -p demo_out
   --receptor examples/basic/1iep_receptor.pdbqt \
   --ligand examples/basic/1iep_ligand.pdbqt \
   --config examples/basic/1iep_receptor.box.txt \
-  --scoring vina --cpu 4 --seed 43 \
+  --cpu 4 --seed 43 \
   --exhaustiveness 8 --num_modes 3 \
   --out demo_out/1iep_out.pdbqt
-grep 'REMARK VINA RESULT' demo_out/1iep_out.pdbqt
+grep -E 'REMARK (FASTDOCK SCORE|VINA RESULT)' demo_out/1iep_out.pdbqt
 ```
 
 `demo_out/1iep_out.pdbqt` 中的每个 `MODEL` 对应一个姿势。`REMARK VINA RESULT` 后依次是预测亲和力（kcal/mol）和相对首位姿势的 RMSD 下界与上界（Å）。在同一评分设置下，分数越低越有利。首位姿势的两个 RMSD 都是零，因为它和自身比较。要判断预测是否接近实验结构，需要另行比较晶体坐标。
 
 使用自己的体系时，替换两个 PDBQT 文件，并按[搜索盒示例](examples/basic/1iep_receptor.box.txt)设置 `center_x/y/z` 和 `size_x/y/z`。中心坐标与盒子边长均以 Å 为单位，使用受体的坐标系。
+
+### 用 Pro 分数给配体排序
+
+默认的 `--scoring auto` 保留原生 Vina 的搜索、精修和姿势顺序。它用首位姿势给每个配体计算一个独立的物理排序分，写在首个 `MODEL` 的 `REMARK FASTDOCK SCORE:` 行。终端也会输出 `FASTDOCK SCORE:`。在相同设置下，分数越低越有利。请按这一行给配体排序，`REMARK VINA RESULT` 仍为各姿势的原生 Vina 输出。Pro 分数未经结合自由能标定。
+
+| 配体输入 | 自动选择的评分 |
+| --- | --- |
+| 普通 PDBQT | `B_core` 使用受体探针、配体几何、原子相互作用和残基接触。 |
+| 带 Pro 参数的 PDBQT | `B_donor` 在上述基础上加入扭转偏好和中性羧酸供体修正。 |
+
+**同一配体库应使用同一种评分。** 使用完整模型时，先用 Python 3.10+ 和 RDKit 为带 SMILES 与原子映射的 Meeko 配体准备参数。每个配体只需准备一次，输出文件名须未被占用。对接和评分由 C++ 完成，无需 Python、RDKit 或神经网络。显式指定 `--scoring pro` 可以在缺少参数时报错。
+
+```bash
+mkdir -p demo_out
+python3 tools/prepare_pro_ligand.py examples/basic/1iep_ligand.pdbqt demo_out/1iep_pro.pdbqt
+./build/vina \
+  --receptor examples/basic/1iep_receptor.pdbqt \
+  --ligand demo_out/1iep_pro.pdbqt \
+  --config examples/basic/1iep_receptor.box.txt \
+  --scoring pro --cpu 4 --seed 43 --exhaustiveness 8 --num_modes 3 \
+  --out demo_out/1iep_pro_out.pdbqt
+grep 'REMARK FASTDOCK SCORE' demo_out/1iep_pro_out.pdbqt
+```
+
+Pro 适用于明确指定搜索盒、直接提供刚性受体、每次对接一个配体的原生 Vina 设置，支持 `--batch`、`--local_only` 和 `--score_only`。复分时用原制备配体搭配 `--pose_coordinates`，保留相同的参考构象和盒中心。显式指定 `--scoring vina` 可获得原版输出。柔性受体、读入地图、自动定盒及下方的延后选姿等模式沿用各自原有评分。
 
 ### 延后筛选候选姿势
 

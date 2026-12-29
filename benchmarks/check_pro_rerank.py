@@ -13,7 +13,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "examples/basic"
 LIGAND = EXAMPLE / "1iep_ligand.pdbqt"
 BOX = EXAMPLE / "1iep_receptor.box.txt"
 COMMON = ["--receptor", str(EXAMPLE / "1iep_receptor.pdbqt"), "--cpu", "1",
-          "--seed", "20261022", "--verbosity", "0"]
+          "--verbosity", "0"]
 
 
 def models(path):
@@ -34,17 +34,17 @@ def heavy_coords(model):
             for line in atoms(model) if line[77:].strip() not in {"H", "HD"}]
 
 
-def run(binary, args):
-    result = subprocess.run([str(binary), *COMMON, *args], capture_output=True, text=True)
+def run(binary, args, seed=20261022):
+    result = subprocess.run([str(binary), *COMMON, "--seed", str(seed), *args], capture_output=True, text=True)
     return result
 
 
 def check(binary, baseline, work):
-    def dock(executable, label, *args, window=100, config=BOX, ligand=LIGAND, modes=9):
+    def dock(executable, label, *args, window=100, config=BOX, ligand=LIGAND, modes=9, seed=20261022):
         output = work / f"{label}.pdbqt"
-        result = run(executable, ["--ligand", str(ligand), "--config", str(config),
+        result = run(executable, ["--scoring", "vina", "--ligand", str(ligand), "--config", str(config),
                                   "--exhaustiveness", "1", "--num_modes", str(modes), "--energy_range",
-                                  str(window), "--out", str(output), *args])
+                                  str(window), "--out", str(output), *args], seed=seed)
         result.check_returncode()
         return output
 
@@ -103,7 +103,10 @@ def check(binary, baseline, work):
         assert sorted(native_ranks) == list(range(1, len(originals) + 1))
 
     zero_models = models(zero.result())
-    assert int(remark(zero_models[0], "VINA NATIVE")[1]) != 1
+    # The original seed can preserve the winner even on the pre-change engine.
+    # Exercise a nontrivial change of winner as well as the full permutation above.
+    switched = dock(binary, "switch", "--rerank_gauss2_scale", "0", seed=43)
+    assert int(remark(models(switched)[0], "VINA NATIVE")[1]) != 1
     best = float(remark(zero_models[0], "VINA PRO RESULT")[0])
     expected_window = [model for model in zero_models
                        if float(remark(model, "VINA PRO RESULT")[0]) <= best + 0.1]

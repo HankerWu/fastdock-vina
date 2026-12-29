@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [Build](#build) · [First docking run](#first-docking-run) · [Pose selection](#late-pose-selection) · [Benchmarks](#benchmarks) · [FastDock main](https://github.com/HankerWu/fastdock-vina/tree/main)
 
-FastDock Vina Pro is a CPU docking tool based on [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina). Give it a prepared protein, a ligand and a search box to get binding poses ranked by predicted affinity.
+FastDock Vina Pro is a CPU docking tool based on [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina). Supply a prepared receptor, ligand and search box to predict binding poses and obtain a physical score for ranking ligands.
 
 The `fastdock-vina-pro` branch lets you study search, pose selection and scoring separately. For example, if a pose close to the crystal structure ranks second, you can rescore it at fixed coordinates or change when the engine filters candidates for final refinement.
 
@@ -29,15 +29,40 @@ mkdir -p demo_out
   --receptor examples/basic/1iep_receptor.pdbqt \
   --ligand examples/basic/1iep_ligand.pdbqt \
   --config examples/basic/1iep_receptor.box.txt \
-  --scoring vina --cpu 4 --seed 43 \
+  --cpu 4 --seed 43 \
   --exhaustiveness 8 --num_modes 3 \
   --out demo_out/1iep_out.pdbqt
-grep 'REMARK VINA RESULT' demo_out/1iep_out.pdbqt
+grep -E 'REMARK (FASTDOCK SCORE|VINA RESULT)' demo_out/1iep_out.pdbqt
 ```
 
 Each `MODEL` in `demo_out/1iep_out.pdbqt` contains one pose. The three numbers after `REMARK VINA RESULT` give the predicted affinity in kcal/mol and the lower and upper RMSD bounds in Å relative to the top-ranked pose. Lower scores are more favorable under the same scoring settings. The first pose has zero RMSD because it is compared with itself. Measuring accuracy against a crystal structure requires a separate comparison.
 
 For your own system, replace the two PDBQT files and set `center_x/y/z` and `size_x/y/z` in a [box file](examples/basic/1iep_receptor.box.txt). Specify the center and side lengths in Å in the receptor coordinate frame.
+
+### Rank ligands with Pro
+
+The default `--scoring auto` preserves Vina search, refinement and pose order. It computes one independent physical ranking score per ligand using the top pose. Read `REMARK FASTDOCK SCORE:` in the first `MODEL` or `FASTDOCK SCORE:` in the terminal. Lower values are more favorable under the same settings. Use this field to rank ligands. `REMARK VINA RESULT` still reports the original Vina result for each pose. The Pro score is uncalibrated for binding free energy.
+
+| Ligand input | Automatic scoring |
+| --- | --- |
+| Plain PDBQT | `B_core` uses receptor probes, ligand geometry, atomic interactions and residue contacts. |
+| PDBQT with Pro parameters | `B_donor` adds torsional preferences and a correction for neutral carboxylic acid donors. |
+
+**Use the same score throughout a library.** For the full model, prepare each Meeko ligand once with Python 3.10+ and RDKit. The input needs SMILES and atom mapping records. Use a new output filename. The C++ docking and scoring executable runs without Python, RDKit or neural networks. Set `--scoring pro` to reject missing parameters.
+
+```bash
+mkdir -p demo_out
+python3 tools/prepare_pro_ligand.py examples/basic/1iep_ligand.pdbqt demo_out/1iep_pro.pdbqt
+./build/vina \
+  --receptor examples/basic/1iep_receptor.pdbqt \
+  --ligand demo_out/1iep_pro.pdbqt \
+  --config examples/basic/1iep_receptor.box.txt \
+  --scoring pro --cpu 4 --seed 43 --exhaustiveness 8 --num_modes 3 \
+  --out demo_out/1iep_pro_out.pdbqt
+grep 'REMARK FASTDOCK SCORE' demo_out/1iep_pro_out.pdbqt
+```
+
+Pro supports an explicit search box, a rigid receptor and one ligand per run with native Vina settings, including `--batch`, `--local_only` and `--score_only`. When rescoring, pass the original prepared ligand and `--pose_coordinates` to preserve the reference conformation. Keep the box center fixed. Use `--scoring vina` for the original output. Flexible receptors, imported maps, automatic boxes and late pose selection retain their existing scoring behavior.
 
 ### Late pose selection
 

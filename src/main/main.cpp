@@ -29,6 +29,7 @@
 #include "parse_error.h"
 #include <boost/program_options.hpp>
 #include "vina.h"
+#include "pro_score.h"
 #include "utils.h"
 #include "scoring_function.h"
 #include <unordered_map>
@@ -104,7 +105,7 @@ Thank you!\n";
 		std::vector<std::string> ligand_names;
 		std::vector<std::string> batch_ligand_names;
 		std::string maps;
-		std::string sf_name = "vina";
+		std::string sf_name = "auto";
 		std::string pose_selection = "native";
 		bool symmetry_dedup = false;
 		std::string refinement_optimizer = "native";
@@ -202,7 +203,9 @@ Thank you!\n";
 			("flex", value<std::string>(&flex_name), "flexible side chains, if any (PDBQT)")
 			("ligand", value< std::vector<std::string> >(&ligand_names)->multitoken(), "ligand (PDBQT)")
 			("batch", value< std::vector<std::string> >(&batch_ligand_names)->multitoken(), "batch directory or ligands (PDBQT)")
-			("scoring", value<std::string>(&sf_name)->default_value(sf_name), "scoring function (ad4, vina or vinardo)")
+			("scoring", value<std::string>(&sf_name)->default_value(sf_name), "auto: B_donor with prepared Pro parameters, B_core without them "
+			     "(rigid Vina, explicit box, native settings). pro: require B_donor. "
+			     "vina, vinardo, ad4: native scoring")
 		;
 		options_description search_area("Search space");
 		search_area.add_options()
@@ -397,6 +400,9 @@ Thank you!\n";
 			std::cout << cite_message << '\n';
 		}
 
+		const bool automatic_score = sf_name == "auto";
+		const bool require_pro = sf_name == "pro";
+		if (automatic_score || require_pro) sf_name = "vina";
 		const bool regular_rigid_vina = sf_name == "vina" && !rigid_name.empty() &&
 		    !vm.count("flex") && !vm.count("maps") && !vm.count("write_maps") &&
 		    ligand_names.size() <= 1 && !no_refine && !score_only && !local_only &&
@@ -599,6 +605,20 @@ Thank you!\n";
 				throw usage_error("Provide all three center and all three size values for the search box");
 		}
 
+		// Pro is a readout on the native first pose, not a search potential.
+		// Explicit alternate scoring, ranking, grids and flexible inputs keep their own contracts.
+		const bool pro_compatible = !rigid_name.empty() && !vm.count("flex") && !vm.count("maps") &&
+		    !vm.count("write_maps") && !autobox && !randomize_only && !no_refine && ligand_names.size() <= 1 &&
+		    pose_selection == "native" && refinement_optimizer == "native" && rerank_gauss2_scale == 1 &&
+		    !vm.count("rigid_window_pool") && !vm.count("net_polar") && !vm.count("polar_burial") &&
+		    !contact_rotor_score && !smooth_cutoff && interaction_cutoff == default_xs_interaction_cutoff &&
+		    vm["unbound_energy"].defaulted() && vm["weight_gauss1"].defaulted() && vm["weight_gauss2"].defaulted() &&
+		    vm["weight_repulsion"].defaulted() && vm["weight_hydrophobic"].defaulted() &&
+		    vm["weight_hydrogen"].defaulted() && vm["weight_rot"].defaulted() && vm["weight_glue"].defaulted();
+		if (require_pro && !pro_compatible)
+			throw usage_error("--scoring pro needs a rigid receptor, one ligand per run, a fixed box and native Vina settings");
+		const bool use_pro = require_pro || (automatic_score && pro_compatible);
+
 		if (pose_coordinates.size() > 1 && ((autobox && !net_polar_score_only) || polar_burial_score_only))
 			throw usage_error("multiple pose_coordinates require an explicit box and fixed scoring");
 
@@ -613,7 +633,7 @@ Thank you!\n";
 		}
 
 		if (verbosity > 0) {
-			std::cout << "Scoring function : " << sf_name << "\n";
+			std::cout << "Scoring function : " << (use_pro ? "FastDock Pro (Vina search)" : sf_name) << "\n";
 			if (vm.count("receptor"))
 				std::cout << "Rigid receptor: " << rigid_name << "\n";
 			if (vm.count("flex"))
@@ -786,7 +806,24 @@ Thank you!\n";
 				export_maps();
 		}
 
-		const auto run_ligand = [&](const std::string* batch_ligand) {
+		std::unique_ptr<fastdock::pro_score> pro;
+		if (use_pro)
+			pro.reset(new fastdock::pro_score(v.current_model(), rigid_name, vec(center_x, center_y, center_z)));
+		boost::optional<fastdock::ligand_terms> prepared;
+		const auto run_ligand = [&](const std::string* batch_ligand, const std::string* pose = nullptr) {
+			if (pro && (batch_ligand || !prepared)) {
+				prepared = pro->prepare(v.current_model());
+				if (require_pro && !prepared->annotated)
+					throw vina_runtime_error("Missing FASTDOCK PARAM records. Run tools/prepare_pro_ligand.py first.");
+			}
+			if (pose) v.set_pose_coordinates_for_scoring(*pose);
+			const auto pro_result = [&]() -> std::string {
+				if (!pro) return {};
+				const auto result = pro->result(v.current_model(), *prepared);
+				if (batch_ligand && !score_only) std::cout << "Ligand: " << *batch_ligand << '\n';
+				std::cout << result << '\n';
+				return result;
+			};
 			if (randomize_only) {
 				v.randomize();
 				v.write_pose(out_name);
@@ -795,14 +832,15 @@ Thank you!\n";
 					std::cout << "Scoring ligand: " << *batch_ligand << '\n';
 				const auto energies = vm["unbound_energy"].defaulted() ? v.score() : v.score(unbound_energy);
 				v.show_score(energies);
+				pro_result();
 			} else if (local_only) {
 				const auto energies = refinement_optimizer == "native" ? v.optimize() : v.optimize(0, max_evals, rigid_metric);
-				v.write_pose(out_name);
+				v.write_pose(out_name, pro_result());
 				if (!batch_ligand)
 					v.show_score(energies);
 			} else {
 				v.global_search(exhaustiveness, num_modes, min_rmsd, max_evals, refine_candidates, symmetry_dedup);
-				v.write_poses(out_name, num_modes, energy_range);
+				v.write_poses(out_name, num_modes, energy_range, v.has_poses() ? pro_result() : std::string{});
 			}
 		};
 
@@ -819,7 +857,8 @@ Thank you!\n";
 				v.show_net_polar(pose_coordinates, solvent_access);
 				return 0;
 			}
-			if (vm.count("pose_coordinates"))
+			// Preserve the prepared coordinates for the receptor reference.
+			if (vm.count("pose_coordinates") && !use_pro)
 				v.set_pose_coordinates_for_scoring(pose_coordinates.front());
 			if (polar_burial_score_only) {
 				v.show_polar_burial();
@@ -846,11 +885,9 @@ Thank you!\n";
 					export_maps();
 			}
 
-			run_ligand(nullptr);
-			for (std::size_t i = 1; i < pose_coordinates.size(); ++i) {
-				v.set_pose_coordinates_for_scoring(pose_coordinates[i]);
-				run_ligand(nullptr);
-			}
+			run_ligand(nullptr, use_pro && !pose_coordinates.empty() ? &pose_coordinates.front() : nullptr);
+			for (std::size_t i = 1; i < pose_coordinates.size(); ++i)
+				run_ligand(nullptr, &pose_coordinates[i]);
 		} else if (vm.count("batch")) {
 			if (!vm.count("maps")) {
 				if (vm.count("write_maps")) {

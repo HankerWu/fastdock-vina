@@ -576,7 +576,7 @@ void parse_pdbqt_branch(std::istream& in, parsing_struct& p, context& c, unsigne
 //////////// new stuff //////////////////
 bool is_vina_score_remark(const std::string& line) {
 	// A ligand split from a previous docking output retains these diagnostic rows.
-	for (const char* prefix : {"REMARK VINA RESULT:", "REMARK VINA PRO RESULT:", "REMARK VINA NATIVE:",
+	for (const char* prefix : {"REMARK FASTDOCK SCORE:", "REMARK VINA RESULT:", "REMARK VINA PRO RESULT:", "REMARK VINA NATIVE:",
 	                          "REMARK VINA AMIDE RESULT:", "REMARK VINA AMIDE PENALTY:", "REMARK VINA CONTACT ROTOR SCORE:",
 	                          "REMARK VINA PRO GAUSS2 SCALE:", "REMARK VINA TEMPLATE RESULT:",
 	                          "REMARK VINA TEMPLATE STAGE:", "REMARK VINA TEMPLATE OVERLAP:",

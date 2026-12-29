@@ -17,7 +17,7 @@ def require(ok, message):
 
 def search(binary, output, options):
     command = [
-        str(binary), "--receptor", str(FIXTURE / "1iep_receptor.pdbqt"),
+        str(binary), "--scoring", "vina", "--receptor", str(FIXTURE / "1iep_receptor.pdbqt"),
         "--ligand", str(FIXTURE / "1iep_ligand.pdbqt"),
         "--config", str(FIXTURE / "1iep_receptor.box.txt"), "--out", str(output),
         "--cpu", "1", "--seed", "42", "--exhaustiveness", "3", "--max_evals", "1800",

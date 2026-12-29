@@ -202,7 +202,11 @@ public:
 	std::vector< std::vector<double> > get_poses_coordinates(int how_many=9, double energy_range=3.0);
 	std::vector< std::vector<double> > get_poses_energies(int how_many=9, double energy_range=3.0);
 	void write_pose(const std::string &output_name, const std::string &remark = std::string());
-	void write_poses(const std::string &output_name, int how_many=9, double energy_range=3.0);
+	void write_poses(const std::string &output_name, int how_many=9, double energy_range=3.0,
+	                 const std::string& first_remark = {});
+	// Coordinates follow the currently loaded ligand or the first pose after search.
+	const model& current_model() const { return m_model; }
+	bool has_poses() const { return !m_poses.empty(); }
 	void write_maps(const std::string& map_prefix="receptor", const std::string& gpf_filename="NULL",
 	                const std::string& fld_filename="NULL", const std::string& receptor_filename="NULL",
 	                const std::vector<path>& protected_paths = {});
@@ -280,7 +284,7 @@ private:
 	const char* trajectory_archive_name() const;
 	fl polar_rank_score(const output_type& pose) const;
 	fl output_energy_reference() const;
-	void write_pose_models(std::ostream& out, int how_many, double energy_range);
+	void write_pose_models(std::ostream& out, int how_many, double energy_range, const std::string& first_remark = {});
 	output_container remove_redundant(output_container&& poses, fl min_rmsd);
 	void rerank_poses(output_container& poses, const vec& authentic_v);
 	void rank_template_poses(output_container& poses, pose_template& reference, sz& rank_evals);

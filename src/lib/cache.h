@@ -70,6 +70,8 @@ public:
 	// Returns -infinity when the trial needs ordinary evaluation.
 	fl trial_lower_bound(const model& m, const trial_bounds& bounds) const;
     grid_dims gd() const { return m_gd; }
+	// Read a populated, rigid XS field without exporting and reparsing a map file.
+	const grid& rigid_grid(sz type) const { return m_grids.at(type); }
     vec corner1() const { vec corner(m_gd[0].begin, m_gd[1].begin, m_gd[2].begin); return corner; }
     vec corner2() const { vec corner(m_gd[0].end, m_gd[1].end, m_gd[2].end); return corner; }
     bool is_in_grid(const model &m, fl margin=0.0001) const;

@@ -20,7 +20,7 @@ def remark_pairs(lines, prefix):
     return list(zip(indices, indices, strict=True))
 
 
-def prepared_graph(text):
+def prepared_graph(text, *, allow_macrocycle=False):
     lines = text.splitlines()
     if any(line.startswith(("MODEL ", "ENDMDL")) for line in lines):
         raise ValueError("Expected one unwrapped prepared ligand")
@@ -42,6 +42,12 @@ def prepared_graph(text):
             atom_type = line[77:].strip()
             if serial < 1 or serial in types or not atom_type or len(atom_type.split()) != 1:
                 raise ValueError("Prepared PDBQT requires unique atom serials and explicit AD types")
+            if allow_macrocycle:
+                # Meeko closure points are virtual. The paired CG sites are real carbons.
+                if atom_type in {"G0", "G1", "G2", "G3"}:
+                    continue
+                if atom_type in {"CG0", "CG1", "CG2", "CG3"}:
+                    atom_type = "C"
             if atom_type == "W" or atom_type.startswith(("G", "CG")) and atom_type[-1].isdigit():
                 raise ValueError("Macrocycle closure and virtual sites are unsupported")
             types[serial] = atom_type

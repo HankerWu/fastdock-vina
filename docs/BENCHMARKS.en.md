@@ -19,10 +19,13 @@ Verify that both runs succeeded, then compare the ranks, scores and coordinates 
 Build with `--with-split` from the repository root to check batch input, path collisions and splitting. [Build instructions](../README.en.md#build)
 
 ```bash
+python3 benchmarks/check_pro_scoring.py build/vina
 python3 benchmarks/check_batch_inputs.py build/vina
 python3 benchmarks/check_map_output_paths.py build/vina
 python3 benchmarks/check_split_output.py build/vina_split
 ```
+
+With RDKit installed, run `python3 benchmarks/check_pro_scoring.py build/vina --prepare` to also check the full model, rescoring of the top pose and batch order independence. For byte comparisons with upstream Vina, use `--scoring vina`.
 
 ### C++ parity
 

@@ -95,7 +95,7 @@ def main():
             require(result.returncode == 0, result.stderr)
             return result.stdout, output.read_text()
 
-        for name, options in (("default", ()), ("late", late)):
+        for name, options in (("native", ("--scoring", "vina")), ("late", late)):
             _, previous = run("previous-" + name, options, engine=baseline)
             log, current = run("current-" + name, options)
             require(previous == current and not STATS.search(log), "Disabled archive changed byte output")

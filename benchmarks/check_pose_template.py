@@ -102,7 +102,7 @@ def main():
             require(completed.returncode == 0, completed.stderr or completed.stdout)
             return completed.stdout, output.read_text(), elapsed
 
-        for name, flags in (("default", ()), ("late", LATE),
+        for name, flags in (("native", ("--scoring", "vina")), ("late", LATE),
                             ("armijo", LATE + ("--refinement_optimizer", "armijo")),
                             ("gauss2", LATE + ("--rerank_gauss2_scale", "0.5"))):
             old_log, old_result, _ = dock(name + "-old", flags, engine=baseline)

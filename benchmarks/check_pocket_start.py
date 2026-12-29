@@ -40,7 +40,7 @@ def main():
 
         def search(engine, name, flags, cpu=1, insist=True):
             output = scratch / f"{name}.pdbqt"
-            command = [str(engine), "--receptor", str(FIXTURE / "1iep_receptor.pdbqt"),
+            command = [str(engine), "--scoring", "vina", "--receptor", str(FIXTURE / "1iep_receptor.pdbqt"),
                        "--ligand", str(FIXTURE / "1iep_ligand.pdbqt"), "--config", str(box),
                        "--out", str(output), "--cpu", str(cpu), "--seed", "42", "--max_evals", "3000",
                        "--num_modes", "3", "--exhaustiveness", "4", "--verbosity", "0", *flags]

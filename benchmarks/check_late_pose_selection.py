@@ -83,10 +83,17 @@ def main():
             require(proc.returncode == 0, proc.stderr or proc.stdout)
             return proc.stdout, output.read_text()
 
-        _, old = run("old", engine=baseline)
+        _, old = run("old", ("--scoring", "vina"), engine=baseline)
+        _, native = run("native", ("--scoring", "vina"))
         _, default = run("default")
-        _, explicit = run("native", ("--pose_selection", "native"))
-        require(old == default == explicit, "Default/native output differs from the pre-change Vina output")
+        _, explicit = run("explicit", ("--pose_selection", "native"))
+        require(old == native, "Explicit Vina output differs from the pre-change engine")
+        require(default == explicit, "Default pose selection differs from native")
+        lines = default.splitlines(keepends=True)
+        require(sum(line.startswith("REMARK FASTDOCK SCORE:") for line in lines) == 1,
+                "Expected a single Pro score for the selected pose")
+        require("".join(line for line in lines if not line.startswith("REMARK FASTDOCK SCORE:")) == old,
+                "Pro scoring changed native Vina results or structures")
 
         options = ("--pose_selection", "late")
         log, late = run("late", options)
@@ -120,7 +127,7 @@ def main():
             require(result.returncode != 0 and message in result.stderr and not output.exists(),
                     f"Unexpected handling for {name}: {result.stderr}")
 
-    print(f"Default byte parity, deterministic late search, Gauss2 composition and invalid modes passed. "
+    print(f"Native byte parity, Pro pose parity, deterministic late search, Gauss2 composition and invalid modes passed. "
           f"Saved {saved}, refined {refine} in {calls} calls, retained {retained}.")
 
 

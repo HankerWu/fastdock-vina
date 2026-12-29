@@ -763,7 +763,7 @@ std::string Vina::get_poses(int how_many, double energy_range) {
 	return out.str();
 }
 
-void Vina::write_pose_models(std::ostream& out, int how_many, double energy_range) {
+void Vina::write_pose_models(std::ostream& out, int how_many, double energy_range, const std::string& first_remark) {
 	int n = 0;
 	std::string remarks;
 
@@ -792,6 +792,8 @@ void Vina::write_pose_models(std::ostream& out, int how_many, double energy_rang
 				ub = m_model.rmsd_upper_bound(*range_reference);
 			}
 			remarks = vina_remarks(m_poses[i], lb, ub);
+			if (n == 0 && !first_remark.empty())
+				remarks += "REMARK " + first_remark + "\n";
 			if (rotor_report)
 				remarks += rotor_report->remark(m_model, m_poses[i].total - m_poses[i].unbound);
 			// Write into the final buffer without a separate string per model.
@@ -810,7 +812,7 @@ void Vina::write_pose_models(std::ostream& out, int how_many, double energy_rang
 
 }
 
-void Vina::write_poses(const std::string& output_name, int how_many, double energy_range) {
+void Vina::write_poses(const std::string& output_name, int how_many, double energy_range, const std::string& first_remark) {
 	if (!m_search_completed && m_poses.empty()) {
 		std::cerr << "WARNING: Could not find any poses. No poses were written.\n";
 		return;
@@ -819,7 +821,7 @@ void Vina::write_poses(const std::string& output_name, int how_many, double ener
 	// a previous run's file with an empty result rather than leaving stale poses.
 	validate_pose_output(how_many, energy_range);
 	ofile out(make_path(output_name));
-	write_pose_models(out, how_many, energy_range);
+	write_pose_models(out, how_many, energy_range, first_remark);
 	out.finish();
 }
 

@@ -21,10 +21,13 @@
 在仓库根目录构建时加上 `--with-split`，即可用下列回归检查批处理、输出路径冲突和 PDBQT 拆分。 [编译说明](../README.md#编译)
 
 ```bash
+python3 benchmarks/check_pro_scoring.py build/vina
 python3 benchmarks/check_batch_inputs.py build/vina
 python3 benchmarks/check_map_output_paths.py build/vina
 python3 benchmarks/check_split_output.py build/vina_split
 ```
+
+安装 RDKit 后，运行 `python3 benchmarks/check_pro_scoring.py build/vina --prepare` 可额外验证完整模型、首姿复分和批量顺序不变性。与上游 Vina 逐字节对照时，显式使用 `--scoring vina`。
 
 ### C++ 精度对照
 
