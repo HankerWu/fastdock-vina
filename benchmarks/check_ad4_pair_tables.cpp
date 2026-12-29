@@ -10,8 +10,8 @@ bool same_bits(fl lhs, fl rhs) {
     return std::memcmp(&lhs, &rhs, sizeof(fl)) == 0;
 }
 
-bool check_bound_availability(const precalculate_byatom& tables, const char* scoring) {
-    if (tables.has_pair_energy_lower_bound() == trial_bounds_supported)
+bool check_bound_availability(const precalculate_byatom& tables, const char* scoring, bool bounded = true) {
+    if (tables.has_pair_energy_lower_bound() == (trial_bounds_supported && bounded))
         return true;
     std::cerr << scoring << " pair bound availability differs from the build mode\n";
     return false;
@@ -74,8 +74,9 @@ bool check_tables(const model& m, const ScoringFunction& sf, const precalculate_
     if (!check(m.get_inter_pairs()) || !check(m.get_other_pairs()) || !check(m.get_glue_pairs()))
         return false;
     table_count += checked_tables.size();
-    if (!check_bound_availability(prepared, "AD4")) return false;
-    if (!trial_bounds_supported) return true;
+    const bool bounded = sf.glue_weight() >= 0 || m.get_glue_pairs().empty();
+    if (!check_bound_availability(prepared, "AD4", bounded)) return false;
+    if (!prepared.has_pair_energy_lower_bound()) return true;
 
     const auto list_minimum = [&](const interacting_pairs& pairs) {
         fl total = 0;
@@ -111,10 +112,9 @@ bool check_xs_search_bound(const char* ligand, const char* macrocycle) {
         axis.end = 10;
         axis.n_voxels = 1;
     }
-    // Negative glue weights and a short ordinary cutoff still leave the
-    // macrocycle closure term active up to its own cutoff.
+    // The closure remains active beyond the ordinary XS cutoff.
     const auto sf = std::make_shared<ScoringFunction>(
-        SF_VINA, flv{-0.035579, -0.005156, 0.840245, -0.035069, -0.587439, -50, 0.05846}, 5.75);
+        SF_VINA, flv{-0.035579, -0.005156, 0.840245, -0.035069, -0.587439, 50, 0.05846}, 5.75);
     const non_cache empty_receptor(model{}, box, sf, 100);
     const precalculate_byatom tables(*sf, m);
     if (!check_bound_availability(tables, "XS")) return false;
@@ -211,8 +211,7 @@ int main(int argc, char** argv) {
     }
     if (!check_tables(single, sf, compact, factor, cap, checked_tables)) return 1;
 
-    // The negative glue term reaches its minimum near the end of the
-    // closure cutoff, beyond the stored prefix of the macrocycle tables.
+    // A negative, unbounded closure has no finite global table minimum.
     // Use another scoring configuration and model in the same table owner.
     const ScoringFunction negative_glue(SF_AD42, {0, 0, 0, 0, -41, 0.3});
     auto replacement = parse_ligand_pdbqt_from_file(argv[2], atom_type::AD);
@@ -231,7 +230,7 @@ int main(int argc, char** argv) {
     if (!check_xs_search_bound(argv[1], argv[2])) return 1;
     std::cout << checked_tables << " AD4 tables match direct energies and gradients bitwise\n";
     if (trial_bounds_supported) {
-        std::cout << "AD4 pair bounds cover sampled minima with shortened tables and signed weights\n";
+        std::cout << "AD4 pair bounds cover sampled minima and defer for a negative unbounded closure\n";
         std::cout << "XS pair bounds cover the complete multi-ligand macrocycle energy\n";
     } else {
         std::cout << "AD4 and XS pair bounds are disabled in this build\n";

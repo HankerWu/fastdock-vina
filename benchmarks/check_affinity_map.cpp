@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
         try {
             maps.read(shifted);
         } catch (const std::runtime_error& error) {
-            return std::string(error.what()).find("inconsistent grid lattice") != std::string::npos;
+            return std::string(error.what()).find("Inconsistent affinity map lattice") != std::string::npos;
         }
         return false;
     };
@@ -245,7 +245,7 @@ int main(int argc, char** argv) {
     write_map(path(rounded + ".C.map"), 27, false, 5e-7);
     write_map(path(rounded + ".e.map"), 27);
     write_map(path(rounded + ".d.map"), 27);
-    const auto matches_separate_channels = [&](const std::string& prefix, const std::string& x,
+    const auto matches_joint_field = [&](const std::string& prefix, const std::string& x,
                                                 bool extend = false) {
         const std::string ligand = "ROOT\n"
             "ATOM      1  C   UNL     1    " + x +
@@ -261,19 +261,17 @@ int main(int argc, char** argv) {
         }
         const auto coords = molecule.get_coords(0);
         const double charge = molecule.get_atom(0).charge;
-        double energy = 0;
-        vec derivative;
-        const auto sum = [&](const char* channel, double weight) {
-            grid map;
-            map.read_map(path(prefix + channel));
-            energy += map.evaluate(coords, 1e6, 1000, derivative) * weight;
-        };
-        sum(".C.map", 1);
-        sum(".e.map", charge);
-        sum(".d.map", std::abs(charge));
+        grid joint, e, d;
+        joint.read_map(path(prefix + ".C.map"));
+        e.read_map(path(prefix + ".e.map"));
+        d.read_map(path(prefix + ".d.map"));
+        auto ep = e.m_data.begin(), dp = d.m_data.begin();
+        for (fl& vertex : joint.m_data)
+            vertex = vertex + charge * *ep++ + std::abs(charge) * *dp++;
+        const fl energy = joint.evaluate(coords, 1e6, 1000);
         const auto bounds = ad4.prepare_trial_bounds(molecule);
         const fl lower = ad4.trial_lower_bound(molecule, bounds);
-        const bool can_bound = trial_bounds_supported && prefix == good;
+        const bool can_bound = trial_bounds_supported;
         return (can_bound ? std::isfinite(lower) && lower <= energy : lower == unavailable)
             && ad4.eval(molecule, 1000) == energy
             && ad4.eval_search_energy(molecule, 1000) == energy
@@ -283,12 +281,12 @@ int main(int argc, char** argv) {
     write_map(path(shifted_desolvation + ".C.map"), 27);
     write_map(path(shifted_desolvation + ".e.map"), 27);
     write_map(path(shifted_desolvation + ".d.map"), 27, false, 5e-7);
-    if (!matches_separate_channels(good, "   0.125") ||
-        !matches_separate_channels(good, "   0.750") ||
-        !matches_separate_channels(rounded, "   0.125") ||
-        !matches_separate_channels(rounded, "   0.750") ||
-        !matches_separate_channels(shifted_desolvation, "   0.125", true) ||
-        !matches_separate_channels(good, "   0.750", true))
+    if (!matches_joint_field(good, "   0.125") ||
+        !matches_joint_field(good, "   0.750") ||
+        !matches_joint_field(rounded, "   0.125") ||
+        !matches_joint_field(rounded, "   0.750") ||
+        !matches_joint_field(shifted_desolvation, "   0.125", true) ||
+        !matches_joint_field(good, "   0.750", true))
         return 1;
 
     if (trial_bounds_supported) {
@@ -306,9 +304,10 @@ int main(int argc, char** argv) {
         vec gradient;
         const int rounding = std::fegetround();
         if (std::fesetround(FE_UPWARD) != 0) return 1;
+        const fl q = carbon.get_atom(0).charge;
+        for (fl& sample : separate.m_data) sample = sample + q * sample + std::abs(q) * sample;
         separate.evaluate(carbon.get_coords(0), 1e6, 0.01, gradient);
-        const fl weighted = gradient[1] * carbon.get_atom(0).charge;
-        const fl expected = (gradient[1] + weighted) + weighted;
+        const fl expected = gradient[1];
         ad4.eval_deriv(carbon, 0.01);
         carbon.project_forces(projected);
         if (std::fesetround(rounding) != 0) return 1;
@@ -352,6 +351,17 @@ int main(int argc, char** argv) {
     write_constant_ad4_map(".d.map", "-1");
     ad4cache signed_maps(1.0);
     signed_maps.read(bounds_prefix);
+    // Exercise ordinary decimals and the exponent fallback in the same atom.
+    const auto fields = parse_ligand_pdbqt_from_string(
+        "ROOT\nATOM      1  C   UNL     1      -0.000  12.345  1.2e-2  1.00  0.00    -0.117 C\n"
+        "ENDROOT\nTORSDOF 0\n", atom_type::AD);
+    const vec xyz = fields.get_coords(0);
+    if (xyz[0] != 0 || !std::signbit(xyz[0]) || xyz[1] != 12.345 || xyz[2] != 0.012 ||
+        fields.get_atom(0).charge != -0.117) {
+        std::cerr << "PDBQT coordinate or charge conversion changed\n";
+        return 1;
+    }
+
     auto negative_charge = parse_ligand_pdbqt_from_string(
         "ROOT\nATOM      1  C   UNL     1       0.000   0.000   0.000  1.00  0.00    -1.000 C\n"
         "ENDROOT\nTORSDOF 0\n", atom_type::AD);
@@ -369,7 +379,9 @@ int main(int argc, char** argv) {
         if ((trial_bounds_supported ? !std::isfinite(lower) || lower > energy : lower != unavailable) ||
             signed_maps.eval_deriv(negative_charge, max_fl) != energy)
             return 1;
-        if (trial_bounds_supported && x > large_penalty && energy != large_penalty - 4)
+        const fl scaled_x = (x + 0.5) * 2;
+        const fl wall = (scaled_x - 2) * 0.5;
+        if (trial_bounds_supported && x > large_penalty && energy != wall - 3.25)
             return 1;
     }
     pose.ligands[0].rigid.position = vec(0, 0, 0);

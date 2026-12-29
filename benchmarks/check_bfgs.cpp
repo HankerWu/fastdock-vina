@@ -16,9 +16,9 @@ int main() {
     pose.set_to_null();
     int evals = 0;
     const auto exhausted = workspace.minimize(constant_energy, pose, 2, evals);
-    if (exhausted.energy != 0 || exhausted.reverted ||
-        pose.ligands[0].rigid.position[0] != -2.0 / 512 || evals != 21) {
-        std::cerr << "A flat objective did not retain the last evaluated trial of each upstream search\n";
+    if (exhausted.energy != 0 || !exhausted.restore_coordinates ||
+        pose.ligands[0].rigid.position[0] != 0 || evals != 11) {
+        std::cerr << "A flat objective changed its accepted pose after ten rejected trials\n";
         return 1;
     }
 
@@ -35,25 +35,10 @@ int main() {
     pose.set_to_null();
     evals = 0;
     const auto deferred = workspace.minimize(energy_only, project, pose, 2, evals);
-    if (deferred.energy != exhausted.energy || deferred.reverted || evals != 21 ||
-        pose.ligands[0].rigid.position[0] != -2.0 / 512 ||
-        projected_positions != flv{0, -1.0 / 512}) {
-        std::cerr << "Deferred projection did not use the last retained trial\n";
-        return 1;
-    }
-
-    unsigned pruned_force_trials = 0;
-    auto prune_flat = [&](const conf& candidate, flv& gradient, const trial_budget& budget) {
-        if (!budget.can_prune) return constant_energy(candidate, gradient);
-        if (!budget.energy_only_allowed) ++pruned_force_trials;
-        return std::numeric_limits<fl>::infinity();
-    };
-    pose.set_to_null();
-    evals = 0;
-    const auto flat = workspace.minimize(constant_energy, prune_flat, [](flv&) {}, pose, 3, evals);
-    if (flat.energy != 0 || flat.reverted || evals != 31 || pruned_force_trials != 1 ||
-        pose.ligands[0].rigid.position[0] != -3.0 / 512) {
-        std::cerr << "A rejected force trial changed the flat search or evaluation count\n";
+    if (deferred.energy != exhausted.energy || !deferred.restore_coordinates || evals != 11 ||
+        pose.ligands[0].rigid.position[0] != 0 ||
+        projected_positions != flv{0}) {
+        std::cerr << "Deferred projection used a rejected trial\n";
         return 1;
     }
 
@@ -62,12 +47,29 @@ int main() {
         gradient[0] = x == 0 ? -1 : -0.5;
         return x == 0 ? 0.0 : x == 1 ? -1.0 : -0.5;
     };
+    unsigned pruned_force_trials = 0;
+    auto prune_uphill = [&](const conf& candidate, flv& gradient, const trial_budget& budget) {
+        if (budget.can_prune && budget.f0 == -1) {
+            if (!budget.energy_only_allowed) ++pruned_force_trials;
+            return std::numeric_limits<fl>::infinity();
+        }
+        return one_descent(candidate, gradient);
+    };
+    pose.set_to_null();
+    evals = 0;
+    const auto pruned = workspace.minimize(one_descent, prune_uphill, [](flv&) {}, pose, 3, evals);
+    if (pruned.energy != -1 || !pruned.restore_coordinates || evals != 12 || pruned_force_trials != 1 ||
+        pose.ligands[0].rigid.position[0] != 1) {
+        std::cerr << "Pruning a rejected force trial changed the last accepted point or evaluation count\n";
+        return 1;
+    }
+
     pose.set_to_null();
     evals = 0;
     const auto retained = workspace.minimize(one_descent, pose, 2, evals);
-    if (retained.energy != -0.5 || retained.reverted ||
-        pose.ligands[0].rigid.position[0] != 1 + 1.0 / 512 || evals != 12) {
-        std::cerr << "The second search did not keep its last trial below the starting energy\n";
+    if (retained.energy != -1 || !retained.restore_coordinates ||
+        pose.ligands[0].rigid.position[0] != 1 || evals != 12) {
+        std::cerr << "The second search did not restore the first accepted minimum\n";
         return 1;
     }
 
@@ -78,7 +80,7 @@ int main() {
     pose.set_to_null();
     evals = 0;
     const auto reverted = workspace.minimize(uphill, pose, 1, evals);
-    if (reverted.energy != 0 || !reverted.reverted ||
+    if (reverted.energy != 0 || !reverted.restore_coordinates ||
         pose.ligands[0].rigid.position[0] != 0 || evals != 11) {
         std::cerr << "A trial above the starting energy did not restore the starting pose\n";
         return 1;
@@ -92,9 +94,9 @@ int main() {
     pose.set_to_null();
     evals = 0;
     const auto converged = workspace.minimize(quadratic, pose, 3, evals);
-    if (converged.energy != 0 || converged.reverted ||
-        pose.ligands[0].rigid.position[0] != 1 || evals != 12) {
-        std::cerr << "The upstream convergence check did not run after the zero-gradient trial\n";
+    if (converged.energy != 0 || !converged.restore_coordinates ||
+        pose.ligands[0].rigid.position[0] != 1 || evals != 2) {
+        std::cerr << "A zero-gradient trial consumed an extra evaluation\n";
         return 1;
     }
 
@@ -134,9 +136,9 @@ int main() {
         }
     };
     const auto split = workspace.minimize(parabola, trial_energy, finish_gradient, pose, 2, evals);
-    if (split.energy != full.energy || split.reverted != full.reverted ||
+    if (split.energy != full.energy || split.restore_coordinates != full.restore_coordinates ||
         pose.ligands[0].rigid.position[0] != full_pose.ligands[0].rigid.position[0] ||
-        evals != full_evals || pruned_trials != 10 || force_requests != 0 || replay_count != 1) {
+        evals != full_evals || pruned_trials != 1 || force_requests != 0 || replay_count != 1) {
         std::cerr << "Pruned backtracking did not retain the final energy or replay only the needed gradient\n";
         return 1;
     }
@@ -158,7 +160,7 @@ int main() {
     pose.set_to_null();
     evals = 0;
     const auto near = workspace.minimize(small_gradient, near_trial, count_projection, pose, 3, evals);
-    if (near.energy != near_energy || near.reverted || evals != 2 || projections != 1 || !can_skip_forces) {
+    if (near.energy != near_energy || near.restore_coordinates || evals != 2 || projections != 1 || !can_skip_forces) {
         std::cerr << "The converged search changed the strict Armijo comparison or requested trial forces\n";
         return 1;
     }
@@ -182,5 +184,5 @@ int main() {
         return 1;
     }
 
-    std::cout << "BFGS matches upstream trial exhaustion, rollback and convergence\n";
+    std::cout << "BFGS preserves Pro rollback and convergence under deferred gradients and trial pruning\n";
 }

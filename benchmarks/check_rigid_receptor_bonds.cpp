@@ -57,6 +57,11 @@ int main(int argc, char** argv) {
     const auto receptor = parse_receptor_pdbqt(argv[1], argv[2]);
     const auto ligand = parse_ligand_pdbqt_from_file(argv[3], atom_type::XS);
     const sz original_anchor = anchor_index(receptor);
+    sz scoring_atoms = 0;
+    VINA_FOR(i, ligand.num_movable_atoms()) {
+        const auto& a = ligand.get_atom(i);
+        if (a.xs < XS_TYPE_SIZE && !ad_is_closure_dummy(a.ad)) ++scoring_atoms;
+    }
     const auto original_ligand_bonds = ligand.get_atom(0).bonds;
     std::ostringstream receptor_text, ligand_text;
     receptor.write_structure(receptor_text);
@@ -90,8 +95,8 @@ int main(int argc, char** argv) {
         for (const auto& pair : working.get_inter_pairs())
             if (pair.b == anchor && working.is_atom_in_ligand(pair.a))
                 ++anchor_contacts;
-        if (anchor_contacts != 0) {
-            std::cerr << "A fixed anchor was added to the ligand interaction pairs\n";
+        if (anchor_contacts != count * scoring_atoms) {
+            std::cerr << "The fixed anchor must interact once with each scoring atom of each ligand\n";
             return 1;
         }
         expected_ligands += ligand_text.str();

@@ -32,12 +32,11 @@ int main(int argc, char** argv) {
     const vec cap(1000, 1000, 1000);
     const fl first_energy = m.eval_deriv(ligand_tables, receptor, cap, first);
     const fl second_energy = m.eval_deriv(ligand_tables, receptor, cap, second);
-    if (first_energy != second_energy || first == second) {
-        std::cerr << "The explicit receptor did not preserve upstream glue-gradient accumulation\n";
+    if (first_energy != second_energy || first != second) {
+        std::cerr << "Evaluating an unchanged pose twice changed its gradient\n";
         return 1;
     }
-    // Outside the lower X face the upstream gradient includes both the
-    // box penalty and the receptor gradient at the clamped coordinates.
+    // Clamping to the lower X face makes the receptor field constant along X.
     c.ligands.front().rigid.position[0] -= 30;
     const auto evaluate = [&](fl delta) {
         auto outside = c;
@@ -50,10 +49,10 @@ int main(int argc, char** argv) {
     const fl minus = evaluate(-step);
     evaluate(0);
     const fl finite_difference = (plus - minus) / (2 * step);
-    if (!std::isfinite(second[0]) || std::abs(second[0] - finite_difference) <= 1e-5) {
+    if (!std::isfinite(second[0]) || std::abs(second[0] - finite_difference) > 1e-5) {
         std::cerr << "Exterior X gradient " << second[0]
-                  << " should differ from finite difference " << finite_difference << '\n';
+                  << " differs from finite difference " << finite_difference << '\n';
         return 1;
     }
-    std::cout << "Explicit receptor retained upstream glue and box-boundary gradients\n";
+    std::cout << "Repeatable closure gradient and box-normal finite difference passed\n";
 }

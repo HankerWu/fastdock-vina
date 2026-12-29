@@ -22,8 +22,8 @@ int main() {
     for (int i = 0; i < 24; ++i)
         tied.push_back(new output_type(pose(-1, 3 * i)));
     tied.sort();
-    output_container expected(tied);
-    expected.sort();
+    // Pro preserves the order of equal-energy residents after a rejected arrival.
+    const output_container expected(tied);
     auto rejected = pose(-1, 10);
     add_to_output_container(tied, rejected, 1, tied.size());
     if (!matches(tied, expected)) return 1;

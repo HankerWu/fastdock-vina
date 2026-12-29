@@ -22,6 +22,8 @@ def main():
         truncated = directory / "truncated.pdbqt"
         second.write_text(
             "REMARK VINA RESULT: -8.733 0.000 0.000\n"
+            "REMARK VINA PRO RESULT: 373.827\nREMARK VINA NATIVE: 369.188\n"
+            "REMARK VINA PRO GAUSS2 SCALE: 0.5\n"
             "REMARK INTER + INTRA: -9.015\n"
             "REMARK INTER: -10.015\n"
             "REMARK INTRA: 1.000\n"
@@ -31,6 +33,82 @@ def main():
         malformed.write_text("INVALID\n")
         atom = next(line for line in ligand.read_text().splitlines() if line.startswith("ATOM"))
         truncated.write_text(f"ROOT\n{atom[:77]}\nENDROOT\nTORSDOF 0\n")
+        poses = []
+        for i, block in enumerate((basic / "1iep_docked.pdbqt").read_text().split("ENDMDL")[:2]):
+            pose = directory / f"pose-{i}.pdbqt"
+            pose.write_text(block.strip() + "\nENDMDL\n")
+            poses.append(str(pose))
+        fixed = [str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
+                 "--ligand", str(ligand), "--score_only", "--cpu", "1", "--verbosity", "0"]
+        box = ["--config", str(basic / "1iep_receptor.box.txt")]
+        for scoring, reference in (("vina", []), ("vinardo", ["--unbound_energy", "0"])):
+            args = [*fixed, *box, "--scoring", scoring, *reference, "--pose_coordinates"]
+            singles = [subprocess.check_output([*args, pose], timeout=30) for pose in poses]
+            assert singles[0] != singles[1]
+            together = subprocess.check_output([*args, *poses, poses[0]], timeout=30)
+            assert together == singles[0] + singles[1].split(b"\n", 1)[1] + singles[0].split(b"\n", 1)[1]
+        for invalid in ([*fixed, "--pose_coordinates", *poses],
+                        [*fixed, *box, "--pose_coordinates", poses[0], str(malformed)]):
+            assert subprocess.run(invalid, capture_output=True, timeout=30).returncode != 0
+
+        # Both 1iep poses use the prepared ligand's SMILES IDX and H PARENT mapping.
+        graph = directory / "1iep.bonds"
+        graph.write_text('11 7\n7 9\n9 10\n10 5\n5 1\n1 2\n2 3\n2 26\n26 27\n27 29\n29 31\n31 32\n32 33\n33 34\n34 36\n36 38\n38 39\n38 37\n37 35\n31 30\n30 28\n5 8\n8 6\n6 12\n12 14\n14 19\n19 18\n18 16\n16 15\n15 20\n20 22\n22 21\n21 23\n23 24\n24 25\n15 17\n6 7\n17 14\n28 26\n25 20\n35 33\n1 4\n12 13\n38 40\n')
+        local_poses = []
+        for i, path in enumerate(poses):
+            bare = directory / f"local-{i}.pdbqt"
+            lines = Path(path).read_text().splitlines()
+            bare.write_text("\n".join(lines[1:-1]) + "\n")
+            local_poses.append(bare)
+        shared = [str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
+                  *box, "--cpu", "1", "--seed", "42", "--verbosity", "0", "--ligand_bonds", str(graph)]
+        batch_args = ["--dir", str(directory), "--batch"]
+        for scoring, optimizer in (("vina", "native"), ("vina", "armijo"),
+                                   ("vina", "geometry"), ("vinardo", "native")):
+            local = [*shared, "--local_only", "--scoring", scoring]
+            if optimizer != "native":
+                local.extend(["--refinement_optimizer", optimizer, "--max_evals", "7"])
+            expected = []
+            reports = []
+            for path in local_poses:
+                output = directory / "single.pdbqt"
+                single = subprocess.run([*local, "--ligand", str(path), "--out", str(output)],
+                                        check=True, capture_output=True, timeout=30)
+                reports.extend(line for line in single.stdout.splitlines() if line.startswith(b"Local refinement:"))
+                expected.append(output.read_bytes())
+            assert expected[0] != expected[1]
+            batch = subprocess.run([*local, *batch_args, *local_poses], check=True, capture_output=True, timeout=30)
+            if optimizer != "native":
+                assert len(reports) == len(local_poses)
+                assert [line for line in batch.stdout.splitlines() if line.startswith(b"Local refinement:")] == reports
+            for path, reference in zip(local_poses, expected):
+                result = directory / (path.stem + "_out.pdbqt")
+                assert result.read_bytes() == reference
+                result.unlink()
+        for flags in (["--refinement_optimizer", "rigid_metric"],
+                      ["--refinement_optimizer", "armijo", "--max_evals", "-1"],
+                      ["--refinement_optimizer", "geometry", "--scoring", "vinardo"]):
+            invalid = subprocess.run([*shared, "--local_only", *flags, *batch_args, *local_poses],
+                                     capture_output=True, timeout=30)
+            assert invalid.returncode != 0
+        repeated = subprocess.run([*local, *batch_args, local_poses[0], local_poses[0]],
+                                  check=True, capture_output=True, timeout=30)
+        assert b"1 repeated filenames" in repeated.stdout
+        for i in (1, 2):
+            assert (directory / f"local-0_instance{i}_out.pdbqt").read_bytes() == expected[0]
+        other = directory / "other.pdbqt"
+        other.write_text(f"ROOT\n{atom}\nENDROOT\nTORSDOF 0\n")
+        invalid = subprocess.run([*local, *batch_args, local_poses[0], other, local_poses[1]],
+                                 capture_output=True, timeout=30)
+        assert invalid.returncode != 0 and b"ligand_bonds" in invalid.stderr
+        assert (directory / "local-0_out.pdbqt").read_bytes() == expected[0]
+        assert not (directory / "other_out.pdbqt").exists()
+        assert not (directory / "local-1_out.pdbqt").exists()
+        assert subprocess.run([*shared, "--score_only", *batch_args, *local_poses],
+                              capture_output=True, timeout=30).returncode != 0
+        assert subprocess.run([*shared, "--local_only", *batch_args, local_poses[0], malformed],
+                              capture_output=True, timeout=30).returncode != 0
+
         command = [
             str(options.binary.resolve()), "--receptor", str(basic / "1iep_receptor.pdbqt"),
             "--config", str(basic / "1iep_receptor.box.txt"), "--dir", str(directory),
@@ -38,9 +116,9 @@ def main():
         ]
         mixed = subprocess.run([*command, *map(str, (ligand, missing, malformed, truncated, second))],
                                capture_output=True, text=True, timeout=30)
-        assert mixed.returncode == 0, mixed.stderr
-        assert [line for line in mixed.stdout.splitlines() if line.startswith("Ligand: ")] == [
-            f"Ligand: {ligand}", f"Ligand: {second}",
+        assert mixed.returncode != 0, mixed.stderr
+        assert [line for line in mixed.stdout.splitlines() if line.startswith("Scoring ligand: ")] == [
+            f"Scoring ligand: {ligand}", f"Scoring ligand: {second}",
         ]
         scores = [line for line in mixed.stdout.splitlines() if line.startswith("Estimated Free Energy of Binding")]
         assert len(scores) == 2 and scores[0] == scores[1], scores
