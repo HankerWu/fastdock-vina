@@ -4,7 +4,7 @@
 
 FastDock Vina Pro is a CPU docking tool based on [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina). Supply a prepared receptor, ligand and search box to predict binding poses and obtain a physical score for ranking ligands.
 
-The `fastdock-vina-pro` branch lets you study search, pose selection and scoring separately. For example, if a pose close to the crystal structure ranks second, you can rescore it at fixed coordinates or change when the engine filters candidates for final refinement.
+The `fastdock-vina-pro` branch separates search, pose selection and scoring. You can change which candidates enter refinement or rescore poses from main without repeating the search. On [three public benchmarks](#benchmarks), Pro rescoring improved ligand ranking in 28 of 30 series.
 
 ## Build
 
@@ -109,6 +109,36 @@ For single-ligand Vina docking with a rigid receptor, `--refinement_optimizer ar
 </details>
 
 ## Benchmarks
+
+### Ligand ranking with Pro and main
+
+On the three public benchmarks used in [Table 1 of the DrugLens paper](https://arxiv.org/html/2612.14272v1#S5), **rescoring the same top poses from main with Pro’s `B_core` raised mean Spearman ρ from 0.077 to 0.300**. Rankings improved in 28 of 30 series and declined in two.
+
+The top pose is the first pose in each docking output. Counts in parentheses are ligand entries. Higher Spearman ρ means better agreement with experimental binding free energies. We calculated ρ within each series for each seed, averaged the two correlations, then weighted each series equally.
+
+| Top pose from | Ranking score | JACS (199) | Merck (262) | Hermite (107) | 30 series (568) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| main | Vina | −0.025 | −0.041 | 0.202 | 0.077 |
+| main | Pro `B_core` | 0.203 | 0.206 | 0.409 | **0.300** |
+| main | Pro `B_donor` | 0.184 | 0.201 | 0.406 | 0.292 |
+| Pro | Vina | −0.058 | 0.041 | 0.025 | 0.007 |
+| Pro | Pro `B_core` | 0.162 | 0.245 | 0.218 | 0.210 |
+| Pro | Pro `B_donor` | 0.157 | 0.243 | 0.235 | 0.216 |
+
+**The effect of search varied by dataset.** With `B_core` held fixed, Pro search gave better rankings on Merck and main did better on JACS and Hermite. These runs used a small search budget and each branch’s default pose selection. This ranking test does not measure agreement with crystal poses or evaluate `--pose_selection late`.
+
+<details>
+<summary>Data, settings and uncertainty</summary>
+
+- We used data from [Uni-FEP](https://github.com/dptech-corp/Uni-FEP-Benchmarks/tree/433cfa9e7c49cbc58b668270aad63068c5d950c6) and matched Merck’s SYK and TNKS2 to an [earlier public release](https://github.com/MCompChem/fep-benchmark/tree/baecc5f46730e95e36bd5ff0930f8a3cc717ba35), retaining 44 and 27 entries respectively. The three benchmarks contain 8, 8 and 14 series. Counts per target match [DrugLens Appendix G](https://arxiv.org/html/2612.14272v1#A7). We could not verify every ligand identity against the paper. These are local FastDock measurements on data used during development.
+- For **search**, we ran [main 19707a0](https://github.com/HankerWu/fastdock-vina/commit/19707a03b79ff93741660b7a28be786354ca8981) and [Pro 56cc33d](https://github.com/HankerWu/fastdock-vina/commit/56cc33d765dfabf754829b745f7b1294d9a7a94b) as static Linux x86-64 builds with GCC 13.3, Boost 1.83, C++14 and no LTO. Main used Ubuntu GCC and Pro used conda-forge GCC. Both branches used identical receptor and ligand inputs. The search box was a 30 Å cube centered on the reference ligand’s heavy-atom centroid. We ran each entry once per seed (`73191`, `86417`) with `--cpu 1 --exhaustiveness 1 --max_evals 1000 --num_modes 9`.
+- We read the **Vina score** from `REMARK VINA RESULT` in the first `MODEL` of each run. To rescore main’s top pose in Pro, save the first complete model as `first.pdbqt` and pass the original prepared ligand with `--score_only --pose_coordinates first.pdbqt`. We kept the center fixed and widened the box to 60 Å to accommodate poses outside the search box. Plain and annotated ligands give `B_core` and `B_donor`, respectively. We retained all 1,136 runs per branch, including extreme values.
+- We estimated **95% intervals** from 10,000 paired bootstrap samples of the 30 series (seed `43`). Relative to native scores from main, switching to `B_core` on the same poses increased ρ by 0.223 (+0.151 to +0.295). Switching both search and scoring to Pro with `B_core` changed ρ by +0.133 (−0.032 to +0.290). The interval includes a possible decline.
+- **How the seeds are combined matters.** Averaging the two scores per ligand before ranking gives mean ρ of 0.127 for native main, 0.314 for main poses with `B_core` and 0.130 for Pro poses with `B_core`.
+
+</details>
+
+### Timing and regression checks
 
 The [public benchmarks and CLI checks](docs/BENCHMARKS.en.md) describe the inputs, builds and reproduction steps. When comparing [Target100](docs/TARGET100.en.md) timings, record the revision, compiler flags and thread count and use identical search parameters. The main-branch timings and the [1IEP overlay](docs/FIGURES.en.md) apply to the builds in those reports.
 

@@ -4,7 +4,7 @@
 
 FastDock Vina Pro 是基于 [AutoDock Vina](https://github.com/forlilab/AutoDock-Vina) 的 CPU 分子对接工具。给定准备好的受体、配体和搜索盒，程序预测结合姿势，并提供一个用于配体排序的物理分数。
 
-`fastdock-vina-pro` 是 FastDock 的扩展分支。它把搜索、选姿和评分分开，方便定位对接误差。例如，接近晶体结构的姿势排在第二位时，你可以固定坐标检查评分，或改变候选筛选时机，观察哪些姿势能进入最后的精修。
+`fastdock-vina-pro` 分支把搜索、选姿和评分分开。你可以调整哪些候选进入精修，也可以直接给 main 已有的姿势重新打分。在[三套公开基准](#基准测试)的 30 个系列中，有 28 个系列的配体排序经 Pro 复分后更接近实验结果。
 
 ## 快速开始
 
@@ -111,6 +111,36 @@ grep 'REMARK VINA RESULT' demo_out/1iep_late.pdbqt
 </details>
 
 ## 基准测试
+
+### Pro 和 main 的配体排序对比
+
+我们在 [DrugLens 论文表 1](https://arxiv.org/html/2612.14272v1#S5) 中的三套公开基准上比较了两个分支。**固定 main 的首位姿势，改用 Pro 的 `B_core` 评分，平均 Spearman ρ 从 0.077 提高到 0.300**。其中 28 个系列的排序改善，2 个下降。
+
+首姿指每次对接排在第一位的姿势。表头括号内是配体记录数。我们在每个系列内计算排序分与实验结合自由能的 Spearman ρ，先平均两个种子的 ρ，再对各系列等权平均。ρ 越高，排序越接近实验结果。
+
+| 首姿来源 | 排序分 | JACS (199) | Merck (262) | Hermite (107) | 30 系列 (568) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| main | Vina | −0.025 | −0.041 | 0.202 | 0.077 |
+| main | Pro `B_core` | 0.203 | 0.206 | 0.409 | **0.300** |
+| main | Pro `B_donor` | 0.184 | 0.201 | 0.406 | 0.292 |
+| Pro | Vina | −0.058 | 0.041 | 0.025 | 0.007 |
+| Pro | Pro `B_core` | 0.162 | 0.245 | 0.218 | 0.210 |
+| Pro | Pro `B_donor` | 0.157 | 0.243 | 0.235 | 0.216 |
+
+**搜索的影响因数据集而异。** 固定 `B_core` 时，Pro 搜索在 Merck 上的排序更好，main 在 JACS 和 Hermite 上更好。两边都采用低预算搜索和默认选姿。该测试衡量配体排序，无法判断哪个分支更接近晶体姿势，也没有比较 `--pose_selection late`。
+
+<details>
+<summary>数据来源、运行参数和不确定性</summary>
+
+- **数据**来自 [Uni-FEP](https://github.com/dptech-corp/Uni-FEP-Benchmarks/tree/433cfa9e7c49cbc58b668270aad63068c5d950c6)，Merck 中的 SYK 和 TNKS2 按[早期公开清单](https://github.com/MCompChem/fep-benchmark/tree/baecc5f46730e95e36bd5ff0930f8a3cc717ba35)分别保留 44 和 27 条。三个基准有 8、8、14 个系列，逐靶数量与 [DrugLens 附录 G](https://arxiv.org/html/2612.14272v1#A7) 一致。无法确认分子清单逐条相同。这些数据在开发中用过，表中为 FastDock 本地实测。
+- **搜索**使用 [main 19707a0](https://github.com/HankerWu/fastdock-vina/commit/19707a03b79ff93741660b7a28be786354ca8981) 和 [Pro 56cc33d](https://github.com/HankerWu/fastdock-vina/commit/56cc33d765dfabf754829b745f7b1294d9a7a94b)，均为 Linux x86-64、GCC 13.3、Boost 1.83、C++14 静态构建，关闭 LTO（main 用 Ubuntu GCC，Pro 用 conda-forge GCC）。两者使用相同的受体与配体。搜索盒为边长 30 Å 的立方体，中心位于参考配体的重原子质心。每条记录用种子 `73191` 和 `86417` 各运行一次，参数为 `--cpu 1 --exhaustiveness 1 --max_evals 1000 --num_modes 9`。
+- **评分**以每次对接的首个 `MODEL` 为准。Vina 分数取自 `REMARK VINA RESULT`。用 Pro 复分 main 的结果时，将首个完整模型保存为 `first.pdbqt`，用原制备配体和 `--score_only --pose_coordinates first.pdbqt`，固定盒中心，将边长放宽至 60 Å 以容纳越界姿势。普通配体和带参数配体分别得到 `B_core` 和 `B_donor`。每个分支的 1,136 次对接均纳入统计，包括极端值。
+- **95% 区间**来自按系列配对的 10,000 次自助重抽样（种子 `43`）。相对 main 原生分，固定 main 首姿改用 `B_core` 的 ρ 增量为 +0.223（+0.151 至 +0.295）。同时改用 Pro 搜索和 `B_core` 的增量为 +0.133（−0.032 至 +0.290），仍有下降的可能。
+- **两个种子的合并方式会影响结果。** 若改为先平均同一配体的两个分数再排名，main 原生、main 首姿配 `B_core`、Pro 首姿配 `B_core` 的平均 ρ 分别为 0.127、0.314、0.130。
+
+</details>
+
+### 运行时间与回归检查
 
 [公开基准和命令行回归](docs/BENCHMARKS.md)列出了输入、构建和复算步骤。使用 [Target100](docs/TARGET100.md) 对比耗时，请记录版本、编译选项和线程数，并保持搜索参数一致。主线的计时和 [1IEP 姿势叠合](docs/FIGURES.md)仅对应各自报告中的构建。
 
